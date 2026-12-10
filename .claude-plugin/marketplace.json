@@ -1,0 +1,18 @@
+{
+  "name": "atlas-sdlc",
+  "owner": { "name": "Etienne Debost" },
+  "metadata": {
+    "description": "Skills of the Atlas AI SDLC model (sdlc.edebost.com)."
+  },
+  "plugins": [
+    {
+      "name": "agent-readiness",
+      "source": "./",
+      "description": "Measure how ready a repository is for AI coding agents, then close the gaps.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "category": "development",
+      "keywords": ["agent-readiness", "ai-sdlc", "audit"]
+    }
+  ]
+}

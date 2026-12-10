@@ -1,0 +1,71 @@
+# Closing the gaps
+
+Four modes. The user picks one or several with `fix=`. Without a choice, stop after the
+report: the plan is in it. `RD` stands for `python3 <skill directory>/scripts/readiness.py`.
+
+Common rules:
+
+- Work level by level, lowest first. A level 4 fix does not raise a repository stuck at level 1.
+- Start from `path[].minimal_set` in `results.json`: the cheapest set of criteria that reaches the next level.
+- Use the tools the repository already has. Do not add a second linter, task runner or CI system.
+- Never weaken a check to pass a criterion. Never write a secret. Never invent owners, policies or decisions.
+- After any change, assess again with `--previous`. A fix counts when the new assessment passes the criterion.
+
+## plan — prioritised plan (default)
+
+Already in the report (`actions[]`). When asked for more detail, give for each action of the
+minimal set: the change, the files, the effort, who must decide. Group what one pull request can carry.
+
+## apply — fix in the repository
+
+Each action has a mode:
+
+| Mode | Meaning | What you do |
+|---|---|---|
+| `auto` | Mechanical, low risk: ignore rules, templates, pinned versions, an editor config. | Apply after the batch is confirmed. |
+| `guided` | Depends on the project: instruction file, task runner, CI checks, hooks, lint rules. | Propose the content, get the facts you lack from the user, then apply. |
+| `human` | A decision or a setting outside the repository: branch rules, policy, ownership, production access. | Do not apply. Write what to decide and where to set it. Offer a ticket. |
+
+Steps:
+
+1. Show the batch: criteria, files to create or change, and what you will not touch. Ask once: all, a selection, or none. A request that already names the criteria is the confirmation.
+2. Create a branch (`agent-readiness/level-<n>`). Never commit to the default branch. If the working tree has local changes, say so and keep them out of your commits.
+3. Apply one criterion per commit, smallest first. Message: `chore(readiness): <criterion id> — <what changed>`.
+4. Verify each change with the repository's own command (the hook runs, the task passes, the workflow file parses). A change you could not verify is reported as such.
+5. Do not turn on a blocking check that fails today on existing code. Add it as non-blocking or scoped to changed files, and say what remains to make it blocking.
+6. Re-run the assessment with `--previous`.
+7. Push and open a pull request only if the user asked for it. Body: level before and after, criteria closed, criteria left, how each was verified. Mark the PR as agent-written as the repository's rules require.
+
+Content rules for the files you write:
+
+- **Instruction file** (`AGENTS.md`, plus `CLAUDE.md` importing it when Claude Code is used): exact commands for setup, check, single test; pitfalls the code does not show. Short. Only facts you verified in the repository or the user stated. No directory tour.
+- **Task runner**: reuse the existing one; expose `setup`, `check`, `test` with the same commands as CI.
+- **CI**: reuse the task runner targets so local and CI run the same thing. Pin actions by commit when the repository already does.
+- **Templates** (issues, PR): short, with acceptance criteria and a verification section.
+- **Hooks**: fast checks only (format, lint, secrets). The setup command installs them.
+
+## tickets — create tickets
+
+1. `RD briefs --results <out>/results.json --out <out> --select next` writes `tickets.json`: title, body, labels (`agent-readiness`, `pillar:<id>`, `level:<n>`, `effort:<S|M|L>`).
+2. Show the list (title, level, effort). Ask which ones to create and in which tracker.
+3. Before creating, search for an open ticket with the same title prefix `[agent-readiness]` and criterion id; update it instead of duplicating.
+4. Create with the forge CLI (`gh issue create --title … --body-file … --label …`) or the tracker tool available in the session. Create missing labels only if the user agrees.
+5. Report the ticket links. No tracker access: leave `tickets.json` and say how to import it.
+
+## briefs — hand over to other agents
+
+`RD briefs --results <out>/results.json --out <out> [--select next|target|all] [--ids a,b] [--max-effort S|M|L] [--modes auto,guided]`
+
+Each `briefs/NN-<criterion>.md` stands alone: goal, current state with evidence, done-when,
+suggested approach, rules, how to verify. `briefs.md` lists them with a conflict group.
+
+- Briefs in the same conflict group touch the same files: run them one after another.
+- Other briefs can run in parallel: subagents, separate sessions, cloud agents, or tickets assigned to an agent. Give each its own branch or worktree.
+- `human` actions get a brief too; it is a decision note for a person, not a task for an agent.
+- You stay responsible for the result: read each diff, then run the assessment again.
+
+## Order that works
+
+1. Level 1 and 2 gaps in one pull request: pinned versions, lockfile, one setup command, task runner, instruction file, single-test command.
+2. Level 3: blocking CI checks, branch rules (human), hooks, secret scanning, templates.
+3. Level 4 and 5 need telemetry and team practices: plan them as tickets, not as one agent run.

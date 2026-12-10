@@ -1,0 +1,113 @@
+---
+name: agent-readiness
+description: >-
+  Measure how ready a repository is for AI coding agents, on the Atlas AI SDLC scale
+  (11 pillars, 6 levels, 69 criteria plus optional extensions), then help close the gaps.
+  Works on a single app, a monorepo with several apps, or a set of repositories, whatever
+  the stack. Produces a report (Markdown, HTML, JSON, PDF) with evidence per criterion, a
+  prioritised action plan, and on request fixes on a branch, tickets, or briefs for other
+  agents. Use when asked to assess or audit agent readiness, AI readiness, repo readiness,
+  "is this repo ready for coding agents", readiness report, readiness score or level,
+  "prepare this repository for agents", or in French "agent readiness", "préparation aux
+  agents", "audit de préparation", "niveau de préparation du dépôt".
+license: MIT
+compatibility: Needs git and Python 3.8+ for the bundled script (no dependency, no network). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
+argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
+metadata:
+  version: "0.1.0"
+  model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
+---
+
+# Agent readiness
+
+You assess a repository against a fixed catalogue of criteria, with evidence, then a script
+computes the level. You judge; the script counts. Never compute a level or a rate yourself.
+
+The skill directory is the folder that contains this file (Claude Code: `${CLAUDE_SKILL_DIR}`).
+Below, `RD` stands for `python3 <skill directory>/scripts/readiness.py`.
+
+## Hard rules
+
+- **Evidence for every status.** `file:line`, a command with its result, or a URL. No evidence, no pass.
+- **Presence is not quality.** A hint from the collector is a lead. Open the file before you pass a criterion. An empty or boilerplate file fails.
+- **Stay inside the access you were given** (see Options). With `files` only, you read; you run nothing from the repository and call no API.
+- **Read-only until asked.** The assessment writes only in the output directory. You change the repository only in `fix=apply` mode, on a branch, after the user chose what to fix.
+- **Never invent project facts**: owners, decisions, policies, pitfalls. Ask, or mark the criterion `unknown`.
+- **Never print or copy a secret value** into findings, reports or chat. Cite the file and line only.
+- Write `evidence`, `rationale` and `fix` in the report language. Keep sentences short and factual.
+
+## Options
+
+Take options from the user's request or the arguments. Anything not stated falls back to
+`.agent-readiness.json` in the repository, then to the default. Do not interrogate the user:
+ask one short question only when the scope is ambiguous or when an access level that runs
+code or reads external tools was neither granted nor refused.
+
+| Option | Values | Default |
+|---|---|---|
+| scope | a path, several repository paths, or a subset of apps | current repository, all apps |
+| `profile` | `atlas` (69 criteria, comparable with sdlc.edebost.com) · `extended` (adds 25 extension criteria to the level) | `atlas`; extensions are still assessed and shown apart |
+| `pillars` | comma-separated pillar ids: `env,loop,tests,quality,sec,ci,ctx,obs,gov,tasks,product` | all |
+| `access` | `files` · `forge` (read-only forge CLI/API) · `exec` (run install, lint, tests) · `external` (tickets, observability, analytics through available MCP tools) · `interview` (ask the user the team-practice criteria) | `files`, plus `forge` when its CLI is installed and already authenticated |
+| `report` | `full` (every criterion) · `summary` (one page) · `gaps` (what fails, with the plan) | `full` |
+| `formats` | any of `md`, `html`, `json`, `pdf` | `md,html` |
+| `lang` | `en`, `fr` | the language the user writes in |
+| `target` | level 1 to 5 the plan aims at | next level |
+| `unknown` | `exclude` (left out of the calculation) · `fail` (counted as failed) | `exclude` |
+| `out` | output directory | `.agent-readiness/` in the repository |
+| `fix` | `plan` · `apply` · `tickets` · `briefs` (several allowed) | `plan` (the plan is always in the report) |
+
+## Workflow
+
+1. **Collect.** `RD collect --repo <path> --out <out>/work`
+   It lists the units (apps), the stack, and file signals, and writes `evidence.json` and a
+   `findings.json` template that holds, for every criterion, the question, when it passes,
+   when it is not applicable, and the hints found. No Python available: follow
+   "Without the script" in [references/assessment.md](references/assessment.md).
+2. **Confirm the units.** Check the app list printed by `collect`. In a monorepo, fix it if it
+   is wrong: set `scored` in the `apps` list of `findings.json`, or declare `apps` in
+   `.agent-readiness.json` and collect again. To leave the repository untouched, write that file
+   elsewhere and pass `--config <file>` to `collect`, `validate` and `score`. Libraries are listed
+   but not scored by default.
+   More than about 8 scored apps: ask which ones matter, or score a representative sample and say so.
+3. **Assess.** Fill `findings.json`, one pillar at a time: `status`, `evidence`, `rationale`,
+   and `fix` for every `fail` or `partial`. Set the `access` list at the top of the file to
+   the access you actually used (`collect` writes `["files"]`). Read [references/assessment.md](references/assessment.md)
+   first: it defines the five statuses, the evidence format, monorepo inheritance and the
+   not-applicable rules. For access beyond files, follow [references/access.md](references/access.md).
+   On a large repository, delegate pillars to subagents when you have them, each with the
+   template entries of its pillar and the rules of this file; merge their findings yourself.
+4. **Validate and score.**
+   `RD validate --findings <out>/work/findings.json` then
+   `RD score --findings <out>/work/findings.json --out <out> --lang <lang> [--profile …] [--target …] [--previous <out>/results.json]`
+   Pass `--previous` when an earlier `results.json` exists: the report then shows what improved and what regressed.
+5. **Render.** `RD render --results <out>/results.json --out <out> --formats <formats> --report <report>`
+   Details, PDF fallback and CI use: [references/reports.md](references/reports.md).
+6. **Tell the user**, in their language, in this order: the level and what it means; the two or
+   three facts that explain it; what blocks the next level (from `path` in the results); what
+   you could not verify and which access would settle it; where the files are. Keep it under 15 lines.
+7. **Close the gaps** according to `fix`: [references/remediation.md](references/remediation.md).
+   After any change, run steps 1 to 5 again with `--previous`. The new assessment is the proof.
+
+Several repositories: run steps 1 to 5 in each, then
+`RD portfolio <out1>/results.json <out2>/results.json … --out <dir>`.
+
+## How the level is computed
+
+- Each criterion scores pass 2, partial 1, fail 0. `na` and `unknown` leave the calculation.
+- An app-scoped criterion in a monorepo scores the mean of its apps and shows `passing apps / applicable apps`.
+- A level is reached when its criteria get at least 80 % of their points **and** every lower level is reached. Level 0 means level 1 is not reached.
+- A level is flagged provisional when more than 20 % of its points are unverified. Say so; offer the access that would verify them.
+- This is the Atlas AI SDLC scale. It is a proposal, not a standard. Say that if someone treats the level as a certification.
+
+## Customising
+
+Teams extend the catalogue without editing the skill: disable or override criteria, add their
+own, add file signals, set defaults. See [references/customization.md](references/customization.md).
+To read the whole catalogue: `RD catalogue --lang fr`.
+
+## Files
+
+- `criteria/atlas.json` — the 69 Atlas criteria. `criteria/extensions.json` — 25 extension criteria. `criteria/model.json` — levels, pillars, profiles. `criteria/signals.json` — file and content patterns.
+- `scripts/readiness.py` — collect, validate, score, render, briefs, portfolio, catalogue.
+- `assets/report.html` — template of the self-contained HTML report.

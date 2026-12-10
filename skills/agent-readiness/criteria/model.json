@@ -1,0 +1,57 @@
+{
+  "schema": "agent-readiness/model@1",
+  "source": "Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)",
+  "threshold": 0.8,
+  "points": { "pass": 2, "partial": 1, "fail": 0 },
+  "statuses": {
+    "pass": { "en": "Pass", "fr": "Réussi" },
+    "partial": { "en": "Partial", "fr": "Partiel" },
+    "fail": { "en": "Fail", "fr": "Échoué" },
+    "na": { "en": "Not applicable", "fr": "Sans objet" },
+    "unknown": { "en": "Not verified", "fr": "Non vérifié" }
+  },
+  "levels": [
+    { "level": 0, "name": { "en": "Opaque", "fr": "Opaque" },
+      "summary": { "en": "The agent reads the code but cannot run or verify it.", "fr": "L’agent lit le code sans pouvoir le lancer ni le vérifier." } },
+    { "level": 1, "name": { "en": "Runnable", "fr": "Exécutable" },
+      "summary": { "en": "The agent builds the project and runs the tests.", "fr": "L’agent construit le projet et lance les tests." } },
+    { "level": 2, "name": { "en": "Locally verifiable", "fr": "Vérifiable en local" },
+      "summary": { "en": "The agent verifies and fixes its own work locally.", "fr": "L’agent vérifie et corrige seul son travail, en local." } },
+    { "level": 3, "name": { "en": "Guardrailed", "fr": "Encadré" },
+      "summary": { "en": "The agent ships mergeable PRs under guardrails.", "fr": "L’agent livre des PR fusionnables sous garde-fous." } },
+    { "level": 4, "name": { "en": "Fast and observable", "fr": "Rapide et observable" },
+      "summary": { "en": "The agent verifies runtime behaviour, across several parallel tasks.", "fr": "L’agent vérifie le comportement à l’exécution, sur plusieurs tâches en parallèle." } },
+    { "level": 5, "name": { "en": "Self-maintaining", "fr": "Auto-entretenu" },
+      "summary": { "en": "Agents fix drift continuously and follow their changes to production.", "fr": "Des agents corrigent la dérive en continu et suivent leurs changements jusqu’en production." } }
+  ],
+  "pillars": [
+    { "id": "env", "name": { "en": "Reproducible environment", "fr": "Environnement reproductible" }, "factory": "Development Environment" },
+    { "id": "loop", "name": { "en": "Local feedback loop", "fr": "Boucle de rétroaction locale" }, "factory": "Style & Validation, Build System" },
+    { "id": "tests", "name": { "en": "Tests", "fr": "Tests" }, "factory": "Testing" },
+    { "id": "quality", "name": { "en": "Code quality and architecture", "fr": "Qualité du code et architecture" }, "factory": "Style & Validation" },
+    { "id": "sec", "name": { "en": "Shift-left security", "fr": "Sécurité au plus tôt" }, "factory": "Security" },
+    { "id": "ci", "name": { "en": "Continuous integration and delivery", "fr": "Intégration et livraison continues" }, "factory": "Build System" },
+    { "id": "ctx", "name": { "en": "Documentation and context", "fr": "Documentation et contexte" }, "factory": "Documentation" },
+    { "id": "obs", "name": { "en": "Observability", "fr": "Observabilité" }, "factory": "Debugging & Observability" },
+    { "id": "gov", "name": { "en": "Governance and review", "fr": "Gouvernance et revue" }, "factory": "Security" },
+    { "id": "tasks", "name": { "en": "Tickets and task discovery", "fr": "Tickets et découverte des tâches" }, "factory": "Task Discovery" },
+    { "id": "product", "name": { "en": "Product and experimentation", "fr": "Produit et expérimentation" }, "factory": "Product & Experimentation" }
+  ],
+  "profiles": {
+    "atlas": { "counted": ["atlas"], "description": "The 69 Atlas criteria. Comparable with the self-assessment on sdlc.edebost.com." },
+    "extended": { "counted": ["atlas", "extension"], "description": "Atlas plus the extension criteria (agent harness, monorepo, Factory and OpenHands gaps)." }
+  },
+  "needs": {
+    "files": "Verifiable by reading the repository.",
+    "exec": "Needs a command to be run (install, lint, tests) to be sure.",
+    "forge": "Needs the forge API or CLI (branch protection, CI runs, PRs, labels).",
+    "external": "Needs an external tool (tickets, observability, analytics), usually through MCP.",
+    "team": "A team practice. Ask the user, or leave unverified."
+  },
+  "effort": { "S": "under one hour", "M": "half a day to two days", "L": "more than two days, or an organisational change" },
+  "fix_modes": {
+    "auto": "The agent can do it alone from what the repository shows.",
+    "guided": "The agent can do it once the user supplies project facts.",
+    "human": "A team or organisation decision. The agent can only draft."
+  }
+}

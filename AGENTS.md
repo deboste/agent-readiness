@@ -1,0 +1,21 @@
+# agent-readiness
+
+An Agent Skill plus a Claude Code plugin. The skill is in `skills/agent-readiness/`.
+
+## Commands
+
+- Tests: `python3 -m unittest discover -s tests`
+- One test: `python3 -m unittest tests.test_readiness.Monorepo.test_apps_discovered`
+- Plugin check: `claude plugin validate . --strict`
+- CI runs the tests on Python 3.9 and 3.13 (`.github/workflows/ci.yml`). The script must stay compatible with Python 3.8 syntax.
+- Catalogue as Markdown: `python3 skills/agent-readiness/scripts/readiness.py catalogue --lang fr`
+
+## Rules
+
+- `scripts/readiness.py` uses the Python standard library only and never opens a network connection. Keep it that way.
+- The script counts; it never judges. Statuses come from the agent, in `findings.json`.
+- `criteria/atlas.json` mirrors the 69 questions of sdlc.edebost.com/fr/fondations/. Do not add, remove or move a criterion there unless the site changed. New criteria go in `criteria/extensions.json` with an `x-` id.
+- Every criterion has `title` and `question` in English and French. The test suite checks it.
+- A signal is a lead, not a verdict. Keep patterns narrow; a false hit costs the assessor time.
+- `SKILL.md` stays under 500 lines. Detail goes in `references/`, one level deep.
+- Bump `VERSION` in the script, `metadata.version` in `SKILL.md`, and both files in `.claude-plugin/` together.

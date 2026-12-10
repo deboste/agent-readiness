@@ -1,0 +1,354 @@
+"""End-to-end tests for scripts/readiness.py. Run: python3 -m unittest discover -s tests -v"""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "skills" / "agent-readiness" / "scripts" / "readiness.py"
+
+MONOREPO = {
+    "package.json": '{"name":"acme","private":true,"workspaces":["apps/*","packages/*"],"packageManager":"pnpm@10.0.0","scripts":{"lint":"eslint .","test":"turbo test"}}',
+    "pnpm-workspace.yaml": "packages:\n  - apps/*\n  - packages/*\nminimumReleaseAge: 4320\n",
+    "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+    "turbo.json": "{}",
+    "mise.toml": '[tools]\nnode = "22"\npython = "3.13"\n',
+    ".gitignore": "node_modules\n.env\ndist\n",
+    "README.md": "# Acme\n\nInstall: `pnpm install`. Test: `pnpm test`.\n",
+    "AGENTS.md": "# Agents\n\nRun `pnpm test` before you stop.\nNever edit `packages/ui/generated`.\nUse `pnpm --filter web dev` to start the web app.\n",
+    "CLAUDE.md": "@AGENTS.md\n",
+    ".github/workflows/ci.yml": "on: [push, pull_request]\npermissions: {}\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n      - run: pnpm install --frozen-lockfile\n      - run: pnpm test\n      - run: gitleaks detect\n",
+    ".github/CODEOWNERS": "* @acme/core\n/apps/api/ @acme/api\n",
+    ".github/pull_request_template.md": "## Ticket\n## Summary\n## Verification\n",
+    "lefthook.yml": "pre-commit:\n  commands:\n    lint:\n      run: pnpm lint\n",
+    "apps/web/package.json": '{"name":"web","scripts":{"dev":"next dev","test":"vitest"},"dependencies":{"next":"15","react":"19","posthog-js":"1"},"devDependencies":{"vitest":"3","eslint":"9","@playwright/test":"1"}}',
+    "apps/web/tsconfig.json": '{"compilerOptions":{"strict": true}}',
+    "apps/web/eslint.config.js": "export default [];\n",
+    "apps/web/src/page.test.tsx": "test('x', () => {});\n",
+    "apps/web/src/page.tsx": "// TODO: remove\nexport default function Page() { return null }\n",
+    "apps/api/pyproject.toml": '[project]\nname = "api"\ndependencies = ["fastapi", "sqlalchemy", "structlog"]\n\n[tool.ruff]\nline-length = 100\n',
+    "apps/api/uv.lock": "version = 1\n",
+    "apps/api/Dockerfile": "FROM python:3.13\nHEALTHCHECK CMD curl -f http://localhost/healthz\n",
+    "apps/api/app/main.py": "import structlog\nlog = structlog.get_logger()\n\ndef healthz():\n    return 'ok'  # /healthz\n",
+    "apps/api/tests/test_main.py": "def test_ok():\n    assert True\n",
+    "apps/api/migrations/001_init.sql": "create table t (id int);\n",
+    "packages/ui/package.json": '{"name":"ui","version":"1.0.0"}',
+    "packages/ui/src/button.tsx": "export const Button = () => null\n",
+    "examples/demo/package.json": '{"name":"demo"}',
+}
+
+
+def run(*args, check=True):
+    r = subprocess.run([sys.executable, str(SCRIPT)] + [str(a) for a in args], capture_output=True, text=True)
+    if check and r.returncode != 0:
+        raise AssertionError("exit %d\n%s\n%s" % (r.returncode, r.stdout, r.stderr))
+    return r
+
+
+def make_repo(tmp, files, git=True):
+    for rel, content in files.items():
+        p = Path(tmp) / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+    if git:
+        env = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=tmp, check=True)
+        subprocess.run(["git", "add", "-A"], cwd=tmp, check=True)
+        subprocess.run(["git"] + env + ["commit", "-q", "-m", "init\n\nCo-Authored-By: Claude <noreply@anthropic.com>"], cwd=tmp, check=True)
+
+
+def fill(findings_path, decide):
+    data = json.loads(Path(findings_path).read_text(encoding="utf-8"))
+    for cid, f in data["findings"].items():
+        targets = list(f["apps"].items()) if "apps" in f else [(None, f)]
+        for app, entry in targets:
+            status = decide(cid, app, f)
+            entry["status"] = status
+            entry["rationale"] = "test rationale for %s" % cid
+            entry["evidence"] = "" if status in ("na", "unknown") else "file.txt:1"
+    Path(findings_path).write_text(json.dumps(data), encoding="utf-8")
+    return data
+
+
+class Monorepo(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.repo = Path(cls.tmp.name) / "acme"
+        cls.repo.mkdir()
+        cls.out = Path(cls.tmp.name) / "out"
+        make_repo(cls.repo, MONOREPO)
+        cls.collect = run("collect", "--repo", cls.repo, "--out", cls.out)
+        cls.evidence = json.loads((cls.out / "evidence.json").read_text(encoding="utf-8"))
+        cls.template = json.loads((cls.out / "findings.json").read_text(encoding="utf-8"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_apps_discovered(self):
+        apps = {a["path"]: a for a in self.evidence["apps"]}
+        self.assertEqual(set(apps), {"apps/web", "apps/api", "packages/ui"})
+        self.assertTrue(apps["apps/web"]["scored"])
+        self.assertFalse(apps["packages/ui"]["scored"])
+        self.assertIn("Next.js", apps["apps/web"]["frameworks"])
+        self.assertIn("FastAPI", apps["apps/api"]["frameworks"])
+        self.assertIn("database", apps["apps/api"]["hints"])
+        self.assertTrue(self.evidence["monorepo"])
+
+    def test_signals(self):
+        s = self.evidence["signals"]
+        for name in ("tool_versions", "lockfile", "ci", "hooks", "codeowners", "pr_template", "agent_instructions",
+                     "monorepo_tool", "min_release_age", "secret_scan", "typecheck_strict", "health",
+                     "structured_logging", "analytics", "db_migrations", "ci_hardening", "linter"):
+            self.assertGreater(s[name]["count"], 0, name)
+        for name in ("issue_templates", "adr", "sast", "devcontainer", "release"):
+            self.assertEqual(s[name]["count"], 0, name)
+        self.assertEqual(s["lockfile"]["by_app"].get("apps/api"), 1)
+        self.assertEqual(s["analytics"]["by_app"].get("apps/web"), 1)
+
+    def test_computed(self):
+        c = self.evidence["computed"]
+        self.assertEqual(c["git_agent_commits"]["agent_marked_commits_90d"], 1)
+        self.assertEqual(c["todo_count"]["total"], 1)
+        claude = [i for i in c["instruction_files"] if i["path"] == "CLAUDE.md"][0]
+        self.assertTrue(claude["imports_only"])
+        self.assertEqual(self.evidence["repo"]["branch"], "main")
+
+    def test_template_shape(self):
+        f = self.template["findings"]
+        self.assertEqual(len(f), 94)
+        self.assertEqual(set(f["quality-linter"]["apps"]), {"apps/web", "apps/api"})
+        self.assertIn("status", f["ci-on-push"])
+        self.assertNotIn("apps", f["ci-on-push"])
+
+    def test_unfilled_template_is_invalid(self):
+        r = run("validate", "--findings", self.out / "findings.json", "--repo", self.repo, check=False)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("status is None", r.stdout)
+
+    def test_score_render_briefs(self):
+        work = Path(self.tmp.name) / "work"
+        work.mkdir(exist_ok=True)
+        fpath = work / "findings.json"
+        fpath.write_text((self.out / "findings.json").read_text(encoding="utf-8"), encoding="utf-8")
+
+        def decide(cid, app, entry):
+            if cid == "quality-linter":
+                return "pass" if app == "apps/web" else "fail"
+            if cid == "tests-contract":
+                return "na"
+            if cid == "ci-under-10min":
+                return "unknown"
+            if entry["level"] == 1:
+                return "pass"
+            if entry["level"] == 2:
+                return "partial" if cid.startswith("tasks-") else "pass"
+            return "fail"
+
+        fill(fpath, decide)
+        run("validate", "--findings", fpath, "--repo", self.repo)
+        r = run("score", "--findings", fpath, "--repo", self.repo, "--out", work, "--lang", "fr")
+        res = json.loads((work / "results.json").read_text(encoding="utf-8"))
+        # level 1: quality-linter is 1/2 apps -> 1 point of 2; everything else passes -> well above 80 %
+        self.assertTrue(res["levels"][0]["reached"])
+        lint = [c for c in res["criteria"] if c["id"] == "quality-linter"][0]
+        self.assertEqual((lint["status"], lint["points"], lint["numerator"], lint["denominator"]), ("partial", 1.0, 1, 2))
+        # level 2: two partial task criteria among the atlas level-2 criteria
+        self.assertTrue(res["levels"][1]["reached"])
+        self.assertFalse(res["levels"][2]["reached"])
+        self.assertEqual(res["level"]["achieved"], 2)
+        self.assertEqual(res["level"]["name"], "Vérifiable en local")
+        self.assertEqual(res["profile"], "atlas")
+        self.assertEqual(res["totals"]["criteria"], 69)
+        self.assertEqual(res["totals"]["extra_criteria"], 25)
+        self.assertEqual(res["path"][0]["level"], 3)
+        self.assertTrue(res["path"][0]["minimal_set"])
+        self.assertIn("ci-under-10min", res["path"][0]["to_verify"])
+        by_app = {a["path"]: a for a in res["apps"]}
+        self.assertEqual(by_app["apps/web"]["level"], 2)
+        self.assertIsNone(by_app["packages/ui"].get("level"))
+        self.assertTrue(any(a["blocks_next_level"] for a in res["actions"]))
+
+        run("render", "--results", work / "results.json", "--out", work, "--formats", "md,html,json")
+        md = (work / "report.md").read_text(encoding="utf-8")
+        self.assertIn("Niveau 2 — Vérifiable en local", md)
+        self.assertIn("Plan d’action", md)
+        html = (work / "report.html").read_text(encoding="utf-8")
+        self.assertNotIn("/*__DATA__*/null", html)
+        self.assertIn('"schema": "agent-readiness/results@1"', html)
+        run("render", "--results", work / "results.json", "--out", work, "--formats", "md", "--report", "gaps", "--name", "gaps")
+        self.assertNotIn("| ✅", (work / "gaps.md").read_text(encoding="utf-8").split("## Détail des critères")[1])
+
+        run("briefs", "--results", work / "results.json", "--repo", self.repo, "--out", work)
+        briefs = sorted((work / "briefs").glob("*.md"))
+        self.assertEqual(len(briefs), len(res["path"][0]["minimal_set"]))
+        self.assertIn("## Done when", briefs[0].read_text(encoding="utf-8"))
+        tickets = json.loads((work / "tickets.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(tickets), len(briefs))
+
+        # extended profile counts the 25 extension criteria
+        run("score", "--findings", fpath, "--repo", self.repo, "--out", work / "ext.json", "--profile", "extended")
+        ext = json.loads((work / "ext.json").read_text(encoding="utf-8"))
+        self.assertEqual(ext["totals"]["criteria"], 94)
+        self.assertEqual(ext["level"]["atlas_core"], 2)
+
+        # regression detection and CI gate
+        fill(fpath, lambda cid, app, entry: "fail" if cid == "ci-on-push" else decide(cid, app, entry))
+        r = run("score", "--findings", fpath, "--repo", self.repo, "--out", work / "after.json",
+                "--previous", work / "results.json", "--fail-on-regression", check=False)
+        self.assertEqual(r.returncode, 3)
+        after = json.loads((work / "after.json").read_text(encoding="utf-8"))
+        self.assertIn("ci-on-push", after["previous"]["regressed"])
+
+        run("portfolio", work / "results.json", work / "ext.json", "--out", work / "pf")
+        pf = json.loads((work / "pf" / "portfolio.json").read_text(encoding="utf-8"))
+        self.assertEqual(pf["repositories"], 2)
+
+    def test_unknown_policy_and_level_zero(self):
+        work = Path(self.tmp.name) / "zero"
+        work.mkdir(exist_ok=True)
+        fpath = work / "findings.json"
+        fpath.write_text((self.out / "findings.json").read_text(encoding="utf-8"), encoding="utf-8")
+        fill(fpath, lambda cid, app, entry: "unknown" if entry["level"] == 1 else "pass")
+        run("score", "--findings", fpath, "--repo", self.repo, "--out", work)
+        res = json.loads((work / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual(res["level"]["achieved"], 0)  # nothing verified at level 1
+        fill(fpath, lambda cid, app, entry: "na" if cid == "sec-gitignore" else "pass")
+        run("score", "--findings", fpath, "--repo", self.repo, "--out", work)
+        res = json.loads((work / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual(res["level"]["achieved"], 5)
+        self.assertEqual(res["path"], [])
+
+
+class SingleAppWithConfig(unittest.TestCase):
+    def test_config_overrides_and_custom_criteria(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "cli"
+            repo.mkdir()
+            make_repo(repo, {
+                "go.mod": "module example.invalid/cli\n\ngo 1.24\n",
+                "main.go": "package main\n\nfunc main() {}\n",
+                "main_test.go": "package main\n",
+                "Makefile": "test:\n\tgo test ./...\n",
+                ".agent-readiness.json": json.dumps({
+                    "profile": "extended", "lang": "fr", "disable": ["x-sec-dast"],
+                    "overrides": {"product-usage-events": {"status": "na", "reason": "CLI without telemetry by policy"}},
+                    "criteria": [{"id": "acme-license-header", "pillar": "gov", "level": 2,
+                                  "title": "License header", "question": "Does every source file carry the license header?",
+                                  "pass": "A lint rule enforces the header."}],
+                    "signals": {"acme_header": {"content": [{"in": ["code"], "re": "SPDX-License-Identifier"}]}},
+                }),
+            }, git=False)
+            out = Path(tmp) / "out"
+            run("collect", "--repo", repo, "--out", out)
+            ev = json.loads((out / "evidence.json").read_text(encoding="utf-8"))
+            self.assertEqual([a["path"] for a in ev["apps"]], ["."])
+            self.assertFalse(ev["repo"]["git"])
+            self.assertIn("acme_header", ev["signals"])
+            tpl = json.loads((out / "findings.json").read_text(encoding="utf-8"))
+            self.assertNotIn("x-sec-dast", tpl["findings"])
+            self.assertIn("acme-license-header", tpl["findings"])
+            self.assertEqual(tpl["findings"]["product-usage-events"]["status"], "na")
+            self.assertNotIn("apps", tpl["findings"]["quality-linter"])
+            fill(out / "findings.json", lambda cid, app, entry: "pass")
+            run("score", "--findings", out / "findings.json", "--out", out)
+            res = json.loads((out / "results.json").read_text(encoding="utf-8"))
+            self.assertEqual(res["profile"], "extended")
+            self.assertEqual(res["lang"], "fr")
+            custom = [c for c in res["criteria"] if c["id"] == "acme-license-header"][0]
+            self.assertFalse(custom["counted"])
+            run("render", "--results", out / "results.json", "--out", out, "--formats", "md")
+
+
+class Discovery(unittest.TestCase):
+    def test_root_manifest_with_one_nested_manifest_is_one_unit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "clone"
+            repo.mkdir()
+            make_repo(repo, {
+                "package.json": '{"name":"prod","scripts":{"lint":"oxlint"}}',
+                ".oxfmtrc.json": "{}",
+                "requirements.lock": "x==1\n",
+                "docs/release-runbook.md": "# Runbook\n",
+                "backend/worker/package.json": '{"name":"worker"}',
+                "backend/app.py": "print(1)\n",
+            }, git=False)
+            out = Path(tmp) / "out"
+            run("collect", "--repo", repo, "--out", out)
+            ev = json.loads((out / "evidence.json").read_text(encoding="utf-8"))
+            self.assertEqual([a["path"] for a in ev["apps"]], ["."])
+            self.assertFalse(ev["monorepo"])
+            for sig in ("formatter", "lockfile", "runbooks"):
+                self.assertGreater(ev["signals"][sig]["count"], 0, sig)
+
+    def test_declared_apps_leave_sibling_apps_out_and_external_config_works(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "mono"
+            repo.mkdir()
+            make_repo(repo, {
+                "Justfile": "check:\n\techo ok\n",
+                "apps/one/package.json": '{"name":"one","scripts":{"dev":"vite"}}',
+                "apps/two/package.json": '{"name":"two","scripts":{"dev":"vite"}}',
+                "apps/other/.nvmrc": "22\n",
+                "apps/shared.py": "print(1)\n",
+            }, git=False)
+            cfg = Path(tmp) / "cfg.json"
+            cfg.write_text(json.dumps({"apps": [{"path": "apps/one"}, {"path": "apps/two"}]}), encoding="utf-8")
+            out = Path(tmp) / "out"
+            run("collect", "--repo", repo, "--config", cfg, "--out", out)
+            ev = json.loads((out / "evidence.json").read_text(encoding="utf-8"))
+            self.assertEqual([a["path"] for a in ev["apps"]], ["apps/one", "apps/two"])
+            self.assertEqual(ev["signals"]["tool_versions"]["count"], 0)
+            self.assertNotIn(".agent-readiness.json", ev["apps"][0]["reason"])
+
+    def test_findings_can_override_effort_and_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "one"
+            repo.mkdir()
+            make_repo(repo, {"go.mod": "module example.invalid/one\n", "main.go": "package main\n"}, git=False)
+            out = Path(tmp) / "out"
+            run("collect", "--repo", repo, "--out", out)
+            fp = out / "findings.json"
+            data = fill(fp, lambda cid, app, f: "fail")
+            data["findings"]["ci-on-push"].update({"fix": "Add ci.yml", "effort": "L", "mode": "human"})
+            fp.write_text(json.dumps(data), encoding="utf-8")
+            run("score", "--findings", fp, "--out", out)
+            res = json.loads((out / "results.json").read_text(encoding="utf-8"))
+            act = [a for a in res["actions"] if a["id"] == "ci-on-push"][0]
+            self.assertEqual((act["effort"], act["mode"], act["hint"]), ("L", "human", "Add ci.yml"))
+            self.assertIn("80", res["level"]["summary"])
+
+
+class Catalogue(unittest.TestCase):
+    def test_catalogue_is_consistent(self):
+        crit = ROOT / "skills" / "agent-readiness" / "criteria"
+        signals = json.loads((crit / "signals.json").read_text(encoding="utf-8"))
+        known = set(signals["signals"]) | set(signals["computed"])
+        atlas = json.loads((crit / "atlas.json").read_text(encoding="utf-8"))["criteria"]
+        ext = json.loads((crit / "extensions.json").read_text(encoding="utf-8"))["criteria"]
+        self.assertEqual(len(atlas), 69)
+        per_pillar = {}
+        for c in atlas:
+            per_pillar[c["pillar"]] = per_pillar.get(c["pillar"], 0) + 1
+        self.assertEqual(per_pillar, {"env": 6, "loop": 5, "tests": 6, "quality": 6, "sec": 8, "ci": 8, "ctx": 8,
+                                      "obs": 7, "gov": 8, "tasks": 4, "product": 3})
+        for c in atlas + ext:
+            for key in ("id", "pillar", "level", "scope", "needs", "title", "question", "pass", "signals", "fix"):
+                self.assertIn(key, c, c.get("id"))
+            for lang in ("en", "fr"):
+                self.assertTrue(c["title"][lang] and c["question"][lang], c["id"])
+            self.assertIn(c["needs"], ("files", "exec", "forge", "external", "team"), c["id"])
+            self.assertIn(c["fix"]["effort"], ("S", "M", "L"), c["id"])
+            self.assertIn(c["fix"]["mode"], ("auto", "guided", "human"), c["id"])
+            for s in c["signals"]:
+                self.assertIn(s, known, "%s references unknown signal %s" % (c["id"], s))
+        self.assertTrue(all(c["id"].startswith("x-") for c in ext))
+        r = run("catalogue", "--lang", "fr")
+        self.assertIn("# Criteria (94)", r.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
