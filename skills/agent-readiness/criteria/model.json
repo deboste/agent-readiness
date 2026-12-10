@@ -1,6 +1,6 @@
 {
   "schema": "agent-readiness/model@1",
-  "source": "Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)",
+  "source": {"en": "Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)", "fr": "Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)"},
   "threshold": 0.8,
   "points": { "pass": 2, "partial": 1, "fail": 0 },
   "statuses": {

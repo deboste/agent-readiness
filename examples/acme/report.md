@@ -4,7 +4,7 @@
 
 56 % des points sur 69 critères comptés. Le niveau 3 (Encadré) demande 80 % de ses points et en a 46 % : il manque 15,8 points.
 
-Évalué le 10 décembre 2026 au commit 630872b3dd, profil atlas, accès fichiers du dépôt, exécution de commandes et forge, par Claude Code (claude-fable-5-2).
+Évalué le 10 décembre 2026 au commit c6ad3aed98, profil atlas, accès fichiers du dépôt, forge et exécution de commandes, par Claude Code (claude-fable-5-2).
 
 ## Prochaines actions
 
@@ -12,7 +12,7 @@ Ces 10 actions suffisent pour atteindre le niveau 3. Les plus rapides sont en t�
 
 | Action | Quoi faire | Effort | Qui |
 |---|---|---|---|
-| Seuil de couverture en CI `tests-coverage-threshold` | Activer la couverture dans la commande de test et fixer le seuil juste sous la valeur actuelle. | moins d’1 h | agent seul |
+| Seuil de couverture bloquant `tests-coverage-threshold` | Activer la couverture dans la commande de test et fixer le seuil juste sous la valeur actuelle. | moins d’1 h | agent seul |
 | SAST à chaque PR `sec-sast` | Ajouter un workflow CodeQL pour JavaScript et Python, déclenché sur `pull_request`. | moins d’1 h | agent seul |
 | Skills de l’équipe versionnées avec un responsable `ctx-team-skills` | Déplacer les skills partagées dans le dépôt et ajouter une ligne CODEOWNERS pour chacune. | moins d’1 h | agent, avec vos réponses |
 | Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | Ajouter `pnpm audit --prod` et `uv run pip-audit` au workflow de CI. | moins d’1 h | agent seul |
@@ -37,11 +37,11 @@ Le niveau passe de 1 à 2. Le taux de points passe de 53 % à 56 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 34 % | 0.4.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 40 % | 0.4.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 48 % | 0.4.1 |
-| 2026-11-30 | `71d4e58000` | 1 | 53 % | 0.4.1 |
-| 2026-12-10 | `630872b3dd` | 2 | 56 % | 0.4.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 34 % | 0.5.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 40 % | 0.5.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 48 % | 0.5.0 |
+| 2026-11-30 | `71d4e58000` | 1 | 53 % | 0.5.0 |
+| 2026-12-10 | `c6ad3aed98` | 2 | 56 % | 0.5.0 |
 
 ## Niveaux
 
@@ -85,7 +85,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 | Action | Quoi faire | Effort | Qui |
 |---|---|---|---|
-| Linter bloquant en CI `quality-linter` | Ajouter le linter standard de l’écosystème, corriger les violations actuelles ou les mettre en baseline, et faire échouer la gate sur toute nouvelle violation. | moins d’1 h | agent seul |
+| Linter bloquant `quality-linter` | Ajouter le linter standard de l’écosystème, corriger les violations actuelles ou les mettre en baseline, et faire échouer la gate sur toute nouvelle violation. | moins d’1 h | agent seul |
 
 ### Niveau 2 (3 actions)
 
@@ -198,7 +198,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | `apps/api` |  | Échoué | Rien ne vérifie que l’API respecte le schéma que le web consomme. Preuve : pas de test de schéma dans `apps/api/tests/` |
 | `apps/web` |  | Sans objet | Le web ne publie aucune interface consommée par un autre service. |
 | Tests instables suivis `tests-flaky-tracked` | 4 | Échoué | Vitest relance les tests en échec deux fois, sans rien enregistrer. Preuve : `apps/web/vitest.config.ts:9` |
-| Seuil de couverture en CI `tests-coverage-threshold` | 3 | Échoué (0 sur 2 applications) |  |
+| Seuil de couverture bloquant `tests-coverage-threshold` | 3 | Échoué (0 sur 2 applications) |  |
 | `apps/api` |  | Échoué | La couverture n’est pas mesurée. Preuve : `apps/api/pyproject.toml` |
 | `apps/web` |  | Échoué | Vitest mesure la couverture mais aucun seuil ne fait échouer la CI. Preuve : `apps/web/vitest.config.ts:6` |
 | Durée des tests suivie `tests-duration-tracked` | 4 | Échoué | Aucun rapport des tests les plus lents. Preuve : `.github/workflows/ci.yml` |
@@ -207,7 +207,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| Linter bloquant en CI `quality-linter` | 1 | Partiel (1 sur 2 applications) |  |
+| Linter bloquant `quality-linter` | 1 | Partiel (1 sur 2 applications) |  |
 | `apps/api` |  | Partiel | Ruff est configuré mais la CI ne le lance pas : une violation ne bloque rien. Preuve : `apps/api/pyproject.toml:5` |
 | `apps/web` |  | Réussi | ESLint tourne dans `pnpm lint`, lancé par le hook et par la CI. Preuve : `apps/web/eslint.config.js`, `lefthook.yml:4` |
 | Formatage automatique `quality-formatter` | 2 | Réussi (2 sur 2 applications) |  |
@@ -379,4 +379,4 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet ou non vérifiés sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins 80 % de leurs points et que tous les niveaux inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut.
 
-agent-readiness 0.4.1. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+agent-readiness 0.5.0. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)

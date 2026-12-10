@@ -192,6 +192,14 @@ class Monorepo(unittest.TestCase):
         self.assertIn('"schema": "agent-readiness/results@1"', html)
         run("render", "--results", work / "results.json", "--out", work, "--formats", "md", "--report", "gaps", "--name", "gaps")
         self.assertNotRegex((work / "gaps.md").read_text(encoding="utf-8").split("## Écarts")[1], r"\| \d \| Réussi")
+        # the same results render in English: every label switches, nothing French is left from the catalogue
+        run("render", "--results", work / "results.json", "--out", work / "en", "--formats", "md", "--lang", "en")
+        en = (work / "en" / "report.md").read_text(encoding="utf-8")
+        self.assertIn("**Level 2 of 5, Locally verifiable.**", en)
+        self.assertIn("Shift-left security", en)
+        self.assertIn("sdlc.edebost.com/en/foundations/", en)
+        for c in CATALOGUE:
+            self.assertNotIn(c["title"]["fr"], en.replace(c["title"]["en"], ""), c["id"])
 
         run("briefs", "--results", work / "results.json", "--repo", self.repo, "--out", work)
         briefs = sorted((work / "briefs").glob("*.md"))
@@ -345,9 +353,18 @@ class GateRule(unittest.TestCase):
         crits = {c["id"]: c for c in json.loads((ROOT / "skills/agent-readiness/criteria/atlas.json").read_text(encoding="utf-8"))["criteria"]}
         self.assertIn("local gate", crits["ci-on-push"]["pass"])
         self.assertIn("local gate", crits["quality-linter"]["pass"])
+        self.assertIn("local gate", crits["tests-coverage-threshold"]["pass"])
         for c in crits.values():
-            if c["level"] <= 2:
-                self.assertNotRegex(c["pass"], r"\bin CI\b", c["id"])
+            if c["level"] <= 3:
+                self.assertNotRegex(c["pass"], r"(?<!or )\bin CI\b", c["id"])
+                self.assertNotRegex(c["title"]["en"], r"(?<!and )\bin CI\b", c["id"])
+
+    def test_trunk_based_teams_are_not_penalised(self):
+        crits = {c["id"]: c for c in json.loads((ROOT / "skills/agent-readiness/criteria/atlas.json").read_text(encoding="utf-8"))["criteria"]}
+        self.assertIn("direct commit", crits["ci-small-prs"]["pass"])
+        self.assertIn("trunk-based", crits["ci-branch-protection"]["pass"])
+        guide = (ROOT / "skills/agent-readiness/references/assessment.md").read_text(encoding="utf-8")
+        self.assertIn("commits straight to trunk", guide)
 
 
 class History(unittest.TestCase):

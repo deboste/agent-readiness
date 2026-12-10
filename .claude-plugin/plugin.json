@@ -1,10 +1,11 @@
 {
   "name": "agent-readiness",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Measure how ready a repository is for AI coding agents on the Atlas AI SDLC scale (11 pillars, 6 levels), with evidence per criterion, reports in Markdown, HTML, JSON and PDF, and guided remediation.",
   "author": { "name": "Etienne Debost" },
   "homepage": "https://sdlc.edebost.com",
   "repository": "https://github.com/deboste/agent-readiness",
   "license": "MIT",
+  "icon": "./icon.svg",
   "keywords": ["agent-readiness", "ai-sdlc", "audit", "monorepo", "skills"]
 }

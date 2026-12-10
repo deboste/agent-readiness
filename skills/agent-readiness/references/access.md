@@ -82,5 +82,5 @@ user in one round, in their language, and accept "I don't know" (keep `unknown`)
 - `x-sec-personal-data`: Does the app handle personal data, and where are the handling rules?
 - `x-gov-agent-usage-measured`: Is agent usage (sessions, cost, outcome) measured and reviewed?
 
-Record the answer as evidence: `Stated by the user on 2026-01-15: …`. An answer is a
+Record the answer as evidence: `Stated by the team on 2026-01-15: …`. An answer is a
 statement, not a proof; say so in the rationale.

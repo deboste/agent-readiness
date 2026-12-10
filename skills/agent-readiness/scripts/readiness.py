@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.4.1"
+VERSION = "0.5.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -66,6 +66,44 @@ def tr(value, lang):
     if isinstance(value, dict):
         return value.get(lang) or value.get("en") or next(iter(value.values()), "")
     return value or ""
+
+
+def relocalize(res, lang):
+    """Switch the labels of a results document to another language. Findings keep the assessor's language."""
+    i = res.get("i18n")
+    if not i or res.get("lang") == lang:
+        return bool(i)
+    C, LV, PL = i["criteria"], i["levels"], i["pillars"]
+    for r in res["criteria"]:
+        c = C.get(r["id"])
+        if not c:
+            continue
+        r["title"], r["question"] = tr(c["title"], lang), tr(c["question"], lang)
+        r["fix"]["generic_hint"] = tr(c["hint"], lang)
+        if not r.get("hint_custom"):
+            r["fix"]["hint"] = r["fix"]["generic_hint"]
+    rid = {r["id"]: r for r in res["criteria"]}
+    for a in res.get("actions", []) + res.get("unknown", []):
+        if a["id"] in rid:
+            a["title"] = rid[a["id"]]["title"]
+            if "hint" in a:
+                a["hint"] = rid[a["id"]]["fix"]["hint"]
+    lname = lambda n: tr(LV[str(n)]["name"], lang)
+    for l in res["levels"] + res.get("path", []):
+        l["name"] = lname(l["level"])
+    lv = res["level"]
+    lv["name"] = lname(lv["achieved"])
+    if lv.get("summary"):
+        lv["summary"] = tr(LV[str(lv["achieved"])]["summary"], lang)
+    for p in res["pillars"] + ((res.get("previous") or {}).get("pillars") or []):
+        p["name"] = tr(PL.get(p["id"], p["name"]), lang)
+    for a in res.get("apps", []):
+        if a.get("level") is not None and "level_name" in a:
+            a["level_name"] = lname(a["level"])
+    res["model"]["levels"] = [{"level": int(k), "name": tr(v["name"], lang), "summary": tr(v["summary"], lang)} for k, v in sorted(LV.items())]
+    res["model"]["statuses"] = {k: tr(v, lang) for k, v in i["statuses"].items()}
+    res["lang"] = lang
+    return True
 
 
 def die(msg):
@@ -900,7 +938,7 @@ def cmd_score(args):
             "status": agg["status"], "points": round(agg["points"], 2), "max": agg["max"],
             "numerator": agg["numerator"], "denominator": agg["denominator"],
             "evidence": f.get("evidence", ""), "rationale": f.get("rationale", ""),
-            "overridden": bool(f.get("overridden")),
+            "overridden": bool(f.get("overridden")), "hint_custom": bool(f.get("fix")),
             "apps": agg["per_app"],
             "fix": {"effort": f.get("effort") if f.get("effort") in ("S", "M", "L") else fix.get("effort", "M"),
                     "mode": f.get("mode") if f.get("mode") in ("auto", "guided", "human") else fix.get("mode", "guided"),
@@ -988,6 +1026,11 @@ def cmd_score(args):
                        extra_rate=rate_of([r for r in results if not r["counted"]])),
         "levels": levels, "pillars": pillars, "apps": app_out, "path": path, "actions": actions,
         "unknown": unknown, "criteria": results,
+        # every translatable label in all its languages, so `render --lang` can switch language later
+        "i18n": {"criteria": {c["id"]: {"title": c.get("title"), "question": c.get("question") or c.get("title"),
+                                        "hint": (c.get("fix") or {}).get("hint", "")} for c in crits if c["id"] in {r["id"] for r in results}},
+                 "levels": {str(l["level"]): {"name": l["name"], "summary": l["summary"]} for l in model["levels"]},
+                 "pillars": {p["id"]: p["name"] for p in model["pillars"]}, "statuses": model["statuses"]},
         "model": {"levels": [{"level": l["level"], "name": tr(l["name"], lang), "summary": tr(l["summary"], lang)} for l in model["levels"]],
                   "statuses": {k: tr(v, lang) for k, v in model["statuses"].items()},
                   "effort": model["effort"], "fix_modes": model["fix_modes"], "source": model["source"]},
@@ -1087,7 +1130,7 @@ T = {
         "method": "Method",
         "method_text": "A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. Criteria that are not applicable or not verified "
                        "leave the calculation. A level is reached when its criteria get at least {thr} of their points and every lower level is reached. "
-                       "The scale is the one of the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. "
+                       "The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. "
                        "A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status.",
         "footer": "agent-readiness {v}. {source}",
         "lv_reached": "reached", "lv_not": "not reached", "lv_provisional": "provisional", "n_criteria": "{k} criteria",
@@ -1230,7 +1273,8 @@ def digest(res):
         commit = t["meta_commit"].format(c=repo["commit"][:10]) + (t["meta_dirty"] if repo.get("dirty") else "")
     who = res.get("assessor") or {}
     who = who.get("agent", "") + (" (%s)" % who["model"] if who.get("model") and who.get("agent") else who.get("model", ""))
-    access = [acc(k) for k in res.get("access") or ["files"]]
+    order = ["files", "forge", "exec", "external", "interview"]
+    access = [acc(k) for k in sorted(res.get("access") or ["files"], key=lambda k: order.index(k) if k in order else len(order))]
     d["meta_line"] = t["meta_line"].format(
         date=long_date(res["generated"], lang), commit=commit, profile=res["profile"],
         access=access[0] if len(access) == 1 else t["list_sep"].join(access[:-1]) + t["and"] + access[-1],
@@ -1262,7 +1306,7 @@ def digest(res):
         g["count"] = t["n_action1"] if len(g["actions"]) == 1 else t["n_actions"].format(k=len(g["actions"]))
     d["method"] = t["method_text"].format(thr=pct(thr, lang))
     d["threshold_note"] = t["threshold_note"].format(thr=pct(thr, lang))
-    d["footer"] = t["footer"].format(v=res["skill_version"], source=res["model"]["source"])
+    d["footer"] = t["footer"].format(v=res["skill_version"], source=tr(res["model"]["source"], lang))
     return d
 
 
@@ -1404,8 +1448,11 @@ def render_pdf(html_path, pdf_path):
 def cmd_render(args):
     res = load_json(args.results)
     if args.lang and args.lang != res.get("lang"):
-        print("note: titles and questions keep the language chosen at `score` time (%s); rerun `score --lang %s` to change them" % (res.get("lang"), args.lang))
-        res["lang"] = args.lang
+        if relocalize(res, args.lang):
+            print("note: labels switched to %s; findings and rationales stay in the language they were written in" % args.lang)
+        else:
+            print("note: these results predate language switching; titles keep the language chosen at `score` time (%s); rerun `score --lang %s`" % (res.get("lang"), args.lang))
+            res["lang"] = args.lang
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     formats = [f.strip() for f in args.formats.split(",") if f.strip()]
@@ -1565,6 +1612,8 @@ def cmd_portfolio(args):
     if not items:
         die("no results file given")
     lang = args.lang or items[0].get("lang", "en")
+    for it in items:
+        relocalize(it, lang)
     t = T.get(lang, T["en"])
     now = datetime.datetime.now().astimezone()
     rows = []

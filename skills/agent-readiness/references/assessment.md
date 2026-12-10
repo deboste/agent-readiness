@@ -64,11 +64,27 @@ whether every change goes through it, not where it runs. Two forms count:
 
 - **CI**: a pipeline that runs on every push or pull request.
 - **A local gate**: one documented command, deterministic (no network, same result on any
-  machine with the pinned tools), that the instruction file requires before each pull request,
-  and whose result recent merged pull requests report. With `forge` access, read the last 20
-  merged pull requests (`gh pr list -R owner/repo --state merged --limit 20 --json number,body`):
-  about 8 in 10 or more must report the gate, not only a part of it. Without `forge` access the
-  report cannot be checked: `partial`, and say that `forge` would settle it.
+  machine with the pinned tools), that the instruction file requires before every change reaches
+  the default branch, and whose result the changes report.
+
+A change is a merged pull request or, for a team that commits straight to trunk, a commit pushed
+to the default branch. Both count: trunk-based development is not penalised. A change reports the
+gate when its pull request body or its commit message (a trailer such as `Gate: just verify ok`)
+gives the command and its result. A versioned pre-push hook that runs the whole gate and that the
+setup command installs also counts for direct commits.
+
+Take the last 20 changes on the default branch: `git log --first-parent -20` on the default
+branch, and with `forge` access the bodies of the matching pull requests
+(`gh pr list -R owner/repo --state merged --limit 20 --json number,body`). Count the changes
+that report the whole gate, not only a part of it:
+
+- 16 or more of 20 (80 %, the same threshold as a level): the gate counts.
+- 10 to 15: `partial`.
+- Fewer than 10: the local gate does not count.
+
+Without `forge` access, commit messages and the hook can still be read. When the evidence is only
+in pull request bodies, the report cannot be checked: `partial`, and say that `forge` would
+settle it.
 
 A thin CI is not better than a complete local gate: judge the content. A CI that only builds is
 `partial` for `ci-on-push`.

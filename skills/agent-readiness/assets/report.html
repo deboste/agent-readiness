@@ -72,6 +72,9 @@ nav a{text-decoration:none;color:var(--muted);padding:var(--sp-2) 0;border-botto
 nav a:hover{color:var(--ink)}
 nav a[aria-current="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 nav .btn{margin-left:auto}
+@media (max-width:960px){
+  nav{flex-wrap:wrap;white-space:normal;overflow:visible;row-gap:0;padding:var(--sp-1) 0}
+}
 
 /* controls: one size, one border, one radius, one focus ring */
 .btn,.ctl{height:var(--ctl-h);border:var(--bw) solid var(--line);border-radius:var(--r-2);background:var(--bg);font-size:var(--fs-sm);transition:border-color .15s,background-color .15s}

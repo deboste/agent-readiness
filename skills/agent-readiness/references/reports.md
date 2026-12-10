@@ -27,7 +27,7 @@ and `report.md`: the history is what lets the next run show the trend.
 - `summary`: the same top part, without the other actions and the criterion detail.
 - `gaps`: same as `full`, but the criterion detail keeps only what fails, is partial or is unverified. For the people who will do the work.
 
-`--name` changes the file base name (`--name readiness-2026-Q1`). `--lang` overrides the language stored in the results.
+`--name` changes the file base name (`--name readiness-2026-Q1`). `--lang` switches every label to that language: levels, pillars, criterion titles and questions, generic fixes. Findings and rationales stay in the language they were written in.
 The type applies to the Markdown, the HTML page and the PDF. In HTML, `gaps` only presets the status filter: the reader can still show every criterion.
 
 ## PDF
