@@ -332,6 +332,76 @@ class GateRule(unittest.TestCase):
                 self.assertNotRegex(c["pass"], r"\bin CI\b", c["id"])
 
 
+class History(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name) / "one"
+        self.repo.mkdir()
+        make_repo(self.repo, {"go.mod": "module example.invalid/one\n", "main.go": "package main\n"})
+        self.out = Path(self.tmp.name) / "out"
+        run("collect", "--repo", self.repo, "--out", self.out)
+        self.fp = self.out / "findings.json"
+        self.data = fill(self.fp, lambda cid, app, f: "pass")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def lines(self):
+        return [json.loads(l) for l in (self.out / "history.jsonl").read_text(encoding="utf-8").splitlines()]
+
+    def later(self, commit, status_of):
+        data = json.loads(self.fp.read_text(encoding="utf-8"))
+        data["repo"]["commit"] = commit
+        for cid, f in data["findings"].items():
+            f["status"] = status_of(cid)
+            f["evidence"] = "file.txt:1"
+        self.fp.write_text(json.dumps(data), encoding="utf-8")
+
+    def test_score_records_one_entry_per_repository_state(self):
+        run("score", "--findings", self.fp, "--out", self.out)
+        res = json.loads((self.out / "results.json").read_text(encoding="utf-8"))
+        self.assertNotIn("previous", res)
+        self.assertEqual(len(res["history"]), 1)
+        run("score", "--findings", self.fp, "--out", self.out)
+        self.assertEqual(len(self.lines()), 1)
+
+    def test_trend_and_regression(self):
+        run("score", "--findings", self.fp, "--out", self.out)
+        self.later("b" * 40, lambda cid: "fail" if cid == "tests-unit" else "pass")
+        r = run("score", "--findings", self.fp, "--out", self.out, "--fail-on-regression", check=False)
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("tests-unit", r.stderr)
+        res = json.loads((self.out / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual(res["previous"]["regressed"], ["tests-unit"])
+        self.assertEqual(res["previous"]["level"], 5)
+        self.assertFalse(res["previous"]["rules_changed"])
+        self.assertTrue(any(p["id"] == "tests" for p in res["previous"]["pillars"]))
+        self.assertEqual(len(res["history"]), 2)
+        self.assertLess(res["history"][1]["rate"], res["history"][0]["rate"])
+        self.assertEqual(len(self.lines()), 2)
+        run("render", "--results", self.out / "results.json", "--out", self.out, "--formats", "md,html")
+        md = (self.out / "report.md").read_text(encoding="utf-8")
+        self.assertIn("### Trend", md)
+        self.assertIn("`tests-unit`", md)
+        self.assertIn('"history"', (self.out / "report.html").read_text(encoding="utf-8"))
+        h = run("history", "--out", self.out)
+        self.assertEqual(len(h.stdout.strip().splitlines()), 3)
+        pf = Path(self.tmp.name) / "pf"
+        run("portfolio", self.out / "results.json", "--out", pf)
+        self.assertIn("▼", (pf / "portfolio.md").read_text(encoding="utf-8"))
+
+    def test_other_profile_is_not_compared_and_no_history_writes_nothing(self):
+        run("score", "--findings", self.fp, "--out", self.out)
+        self.later("c" * 40, lambda cid: "pass")
+        run("score", "--findings", self.fp, "--out", self.out, "--profile", "extended")
+        res = json.loads((self.out / "results.json").read_text(encoding="utf-8"))
+        self.assertNotIn("previous", res)
+        self.assertEqual(len(self.lines()), 2)
+        other = Path(self.tmp.name) / "other"
+        run("score", "--findings", self.fp, "--out", other, "--no-history")
+        self.assertFalse((other / "history.jsonl").exists())
+
+
 class Catalogue(unittest.TestCase):
     def test_catalogue_is_consistent(self):
         crit = ROOT / "skills" / "agent-readiness" / "criteria"

@@ -71,7 +71,8 @@ Team defaults, disabled criteria, overrides and team criteria go in `.agent-read
 1. `readiness.py collect` lists the apps, the stack and file signals, and writes a findings template.
 2. The agent judges each criterion: `pass`, `partial`, `fail`, `na`, `unknown`, with evidence and one sentence of rationale.
 3. `readiness.py score` computes levels, per-app levels, the shortest path to the next level and the ranked plan.
-4. `readiness.py render` writes the reports. `briefs` writes one brief per action and `tickets.json`. `portfolio` sums up several repositories.
+4. `readiness.py score` also keeps a history (`history.jsonl`): the next report shows what improved, what regressed and the trend, and `--fail-on-regression` can gate a CI job.
+5. `readiness.py render` writes the reports. `briefs` writes one brief per action and `tickets.json`. `portfolio` sums up several repositories.
 
 Output goes to `.agent-readiness/` in the assessed repository.
 

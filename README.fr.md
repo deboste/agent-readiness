@@ -75,7 +75,8 @@ Les réglages d'équipe vont dans `.agent-readiness.json` : critères désactiv�
 1. `readiness.py collect` liste les apps, la stack et les indices de fichiers. Il écrit un gabarit de constats.
 2. L'agent juge chaque critère : `pass`, `partial`, `fail`, `na`, `unknown`, avec une preuve et une phrase de justification.
 3. `readiness.py score` calcule les niveaux, le niveau par app, le chemin le plus court vers le niveau suivant et le plan classé.
-4. `readiness.py render` écrit les rapports. `briefs` écrit un brief par action et `tickets.json`. `portfolio` résume plusieurs dépôts.
+4. `readiness.py score` tient aussi un historique (`history.jsonl`) : le rapport suivant montre les progrès, les reculs et l'évolution, et `--fail-on-regression` peut bloquer un job de CI.
+5. `readiness.py render` écrit les rapports. `briefs` écrit un brief par action et `tickets.json`. `portfolio` résume plusieurs dépôts.
 
 Les fichiers sont écrits dans `.agent-readiness/` du dépôt évalué.
 

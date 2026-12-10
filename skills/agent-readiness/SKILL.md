@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.12 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -72,22 +72,24 @@ code or reads external tools was neither granted nor refused.
    More than about 8 scored apps: ask which ones matter, or score a representative sample and say so.
 3. **Assess.** Fill `findings.json`, one pillar at a time: `status`, `evidence`, `rationale`,
    and `fix` for every `fail` or `partial`. Set the `access` list at the top of the file to
-   the access you actually used (`collect` writes `["files"]`). Read [references/assessment.md](references/assessment.md)
+   the access you actually used (`collect` writes `["files"]`), and name yourself in `assessor`
+   (agent and model). Read [references/assessment.md](references/assessment.md)
    first: it defines the five statuses, the evidence format, monorepo inheritance and the
    not-applicable rules. For access beyond files, follow [references/access.md](references/access.md).
    On a large repository, delegate pillars to subagents when you have them, each with the
    template entries of its pillar and the rules of this file; merge their findings yourself.
 4. **Validate and score.**
    `RD validate --findings <out>/work/findings.json` then
-   `RD score --findings <out>/work/findings.json --out <out> --lang <lang> [--profile …] [--target …] [--previous <out>/results.json]`
-   Pass `--previous` when an earlier `results.json` exists: the report then shows what improved and what regressed.
+   `RD score --findings <out>/work/findings.json --out <out> --lang <lang> [--profile …] [--target …]`
+   `score` appends the assessment to `<out>/history.jsonl` and compares it with the previous one:
+   the report shows what improved, what regressed and the trend. Keep `<out>` between runs.
 5. **Render.** `RD render --results <out>/results.json --out <out> --formats <formats> --report <report>`
    Details, PDF fallback and CI use: [references/reports.md](references/reports.md).
 6. **Tell the user**, in their language, in this order: the level and what it means; the two or
    three facts that explain it; what blocks the next level (from `path` in the results); what
    you could not verify and which access would settle it; where the files are. Keep it under 15 lines.
 7. **Close the gaps** according to `fix`: [references/remediation.md](references/remediation.md).
-   After any change, run steps 1 to 5 again with `--previous`. The new assessment is the proof.
+   After any change, run steps 1 to 5 again into the same `<out>`. The new assessment is the proof.
 
 Several repositories: run steps 1 to 5 in each, then
 `RD portfolio <out1>/results.json <out2>/results.json … --out <dir>`.
@@ -109,5 +111,5 @@ To read the whole catalogue: `RD catalogue --lang fr`.
 ## Files
 
 - `criteria/atlas.json` — the 69 Atlas criteria. `criteria/extensions.json` — 25 extension criteria. `criteria/model.json` — levels, pillars, profiles. `criteria/signals.json` — file and content patterns.
-- `scripts/readiness.py` — collect, validate, score, render, briefs, portfolio, catalogue.
+- `scripts/readiness.py` — collect, validate, score, render, briefs, portfolio, history, catalogue.
 - `assets/report.html` — template of the self-contained HTML report.

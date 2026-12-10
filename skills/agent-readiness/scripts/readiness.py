@@ -14,6 +14,7 @@ writes only to the output directory it is given.
 """
 import argparse
 import datetime
+import hashlib
 import json
 import math
 import os
@@ -23,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -34,6 +35,9 @@ MAX_BYTES = 200_000
 GROUP_CAP = {"code": 3000}
 DEFAULT_GROUP_CAP = 500
 EFFORT_ORDER = {"S": 0, "M": 1, "L": 2}
+HISTORY_NAME = "history.jsonl"
+HISTORY_SHOWN = 24
+STALE_DAYS = 30
 
 
 # ---------------------------------------------------------------- utilities
@@ -610,7 +614,8 @@ def cmd_collect(args):
                  "in this repository (it replaces the generic hint in the action plan). Hints are leads to check, not verdicts. "
                  "Write evidence, rationale and fix in the report language. Extra keys are ignored.",
         "repo": evidence["repo"], "generated": evidence["generated"],
-        "access": ["files"], "apps": [{k: a.get(k) for k in ("path", "name", "kind", "scored", "languages", "frameworks", "hints")} for a in apps],
+        "access": ["files"], "assessor": {"agent": "", "model": ""},
+        "apps": [{k: a.get(k) for k in ("path", "name", "kind", "scored", "languages", "frameworks", "hints")} for a in apps],
         "findings": findings,
     }
     fpath = out / "findings.json"
@@ -770,6 +775,70 @@ def level_table(rows, threshold):
     return levels, achieved
 
 
+def rules_fingerprint(crits, threshold, points):
+    """Changes when a rule that can move a score changes: catalogue, team overrides, threshold, points."""
+    rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na_when")] for c in crits]
+    blob = json.dumps([rows, threshold, points], sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:12]
+
+
+def read_history(path):
+    rows = []
+    p = Path(path)
+    if not p.is_file():
+        return rows
+    for line in p.read_text(encoding="utf-8").splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and "level" in row:
+            rows.append(row)
+    return rows
+
+
+def history_entry(out):
+    return {"schema": "agent-readiness/history@1", "generated": out["generated"], "commit": out["repo"].get("commit"),
+            "branch": out["repo"].get("branch"), "dirty": bool(out["repo"].get("dirty")), "skill_version": out["skill_version"], "rules": out.get("rules"),
+            "profile": out["profile"], "threshold": out["threshold"], "unknown_policy": out["unknown_policy"],
+            "pillars_filter": out["pillars_filter"], "access": out["access"], "assessor": out.get("assessor"),
+            "level": out["level"]["achieved"], "rate": out["totals"]["rate"],
+            "levels": [l["rate"] for l in out["levels"]], "pillars": {q["id"]: q["rate"] for q in out["pillars"]},
+            "counts": {k: out["totals"][k] for k in STATUSES},
+            "criteria": {r["id"]: [r["status"], r["points"], r["max"]] for r in out["criteria"]}}
+
+
+def comparable(a, b):
+    """Two assessments compare only when they count the same things the same way."""
+    return all(a.get(k) == b.get(k) for k in ("profile", "pillars_filter", "unknown_policy"))
+
+
+def same_state(a, b):
+    """A second score of the same repository state corrects the entry instead of adding one."""
+    if not comparable(a, b) or a.get("rules") != b.get("rules") or a.get("commit") != b.get("commit"):
+        return False
+    if a.get("commit") and not a.get("dirty") and not b.get("dirty"):
+        return True
+    return (a.get("generated") or "")[:10] == (b.get("generated") or "")[:10]
+
+
+def diff_previous(before, meta, out):
+    """before: {criterion id: (points, max)}; meta: level, rate, pillar rates of the earlier assessment."""
+    res = out["criteria"]
+    improved = [r["id"] for r in res if r["id"] in before and r["max"] > 0 and before[r["id"]][1] > 0 and r["points"] > before[r["id"]][0]]
+    regressed = [r["id"] for r in res if r["id"] in before and r["max"] > 0 and before[r["id"]][1] > 0 and r["points"] < before[r["id"]][0]]
+    moved = []
+    for q in out["pillars"]:
+        b = (meta.get("pillars") or {}).get(q["id"])
+        if b is not None and q["rate"] is not None and abs(q["rate"] - b) >= 0.005:
+            moved.append({"id": q["id"], "name": q["name"], "before": b, "after": q["rate"]})
+    return {"generated": meta.get("generated"), "commit": meta.get("commit"), "level": meta.get("level"), "rate": meta.get("rate"),
+            "skill_version": meta.get("skill_version"),
+            "rules_changed": (meta["rules"] != out["rules"]) if meta.get("rules") else
+                             bool(meta.get("skill_version")) and meta.get("skill_version") != out["skill_version"],
+            "improved": improved, "regressed": regressed, "added": [r["id"] for r in res if r["id"] not in before], "pillars": moved}
+
+
 def cmd_score(args):
     data = load_json(args.findings)
     repo_meta = data.get("repo", {})
@@ -903,11 +972,12 @@ def cmd_score(args):
     unknown = [{"id": r["id"], "title": r["title"], "level": r["level"], "pillar": r["pillar"], "needs": r["needs"],
                 "rationale": r["rationale"], "counted": r["counted"]} for r in results if r["status"] == "unknown"]
     out = {
-        "schema": "agent-readiness/results@1", "skill_version": VERSION,
+        "schema": "agent-readiness/results@1", "skill_version": VERSION, "rules": rules_fingerprint(crits, threshold, points),
         "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "lang": lang, "profile": profile, "threshold": threshold,
         "unknown_policy": "fail" if unknown_fail else "exclude",
         "pillars_filter": sorted(wanted), "access": data.get("access", ["files"]),
+        "assessor": {k: str(v).strip() for k, v in (data.get("assessor") or {}).items() if k in ("agent", "model") and str(v or "").strip()} or None,
         "repo": {k: repo_meta.get(k) for k in ("name", "remote", "commit", "branch", "dirty", "default_branch")},
         "level": {"achieved": achieved, "name": tr(lvl_names[achieved]["name"], lang),
                   "summary": tr(lvl_names[achieved]["summary"], lang) if achieved or levels[0]["rate"] is None
@@ -923,18 +993,30 @@ def cmd_score(args):
                   "statuses": {k: tr(v, lang) for k, v in model["statuses"].items()},
                   "effort": model["effort"], "fix_modes": model["fix_modes"], "source": model["source"]},
     }
-    if args.previous and Path(args.previous).is_file():
-        prev = load_json(args.previous)
-        before = {r["id"]: r for r in prev.get("criteria", [])}
-        improved = [r["id"] for r in results if r["id"] in before and r["points"] > before[r["id"]]["points"] and r["max"] > 0]
-        regressed = [r["id"] for r in results if r["id"] in before and before[r["id"]].get("max", 0) > 0
-                     and r["max"] > 0 and r["points"] < before[r["id"]]["points"]]
-        out["previous"] = {"generated": prev.get("generated"), "commit": prev.get("repo", {}).get("commit"),
-                           "level": prev.get("level", {}).get("achieved"), "rate": prev.get("totals", {}).get("rate"),
-                           "improved": improved, "regressed": regressed,
-                           "added": [r["id"] for r in results if r["id"] not in before]}
     dest = Path(args.out)
     target_file = dest if dest.suffix == ".json" else dest / "results.json"
+    if args.previous and Path(args.previous).is_file():
+        prev = load_json(args.previous)
+        out["previous"] = diff_previous(
+            {r["id"]: (r.get("points", 0), r.get("max", 0)) for r in prev.get("criteria", [])},
+            {"generated": prev.get("generated"), "commit": prev.get("repo", {}).get("commit"),
+             "level": prev.get("level", {}).get("achieved"), "rate": prev.get("totals", {}).get("rate"),
+             "skill_version": prev.get("skill_version"), "rules": prev.get("rules"), "pillars": {q["id"]: q.get("rate") for q in prev.get("pillars", [])}}, out)
+    if not args.no_history:
+        hist_file = Path(args.history) if args.history else target_file.parent / HISTORY_NAME
+        rows = read_history(hist_file)
+        entry = history_entry(out)
+        if rows and same_state(rows[-1], entry):
+            rows.pop()
+        earlier = [h for h in rows if comparable(h, entry)]
+        if earlier and "previous" not in out:
+            last = earlier[-1]
+            out["previous"] = diff_previous({k: (v[1], v[2]) for k, v in (last.get("criteria") or {}).items()}, last, out)
+        rows.append(entry)
+        out["history"] = [{k: h.get(k) for k in ("generated", "commit", "level", "rate", "skill_version")}
+                          for h in earlier + [entry]][-HISTORY_SHOWN:]
+        hist_file.parent.mkdir(parents=True, exist_ok=True)
+        hist_file.write_text("".join(json.dumps(h, ensure_ascii=False, separators=(",", ":")) + "\n" for h in rows), encoding="utf-8")
     write_json(target_file, out)
     t = out["totals"]
     print("level %d — %s%s   (%s profile, %s%% of points, %d criteria)" % (
@@ -947,6 +1029,13 @@ def cmd_score(args):
         print("atlas core level: %d" % core_level)
     print("pass %(pass)d  partial %(partial)d  fail %(fail)d  n/a %(na)d  not verified %(unknown)d" % t)
     print("wrote %s" % target_file)
+    if out.get("previous"):
+        pv = out["previous"]
+        print("since %s: level %s -> %d, rate %s -> %s, improved %d, regressed %d%s" % (
+            (pv.get("generated") or "?")[:10], pv.get("level"), achieved,
+            "n/a" if pv.get("rate") is None else "%d%%" % round(pv["rate"] * 100),
+            "n/a" if t["rate"] is None else "%d%%" % round(t["rate"] * 100), len(pv["improved"]), len(pv["regressed"]),
+            "  (the rules changed in between)" if pv.get("rules_changed") else ""))
     if args.fail_under is not None and achieved < args.fail_under:
         print("level %d is under the required level %d" % (achieved, args.fail_under), file=sys.stderr)
         sys.exit(3)
@@ -971,7 +1060,10 @@ T = {
         "how": "How", "blocks": "blocks next level", "detail": "Criteria in detail", "criterion": "Criterion",
         "status": "Status", "evidence": "Evidence", "rationale": "Rationale", "extensions": "Extension and custom criteria (not counted in the level)",
         "unknown": "Not verified", "needs": "Needs", "method": "Method", "none": "None.", "counted": "counted",
-        "not_counted": "not counted", "before": "Since the previous assessment", "improved": "Improved", "regressed": "Regressed",
+        "not_counted": "not counted", "before": "Since the previous assessment", "trend": "Trend", "trend_title": "Share of points at each assessment",
+        "date": "Date", "version": "Rules", "pillar_moves": "Pillars that moved", "assessor": "Assessed by",
+        "rules_changed": "The rules changed between the two assessments. Part of the difference comes from the rules, not from the repository.",
+        "pf_trend": "Since the previous one", "pf_stale": "older than {n} days", "pf_history": "Earlier portfolios", "pf_rate": "Mean rate", "improved": "Improved", "regressed": "Regressed",
         "atlas_core": "Atlas core level", "access": "Access", "all": "All", "filter": "Filter", "search": "Search…",
         "per_app": "Per application", "generated": "generated", "overridden": "set by repository config",
         "method_text": "Each criterion is scored pass (2), partial (1) or fail (0). Not applicable and not verified criteria are left out of the calculation. "
@@ -995,7 +1087,10 @@ T = {
         "how": "Comment", "blocks": "bloque le niveau suivant", "detail": "Détail des critères", "criterion": "Critère",
         "status": "Statut", "evidence": "Preuve", "rationale": "Justification", "extensions": "Critères d’extension et personnalisés (hors calcul du niveau)",
         "unknown": "Non vérifié", "needs": "Accès requis", "method": "Méthode", "none": "Aucun.", "counted": "compté",
-        "not_counted": "non compté", "before": "Depuis l’évaluation précédente", "improved": "En progrès", "regressed": "En recul",
+        "not_counted": "non compté", "before": "Depuis l’évaluation précédente", "trend": "Évolution", "trend_title": "Taux de points à chaque évaluation",
+        "date": "Date", "version": "Règles", "pillar_moves": "Piliers qui ont bougé", "assessor": "Évalué par",
+        "rules_changed": "Les règles ont changé entre les deux évaluations. Une partie de l’écart vient des règles, pas du dépôt.",
+        "pf_trend": "Depuis la précédente", "pf_stale": "plus de {n} jours", "pf_history": "Portefeuilles précédents", "pf_rate": "Taux moyen", "improved": "En progrès", "regressed": "En recul",
         "atlas_core": "Niveau Atlas de base", "access": "Accès", "all": "Tous", "filter": "Filtrer", "search": "Rechercher…",
         "per_app": "Par application", "generated": "généré le", "overridden": "fixé par la configuration du dépôt",
         "method_text": "Chaque critère vaut réussi (2), partiel (1) ou échoué (0). Les critères sans objet et non vérifiés sortent du calcul. "
@@ -1034,6 +1129,9 @@ def render_md(res, kind):
     if repo.get("commit"):
         meta.append("%s `%s`%s" % (t["commit"], repo["commit"][:10], " (+ local changes)" if repo.get("dirty") else ""))
     meta.append("%s%s %s" % (t["access"], t["colon"], ", ".join(res.get("access", []))))
+    if res.get("assessor"):
+        a = res["assessor"]
+        meta.append("%s%s %s" % (t["assessor"], t["colon"], " · ".join(x for x in (a.get("agent"), a.get("model")) if x)))
     if res["profile"] != "atlas":
         meta.append("%s: %d" % (t["atlas_core"], lv["atlas_core"]))
     L += ["", " · ".join(meta), "", "> " + lv["summary"]]
@@ -1041,10 +1139,21 @@ def render_md(res, kind):
         L += ["", "> ⚠️ " + t["provisional"]]
     if res.get("previous"):
         p = res["previous"]
-        L += ["", "## " + t["before"], "",
-              "- %s: %s → %s · %s: %s → %s" % (t["level"], p.get("level"), lv["achieved"], t["rate"], pct(p.get("rate")), pct(tot["rate"])),
-              "- %s: %s" % (t["improved"], ", ".join(p["improved"]) or "—"),
-              "- %s: %s" % (t["regressed"], ", ".join(p["regressed"]) or "—")]
+        when = (p.get("generated") or "")[:10]
+        L += ["", "## " + t["before"] + (" (%s)" % when if when else ""), "",
+              "- %s%s %s → %s · %s%s %s → %s" % (t["level"], t["colon"], p.get("level"), lv["achieved"], t["rate"], t["colon"], pct(p.get("rate")), pct(tot["rate"])),
+              "- %s%s %s" % (t["improved"], t["colon"], ", ".join("`%s`" % i for i in p["improved"]) or "—"),
+              "- %s%s %s" % (t["regressed"], t["colon"], ", ".join("`%s`" % i for i in p["regressed"]) or "—")]
+        if p.get("pillars"):
+            L.append("- %s%s %s" % (t["pillar_moves"], t["colon"], " · ".join("%s %s → %s" % (m["name"], pct(m["before"]), pct(m["after"])) for m in p["pillars"])))
+        if p.get("rules_changed"):
+            L += ["", "> ⚠️ " + t["rules_changed"]]
+    hist = [h for h in res.get("history") or [] if h.get("rate") is not None]
+    if len(hist) > 1:
+        L += ["", "### " + t["trend"], "", "| %s | %s | %s | %s | %s |" % (t["date"], t["commit"].capitalize(), t["level"], t["rate"], t["version"]), "|---|---|---|---|---|"]
+        for h in hist[-10:]:
+            L.append("| %s | %s | %s | %s | %s |" % ((h.get("generated") or "")[:10], "`%s`" % h["commit"][:10] if h.get("commit") else "—",
+                                                h.get("level"), pct(h.get("rate")), h.get("skill_version") or "—"))
     L += ["", "## " + t["levels"], "", "| %s | %s | %s | %s | %s |" % (t["level"], t["rate"], t["threshold"], t["reached"], t["criteria"]),
           "|---|---|---|---|---|"]
     for l in res["levels"]:
@@ -1284,17 +1393,27 @@ def cmd_portfolio(args):
         die("no results file given")
     lang = args.lang or items[0].get("lang", "en")
     t = T.get(lang, T["en"])
+    now = datetime.datetime.now().astimezone()
     rows = []
     for r in items:
         weakest = min((p for p in r["pillars"] if p["rate"] is not None), key=lambda p: p["rate"], default=None)
+        try:
+            age = (now - datetime.datetime.fromisoformat(r["generated"])).days
+        except (ValueError, TypeError):
+            age = None
+        pv = r.get("previous") or {}
         rows.append({"repo": r["repo"].get("name"), "level": r["level"]["achieved"], "level_name": r["level"]["name"],
                      "rate": r["totals"]["rate"], "provisional": r["level"]["provisional"], "profile": r["profile"],
                      "apps": len([a for a in r["apps"] if a.get("scored")]) or 1,
                      "weakest_pillar": weakest["name"] if weakest else None,
                      "blockers": [a["id"] for a in r["actions"] if a["blocks_next_level"]],
-                     "generated": r["generated"]})
+                     "generated": r["generated"], "age_days": age, "stale": age is not None and age > STALE_DAYS,
+                     "previous": {k: pv.get(k) for k in ("generated", "level", "rate", "rules_changed")} if pv else None,
+                     "regressed": pv.get("regressed", [])})
     levels = [r["level"] for r in rows]
-    summary = {"schema": "agent-readiness/portfolio@1", "repositories": len(rows), "mean_level_floor": math.floor(sum(levels) / len(levels)),
+    rates = [r["rate"] for r in rows if r["rate"] is not None]
+    summary = {"schema": "agent-readiness/portfolio@1", "generated": now.isoformat(timespec="seconds"), "repositories": len(rows),
+               "mean_level_floor": math.floor(sum(levels) / len(levels)), "mean_rate": round(sum(rates) / len(rates), 4) if rates else None,
                "min_level": min(levels), "max_level": max(levels), "rows": rows}
     common = {}
     for r in rows:
@@ -1303,18 +1422,67 @@ def cmd_portfolio(args):
     summary["common_blockers"] = sorted(common.items(), key=lambda kv: -kv[1])[:10]
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    hist = []
+    if not args.no_history:
+        hist = read_history(out / HISTORY_NAME)
+        entry = {"schema": "agent-readiness/portfolio-history@1", "generated": summary["generated"], "repositories": len(rows),
+                 "level": summary["mean_level_floor"], "rate": summary["mean_rate"],
+                 "repos": {r["repo"]: [r["level"], r["rate"]] for r in rows}}
+        if hist and (hist[-1].get("generated") or "")[:10] == entry["generated"][:10]:
+            hist.pop()
+        hist.append(entry)
+        (out / HISTORY_NAME).write_text("".join(json.dumps(h, ensure_ascii=False, separators=(",", ":")) + "\n" for h in hist), encoding="utf-8")
+        summary["history"] = [{k: h.get(k) for k in ("generated", "repositories", "level", "rate")} for h in hist][-HISTORY_SHOWN:]
     write_json(out / "portfolio.json", summary)
+
+    def moved(r):
+        pv = r["previous"]
+        if not pv or pv.get("rate") is None or r["rate"] is None:
+            return "—"
+        d = round(r["rate"] * 100) - round(pv["rate"] * 100)
+        txt = "%s%s" % ("▲ +%d" % d if d > 0 else "▼ −%d" % -d if d < 0 else "=", " pts" if d else "")
+        if pv.get("level") is not None and pv["level"] != r["level"]:
+            txt += " · %s %s → %s" % (t["level"].lower(), pv["level"], r["level"])
+        return txt + (" ✱" if pv.get("rules_changed") else "")
+
     L = ["# %s — %s" % (t["title"], t["pf_title"]), "",
-         "%d %s · %s (%s) : **%d** · min %d · max %d" % (len(rows), t["pf_repos"] if len(rows) > 1 else t["pf_repo1"], t["level"], t["pf_mean"], summary["mean_level_floor"], summary["min_level"], summary["max_level"]),
-         "", "| %s | %s | %s | %s | %s | %s |" % (t["pf_repo"], t["level"], t["rate"], t["apps"], t["pf_weakest"], t["pf_blockers"]), "|---|---|---|---|---|---|"]
+         "%d %s · %s (%s) : **%d** · min %d · max %d · %s%s %s" % (
+             len(rows), t["pf_repos"] if len(rows) > 1 else t["pf_repo1"], t["level"], t["pf_mean"], summary["mean_level_floor"],
+             summary["min_level"], summary["max_level"], t["pf_rate"].lower(), t["colon"], pct(summary["mean_rate"])),
+         "", "| %s | %s | %s | %s | %s | %s | %s | %s |" % (t["pf_repo"], t["level"], t["rate"], t["pf_trend"], t["apps"], t["pf_weakest"], t["pf_blockers"], t["date"]),
+         "|---|---|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: (r["level"], r["rate"] or 0)):
-        L.append("| %s | %d — %s%s | %s | %d | %s | %d |" % (r["repo"], r["level"], r["level_name"], " ⚠️" if r["provisional"] else "",
-                 pct(r["rate"]), r["apps"], r["weakest_pillar"] or "—", len(r["blockers"])))
+        L.append("| %s | %d — %s%s | %s | %s | %d | %s | %d | %s%s |" % (
+            r["repo"], r["level"], r["level_name"], " ⚠️" if r["provisional"] else "", pct(r["rate"]), moved(r), r["apps"],
+            r["weakest_pillar"] or "—", len(r["blockers"]), (r["generated"] or "")[:10],
+            " (%s)" % t["pf_stale"].format(n=STALE_DAYS) if r["stale"] else ""))
+    if any((r["previous"] or {}).get("rules_changed") for r in rows):
+        L += ["", "✱ = " + t["rules_changed"]]
     if summary["common_blockers"]:
         L += ["", "## " + t["pf_common"], ""]
         L += ["- `%s` : %d %s" % (k, v, t["pf_repos"] if v > 1 else t["pf_repo1"]) for k, v in summary["common_blockers"]]
+    if len(hist) > 1:
+        L += ["", "## " + t["pf_history"], "", "| %s | %s | %s | %s |" % (t["date"], t["pf_repo"], t["level"], t["pf_rate"]), "|---|---|---|---|"]
+        L += ["| %s | %d | %s | %s |" % ((h.get("generated") or "")[:10], h.get("repositories") or 0, h.get("level"), pct(h.get("rate"))) for h in hist[-10:]]
     (out / "portfolio.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("wrote %s and %s" % (out / "portfolio.md", out / "portfolio.json"))
+
+
+def cmd_history(args):
+    path = Path(args.file) if args.file else Path(args.out) / HISTORY_NAME
+    rows = read_history(path)
+    if not rows:
+        die("no history at %s (it is written by `score`)" % path)
+    if args.json:
+        print(json.dumps(rows[-args.last:], ensure_ascii=False, indent=1))
+        return
+    print("%-10s  %-10s  %-5s  %-5s  %-8s  %-7s  %s" % ("date", "commit", "level", "rate", "profile", "rules", "pass/partial/fail"))
+    for h in rows[-args.last:]:
+        c = h.get("counts") or {}
+        print("%-10s  %-10s  %-5s  %-5s  %-8s  %-7s  %s" % (
+            (h.get("generated") or "")[:10], (h.get("commit") or "-")[:10], h.get("level"),
+            "n/a" if h.get("rate") is None else "%d%%" % round(h["rate"] * 100), h.get("profile") or h.get("repositories") or "",
+            h.get("skill_version") or "", "/".join(str(c.get(k, "")) for k in ("pass", "partial", "fail")) if c else ""))
 
 
 def cmd_catalogue(args):
@@ -1365,11 +1533,13 @@ def main(argv=None):
     p.add_argument("--pillars", default="")
     p.add_argument("--unknown", choices=["exclude", "fail"], default=None, help="how unverified criteria count (default: exclude)")
     p.add_argument("--target", type=int, default=None, help="target level for the action plan (default: next level)")
-    p.add_argument("--previous", default=None, help="results.json of an earlier assessment, to report changes")
+    p.add_argument("--previous", default=None, help="results.json to compare with (default: the last comparable entry of the history)")
     p.add_argument("--lang", choices=["en", "fr"], default=None)
     p.add_argument("--lenient", action="store_true", help="score even if some findings are invalid")
     p.add_argument("--fail-under", type=int, default=None, help="exit with code 3 if the level is under this value")
-    p.add_argument("--fail-on-regression", action="store_true", help="with --previous, exit with code 3 if a criterion regressed")
+    p.add_argument("--fail-on-regression", action="store_true", help="exit with code 3 if a criterion lost points since the previous assessment")
+    p.add_argument("--history", default=None, help="history file (default: %s next to results.json)" % HISTORY_NAME)
+    p.add_argument("--no-history", action="store_true", help="do not read or write the history file")
     p.set_defaults(fn=cmd_score)
 
     p = sub.add_parser("render", help="write the report in the requested formats")
@@ -1395,7 +1565,15 @@ def main(argv=None):
     p.add_argument("results", nargs="+")
     p.add_argument("--out", required=True)
     p.add_argument("--lang", choices=["en", "fr"], default=None)
+    p.add_argument("--no-history", action="store_true", help="do not read or write %s in the output directory" % HISTORY_NAME)
     p.set_defaults(fn=cmd_portfolio)
+
+    p = sub.add_parser("history", help="print the assessments recorded by `score`")
+    p.add_argument("--out", default=".agent-readiness", help="directory that holds %s" % HISTORY_NAME)
+    p.add_argument("--file", default=None, help="history file, instead of --out")
+    p.add_argument("--last", type=int, default=20)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_history)
 
     p = sub.add_parser("catalogue", help="print the criteria as Markdown")
     common(p)

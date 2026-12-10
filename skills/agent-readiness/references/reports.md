@@ -9,14 +9,15 @@
 | `<out>/work/evidence.json` | `collect` | Units, stack, signals, git facts. Input for the assessment. |
 | `<out>/work/findings.json` | `collect`, then you | One entry per criterion with status, evidence, rationale, fix. |
 | `<out>/results.json` | `score` | Level, rates, per-app levels, path to the next level, ranked actions. Source of every report. |
+| `<out>/history.jsonl` | `score` | One line per assessed state of the repository: date, commit, level, rates per level and per pillar, status of every criterion. |
 | `<out>/report.md` | `render` | Markdown report. Reads well in a pull request or a wiki. |
 | `<out>/report.html` | `render` | One self-contained page: filters, search, light and dark theme, printable. No network call. |
 | `<out>/report.json` | `render` | Copy of the results for tools. |
 | `<out>/report.pdf` | `render` | Printed from the HTML page. |
 | `<out>/briefs/`, `briefs.md`, `tickets.json` | `briefs` | See [remediation.md](remediation.md). |
 
-Suggest adding `<out>/work/` to `.gitignore`. Committing `results.json` and `report.md` is
-useful: the next run compares against them with `--previous`.
+Suggest adding `<out>/work/` to `.gitignore`, and committing `history.jsonl`, `results.json`
+and `report.md`: the history is what lets the next run show the trend.
 
 ## Report types
 
@@ -46,19 +47,37 @@ install a browser for this.
 - `apps[]`: level per app in a monorepo. The repository level uses the mean of the apps on app-scoped criteria.
 - `path[]`: for the next level (and up to the target), the points missing, the `minimal_set` of criteria that closes the gap with the least effort, and `to_verify`.
 - `actions[]`: every failing or partial criterion, ranked by level then effort, with `fix.hint`, `fix.mode` (`auto`, `guided`, `human`) and `fix.effort` (`S`, `M`, `L`).
-- `previous`: `improved`, `regressed`, `added` when `--previous` was given.
+- `previous`: the last comparable assessment, with `improved`, `regressed`, `added`, the pillars that moved, and `rules_changed` when the rules fingerprint differs.
+- `history[]`: date, commit, level, rate and skill version of the last 24 comparable assessments, this one included.
+- `assessor`: the agent and model that judged, when the findings name them.
 
 ## Comparing over time and gating CI
 
+`score` keeps the history itself. Each run appends one line to `<out>/history.jsonl` and
+compares with the last comparable line (same profile, same pillar filter, same policy for
+unverified criteria). The reports then show what changed since the previous assessment, the
+pillars that moved, a table of the last assessments and, in the HTML report, the curve of the
+share of points.
+
+- Scoring the same commit again replaces its line: a corrected judgment is not a new point.
+- Each line carries a fingerprint of the rules (catalogue, team overrides, threshold). When it
+  differs from the previous line, the two are still compared, with a warning: part of the
+  difference comes from the rules.
+- `--history <file>` puts the history elsewhere (a shared folder, another repository).
+  `--no-history` reads and writes nothing. `--previous <results.json>` compares with a file
+  you choose.
+- `RD history --out <out>` prints the recorded assessments. `--json` gives the raw lines.
+
 ```
-RD score --findings <out>/work/findings.json --out <out> --previous <out>/results.json \
-   --fail-under 2 --fail-on-regression
+RD score --findings <out>/work/findings.json --out <out> --fail-under 2 --fail-on-regression
 ```
 
-Exit code 3 when the level is under `--fail-under` or when a criterion regressed. The script
-only counts: a CI job needs a filled `findings.json`, so run the assessment with a headless
-agent in the job, or commit the findings and re-score them. A level that moves because the
-judgment changed is noise; keep the same profile and access between runs.
+Exit code 3 when the level is under `--fail-under` or when a criterion lost points since the
+previous assessment. The script only counts: a CI job needs a filled `findings.json`, so run
+the assessment with a headless agent in the job, or commit the findings and re-score them. A
+level that moves because the judgment changed is noise: keep the same profile, access and,
+when you can, the same model between runs. Name the agent and the model in `assessor` at the
+top of `findings.json`; the report and the history carry them.
 
 ## Several repositories
 
@@ -66,6 +85,11 @@ judgment changed is noise; keep the same profile and access between runs.
 `portfolio.json`: level per repository, the floor of the mean level, the weakest pillar, and
 the criteria that block the most repositories. Fix those first: one shared template or one
 platform change often closes them everywhere.
+
+Each row shows the change since that repository's previous assessment and flags a report
+older than 30 days. The output directory keeps its own `history.jsonl`, one line per day:
+run `portfolio` into the same directory each time and the report lists the earlier portfolios
+(number of repositories, mean level, mean rate). `--no-history` turns it off.
 
 ## What to say in chat
 

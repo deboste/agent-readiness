@@ -2,9 +2,26 @@
 
 **Niveau 2 — Vérifiable en local** · 58 % des points · profil `atlas` · généré le 2026-12-10
 
-commit `1ed64ee76b` · Accès : files, exec
+commit `1ed64ee76b` · Accès : files, exec · Évalué par : Claude Code · claude-fable-5-2
 
 > L’agent vérifie et corrige seul son travail, en local.
+
+## Depuis l’évaluation précédente (2026-11-30)
+
+- Niveau : 2 → 2 · Taux : 51 % → 58 %
+- En progrès : `ci-on-push`, `ci-under-10min`, `ci-branch-protection`, `ci-small-prs`
+- En recul : —
+- Piliers qui ont bougé : Intégration et livraison continues 14 % → 71 %
+
+### Évolution
+
+| Date | Commit | Niveau | Taux | Règles |
+|---|---|---|---|---|
+| 2026-09-14 | `4f1c2ab000` | 0 | 30 % | 0.3.0 |
+| 2026-10-12 | `9be07d3000` | 0 | 39 % | 0.3.0 |
+| 2026-11-09 | `c27a91e000` | 0 | 42 % | 0.3.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 51 % | 0.3.0 |
+| 2026-12-10 | `1ed64ee76b` | 2 | 58 % | 0.3.0 |
 
 ## Niveaux
 
@@ -338,4 +355,4 @@ commit `1ed64ee76b` · Accès : files, exec
 
 Chaque critère vaut réussi (2), partiel (1) ou échoué (0). Les critères sans objet et non vérifiés sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins 80 % des points et que tous les niveaux inférieurs sont atteints. Le modèle est l’échelle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0). C’est une proposition, pas une norme. Les statuts ont été jugés par un agent de code à partir des preuves relevées : vérifiez la preuve avant d’agir sur un statut.
 
-agent-readiness 0.2.0 · Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+agent-readiness 0.3.0 · Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)

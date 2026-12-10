@@ -9,7 +9,7 @@ Common rules:
 - Start from `path[].minimal_set` in `results.json`: the cheapest set of criteria that reaches the next level.
 - Use the tools the repository already has. Do not add a second linter, task runner or CI system.
 - Never weaken a check to pass a criterion. Never write a secret. Never invent owners, policies or decisions.
-- After any change, assess again with `--previous`. A fix counts when the new assessment passes the criterion.
+- After any change, assess again into the same output directory: the report shows what improved. A fix counts when the new assessment passes the criterion.
 
 ## plan — prioritised plan (default)
 
@@ -33,7 +33,7 @@ Steps:
 3. Apply one criterion per commit, smallest first. Message: `chore(readiness): <criterion id> — <what changed>`.
 4. Verify each change with the repository's own command (the hook runs, the task passes, the workflow file parses). A change you could not verify is reported as such.
 5. Do not turn on a blocking check that fails today on existing code. Add it as non-blocking or scoped to changed files, and say what remains to make it blocking.
-6. Re-run the assessment with `--previous`.
+6. Re-run the assessment into the same output directory.
 7. Push and open a pull request only if the user asked for it. Body: level before and after, criteria closed, criteria left, how each was verified. Mark the PR as agent-written as the repository's rules require.
 
 Content rules for the files you write:
