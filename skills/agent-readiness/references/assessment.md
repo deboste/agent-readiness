@@ -73,18 +73,47 @@ gate when its pull request body or its commit message (a trailer such as `Gate: 
 gives the command and its result. A versioned pre-push hook that runs the whole gate and that the
 setup command installs also counts for direct commits.
 
-Take the last 20 changes on the default branch: `git log --first-parent -20` on the default
-branch, and with `forge` access the bodies of the matching pull requests
-(`gh pr list -R owner/repo --state merged --limit 20 --json number,body`). Count the changes
-that report the whole gate, not only a part of it:
+Take the last 20 changes on the default branch. A change is one pull request or one direct
+commit, not one commit: a pull request merged by rebase lands as several commits, and they
+count once. Build the list from `git log --first-parent` on the default branch, reading as many
+commits as needed:
+
+- A merge or squash commit names its pull request (`Merge pull request #N`, a subject ending in
+  `(#N)`), or matches the merge commit of a merged pull request
+  (`gh pr list -R owner/repo --state merged --limit 40 --json number,body,mergeCommit`).
+- For any other commit, ask the forge which pull request contains it
+  (`gh api repos/owner/repo/commits/SHA/pulls`). A commit with no merged pull request is a
+  direct commit.
+- Without `forge` access, a rebased commit cannot be told from a direct push. Say so, and the
+  gate is `partial` at most.
+
+Read each report; a text search is not enough. A change reports the gate when it says the whole
+gate ran on that change and gives the result:
+
+- A command listed in a verification section counts as run and passed, unless the text says
+  otherwise.
+- A gate named without its command counts when the name points to one documented gate (the
+  gate of a named app, for example) and a result is given.
+- A command mentioned to say it was not run, or as a plan, does not count.
+- Part of the gate (some of its targets, one test file) does not count. A larger command counts
+  once the task runner shows it includes the gate.
+- No change type is exempt: documentation and data changes report the gate too.
+- In a monorepo, a change reports the gate of every app it touches.
+
+Then count:
 
 - 16 or more of 20 (80 %, the same threshold as a level): the gate counts.
 - 10 to 15: `partial`.
 - Fewer than 10: the local gate does not count.
 
-Without `forge` access, commit messages and the hook can still be read. When the evidence is only
-in pull request bodies, the report cannot be checked: `partial`, and say that `forge` would
-settle it.
+When the evidence is only in pull request bodies and `forge` is not available, the report cannot
+be checked: `partial`, and say that `forge` would settle it. Quote the count and the changes
+that do not report the gate in the evidence of `ci-on-push`.
+
+A criterion that passes only through the local gate (linter, type checks, coverage threshold,
+API schema check, integration tests) takes the gate's status as a ceiling: `partial` at most
+when the gate is `partial`, and judged without the gate when it does not count. Apply this to all
+of them together, not one by one.
 
 A thin CI is not better than a complete local gate: judge the content. A CI that only builds is
 `partial` for `ci-on-push`.

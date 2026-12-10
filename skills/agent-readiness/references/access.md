@@ -19,13 +19,17 @@ A criterion whose `needs` is `external` can be answered with `forge` when the fo
 team's tool for it (tickets in GitHub Issues). When the forge holds no ticket at all, the team
 may track work elsewhere: `unknown`, and ask.
 
-GitHub (`gh`). The last 20 merged pull requests also settle `ci-on-push` when the gate is local (`gh pr list -R owner/repo --state merged --limit 20 --json number,body`):
+GitHub (`gh`). When the gate is local, the forge also settles `ci-on-push`: it maps the last 20
+changes on the default branch to their pull requests and gives their bodies (see "The gate" in
+assessment.md for the list of changes and how to read each report).
+
 
 | Criterion | Command | Read |
 |---|---|---|
 | `ci-branch-protection` | `gh api repos/{owner}/{repo}/rules/branches/<default>` then `gh api repos/{owner}/{repo}/branches/<default>/protection` | Required checks, pull request rule, direct push blocked. The second call needs admin rights; a 404 means classic protection is off. |
 | `ci-under-10min`, `tests-flaky-tracked` | `gh run list --branch <default> --limit 40 --json workflowName,conclusion,createdAt,updatedAt,event,attempt` | Median duration of successful runs of the required workflows. Attempts above 1 hint at flaky jobs. |
 | `ci-small-prs`, `ci-trunk-daily`, `gov-agent-prs-identified` | `gh pr list --state merged --limit 40 --json number,title,additions,deletions,changedFiles,createdAt,mergedAt,author,labels,reviewDecision` | Median size, branch lifetime, merges per working day, agent markers, whether agent PRs got the same review. |
+| `ci-small-prs` with direct commits | the same 20 changes as the gate: `gh api repos/{owner}/{repo}/pulls/N/files --paginate` for a pull request, `git show --numstat SHA` for a direct commit | Changed lines per change, lockfiles and generated files left out. Direct commits count like pull requests. |
 | `tasks-labels`, `tasks-backlog-health`, `ctx-ticket-acceptance` | `gh label list --limit 100 --json name,description` and `gh issue list --state open --limit 50 --json number,title,labels,createdAt,updatedAt,body` | Label families; share of unlabelled or stale tickets; acceptance criteria in a sample of ten. |
 | `sec-secret-scanning` | `gh api repos/{owner}/{repo} --jq .security_and_analysis` | Secret scanning and push protection status. |
 | `gov-maintenance-agents`, `x-tasks-agent-dispatch` | `gh pr list --state all --limit 40 --json author,title,labels` | PRs opened by bots or agents on a schedule; tickets handed to an agent. |

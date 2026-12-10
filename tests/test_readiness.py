@@ -366,6 +366,14 @@ class GateRule(unittest.TestCase):
         guide = (ROOT / "skills/agent-readiness/references/assessment.md").read_text(encoding="utf-8")
         self.assertIn("commits straight to trunk", guide)
 
+    def test_gate_sample_counts_changes_not_commits(self):
+        guide = (ROOT / "skills/agent-readiness/references/assessment.md").read_text(encoding="utf-8")
+        self.assertNotIn("--first-parent -20", guide)  # 20 commits are not 20 changes when PRs are rebased
+        self.assertIn("merged by rebase", guide)
+        self.assertIn("commits/SHA/pulls", guide)
+        self.assertIn("Part of the gate", guide)
+        self.assertIn("takes the gate's status as a ceiling", guide)
+
 
 class History(unittest.TestCase):
     def setUp(self):
