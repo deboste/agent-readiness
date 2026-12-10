@@ -7,7 +7,7 @@ An Agent Skill plus a Claude Code plugin. The skill is in `skills/agent-readines
 - Tests: `python3 -m unittest discover -s tests`
 - One test: `python3 -m unittest tests.test_readiness.Monorepo.test_apps_discovered`
 - Plugin check: `claude plugin validate . --strict`
-- CI runs the tests on Python 3.9, 3.12 and 3.13 (`.github/workflows/ci.yml`). Keep the syntax conservative: no dependency, no feature newer than Python 3.9.
+- CI runs the tests on Python 3.12 and 3.13, and on 3.9 through uv (`.github/workflows/ci.yml`). Keep the syntax conservative: no dependency, no feature newer than Python 3.9.
 - Catalogue as Markdown: `python3 skills/agent-readiness/scripts/readiness.py catalogue --lang fr`
 
 ## Rules
