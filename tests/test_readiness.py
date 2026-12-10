@@ -322,6 +322,16 @@ class Discovery(unittest.TestCase):
             self.assertIn("80", res["level"]["summary"])
 
 
+class GateRule(unittest.TestCase):
+    def test_level_one_accepts_a_local_gate(self):
+        crits = {c["id"]: c for c in json.loads((ROOT / "skills/agent-readiness/criteria/atlas.json").read_text(encoding="utf-8"))["criteria"]}
+        self.assertIn("local gate", crits["ci-on-push"]["pass"])
+        self.assertIn("local gate", crits["quality-linter"]["pass"])
+        for c in crits.values():
+            if c["level"] <= 2:
+                self.assertNotRegex(c["pass"], r"\bin CI\b", c["id"])
+
+
 class Catalogue(unittest.TestCase):
     def test_catalogue_is_consistent(self):
         crit = ROOT / "skills" / "agent-readiness" / "criteria"

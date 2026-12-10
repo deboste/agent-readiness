@@ -92,6 +92,8 @@ Exemple sur un monorepo fictif (deux apps, une bibliothèque) : [report.md](exam
 | 4 | Rapide et observable | L'agent vérifie le comportement à l'exécution, sur plusieurs tâches en parallèle. |
 | 5 | Auto-entretenu | Des agents corrigent la dérive en continu et suivent leurs changements jusqu'en production. |
 
+Un contrôle compte qu'il tourne en CI ou dans une gate locale : une commande documentée et déterministe, obligatoire pour chaque changement, dont chaque PR rapporte le résultat. Le skill juge ce que la gate exécute, pas l'endroit où elle tourne. Le contrôle indépendant (checks requis sur la branche principale) est mesuré au niveau 3.
+
 L'échelle est une proposition. Ce n'est ni une norme ni une certification.
 
 ## Licence

@@ -14,7 +14,7 @@ Read this before filling `findings.json`.
 
 Rules:
 
-- `na` is for "cannot apply", never for "not done yet". No CI at all: `ci-on-push` is `fail`, not `na`. A criterion is `na` for that reason only when its own `na_when` says so.
+- `na` is for "cannot apply", never for "not done yet". No gate at all, neither CI nor a local one: `ci-on-push` is `fail`, not `na`. A criterion is `na` for that reason only when its own `na_when` says so.
 - Do not use `unknown` to avoid a judgment. If the files answer the question, answer it.
 - `needs` maps to the `access` option: `files` → `files`, `exec` → `exec`, `forge` → `forge`, `external` → `external`, `team` → `interview`.
 - A criterion whose `needs` is `forge`, `external` or `team` is `unknown` when that access was not granted, unless the repository itself settles the answer. Two cases settle it: the proof is committed (a ruleset as code), or the prerequisite is absent (no CI definition at all means CI duration and flaky-test tracking are `fail`).
@@ -50,12 +50,33 @@ Never paste a secret, a token or personal data. Cite the location.
 The collector matches file names and a few patterns. Before passing a criterion, open the file.
 
 - **Instruction files** (`ctx-agent-instructions`): pass needs exact commands and repository-specific pitfalls, in a short file. A generated tour of the directory tree, or a file of several hundred lines, is `partial`. The `computed.instruction_files` entry gives line counts and tells you when a file only imports another.
-- **CI** (`ci-on-push`, `quality-linter`): a workflow file passes only if it triggers on push or pull request and actually runs the build, the tests, the linter. A linter step with `continue-on-error` or `|| true` is not blocking.
+- **The gate** (`ci-on-push`, `quality-linter` and every rule that says "the gate"): see the section below. A workflow file counts only if it triggers on push or pull request and actually runs the build, the tests, the linter. A step with `continue-on-error` or `|| true`, or a tool that is skipped when it is not installed, does not block.
 - **Tests** (`tests-unit`): count and read a sample. Two placeholder tests are `partial` at best.
 - **Lockfile** (`env-deps-locked`): check it is committed and not ignored, and that the install command uses it (frozen or locked mode).
 - **Hooks** (`loop-pre-commit-hooks`): the config must run real checks and the setup must install the hooks.
 - **Strict typing** (`quality-strict-types`): look for the strict flag and for broad escapes (`any`-allowing options, large ignore lists).
 - **Content hits** in dependency manifests show that a library is installed, not that it is used. Check one call site.
+
+## The gate: CI or a local equivalent
+
+Several criteria ask whether a check blocks a change. What matters is what the check runs and
+whether every change goes through it, not where it runs. Two forms count:
+
+- **CI**: a pipeline that runs on every push or pull request.
+- **A local gate**: one documented command, deterministic (no network, same result on any
+  machine with the pinned tools), that the instruction file requires before each pull request,
+  and whose result recent merged pull requests report. With `forge` access, read the last 20
+  merged pull requests (`gh pr list -R owner/repo --state merged --limit 20 --json number,body`):
+  about 8 in 10 or more must report the gate, not only a part of it. Without `forge` access the
+  report cannot be checked: `partial`, and say that `forge` would settle it.
+
+A thin CI is not better than a complete local gate: judge the content. A CI that only builds is
+`partial` for `ci-on-push`.
+
+The local gate is reported by the author of the change. Nothing independent replays it. The
+level 3 criteria measure that: `ci-branch-protection` (required checks) stays `fail` without a
+check the forge enforces. Say so in the rationale of `ci-on-push` when it passes through the
+local gate.
 
 ## Monorepos
 

@@ -88,6 +88,8 @@ Example on a fictional monorepo (two apps, one library): [report.md](examples/ac
 | 4 | Fast and observable | The agent verifies runtime behaviour, across several parallel tasks. |
 | 5 | Self-maintaining | Agents fix drift continuously and follow their changes to production. |
 
+A check counts whether it runs in CI or in a local gate: one documented, deterministic command that every change must pass, with its result reported in each pull request. The skill judges what the gate runs, not where it runs. Independent enforcement (required checks on the main branch) is measured at level 3.
+
 The scale is a proposal, not a standard or a certification.
 
 ## Develop

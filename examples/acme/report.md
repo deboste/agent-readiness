@@ -338,4 +338,4 @@ commit `1ed64ee76b` · Accès : files, exec
 
 Chaque critère vaut réussi (2), partiel (1) ou échoué (0). Les critères sans objet et non vérifiés sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins 80 % des points et que tous les niveaux inférieurs sont atteints. Le modèle est l’échelle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0). C’est une proposition, pas une norme. Les statuts ont été jugés par un agent de code à partir des preuves relevées : vérifiez la preuve avant d’agir sur un statut.
 
-agent-readiness 0.1.0 · Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+agent-readiness 0.2.0 · Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)

@@ -19,7 +19,7 @@ A criterion whose `needs` is `external` can be answered with `forge` when the fo
 team's tool for it (tickets in GitHub Issues). When the forge holds no ticket at all, the team
 may track work elsewhere: `unknown`, and ask.
 
-GitHub (`gh`):
+GitHub (`gh`). The last 20 merged pull requests also settle `ci-on-push` when the gate is local (`gh pr list -R owner/repo --state merged --limit 20 --json number,body`):
 
 | Criterion | Command | Read |
 |---|---|---|

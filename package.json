@@ -1,6 +1,6 @@
 {
   "name": "agent-readiness-skill",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Agent Skill that measures how ready a repository is for AI coding agents (Atlas AI SDLC scale).",
   "license": "MIT",
   "private": true,
