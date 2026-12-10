@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.12 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -89,8 +89,11 @@ code or reads external tools was neither granted nor refused.
 6. **Tell the user**, in their language, in this order: the level and what it means; the two or
    three facts that explain it; what blocks the next level (from `path` in the results); what
    you could not verify and which access would settle it; where the files are. Keep it under 15 lines.
-   When the next level is missed by fewer points than it has `partial` criteria, say that the level
-   depends on judgment calls and name them: a reader takes "level 0" to mean nothing is in place.
+   The report adds two notes to the next actions; repeat them. When no criterion of the next level
+   fails and its `partial` criteria cover the missing points, the level depends on judgment calls:
+   name them, since a reader takes "level 0" to mean nothing is in place. When the actions reach the
+   level while a criterion of it still fails (no tests, for example), say that the level counts
+   points and that the agent needs that criterion too.
 7. **Close the gaps** according to `fix`: [references/remediation.md](references/remediation.md).
    After any change, run steps 1 to 5 again into the same `<out>`. The new assessment is the proof.
 

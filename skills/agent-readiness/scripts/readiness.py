@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.6.0"
+VERSION = "0.6.1"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -1088,7 +1088,12 @@ def cmd_score(args):
             got += a["gain"]
         path.append({"level": lv, "name": st["name"], "rate": st["rate"], "missing_points": round(need, 2),
                      "reachable": got + 1e-9 >= need, "minimal_set": chosen,
-                     "to_verify": [r["id"] for r in counted_res if r["level"] == lv and r["status"] == "unknown"]})
+                     "to_verify": [r["id"] for r in counted_res if r["level"] == lv and r["status"] == "unknown"],
+                     # the level can be reached with these still failing: the report names them
+                     "still_failing": [r["id"] for r in counted_res if r["level"] == lv and r["status"] == "fail"
+                                       and r["id"] not in chosen],
+                     "partials": sum(1 for r in counted_res if r["level"] == lv and r["status"] == "partial"),
+                     "fails": sum(1 for r in counted_res if r["level"] == lv and r["status"] == "fail")})
     unknown = [{"id": r["id"], "title": r["title"], "level": r["level"], "pillar": r["pillar"], "needs": r["needs"],
                 "rationale": r["rationale"], "counted": r["counted"]} for r in results if r["status"] == "unknown"]
     out = {
@@ -1188,6 +1193,9 @@ T = {
         "next_short": "These actions are not enough on their own. The criteria not verified at this level count too.",
         "next_none": "No action closes the gap yet. Settle the criteria not verified at this level first.",
         "next_verify": "Level {n} criteria not verified yet", "next_verify_note": "Each one can move the result.",
+        "next_close": "No criterion of this level fails: {k} are partial and {m} points are missing. The level depends on judgment calls, not on missing foundations.",
+        "next_still": "Level {n} criteria that will still fail after these actions",
+        "next_still_note": "The level counts points; an agent needs each of these criteria. Fix them too.",
         "what": "What to do", "action": "Action", "effort": "Effort", "mode": "Who",
         "effort_S": "under 1 h", "effort_M": "0.5 to 2 days", "effort_L": "over 2 days",
         "mode_auto": "agent alone", "mode_guided": "agent, with your answers", "mode_human": "team decision",
@@ -1246,6 +1254,9 @@ T = {
         "next_short": "Ces actions ne suffisent pas à elles seules. Les critères non vérifiés de ce niveau comptent aussi.",
         "next_none": "Aucune action ne comble encore l’écart. Il faut d’abord trancher les critères non vérifiés de ce niveau.",
         "next_verify": "Critères du niveau {n} pas encore vérifiés", "next_verify_note": "Chacun peut faire bouger le calcul.",
+        "next_close": "Aucun critère de ce niveau n’échoue : {k} sont partiels et il manque {m} points. Le niveau dépend de cas limites, pas de fondations absentes.",
+        "next_still": "Critères du niveau {n} qui échoueront encore après ces actions",
+        "next_still_note": "Le niveau compte des points ; un agent a besoin de chacun de ces critères. Corrigez-les aussi.",
         "what": "Quoi faire", "action": "Action", "effort": "Effort", "mode": "Qui",
         "effort_S": "moins d’1 h", "effort_M": "0,5 à 2 jours", "effort_L": "plus de 2 jours",
         "mode_auto": "agent seul", "mode_guided": "agent, avec vos réponses", "mode_human": "décision d’équipe",
@@ -1348,8 +1359,13 @@ def digest(res):
             intro = t["next_short"]
         else:
             intro = (t["next_intro1"] if len(acts) == 1 else t["next_intro"]).format(k=len(acts), n=step["level"])
+        still = [{"id": i, "title": crit[i]["title"]} for i in step.get("still_failing", []) if i in crit]
+        close = ""
+        if step["rate"] is not None and not step.get("fails") and 0 < step["missing_points"] <= step.get("partials", 0):
+            close = t["next_close"].format(k=step["partials"], m=num(step["missing_points"], lang))
         d["next"] = {"level": step["level"], "name": step["name"], "intro": intro, "actions": acts, "verify": verify,
-                     "verify_title": t["next_verify"].format(n=step["level"])}
+                     "verify_title": t["next_verify"].format(n=step["level"]), "close": close, "still": still,
+                     "still_title": t["next_still"].format(n=step["level"]), "still_note": t["next_still_note"]}
     commit = ""
     if repo.get("commit"):
         commit = t["meta_commit"].format(c=repo["commit"][:10]) + (t["meta_dirty"] if repo.get("dirty") else "")
@@ -1411,11 +1427,16 @@ def render_md(res, kind):
     nx = d["next"]
     if nx:
         L += ["", "## " + t["next_title"], "", nx["intro"]]
+        if nx["close"]:
+            L += ["", nx["close"]]
         if nx["actions"]:
             L += [""] + action_table(nx["actions"])
         if nx["verify"]:
             L += ["", "%s%s %s. %s" % (nx["verify_title"], t["colon"], t["list_sep"].join("%s (`%s`, %s)" % (v["title"], v["id"], v["needs"]) for v in nx["verify"]),
                                       t["next_verify_note"])]
+        if nx["still"] and nx["actions"]:
+            L += ["", "%s%s %s. %s" % (nx["still_title"], t["colon"], t["list_sep"].join("%s (`%s`)" % (v["title"], v["id"]) for v in nx["still"]),
+                                      nx["still_note"])]
     s = d["since"]
     if s:
         L += ["", "## " + s["title"], "", s["line"], "",
@@ -1821,7 +1842,7 @@ EXPLAIN = {
            "result": "Why this level", "blocking": "What blocks level {lv}", "unverified": "Not verified yet",
            "none": "Nothing: the target level is reached.", "unknown_topic": "unknown topic {t!r}: give a criterion id, a pillar id or a level (0 to 5)",
            "ref_en": " (reference text, in English)",
-           "close": "{k} criteria of this level are partial and {miss} points are missing: the level depends on judgment calls."},
+           "close": "No criterion of this level fails: {k} are partial and {miss} points are missing. The level depends on judgment calls."},
     "fr": {"pillar": "Pilier", "level": "Niveau", "scope": "Portée", "scope_repo": "le dépôt", "scope_app": "chaque app",
            "needs": "Accès nécessaire", "question": "La question", "why": "Pourquoi c’est important pour un agent",
            "pass": "Réussi quand", "na": "Sans objet quand", "fix": "Comment y arriver", "here": "Dans ce dépôt",
@@ -1834,7 +1855,7 @@ EXPLAIN = {
            "result": "Pourquoi ce niveau", "blocking": "Ce qui bloque le niveau {lv}", "unverified": "Pas encore vérifié",
            "none": "Rien : le niveau visé est atteint.", "unknown_topic": "sujet inconnu {t!r} : donner l’id d’un critère, l’id d’un pilier ou un niveau (0 à 5)",
            "ref_en": " (texte de référence, en anglais)",
-           "close": "{k} critères de ce niveau sont partiels et il manque {miss} points : le niveau dépend de cas limites."},
+           "close": "Aucun critère de ce niveau n’échoue : {k} sont partiels et il manque {miss} points. Le niveau dépend de cas limites."},
 }
 
 
@@ -1929,7 +1950,8 @@ def cmd_explain(args):
                 miss = max(0.0, res["threshold"] * lv["max"] - lv["points"])
                 out.append((e["rate"] if miss > 0 else e["rate"].split(";")[0].rstrip(" ") + ".").format(r=pct(lv["rate"], lang), p=num(lv["points"], lang), m=num(lv["max"], lang), miss=num(miss, lang)) + "\n")
                 k = sum(1 for r in res["criteria"] if r["level"] == n and r.get("counted") and r["status"] == "partial")
-                if 0 < miss <= k:
+                fails = sum(1 for r in res["criteria"] if r["level"] == n and r.get("counted") and r["status"] == "fail")
+                if not fails and 0 < miss <= k:
                     out.append(e["close"].format(k=k, miss=num(round(miss, 1), lang)) + "\n")
         if n:
             out.append("### %s\n" % e["criteria"])

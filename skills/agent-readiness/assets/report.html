@@ -316,8 +316,10 @@ h.push('</ol><p class="ladder-note">'+e(d.threshold_note)+'</p></div></div>');
 var nx=d.next;
 if(nx){
   h.push(sec('next',t.next_title)+'<p class="lead">'+e(nx.intro)+'</p>');
+  if(nx.close)h.push('<p class="verify">'+e(nx.close)+'</p>');
   if(nx.actions.length)h.push('<ol class="acts">'+nx.actions.map(act).join('')+'</ol>');
   if(nx.verify.length)h.push('<p class="verify">'+e(nx.verify_title)+e(C)+' '+nx.verify.map(function(v){return e(v.title)+' (<code>'+e(v.id)+'</code>, '+e(v.needs)+')';}).join(', ')+'. '+e(t.next_verify_note)+'</p>');
+  if(nx.still&&nx.still.length&&nx.actions.length)h.push('<p class="verify">'+e(nx.still_title)+e(C)+' '+nx.still.map(function(v){return e(v.title)+' (<code>'+e(v.id)+'</code>)';}).join(', ')+'. '+e(nx.still_note)+'</p>');
   h.push('</section>');
 }
 

@@ -177,6 +177,12 @@ class Monorepo(unittest.TestCase):
         self.assertIn("## Level 2: Locally verifiable", blocking)
         self.assertIn("What blocks level 3", blocking)
         self.assertTrue(lint["why"])
+        # the plan names what still fails at the next level, so a level is not read as "all done"
+        step = res["path"][0]
+        self.assertEqual(step["level"], 3)
+        self.assertTrue(set(step["still_failing"]).isdisjoint(step["minimal_set"]))
+        self.assertTrue(all(c["status"] == "fail" for c in res["criteria"] if c["id"] in step["still_failing"]))
+        self.assertEqual(step["fails"], sum(1 for c in res["criteria"] if c["level"] == 3 and c["counted"] and c["status"] == "fail"))
         self.assertEqual(res["totals"]["criteria"], 69)
         self.assertEqual(res["totals"]["extra_criteria"], 25)
         self.assertEqual(res["path"][0]["level"], 3)
