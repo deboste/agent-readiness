@@ -1,0 +1,21 @@
+name: Bug
+description: The script fails, an install method breaks, or a report renders badly
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Command, error message, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Agent, operating system and Python version

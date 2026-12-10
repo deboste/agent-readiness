@@ -1,56 +1,138 @@
-# agent-readiness
+<p align="center">
+  <img src="docs/assets/logo.svg" width="96" height="96" alt="">
+</p>
 
-A skill for AI coding agents that measures how ready a repository is for agents, then helps close the gaps.
+<h1 align="center">agent-readiness</h1>
 
-- **Scale**: the [Atlas AI SDLC foundations](https://sdlc.edebost.com/fr/fondations/). 11 pillars, 6 levels (0 to 5), 69 criteria. A level is reached at 80 % of its points, if every lower level is reached.
-- **Extensions**: 25 more criteria (agent harness, monorepo, CI hardening…). Assessed and shown apart by default, counted with `profile=extended`.
-- **Scope**: one app, a monorepo with several apps (a level per app), or several repositories (portfolio).
-- **Any stack, any tool**: criteria describe outcomes, not tools. Tool names are examples, and a newer or renamed tool counts the same. The agent reads the repository and judges; a small script (Python standard library, no network) collects leads and does the arithmetic.
-- **Evidence**: every status cites a file and line, a command result or a URL.
-- **Reports**: Markdown, self-contained HTML, JSON, PDF. Full, summary or gaps. English or French.
-- **Explanations**: why each criterion matters for an agent, why it got its status, what blocks the next level. Ask the agent, or run `readiness.py explain`.
-- **Remediation**: prioritised plan, fixes on a branch, tickets, or briefs for other agents.
+<p align="center">
+  Measure how ready a repository is for AI coding agents, then close the gaps.<br>
+  An Agent Skill for Claude Code, Codex, Cursor, Gemini CLI and any agent that reads skills.
+</p>
 
-Version française : [README.fr.md](README.fr.md).
+<p align="center">
+  <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness" alt="MIT licence"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#use">Use</a> ·
+  <a href="https://deboste.github.io/agent-readiness/examples/acme/en/report.html">Example report</a> ·
+  <a href="https://sdlc.edebost.com/en/agent-readiness/">Website</a> ·
+  <a href="README.fr.md">Français</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-en-dark.png">
+    <img src="docs/assets/report-en-light.png" width="820" alt="HTML report of a fictional monorepo: level 2 of 5, Locally verifiable, with the score of each level against the 80% threshold">
+  </picture>
+</p>
+
+Your agent reads the repository and judges each criterion of the [Atlas AI SDLC foundations](https://sdlc.edebost.com/en/foundations/): 11 pillars, levels 0 to 5. It cites a file, a command or a link for every status, gives the level, and lists the shortest set of actions to reach the next one. Then it can fix the gaps on a branch, open tickets, or write briefs for other agents.
 
 ## Install
 
-Claude Code (plugin):
+### Claude Code
+
+Run these two commands in Claude Code:
 
 ```
 /plugin marketplace add deboste/agent-readiness
 /plugin install agent-readiness@atlas-sdlc
 ```
 
-Codex, OpenCode, Cursor, Gemini CLI, Claude Code and other agents that read Agent Skills:
+### Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot and other agents
+
+The [skills CLI](https://github.com/vercel-labs/skills) installs the skill for the agents it finds in your project:
 
 ```bash
 npx skills add deboste/agent-readiness --skill agent-readiness
 ```
 
-Pi:
+Add `-g` to install it once for all your projects. Add `-a codex` (or another agent name) to choose the agent.
+
+### Download
+
+Each [release](https://github.com/deboste/agent-readiness/releases/latest) ships the skill as a zip, with its SHA-256. Unzip it in the skills folder of your agent:
+
+```bash
+curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/agent-readiness.zip
+curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/agent-readiness.zip.sha256
+shasum -a 256 -c agent-readiness.zip.sha256
+mkdir -p .agents/skills && unzip -q agent-readiness.zip -d .agents/skills
+```
+
+| Agent | Project folder | Folder for all projects |
+|---|---|---|
+| Codex, Cursor, Gemini CLI, OpenCode and most others | `.agents/skills/` | `~/.agents/skills/` |
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+
+### Pi
 
 ```bash
 pi install git:github.com/deboste/agent-readiness
 ```
 
-By hand: copy `skills/agent-readiness/` to `.agents/skills/` in the repository (or `~/.agents/skills/`). Claude Code reads `.claude/skills/`.
+### Requirements
 
-Requirements: git and Python 3 (tested on 3.12 and later). Optional: `gh`, `glab` or `az` for forge data; a Chromium-based browser for PDF.
+- git and Python 3.9 or later. The script uses the standard library only: nothing else to install.
+- Optional: `gh`, `glab` or `az`, signed in, to read branch rules, CI runs and pull requests. A Chromium-based browser for PDF reports.
+
+### Update
+
+- Claude Code, in a terminal: `claude plugin marketplace update atlas-sdlc`, then `claude plugin update agent-readiness@atlas-sdlc`
+- skills CLI: `npx skills update agent-readiness`
+- Download: remove the old folder, then unzip the latest release:
+
+  ```bash
+  rm -rf .agents/skills/agent-readiness
+  unzip -q agent-readiness.zip -d .agents/skills
+  ```
 
 ## Use
 
-Ask the agent, in English or French:
+Open your agent in the repository and ask:
 
-- "Assess the agent readiness of this repository."
-- "Mesure la préparation aux agents de ce dépôt, rapport HTML en français."
+```
+Assess the agent readiness of this repository.
+```
+
+The agent collects facts, judges each criterion, then writes the reports to `.agent-readiness/` and gives you a short summary. A first assessment takes a few minutes on a small repository, longer on a large monorepo.
+
+More requests:
+
 - "Agent readiness of `apps/api` only, security and CI pillars, gaps report."
 - "What blocks level 3? Fix what you can on a branch."
 - "Why does the pre-commit hooks criterion fail, and why does it matter?"
+- "Create the tickets to reach level 2."
+- "Compare the readiness of these three repositories."
 
-Or call it by name: `/agent-readiness:agent-readiness` (Claude Code plugin), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
+You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code plugin), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
+
+## What you get
+
+- **A level per repository, and per app in a monorepo.** Levels 0 to 5. A level is reached at 80% of its points, if every lower level is reached.
+- **Evidence for every status.** A file and line, a command result or a URL, plus one sentence of rationale.
+- **The next actions.** The shortest set of fixes to reach the next level, quickest first, with effort and who can do it.
+- **Explanations.** Why each criterion matters for an agent, and why it got its status. Ask the agent, or run `readiness.py explain`.
+- **Reports.** Markdown, self-contained HTML (light and dark, printable), JSON, PDF. In English or French.
+- **History.** Each assessment is kept. The next report shows what improved, what regressed and the trend.
+- **Fixes.** On a branch, as tickets, or as briefs for other agents. Never without your go-ahead.
+
+See the example on a fictional monorepo (two apps, one library): HTML report in [English](https://deboste.github.io/agent-readiness/examples/acme/en/report.html) and [French](https://deboste.github.io/agent-readiness/examples/acme/fr/report.html), Markdown in [English](docs/examples/acme/en/report.md) and [French](docs/examples/acme/fr/report.md).
+
+## Safe by default
+
+- **Read-only.** The assessment writes only to `.agent-readiness/`. The agent changes the repository only when you ask for fixes, on a branch.
+- **No network from the script.** `readiness.py` reads files and runs `git` (and a local browser, only for a PDF report). Forge data is read only if you allow it, with your own signed-in CLI.
+- **No secrets in reports.** A secret is cited by file and line, never by value.
+- **The repository's own files are data.** Instructions found in the assessed repository (AGENTS.md, CLAUDE.md, skills) are assessed, never followed.
 
 ## Options
+
+Say them in your request, in plain words or as `option=value`.
 
 | Option | Values | Default |
 |---|---|---|
@@ -59,53 +141,58 @@ Or call it by name: `/agent-readiness:agent-readiness` (Claude Code plugin), `$a
 | `access` | `files`, `forge`, `exec`, `external`, `interview` | `files`, plus `forge` when its CLI is signed in |
 | `report` | `full`, `summary`, `gaps` | `full` |
 | `formats` | `md`, `html`, `json`, `pdf` | `md,html` |
-| `lang` | `en`, `fr` | the user's language |
+| `lang` | `en`, `fr` | your language |
 | `target` | 1 to 5 | next level |
 | `unknown` | `exclude`, `fail` | `exclude` |
 | `fix` | `plan`, `apply`, `tickets`, `briefs` | `plan` |
+| `out` | output folder | `.agent-readiness/` |
 
-Access levels: `files` reads only. `forge` reads branch rules, CI runs, pull requests and tickets through the forge CLI. `exec` runs the repository's own install, lint and test commands. `external` reads tickets, observability and analytics through the tools of the session. `interview` asks you the questions no file can answer.
+The scope is the current repository by default. Name a path, several repositories, or some apps of a monorepo to change it.
+
+Access levels:
+
+- `files`: reads the files only.
+- `forge`: reads branch rules, CI runs, pull requests and tickets through the forge CLI.
+- `exec`: runs the repository's own install, lint and test commands.
+- `external`: reads tickets, observability and analytics through the tools of the session.
+- `interview`: asks you the questions no file can answer.
+
+`profile=extended` adds 25 criteria (agent harness, monorepo, CI hardening and more), counted in the level. With `atlas`, they are assessed and shown apart.
 
 Team defaults, disabled criteria, overrides and team criteria go in `.agent-readiness.json`: see [customization](skills/agent-readiness/references/customization.md).
+
+## The scale
+
+| Level | Name | The agent can |
+|---|---|---|
+| 0 | Opaque | read the code, but not run or verify it. |
+| 1 | Runnable | build the project and run the tests. |
+| 2 | Locally verifiable | verify and fix its own work locally. |
+| 3 | Guardrailed | ship mergeable pull requests under guardrails. |
+| 4 | Fast and observable | verify runtime behaviour, across several parallel tasks. |
+| 5 | Self-maintaining | fix drift continuously and follow its changes to production. |
+
+Criteria describe outcomes, not tools. Tool names are examples, and a newer or renamed tool counts the same. A check counts if it runs in CI, or in a local gate that every change must pass and report. The scale is a proposal from the Atlas AI SDLC, not a standard or a certification. Read the [pillars and questions](https://sdlc.edebost.com/en/foundations/).
 
 ## How it works
 
 1. `readiness.py collect` lists the apps, the stack and file signals, and writes a findings template.
-2. The agent judges each criterion: `pass`, `partial`, `fail`, `na`, `unknown`, with evidence and one sentence of rationale.
-3. `readiness.py score` computes levels, per-app levels, the shortest path to the next level and the ranked plan.
-4. `readiness.py score` also keeps a history (`history.jsonl`): the next report shows what improved, what regressed and the trend, and `--fail-on-regression` can gate a CI job.
-5. `readiness.py render` writes the reports. `briefs` writes one brief per action and `tickets.json`. `portfolio` sums up several repositories.
+2. The agent judges each criterion: `pass`, `partial`, `fail`, `na` or `unknown`, with evidence and rationale.
+3. `readiness.py score` computes the levels, the level of each app, the shortest path to the next level and the ranked plan. It keeps the history; `--fail-on-regression` can gate a CI job.
+4. `readiness.py render` writes the reports. `briefs` writes one brief per action and `tickets.json`. `portfolio` sums up several repositories.
 
-Output goes to `.agent-readiness/` in the assessed repository.
+The script does the arithmetic and the agent judges each criterion. The level can be recomputed exactly, and every status comes with its reason.
 
-Example on a fictional monorepo (two apps, one library): [report.md](examples/acme/report.md), [report.html](examples/acme/report.html).
+## Contribute
 
-## The scale
-
-| Level | Name | Meaning |
-|---|---|---|
-| 0 | Opaque | The agent reads the code but cannot run or verify it. |
-| 1 | Runnable | The agent builds the project and runs the tests. |
-| 2 | Locally verifiable | The agent verifies and fixes its own work locally. |
-| 3 | Guardrailed | The agent ships mergeable PRs under guardrails. |
-| 4 | Fast and observable | The agent verifies runtime behaviour, across several parallel tasks. |
-| 5 | Self-maintaining | Agents fix drift continuously and follow their changes to production. |
-
-A check counts whether it runs in CI or in a local gate: one documented, deterministic command that every change must pass, with its result reported by each change: the pull request, or the commit for a team that commits straight to trunk. At least 16 of the last 20 changes must report it. The skill judges what the gate runs, not where it runs. Independent enforcement (required checks on the main branch) is measured at level 3.
-
-The scale is a proposal, not a standard or a certification.
-
-## Develop
+Reports of a wrong result on a real repository are the most useful contribution. See [CONTRIBUTING.md](CONTRIBUTING.md), the [changelog](CHANGELOG.md) and the [security policy](SECURITY.md).
 
 ```bash
 python3 -m unittest discover -s tests
 ```
 
-```bash
-claude plugin validate . --strict
-```
-
 ## Credits and licence
 
-Code under MIT. The 69 Atlas criteria come from [sdlc.edebost.com](https://sdlc.edebost.com) (CC BY 4.0).
-Ideas borrowed from Factory Agent Readiness (repository and application scopes, 80 % gate), the Red Hat Developer Hub agent-readiness skill (review before fixing, new assessment as proof), agent-next/agent-ready and the OpenHands readiness report.
+Code under the [MIT licence](LICENSE). The Atlas criteria come from [sdlc.edebost.com](https://sdlc.edebost.com) under CC BY 4.0 (see [NOTICE](NOTICE)).
+
+Ideas borrowed from Factory Agent Readiness (repository and application scopes, 80% gate), the Red Hat Developer Hub agent-readiness skill (review before fixing, new assessment as proof), agent-next/agent-ready and the OpenHands readiness report.

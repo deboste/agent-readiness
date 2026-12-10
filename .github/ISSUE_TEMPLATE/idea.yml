@@ -1,0 +1,11 @@
+name: Idea
+description: A new criterion, signal, report option or install method
+labels: ["idea"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you would like
+      description: For a new criterion, say what an agent cannot do without it, and how to check it in a repository.
+    validations:
+      required: true

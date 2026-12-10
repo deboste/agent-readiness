@@ -1,0 +1,48 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - name: Tests
+        run: python -m unittest discover -s tests
+      - name: Tag matches every version field
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          python3 - "$v" <<'EOF'
+          import json, re, sys
+          v = sys.argv[1]
+          found = {
+              "readiness.py": re.search(r'^VERSION = "([^"]+)"', open("skills/agent-readiness/scripts/readiness.py").read(), re.M).group(1),
+              "SKILL.md": re.search(r'^  version: "([^"]+)"', open("skills/agent-readiness/SKILL.md").read(), re.M).group(1),
+              "plugin.json": json.load(open(".claude-plugin/plugin.json"))["version"],
+              "marketplace.json": json.load(open(".claude-plugin/marketplace.json"))["plugins"][0]["version"],
+              "package.json": json.load(open("package.json"))["version"],
+          }
+          bad = {k: x for k, x in found.items() if x != v}
+          if bad: sys.exit(f"tag v{v} does not match {bad}")
+          if f"## {v} " not in open("CHANGELOG.md").read(): sys.exit(f"CHANGELOG.md has no section for {v}")
+          EOF
+      - name: Build the archive
+        run: |
+          cp LICENSE NOTICE skills/agent-readiness/
+          cd skills && zip -qr ../agent-readiness.zip agent-readiness -x '*/__pycache__/*' && cd ..
+          sha256sum agent-readiness.zip > agent-readiness.zip.sha256
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" agent-readiness.zip agent-readiness.zip.sha256 --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

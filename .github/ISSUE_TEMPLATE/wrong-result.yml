@@ -1,0 +1,35 @@
+name: Wrong result
+description: A criterion judged wrongly, or a signal that fires on the wrong file
+labels: ["wrong result"]
+body:
+  - type: input
+    id: criterion
+    attributes:
+      label: Criterion id
+      placeholder: ci-on-push
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      description: A public URL, or the stack and layout if it is private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What the skill said, and what you expected
+      description: Cite the file, line or command that proves the expected status.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      placeholder: "0.8.1 (python3 <skill folder>/scripts/readiness.py --version, or metadata.version in SKILL.md)"
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and model
+      placeholder: Claude Code, Codex, Cursor...

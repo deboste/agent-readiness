@@ -1,12 +1,27 @@
 {
   "name": "agent-readiness-skill",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Agent Skill that measures how ready a repository is for AI coding agents (Atlas AI SDLC scale).",
   "license": "MIT",
   "private": true,
-  "keywords": ["pi-package", "agent-skills", "agent-readiness", "ai-sdlc"],
-  "homepage": "https://sdlc.edebost.com",
-  "repository": { "type": "git", "url": "git+https://github.com/deboste/agent-readiness.git" },
-  "pi": { "skills": ["./skills"] },
-  "scripts": { "test": "python3 -m unittest discover -s tests" }
+  "keywords": [
+    "pi-package",
+    "agent-skills",
+    "agent-readiness",
+    "ai-sdlc",
+    "coding-agents"
+  ],
+  "homepage": "https://sdlc.edebost.com/en/agent-readiness/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deboste/agent-readiness.git"
+  },
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "scripts": {
+    "test": "python3 -m unittest discover -s tests"
+  }
 }

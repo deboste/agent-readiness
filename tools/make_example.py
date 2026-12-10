@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Rebuild the example report of a fictional monorepo, in English and French.
+
+    python3 tools/make_example.py
+
+Writes docs/examples/acme/<lang>/report.md and report.html. The findings come from
+tools/example/story_<lang>.py; earlier assessments build the history shown in the report.
+"""
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "tools" / "example"))
+import test_readiness as t  # noqa: E402
+
+
+def build(lang, work):
+    story = __import__("story_" + lang)
+    out = work / lang
+    repo = out / "acme"
+    repo.mkdir(parents=True)
+    t.make_repo(repo, t.MONOREPO)
+    r = out / "r"
+    t.run("collect", "--repo", repo, "--out", r)
+    d = json.loads((r / "findings.json").read_text(encoding="utf-8"))
+    d["repo"]["commit"] = "7c3e9a14b2d58f06e1a4c9b7d3f2e8a5c6b1d0f9"  # same commit in both languages and in the screenshots
+    d["access"] = ["files", "exec", "forge"]
+    d["assessor"] = {"agent": "Claude Code", "model": "claude-opus-5-5"}
+
+    def put(e, v):
+        e["status"], e["rationale"], e["evidence"] = v[0], v[1], v[2]
+        if len(v) > 3:
+            e["fix"] = v[3]
+
+    missing = sorted(set(d["findings"]) - set(story.STORY))
+    assert not missing, missing
+    for cid, f in d["findings"].items():
+        v = story.STORY[cid]
+        if "apps" in f:
+            for path, e in f["apps"].items():
+                put(e, v[path.split("/")[-1]])
+        else:
+            put(f, v)
+    (r / "findings.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    hist, tmp = r / "history.jsonl", out / "tmp"
+    tmp.mkdir()
+    for date, sha, then in story.EARLIER:
+        o = json.loads(json.dumps(d))
+        o["repo"]["commit"] = sha + "0" * 33
+        for cid, st in then.items():
+            f = o["findings"][cid]
+            for e in (f["apps"].values() if "apps" in f else [f]):
+                if e["status"] != "na":
+                    e["status"] = st
+                    e["evidence"] = e["evidence"] or "x"
+        (tmp / "findings.json").write_text(json.dumps(o), encoding="utf-8")
+        t.run("score", "--findings", tmp / "findings.json", "--out", tmp, "--history", hist, "--lang", lang)
+        rows = [json.loads(x) for x in hist.read_text().splitlines()]
+        rows[-1]["generated"] = date + "T09:00:00+02:00"
+        hist.write_text("".join(json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "\n" for x in rows))
+    t.run("score", "--findings", r / "findings.json", "--out", r, "--lang", lang)
+    t.run("render", "--results", r / "results.json", "--out", r, "--formats", "md,html")
+    dest = ROOT / "docs" / "examples" / "acme" / lang
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in ("report.md", "report.html"):
+        shutil.copy(r / name, dest / name)
+    print("wrote", dest.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as w:
+        for lang in ("en", "fr"):
+            build(lang, Path(w))
