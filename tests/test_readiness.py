@@ -1,5 +1,6 @@
 """End-to-end tests for scripts/readiness.py. Run: python3 -m unittest discover -s tests -v"""
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -70,6 +71,11 @@ def fill(findings_path, decide):
             entry["evidence"] = "" if status in ("na", "unknown") else "file.txt:1"
     Path(findings_path).write_text(json.dumps(data), encoding="utf-8")
     return data
+
+
+DECORATION = "—–→←↳▲▼✱·•⛔⚠✅❌🟡➖❔"
+CATALOGUE = [c for f in ("atlas.json", "extensions.json")
+             for c in json.loads((ROOT / "skills" / "agent-readiness" / "criteria" / f).read_text(encoding="utf-8"))["criteria"]]
 
 
 class Monorepo(unittest.TestCase):
@@ -174,20 +180,30 @@ class Monorepo(unittest.TestCase):
 
         run("render", "--results", work / "results.json", "--out", work, "--formats", "md,html,json")
         md = (work / "report.md").read_text(encoding="utf-8")
-        self.assertIn("Niveau 2 — Vérifiable en local", md)
-        self.assertIn("Plan d’action", md)
+        self.assertIn("**Niveau 2 sur 5, Vérifiable en local.**", md)
+        self.assertIn("## Prochaines actions", md)
+        self.assertIn("## Autres actions", md)
+        first = res["path"][0]["minimal_set"][0]
+        self.assertLess(md.index("`%s`" % first), md.index("## Niveaux"))  # the next actions come before the tables
+        fr_hint = {c["id"]: c["fix"]["hint"]["fr"] for c in CATALOGUE}
+        self.assertTrue(any(a["hint"] == fr_hint.get(a["id"]) for a in res["actions"]))  # generic hints follow the report language
         html = (work / "report.html").read_text(encoding="utf-8")
         self.assertNotIn("/*__DATA__*/null", html)
         self.assertIn('"schema": "agent-readiness/results@1"', html)
         run("render", "--results", work / "results.json", "--out", work, "--formats", "md", "--report", "gaps", "--name", "gaps")
-        self.assertNotIn("| ✅", (work / "gaps.md").read_text(encoding="utf-8").split("## Détail des critères")[1])
+        self.assertNotRegex((work / "gaps.md").read_text(encoding="utf-8").split("## Écarts")[1], r"\| \d \| Réussi")
 
         run("briefs", "--results", work / "results.json", "--repo", self.repo, "--out", work)
         briefs = sorted((work / "briefs").glob("*.md"))
         self.assertEqual(len(briefs), len(res["path"][0]["minimal_set"]))
-        self.assertIn("## Done when", briefs[0].read_text(encoding="utf-8"))
+        self.assertIn("## Terminé quand", briefs[0].read_text(encoding="utf-8"))
         tickets = json.loads((work / "tickets.json").read_text(encoding="utf-8"))
         self.assertEqual(len(tickets), len(briefs))
+        run("portfolio", work / "results.json", "--out", work / "pf")
+        written = [md, (work / "gaps.md").read_text(encoding="utf-8"), (work / "briefs.md").read_text(encoding="utf-8"),
+                   (work / "pf" / "portfolio.md").read_text(encoding="utf-8")] + [b.read_text(encoding="utf-8") for b in briefs]
+        for text in written:  # no decoration: dashes, arrows, emoji, pictograms
+            self.assertEqual(sorted(set(text) & set(DECORATION)), [], text[:80])
 
         # extended profile counts the 25 extension criteria
         run("score", "--findings", fpath, "--repo", self.repo, "--out", work / "ext.json", "--profile", "extended")
@@ -319,7 +335,9 @@ class Discovery(unittest.TestCase):
             res = json.loads((out / "results.json").read_text(encoding="utf-8"))
             act = [a for a in res["actions"] if a["id"] == "ci-on-push"][0]
             self.assertEqual((act["effort"], act["mode"], act["hint"]), ("L", "human", "Add ci.yml"))
-            self.assertIn("80", res["level"]["summary"])
+            self.assertEqual(res["level"]["summary"], "")  # level 0 with a known rate: the numbers speak, not the Atlas label
+            run("render", "--results", out / "results.json", "--out", out, "--formats", "md")
+            self.assertIn("needs 80% of its points and has 0%", (out / "report.md").read_text(encoding="utf-8"))
 
 
 class GateRule(unittest.TestCase):
@@ -381,14 +399,15 @@ class History(unittest.TestCase):
         self.assertEqual(len(self.lines()), 2)
         run("render", "--results", self.out / "results.json", "--out", self.out, "--formats", "md,html")
         md = (self.out / "report.md").read_text(encoding="utf-8")
-        self.assertIn("### Trend", md)
+        self.assertIn("### Assessment history", md)
+        self.assertIn("The level stays at 5.", md)
         self.assertIn("`tests-unit`", md)
         self.assertIn('"history"', (self.out / "report.html").read_text(encoding="utf-8"))
         h = run("history", "--out", self.out)
         self.assertEqual(len(h.stdout.strip().splitlines()), 3)
         pf = Path(self.tmp.name) / "pf"
         run("portfolio", self.out / "results.json", "--out", pf)
-        self.assertIn("▼", (pf / "portfolio.md").read_text(encoding="utf-8"))
+        self.assertRegex((pf / "portfolio.md").read_text(encoding="utf-8"), r"\| -\d+ points? \|")
 
     def test_other_profile_is_not_compared_and_no_history_writes_nothing(self):
         run("score", "--findings", self.fp, "--out", self.out)
@@ -400,6 +419,37 @@ class History(unittest.TestCase):
         other = Path(self.tmp.name) / "other"
         run("score", "--findings", self.fp, "--out", other, "--no-history")
         self.assertFalse((other / "history.jsonl").exists())
+
+
+class HtmlTemplate(unittest.TestCase):
+    """The report page uses design tokens only, so light, dark and print stay consistent."""
+
+    def setUp(self):
+        self.html = (ROOT / "skills" / "agent-readiness" / "assets" / "report.html").read_text(encoding="utf-8")
+        self.css = re.search(r"<style>(.*?)</style>", self.html, re.S).group(1)
+        self.js = re.search(r"<script>(.*?)</script>", self.html, re.S).group(1)
+
+    def test_rules_use_tokens_only(self):
+        css = re.sub(r"/\*.*?\*/", "", self.css, flags=re.S)
+        css = re.sub(r":root[^{]*\{[^}]*\}", "", css)  # token blocks, light, dark, print and narrow screens
+        css = re.sub(r"@media[^{]*\{", "{", css)          # breakpoints cannot use var()
+        for pattern, what in ((r"#[0-9a-fA-F]{3,8}\b", "raw colour"), (r"rgba?\(|hsla?\(", "raw colour"),
+                              (r"\d(px|rem)\b", "raw length"), (r"font-size:(?!var\()", "font size outside the scale"),
+                              (r"font-weight:(?!var\()", "font weight outside the scale")):
+            hits = re.findall(r"[^{};]*" + pattern + r"[^{};]*", css)
+            self.assertEqual(hits, [], what)
+
+    def test_scripts_set_custom_properties_only(self):
+        for m in re.finditer(r"style=\"([^\"]*)", self.js):
+            self.assertTrue(m.group(1).startswith("--"), m.group(0))
+        for m in re.finditer(r"setAttribute\('style','([^']*)", self.js):
+            self.assertTrue(m.group(1).startswith("--"), m.group(0))
+        self.assertNotRegex(self.js, r"\.style\.(?!setProperty\('--)")
+
+    def test_native_controls_are_replaced(self):
+        self.assertIn("appearance:none", self.css)          # no native select arrow against the border
+        self.assertIn("color-scheme:light dark", self.css)  # native popups follow the theme
+        self.assertIn("::-webkit-details-marker{display:none}", self.css)
 
 
 class Catalogue(unittest.TestCase):
@@ -420,6 +470,7 @@ class Catalogue(unittest.TestCase):
                 self.assertIn(key, c, c.get("id"))
             for lang in ("en", "fr"):
                 self.assertTrue(c["title"][lang] and c["question"][lang], c["id"])
+                self.assertTrue(c["fix"]["hint"][lang], c["id"])
             self.assertIn(c["needs"], ("files", "exec", "forge", "external", "team"), c["id"])
             self.assertIn(c["fix"]["effort"], ("S", "M", "L"), c["id"])
             self.assertIn(c["fix"]["mode"], ("auto", "guided", "human"), c["id"])

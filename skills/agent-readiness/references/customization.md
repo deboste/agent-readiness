@@ -34,7 +34,7 @@ The skill's own files stay untouched, so updates of the skill keep working.
       "question": {"en": "Does every source file carry the license header?", "fr": "Chaque fichier source porte-t-il l'en-tête de licence ?"},
       "pass": "A lint rule or a CI step enforces the header. Partial when it is documented but not enforced.",
       "signals": ["acme_header"],
-      "fix": {"effort": "S", "mode": "auto", "hint": "Add the header check to the linter configuration."}
+      "fix": {"effort": "S", "mode": "auto", "hint": {"en": "Add the header check to the linter configuration.", "fr": "Ajouter la vérification de l’en-tête à la configuration du linter."}}
     }
   ],
   "signals": {
@@ -43,6 +43,8 @@ The skill's own files stay untouched, so updates of the skill keep working.
   "count_custom": false
 }
 ```
+
+`title`, `question` and `fix.hint` take one text per language. A plain string is used for every language. Write each language from the meaning, not as a word-for-word translation of the other one.
 
 ## Keys
 

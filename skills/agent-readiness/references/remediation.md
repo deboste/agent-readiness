@@ -11,12 +11,12 @@ Common rules:
 - Never weaken a check to pass a criterion. Never write a secret. Never invent owners, policies or decisions.
 - After any change, assess again into the same output directory: the report shows what improved. A fix counts when the new assessment passes the criterion.
 
-## plan — prioritised plan (default)
+## plan: prioritised plan (default)
 
 Already in the report (`actions[]`). When asked for more detail, give for each action of the
 minimal set: the change, the files, the effort, who must decide. Group what one pull request can carry.
 
-## apply — fix in the repository
+## apply: fix in the repository
 
 Each action has a mode:
 
@@ -30,7 +30,7 @@ Steps:
 
 1. Show the batch: criteria, files to create or change, and what you will not touch. Ask once: all, a selection, or none. A request that already names the criteria is the confirmation.
 2. Create a branch (`agent-readiness/level-<n>`). Never commit to the default branch. If the working tree has local changes, say so and keep them out of your commits.
-3. Apply one criterion per commit, smallest first. Message: `chore(readiness): <criterion id> — <what changed>`.
+3. Apply one criterion per commit, smallest first. Message: `chore(readiness): <criterion id>, <what changed>`.
 4. Verify each change with the repository's own command (the hook runs, the task passes, the workflow file parses). A change you could not verify is reported as such.
 5. Do not turn on a blocking check that fails today on existing code. Add it as non-blocking or scoped to changed files, and say what remains to make it blocking.
 6. Re-run the assessment into the same output directory.
@@ -44,7 +44,7 @@ Content rules for the files you write:
 - **Templates** (issues, PR): short, with acceptance criteria and a verification section.
 - **Hooks**: fast checks only (format, lint, secrets). The setup command installs them.
 
-## tickets — create tickets
+## tickets: create tickets
 
 1. `RD briefs --results <out>/results.json --out <out> --select next` writes `tickets.json`: title, body, labels (`agent-readiness`, `pillar:<id>`, `level:<n>`, `effort:<S|M|L>`).
 2. Show the list (title, level, effort). Ask which ones to create and in which tracker.
@@ -52,7 +52,7 @@ Content rules for the files you write:
 4. Create with the forge CLI (`gh issue create --title … --body-file … --label …`) or the tracker tool available in the session. Create missing labels only if the user agrees.
 5. Report the ticket links. No tracker access: leave `tickets.json` and say how to import it.
 
-## briefs — hand over to other agents
+## briefs: hand over to other agents
 
 `RD briefs --results <out>/results.json --out <out> [--select next|target|all] [--ids a,b] [--max-effort S|M|L] [--modes auto,guided]`
 

@@ -3,9 +3,9 @@
 Each level of access is opt-in. Add the ones you used to the `access` list at the top of
 `findings.json`; the report prints it.
 
-## forge — read-only forge data
+## forge: read-only forge data
 
-Use the CLI that matches the remote (`evidence.json` → `repo.forge`). Only `GET` calls. Never
+Use the CLI that matches the remote (`repo.forge` in `evidence.json`). Only `GET` calls. Never
 change a setting, a label, a rule or a ticket during the assessment. If the CLI is missing,
 not authenticated, or refuses for lack of permission, mark the criteria `unknown` and say which
 permission is missing. A refusal that says the feature is not available on the plan settles the
@@ -40,7 +40,7 @@ Thresholds: CI median under 10 minutes passes, 10 to 20 is partial. A median mer
 under about 400 changed lines passes. A branch lifetime around one day or less passes, a
 few days is partial. These are guides; state the measured number in the evidence.
 
-## exec — run the repository's own commands
+## exec: run the repository's own commands
 
 Purpose: prove that install, lint, type check and tests work, and time them
 (`env-one-command-setup`, `loop-single-test`, `loop-full-check-under-10min`, `tests-unit`,
@@ -54,7 +54,7 @@ Purpose: prove that install, lint, type check and tests work, and time them
 - Record for each command: the command, the exit code, the duration, one line of result.
 - Starting the app (`obs-run-locally`): start it, check it answers, stop it. Drive the user interface only when a browser tool is available.
 
-## external — tickets, observability, analytics
+## external: tickets, observability, analytics
 
 Use the MCP tools or CLIs available in the session, read-only: ticket tracker (Jira, Linear,
 GitHub or GitLab issues), observability (errors, alerts, dashboards), product analytics, flags.
@@ -67,7 +67,7 @@ GitHub or GitLab issues), observability (errors, alerts, dashboards), product an
 Ask which project or workspace maps to the repository if it is not obvious. No tool available:
 `unknown`, with the tool that would answer.
 
-## interview — team practices
+## interview: team practices
 
 Some criteria describe how the team works; no file proves them. With `interview`, ask the
 user in one round, in their language, and accept "I don't know" (keep `unknown`).

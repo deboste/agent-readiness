@@ -16,7 +16,7 @@ Rules:
 
 - `na` is for "cannot apply", never for "not done yet". No gate at all, neither CI nor a local one: `ci-on-push` is `fail`, not `na`. A criterion is `na` for that reason only when its own `na_when` says so.
 - Do not use `unknown` to avoid a judgment. If the files answer the question, answer it.
-- `needs` maps to the `access` option: `files` → `files`, `exec` → `exec`, `forge` → `forge`, `external` → `external`, `team` → `interview`.
+- `needs` maps to the `access` option: each value has the same name, except `team`, which needs `interview`.
 - A criterion whose `needs` is `forge`, `external` or `team` is `unknown` when that access was not granted, unless the repository itself settles the answer. Two cases settle it: the proof is committed (a ruleset as code), or the prerequisite is absent (no CI definition at all means CI duration and flaky-test tracking are `fail`).
 - A criterion whose `needs` is `exec` can be judged from files, without running anything, when three facts are visible: the command is defined, it is wired into the documented check, and the code shows the property asked for (a test suite of real size, network and clock controlled by a fixture or a guard). That is a `pass`; say "not run" in the rationale. "Not run" alone is never a reason for `partial`. A recorded result counts too: a CI run, or a pull request that reports the check green.
 - A duration ("under 10 minutes", "a few seconds") cannot be read from files: `unknown` without a run or a record.
@@ -29,8 +29,8 @@ Rules:
 Good evidence lets a reader check the status in one minute.
 
 - A file and line: `mise.toml:2`, `.github/workflows/ci.yml:14-22`.
-- A command and its result: `` `just test` → exit 0, 212 tests, 41 s ``.
-- A forge fact with its source: `` `gh api …/rules/branches/main` → 2 required checks ``.
+- A command and its result: `` `just test`: exit 0, 212 tests, 41 s ``.
+- A forge fact with its source: `` `gh api …/rules/branches/main`: 2 required checks ``.
 - For a `fail`: what you looked for. `No .pre-commit-config.yaml, lefthook config, .husky/ or versioned hook.`
 
 The rationale is one sentence that states the fact, not the method. The `fix` is one sentence

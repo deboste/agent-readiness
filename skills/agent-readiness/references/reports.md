@@ -11,7 +11,7 @@
 | `<out>/results.json` | `score` | Level, rates, per-app levels, path to the next level, ranked actions. Source of every report. |
 | `<out>/history.jsonl` | `score` | One line per assessed state of the repository: date, commit, level, rates per level and per pillar, status of every criterion. |
 | `<out>/report.md` | `render` | Markdown report. Reads well in a pull request or a wiki. |
-| `<out>/report.html` | `render` | One self-contained page: filters, search, light and dark theme, printable. No network call. |
+| `<out>/report.html` | `render` | One self-contained page: section links, filters, search, light and dark theme, readable on a phone, printable. No network call. |
 | `<out>/report.json` | `render` | Copy of the results for tools. |
 | `<out>/report.pdf` | `render` | Printed from the HTML page. |
 | `<out>/briefs/`, `briefs.md`, `tickets.json` | `briefs` | See [remediation.md](remediation.md). |
@@ -23,8 +23,8 @@ and `report.md`: the history is what lets the next run show the trend.
 
 `RD render --results <out>/results.json --out <out> --formats md,html --report <type>`
 
-- `full`: level, levels table, pillars, apps (monorepo only), path to the next level, action plan, every criterion with its evidence, extensions, method.
-- `summary`: one page. Level, levels, pillars, apps, the path to the next level, the five first actions. No criterion detail.
+- `full`: the verdict and the gap to the next level, the actions that close it, the change since the previous assessment, pillars, apps (monorepo only), the other actions by level, every criterion with its finding and evidence, method.
+- `summary`: the same top part, without the other actions and the criterion detail.
 - `gaps`: same as `full`, but the criterion detail keeps only what fails, is partial or is unverified. For the people who will do the work.
 
 `--name` changes the file base name (`--name readiness-2026-Q1`). `--lang` overrides the language stored in the results.
