@@ -9,7 +9,7 @@
       "name": "agent-readiness",
       "source": "./",
       "description": "Measure how ready a repository is for AI coding agents, then close the gaps.",
-      "version": "0.6.1",
+      "version": "0.7.0",
       "license": "MIT",
       "category": "development",
       "keywords": ["agent-readiness", "ai-sdlc", "audit"]

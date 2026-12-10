@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.6.1"
+VERSION = "0.7.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -256,22 +256,27 @@ HINTS = [
     ("published-package", r'"publishConfig"|\[tool\.poetry\]|\[project\]\s*$|"private"\s*:\s*false|crate-type|maven-publish'),
 ]
 AGENT_NAMES = "claude|codex|copilot|cursor|droid|gemini|devin|opencode|aider|\\bamp\\b|jules|openhands"
+AGENT_NAMES_ALL = AGENT_NAMES
 
 
 def agent_mark(names=None):
     """Commit markers of agents. Extra names come from `agent_names` in signals.json, so a new agent needs no code change."""
-    n = "|".join([AGENT_NAMES] + list(names or []))
-    return re.compile(r"co-authored-by:.*(%s)|generated (with|by) \[?(%s)|assisted-by:|reviewed-by:.*\b(%s)\b|🤖" % (n, n, n), re.I)
+    global AGENT_NAMES_ALL
+    n = AGENT_NAMES_ALL = "|".join([AGENT_NAMES] + list(names or []))
+    w = r"\b(%s)(-?agent|bot)?\b" % n
+    return re.compile(r"co-authored-by:.*%s|generated (with|by) \[?%s|assisted-by:|reviewed-by:.*%s|🤖" % (w, w, w), re.I)
 
 
-BOT_MARK = re.compile(r"\[bot\]|\bbot\b|dependabot|renovate", re.I)
+# Bot accounts: GitHub apps end in [bot]; GitLab project and group bots carry _bot_ in the name.
+# A human whose display name ends in "Bot" is not matched.
+BOT_MARK = re.compile(r"\[bot\]|^(dependabot|renovate)\b|(^|[_-])bot([_-]|$)", re.I)
 
 
 AGENT_MARK = agent_mark()
 JUNK = re.compile(
-    r"(^|/)(\.env(\.(local|dev|development|prod|production|staging|test))?|id_rsa|id_ed25519|.*\.pem|.*\.p12|.*\.pfx"
+    r"(^|/)(\.env(\.(local|dev|development|prod|production|staging|test))?|id_rsa|id_ed25519|.*\.pem|.*\.key|.*\.p12|.*\.pfx"
     r"|\.DS_Store|Thumbs\.db|.*\.pyc)$|(^|/)(node_modules|__pycache__|\.idea|\.venv|\.terraform)/", re.I)
-FIXTURE = re.compile(r"(^|/)(testdata|fixtures|__fixtures__|test-fixtures|__snapshots__)/", re.I)
+FIXTURE = re.compile(r"(^|/)(testdata|test-data|test_data|fixtures|__fixtures__|test-fixtures|__snapshots__|snapshots|corpus)/", re.I)
 TODO = re.compile(r"\b(TODO|FIXME|HACK|XXX)\b(.*)")
 TICKET = re.compile(r"#\d+|[A-Z][A-Z0-9]+-\d+|https?://")
 TOOLS = ["git", "gh", "glab", "az", "docker", "podman", "node", "npm", "pnpm", "yarn", "bun", "deno", "python3",
@@ -341,21 +346,34 @@ def git_meta(repo):
     elif host:
         forge = "other"
     meta["forge"] = {"type": forge, "host": host, "cli": cli, "cli_installed": bool(cli and shutil.which(cli))}
-    log = run(g + ["log", "--since=90.days", "-n", "3000", "--date=short", "--format=%an%x1f%ad%x1f%B%x1e"], timeout=60) or ""
-    commits, authors, days, agent, bots = 0, set(), set(), 0, 0
+    cap = 20000
+    log = run(g + ["log", "--since=90.days", "-n", str(cap), "--date=short", "--format=%an%x1f%cd%x1f%B%x1e"], timeout=180) or ""
+    commits, authors, days, agent, agent_bots, bots, logins, oldest = 0, set(), set(), 0, 0, 0, {}, ""
+    agent_login = re.compile(r"\b(%s)(-?agent|bot)?\b" % AGENT_NAMES_ALL, re.I)
     for rec in log.split("\x1e"):
         parts = rec.strip().split("\x1f")
         if len(parts) < 3:
             continue
         commits += 1
+        oldest = parts[1]
+        days.add(parts[1])
         if BOT_MARK.search(parts[0]):
-            bots += 1  # dependency bots are neither people nor coding agents
+            logins[parts[0]] = logins.get(parts[0], 0) + 1
+            if agent_login.search(parts[0]):
+                agent_bots += 1  # a coding agent that commits under its own bot account
+            else:
+                bots += 1  # dependency, release and merge bots; the list below lets the assessor reclassify one
             continue
         authors.add(parts[0])
-        days.add(parts[1])
         if AGENT_MARK.search(parts[0] + "\n" + parts[2]):
             agent += 1
-    meta["activity_90d"] = {"commits": commits, "authors": len(authors), "active_days": len(days), "agent_marked_commits": agent, "bot_commits": bots}
+    first_parent = (run(g + ["rev-list", "--count", "--first-parent", "--since=90.days", "HEAD"], timeout=60) or "").strip()
+    meta["activity_90d"] = {
+        "commits": commits, "first_parent_commits": int(first_parent) if first_parent.isdigit() else None,
+        "authors": len(authors), "active_days": len(days),
+        "agent_marked_commits": agent, "agent_bot_commits": agent_bots, "bot_commits": bots,
+        "bot_authors": dict(sorted(logins.items(), key=lambda kv: -kv[1])[:10]),
+        "window": {"from": oldest, "truncated": commits >= cap}}
     meta["last_commit_date"] = (run(g + ["log", "-1", "--format=%cs"], timeout=30) or "").strip()
     tracked = (run(g + ["ls-files", "-z"], timeout=120) or "").split("\0")
     junk = [f for f in tracked if f and JUNK.search(f) and not FIXTURE.search(f)
@@ -405,15 +423,28 @@ def discover_apps(repo, files, config):
         return [{"path": ".", "name": root_name, "kind": "app", "scored": True,
                  "ecosystems": sorted(by_dir.get("", [])), "reason": "single unit at the repository root"}], False
     apps = []
+    texts = {d: "".join(read_text(repo, d + "/" + n) for n in MANIFESTS if d + "/" + n in fileset) for d in cands}
+    # a dev script that only compiles (tsc, tsup…) does not make a package an app
+    serving = {d: [v.strip() for _, v in re.findall(r'"(start|dev|serve)"\s*:\s*"([^"]*)"', t)
+                   if not re.match(r"\s*(tsc|tsup|tsdown|unbuild|rollup|babel|swc|esbuild|vite build)\b", v)]
+               for d, t in texts.items()}
+    # One start command shared by most packages is a workspace convention (a dev server for any package),
+    # not a sign of an app: a published package that only has it is a library.
+    counts = {}
+    for vs in serving.values():
+        for v in set(vs):
+            counts[v] = counts.get(v, 0) + 1
+    with_serve = sum(1 for vs in serving.values() if vs)
+    shared = {v for v, n in counts.items() if n >= 10 and 2 * n >= with_serve}
     for d in cands:
         first = d.split("/")[0].lower()
         reason, kind = "", "unknown"
-        text = "".join(read_text(repo, d + "/" + n) for n in MANIFESTS if d + "/" + n in fileset)
+        text = texts[d]
         projects = [f for f in files if f.rpartition("/")[0] == d and f.endswith((".csproj", ".fsproj"))]
         proj = "".join(read_text(repo, f) for f in projects)
-        # a dev script that only compiles (tsc, tsup…) does not make a package an app
-        serves = [v for _, v in re.findall(r'"(start|dev|serve)"\s*:\s*"([^"]*)"', text)
-                  if not re.match(r"\s*(tsc|tsup|tsdown|unbuild|rollup|babel|swc|esbuild|vite build)\b", v)]
+        serves = serving[d]
+        if serves and all(v in shared for v in serves) and not re.search(r'"private"\s*:\s*true', text):
+            serves = []
         if any((d + "/" + n) in fileset for n in ("Dockerfile", "main.go", "manage.py", "Procfile", "fly.toml", "vercel.json", "wrangler.toml")):
             kind, reason = "app", "has an entry point or deployment file"
         elif projects and by_dir[d] == {"dotnet"}:
@@ -467,8 +498,8 @@ def detect_stack(repo, files, apps):
             manifests[owner].append(f)
     for a in apps:
         p = a["path"]
-        own = manifests.get(p, [])[:12]
-        text = "\n".join(read_text(repo, m) for m in own)
+        own = sorted((m for m in manifests.get(p, []) if not FIXTURE.search(m)), key=lambda m: (m.count("/"), m))[:12]
+        text = "\n".join(l for m in own for l in read_text(repo, m).splitlines() if "// indirect" not in l)
         counts = dict(langs.get(p, {}))
         if p != "." and not counts:
             counts = {}
@@ -486,10 +517,10 @@ def detect_stack(repo, files, apps):
 
 def eval_signals(repo, files, sigdefs, apps):
     app_paths = [a["path"] for a in apps]
-    hits = {name: [] for name in sigdefs["signals"]}
     counts = {name: {} for name in sigdefs["signals"]}
 
     seen_hits = set()
+    pool = {name: [] for name in sigdefs["signals"]}
 
     def add(name, hit):
         key = (name, hit["path"], hit.get("line"))
@@ -499,8 +530,25 @@ def eval_signals(repo, files, sigdefs, apps):
         owner = app_of(hit["path"], app_paths)
         c = counts[name]
         c[owner] = c.get(owner, 0) + 1
-        if c[owner] <= 4 and len(hits[name]) < 16:
-            hits[name].append(hit)
+        if len(pool[name]) < 2000:
+            pool[name].append((owner, hit))
+
+    def sample(name):
+        """Hits shown to the assessor: lines before bare paths, shallow files first, one per file before a second."""
+        ranked = sorted(pool[name], key=lambda oh: ("line" not in oh[1], oh[1]["path"].count("/"), oh[1]["path"], oh[1].get("line", 0)))
+        picked, per_owner, files_seen = [], {}, set()
+        for second_pass in (False, True):
+            for owner, h in ranked:
+                if len(picked) >= 20:
+                    break
+                if h in picked or per_owner.get(owner, 0) >= 5 or (not second_pass and h["path"] in files_seen):
+                    continue
+                picked.append(h)
+                per_owner[owner] = per_owner.get(owner, 0) + 1
+                files_seen.add(h["path"])
+        return picked
+
+    generated = generated_files(repo, files)
 
     excl = {name: compile_globs(d.get("exclude")) for name, d in sigdefs["signals"].items()}
     keep_fixtures = {name for name, d in sigdefs["signals"].items() if d.get("fixtures")}
@@ -536,6 +584,8 @@ def eval_signals(repo, files, sigdefs, apps):
             gfiles = [gfiles[int(i * step)] for i in range(cap)]
             truncated.append(g)
         for f in gfiles:
+            if f in generated:  # compiler output repeats its source: read the source instead
+                continue
             text = read_text(repo, f)
             if not text:
                 continue
@@ -546,8 +596,10 @@ def eval_signals(repo, files, sigdefs, apps):
                     continue
                 n, seen = 0, set()
                 for m in rx.finditer(text):
-                    line = text.count("\n", 0, m.start()) + 1
-                    start = text.rfind("\n", 0, m.start()) + 1
+                    # a pattern that starts with ^\s* can swallow blank lines: count from the first visible character
+                    pos = m.start() + len(m.group(0)) - len(m.group(0).lstrip()) if m.group(0).strip() else m.start()
+                    line = text.count("\n", 0, pos) + 1
+                    start = text.rfind("\n", 0, pos) + 1
                     end = text.find("\n", m.end())
                     full = text[start:end if end != -1 else len(text)]
                     # one hit per line; a comment or an indirect dependency is not a practice
@@ -568,19 +620,40 @@ def eval_signals(repo, files, sigdefs, apps):
                         todo["sample"].append("%s:%d" % (f, text.count("\n", 0, m.start()) + 1))
     out = {}
     for name in sigdefs["signals"]:
-        out[name] = {"count": sum(counts[name].values()), "by_app": counts[name], "hits": hits[name]}
+        out[name] = {"count": sum(counts[name].values()), "by_app": counts[name], "hits": sample(name)}
     return out, todo, truncated
+
+
+def generated_files(repo, files):
+    """Files marked generated in .gitattributes, and compiled agentic workflows (x.lock.yml next to x.md)."""
+    fileset = set(files)
+    out = {f for f in files if f.endswith(".lock.yml") and f[:-len(".lock.yml")] + ".md" in fileset}
+    globs = []
+    for line in read_text(repo, ".gitattributes").splitlines():
+        parts = line.split()
+        if len(parts) > 1 and any(a in ("linguist-generated", "linguist-generated=true") for a in parts[1:]):
+            globs.append(parts[0].lstrip("/"))
+    rx = compile_globs(globs)
+    if rx:
+        out.update(f for f in files if rx.search(f))
+    return out
 
 
 def instruction_files(repo, files, apps, sigdefs=None):
     app_paths = [a["path"] for a in apps]
     known = ((sigdefs or {}).get("signals", {}).get("agent_instructions") or {}).get("paths") or []
     extra = compile_globs([p.lstrip("/") for p in known])
-    base = re.compile(r"(^|/)(AGENTS|CLAUDE|GEMINI|AGENT)\.md$|(^|/)\.github/copilot-instructions\.md$|(^|/)\.cursorrules$", re.I)
-    rx = re.compile("|".join(x.pattern for x in (base, extra) if x), re.I)
+    # exact upper-case names: docs/agent.md in an agent framework is product documentation
+    base = re.compile(r"(^|/)(AGENTS|CLAUDE|GEMINI|AGENT)\.md$|(^|/)\.github/copilot-instructions\.md$|(^|/)\.cursorrules$")
+    extra = compile_globs(["case:" + p.lstrip("/") for p in known])
     out = []
     for f in files:
-        if not rx.search(f):
+        if not (base.search(f) or (extra and extra.search(f))) or FIXTURE.search(f):
+            continue
+        full = Path(repo) / f
+        if full.is_symlink():
+            out.append({"path": f, "lines": 0, "root": is_root_instr(f), "app": app_of(f, app_paths),
+                        "imports_only": True, "empty": False, "symlink_to": os.readlink(str(full))})
             continue
         text = read_text(repo, f)
         lines = text.count("\n") + (1 if text and not text.endswith("\n") else 0)
@@ -588,10 +661,16 @@ def instruction_files(repo, files, apps, sigdefs=None):
         body = "\n".join(l.strip() for l in text.splitlines()
                          if l.strip() and not re.match(r"\s*(#|<!--|//)", l))
         imports = bool(body) and all(re.fullmatch(r"@\S+", l) for l in body.splitlines())
-        out.append({"path": f, "lines": lines, "root": "/" not in f or f.startswith(".github/"),
+        out.append({"path": f, "lines": lines, "root": is_root_instr(f),
                     "app": app_of(f, app_paths), "imports_only": imports,
                     "empty": not imports and len(body) < 40})
-    return out[:40]
+    out.sort(key=lambda i: (not i["root"], i["path"].count("/"), i["path"]))
+    return out[:60]
+
+
+def is_root_instr(f):
+    """A root file, or one directly in a tool folder at the root (.claude/CLAUDE.md, .github/copilot-instructions.md)."""
+    return "/" not in f or (f.startswith(".") and f.count("/") == 1)
 
 
 def hints_for(criterion, signals, computed, app=None, multi=False):
@@ -645,11 +724,19 @@ def cmd_collect(args):
         files = [f for f in files if not excl.search(f)]
     meta = git_meta(repo)
     if config.get("apps"):
-        # Declared units: files of undeclared sibling units are out of scope, not root-level evidence.
+        # Declared units: files of undeclared sibling apps are out of scope. Shared packages stay in:
+        # an app inherits the workspace packages it depends on.
         declared = [a["path"].strip("/") for a in config["apps"] if a.get("path") not in (None, "", ".")]
-        parents = {d.rsplit("/", 1)[0] + "/" for d in declared if "/" in d}
+        others, _ = discover_apps(repo, files, {})
+        other_apps = [o["path"] for o in others if o["kind"] == "app" and o["path"] not in (".",) + tuple(declared)
+                      and not any(o["path"].startswith(d + "/") or d.startswith(o["path"] + "/") for d in declared)]
+        app_parents = {d.rsplit("/", 1)[0] + "/" for d in declared
+                       if "/" in d and d.rsplit("/", 1)[0].split("/")[-1].lower() in APP_DIRS}
+
         def in_scope(f):
-            for par in parents:
+            if any(f.startswith(o + "/") for o in other_apps):
+                return False
+            for par in app_parents:  # apps/other next to a declared apps/one is another app
                 if f.startswith(par) and "/" in f[len(par):]:
                     return any(f.startswith(d + "/") for d in declared)
             return True
@@ -743,6 +830,10 @@ def cmd_collect(args):
               % (meta.get("last_commit_date") or "unknown"))
     print("languages  : %s" % (", ".join(stack["languages"]) or "none detected"))
     print("units      : %d (%s)" % (len(apps), "monorepo" if monorepo else "single"))
+    n_scored = sum(1 for a in apps if a.get("scored"))
+    if n_scored > 12 and not config.get("apps"):
+        print("WARNING    : %d units are scored. Check that each one is deployed or run on its own; declare the real apps\n"
+              "             in a configuration file (\"apps\") and pass it with --config." % n_scored)
     for a in apps[:30]:
         print("  - %-32s %-7s %s  [%s] %s" % (a["path"], a["kind"], "scored " if a.get("scored") else "skipped",
               ", ".join(a.get("frameworks") or a.get("languages") or a.get("ecosystems", [])), a.get("reason", "")))
@@ -1181,9 +1272,13 @@ T = {
     "en": {
         "title": "Agent readiness", "doc_title": "{repo}: agent readiness", "level": "Level", "of5": "of 5",
         "verdict": "Level {n} of 5, {name}.", "rate_line": "{rate} of the points across {k} counted criteria.",
-        "gap_line": "Level {n} ({name}) needs {thr} of its points and has {rate}: {m} points are missing.",
+        "gap_line": "Level {n} ({name}) needs {thr} of its points and has {rate}: {m} {pts} missing.",
         "gap_verify": "Level {n} ({name}) cannot be judged yet: too many of its criteria are not verified.",
         "top_line": "Level 5 is reached.",
+        "gap_steps": "That is at least {c} criteria to improve.", "gap_steps1": "That is at least 1 criterion to improve.",
+        "gap_profile": "Higher levels score better ({lv}): what blocks is a few criteria of level {n}.",
+        "level_rate": "level {n} at {r}", "pts": "points are", "pts1": "point is",
+        "margin_line": "Level {n} is reached by less than one point: one more partial criterion would lose it.",
         "meta_line": "Assessed on {date}{commit}, profile {profile}, access {access}{by}.",
         "meta_commit": " at commit {c}", "meta_dirty": " with local changes", "meta_by": ", by {who}",
         "meta_core": "Level on the Atlas criteria alone: {n}.",
@@ -1192,7 +1287,7 @@ T = {
         "next_intro1": "This action is enough to reach level {n}.",
         "next_short": "These actions are not enough on their own. The criteria not verified at this level count too.",
         "next_none": "No action closes the gap yet. Settle the criteria not verified at this level first.",
-        "next_verify": "Level {n} criteria not verified yet", "next_verify_note": "Each one can move the result.",
+        "next_verify": "Level {n} criteria not verified yet", "next_verify_note": "Each one can move the result: if it fails, these actions may no longer be enough.",
         "next_close": "No criterion of this level fails: {k} are partial and {m} points are missing. The level depends on judgment calls, not on missing foundations.",
         "next_still": "Level {n} criteria that will still fail after these actions",
         "next_still_note": "The level counts points; an agent needs each of these criteria. Fix them too.",
@@ -1242,9 +1337,13 @@ T = {
     "fr": {
         "title": "Préparation aux agents", "doc_title": "{repo} : préparation aux agents", "level": "Niveau", "of5": "sur 5",
         "verdict": "Niveau {n} sur 5, {name}.", "rate_line": "{rate} des points sur {k} critères comptés.",
-        "gap_line": "Le niveau {n} ({name}) demande {thr} de ses points et en a {rate} : il manque {m} points.",
+        "gap_line": "Le niveau {n} ({name}) demande {thr} de ses points et en a {rate} : il manque {m} {pts}.",
         "gap_verify": "Le niveau {n} ({name}) ne peut pas encore être jugé : trop de ses critères ne sont pas vérifiés.",
         "top_line": "Le niveau 5 est atteint.",
+        "gap_steps": "Soit au moins {c} critères à améliorer.", "gap_steps1": "Soit au moins 1 critère à améliorer.",
+        "gap_profile": "Les niveaux au-dessus ont de meilleurs scores ({lv}) : ce qui bloque, ce sont quelques critères du niveau {n}.",
+        "level_rate": "niveau {n} à {r}", "pts": "points", "pts1": "point",
+        "margin_line": "Le niveau {n} est atteint avec moins d’un point d’avance : un critère partiel de plus le ferait perdre.",
         "meta_line": "Évalué le {date}{commit}, profil {profile}, accès {access}{by}.",
         "meta_commit": " au commit {c}", "meta_dirty": " avec des modifications locales", "meta_by": ", par {who}",
         "meta_core": "Niveau sur les seuls critères de l’Atlas : {n}.",
@@ -1253,7 +1352,7 @@ T = {
         "next_intro1": "Cette action suffit pour atteindre le niveau {n}.",
         "next_short": "Ces actions ne suffisent pas à elles seules. Les critères non vérifiés de ce niveau comptent aussi.",
         "next_none": "Aucune action ne comble encore l’écart. Il faut d’abord trancher les critères non vérifiés de ce niveau.",
-        "next_verify": "Critères du niveau {n} pas encore vérifiés", "next_verify_note": "Chacun peut faire bouger le calcul.",
+        "next_verify": "Critères du niveau {n} pas encore vérifiés", "next_verify_note": "Chacun peut faire bouger le calcul : s’il échoue, ces actions peuvent ne plus suffire.",
         "next_close": "Aucun critère de ce niveau n’échoue : {k} sont partiels et il manque {m} points. Le niveau dépend de cas limites, pas de fondations absentes.",
         "next_still": "Critères du niveau {n} qui échoueront encore après ces actions",
         "next_still_note": "Le niveau compte des points ; un agent a besoin de chacun de ces critères. Corrigez-les aussi.",
@@ -1340,19 +1439,42 @@ def digest(res):
     acc = lambda k: t.get("access_" + NEEDS_ACCESS.get(k, k), k)
     d = {"lang": lang, "title": t["doc_title"].format(repo=repo.get("name") or "?"),
          "verdict": t["verdict"].format(n=lv["achieved"], name=lv["name"]), "summary": lv["summary"],
-         "rate_line": t["rate_line"].format(rate=pct(tot["rate"], lang), k=tot["criteria"])}
+         "rate_line": t["rate_line"].format(rate=pct(tot["rate"], lang), k=tot["pass"] + tot["partial"] + tot["fail"])}
     step = res["path"][0] if res["path"] else None
+    reached = next((l for l in res["levels"] if l["level"] == lv["achieved"]), None) if lv["achieved"] else None
+    margin = reached["points"] - thr * reached["max"] if reached and reached.get("rate") is not None else None
     if step is None:
         d["gap_line"], d["next"] = t["top_line"], None
     else:
-        acts = [by_id[i] for i in step["minimal_set"] if i in by_id]
+        acts, same = [], {}
+        for i in step["minimal_set"]:
+            if i not in by_id:
+                continue
+            a = by_id[i]
+            key = (a.get("hint") or "").strip()
+            if key and key in same:  # one change that closes two criteria is one action
+                k = same[key]
+                k["title"], k["id"] = k["title"] + " + " + a["title"], k["id"] + ", " + a["id"]
+                continue
+            a = dict(a)
+            same[key] = a
+            acts.append(a)
         verify = [{"id": i, "title": crit[i]["title"], "needs": acc(crit[i]["needs"]),
                    "rationale": crit[i]["rationale"]} for i in step["to_verify"] if i in crit]
         if step["rate"] is None:
             d["gap_line"] = t["gap_verify"].format(n=step["level"], name=step["name"])
         else:
             d["gap_line"] = t["gap_line"].format(n=step["level"], name=step["name"], thr=pct(thr, lang), rate=pct(step["rate"], lang),
-                                                 m=num(step["missing_points"], lang))
+                                                 m=num(step["missing_points"], lang),
+                                                 pts=t["pts1"] if step["missing_points"] <= 1 else t["pts"])
+            # points move by whole steps: a fail to pass is worth 2, a partial to pass 1
+            steps = int(-(-step["missing_points"] // 2))
+            d["gap_line"] += " " + (t["gap_steps1"] if steps <= 1 else t["gap_steps"]).format(c=max(steps, 1))
+            higher = [l for l in res["levels"] if l["level"] > step["level"] and l.get("rate") is not None
+                      and not l.get("provisional") and l["rate"] >= step["rate"] + 0.05]
+            if higher:
+                d["gap_line"] += " " + t["gap_profile"].format(n=step["level"], lv=t["list_sep"].join(
+                    t["level_rate"].format(n=l["level"], r=pct(l["rate"], lang)) for l in higher))
         if not acts:
             intro = t["next_none"]
         elif not step["reachable"]:
@@ -1366,6 +1488,8 @@ def digest(res):
         d["next"] = {"level": step["level"], "name": step["name"], "intro": intro, "actions": acts, "verify": verify,
                      "verify_title": t["next_verify"].format(n=step["level"]), "close": close, "still": still,
                      "still_title": t["next_still"].format(n=step["level"]), "still_note": t["next_still_note"]}
+    if margin is not None and margin < 1:
+        d["gap_line"] += " " + t["margin_line"].format(n=lv["achieved"])
     commit = ""
     if repo.get("commit"):
         commit = t["meta_commit"].format(c=repo["commit"][:10]) + (t["meta_dirty"] if repo.get("dirty") else "")
@@ -1842,7 +1966,8 @@ EXPLAIN = {
            "result": "Why this level", "blocking": "What blocks level {lv}", "unverified": "Not verified yet",
            "none": "Nothing: the target level is reached.", "unknown_topic": "unknown topic {t!r}: give a criterion id, a pillar id or a level (0 to 5)",
            "ref_en": " (reference text, in English)",
-           "close": "No criterion of this level fails: {k} are partial and {miss} points are missing. The level depends on judgment calls."},
+           "close": "No criterion of this level fails: {k} are partial and {miss} points are missing. The level depends on judgment calls.",
+           "not_counted": "not counted"},
     "fr": {"pillar": "Pilier", "level": "Niveau", "scope": "Portée", "scope_repo": "le dépôt", "scope_app": "chaque app",
            "needs": "Accès nécessaire", "question": "La question", "why": "Pourquoi c’est important pour un agent",
            "pass": "Réussi quand", "na": "Sans objet quand", "fix": "Comment y arriver", "here": "Dans ce dépôt",
@@ -1855,7 +1980,8 @@ EXPLAIN = {
            "result": "Pourquoi ce niveau", "blocking": "Ce qui bloque le niveau {lv}", "unverified": "Pas encore vérifié",
            "none": "Rien : le niveau visé est atteint.", "unknown_topic": "sujet inconnu {t!r} : donner l’id d’un critère, l’id d’un pilier ou un niveau (0 à 5)",
            "ref_en": " (texte de référence, en anglais)",
-           "close": "Aucun critère de ce niveau n’échoue : {k} sont partiels et il manque {miss} points. Le niveau dépend de cas limites."},
+           "close": "Aucun critère de ce niveau n’échoue : {k} sont partiels et il manque {miss} points. Le niveau dépend de cas limites.",
+           "not_counted": "hors calcul"},
 }
 
 
@@ -1879,7 +2005,9 @@ def cmd_explain(args):
 
     def status_of(cid):
         r = found.get(cid)
-        return " (%s)" % st_label[r["status"]] if r else ""
+        if not r:
+            return ""
+        return " (%s%s)" % (st_label[r["status"]], "" if r.get("counted") else ", " + e["not_counted"])
 
     def criterion(c):
         out.append("## %s `%s`\n" % (tr(c.get("title"), lang), c["id"]))
@@ -1898,7 +2026,7 @@ def cmd_explain(args):
         if c.get("na"):
             out.append("**%s%s.** %s\n" % (e["na"], ref, tr(c["na"], lang)))
         fix = c.get("fix") or {}
-        if fix.get("hint"):
+        if fix.get("hint") and (found.get(c["id"]) or {}).get("status") not in ("pass", "na"):
             out.append("**%s.** %s (%s, %s)\n" % (e["fix"], tr(fix["hint"], lang), t.get("effort_" + fix.get("effort", "M"), ""),
                                                   t.get("mode_" + fix.get("mode", "guided"), "")))
         r = found.get(c["id"])

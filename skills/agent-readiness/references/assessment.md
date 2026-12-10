@@ -28,6 +28,11 @@ Rules:
   unread part is verified. Name the unread part in the rationale.
 - Zero instances is not a gap. No TODO marker, no agent work, no external service: judge whether
   the rule would hold when one appears; when nothing in the repository says, use `na` with that reason.
+- A setting at a value that turns it off is absent: a coverage floor of 0.01, a release-age gate
+  of 0, a check marked informational. Quote the value.
+- All readable parts present and one part unreadable (force-push settings without admin rights,
+  for example): judge on what you read and name the unread part. It lowers the status only when
+  it is half of the requirement. When such a criterion decides the level, say so in the summary.
 - Before a fix reverses a setting, check whether it was chosen on purpose (the history, an ADR,
   a comment). A loose version range in a template that must build on newer SDKs is a decision:
   keep it, judge the rest, and say so.
@@ -45,6 +50,10 @@ The rationale is one sentence that states the fact, not the method. The `fix` is
 that names the change in this repository: the file to add, the tool already in use to extend.
 Prefer the tools the repository already has. When the catalogue's default effort or mode is
 wrong for this repository, add `"effort": "S|M|L"` and `"mode": "auto|guided|human"` next to `fix`.
+Set `"mode": "human"` when the fix changes a forge setting (a ruleset, push protection, a
+required check): an agent cannot do it. Set `"effort": "L"` when the criterion is judged on past
+work (tickets, pull requests): a template changes nothing until new work is written with it. Say
+so when the change belongs in another repository (organisation defaults).
 
 When a criterion lists several requirements and one cannot apply (pinned CI actions in a repository without CI), judge the others; the missing CI is already counted by `ci-on-push`.
 
@@ -57,8 +66,9 @@ Never paste a secret, a token or personal data. Cite the location.
 
 The collector matches file names and a few patterns. Before passing a criterion, open the file.
 
-- **Instruction files** (`ctx-agent-instructions`): pass needs exact commands and repository-specific pitfalls, in a short file. A generated tour of the directory tree, or a file of several hundred lines, is `partial`. The `computed.instruction_files` entry gives line counts and tells you when a file only imports another.
-- **The gate** (`ci-on-push`, `quality-linter` and every rule that says "the gate"): see the section below. A workflow file counts only if it triggers on push or pull request and actually runs the build, the tests, the linter. A step that cannot fail (`continue-on-error`, `|| true`, `allow_failure`, an exit code forced to zero, "only new issues" mode), or a tool that is skipped when it is not installed, does not block. The `non_blocking` signal points at such lines.
+- **Instruction files** (`ctx-agent-instructions`): pass needs exact commands and repository-specific pitfalls, in a short file. A generated tour of the directory tree, or a root file over about 300 lines that is not split into nested files, is `partial`. The `computed.instruction_files` entry gives line counts and tells you when a file only imports another or is a link to another (`symlink_to`): a link is one file, not a copy.
+- **Agent configuration** (`sec-agent-permissions`, `x-loop-agent-hooks`): a settings file without allow or deny rules is not a permission set. A hook that installs tools at session start is setup, not a check; a check runs after an edit or before the agent stops.
+- **The gate** (`ci-on-push`, `quality-linter` and every rule that says "the gate"): see the section below. A workflow file counts only if it triggers on push or pull request and actually runs the build, the tests, the linter. A step that cannot fail (`continue-on-error`, `|| true`, `allow_failure`, an exit code forced to zero, a report that never fails), or a tool that is skipped when it is not installed, does not block. A baseline or ratchet that fails on any new violation (a suppression budget, a list that can only shrink, "only new issues" with a failing exit) does block. The `non_blocking` signal points at lines to check.
 - **Tests** (`tests-unit`): count and read a sample. Two placeholder tests are `partial` at best.
 - **Lockfile** (`env-deps-locked`): check it is committed and not ignored, and that the install command uses it (frozen or locked mode).
 - **Hooks** (`loop-pre-commit-hooks`): the config must run real checks and the setup must install the hooks.
@@ -89,6 +99,19 @@ that gives the same outcome counts, including one released after this skill.
   the `go` directive in `go.mod`, a Maven BOM. Judge what it enforces.
 - A command or flag in this skill that no longer works: use the current equivalent (check
   `--help`), and say so in the rationale.
+- Agents that commit under their own bot account (in-house agents included) are agent work. The
+  `bot_authors` list in `activity_90d` names every bot account: decide which ones are coding
+  agents and recount. Disclosure in the pull request body ("AI tools assisted") counts as a marker.
+- Generated files (`linguist-generated` in `.gitattributes`, compiled agentic workflows `x.lock.yml`
+  next to `x.md`) are skipped by `collect`: judge their source.
+- Organisation defaults (GitHub's `<org>/.github` repository: templates, SECURITY.md, AI policy)
+  apply to the repository. Read them with `forge`.
+- An AI reviewer that the forge requires is automated review, not human review. A language model
+  security review alone is `partial` for `sec-sast`: it is not a deterministic rule set.
+- Tests selected by a tool (affected packages from the dependency graph, tests from a coverage
+  map) are the project's check when the full suite still runs after merge or on a schedule. This
+  holds for the gate, `loop-full-check-under-10min` (judge the check the instructions require
+  before a change) and `ci-under-10min`.
 - Teams can teach the skill their tools: extra signals in `.agent-readiness.json`
   ([customization.md](customization.md)).
 
@@ -98,8 +121,14 @@ Outside contributors and the public change what history and tickets measure.
 
 - Tickets written by the public measure the public. For `ctx-ticket-acceptance`, `tasks-labels`
   and `tasks-backlog-health`, judge the team's triage: labels added, templates offered, acceptance
-  criteria written on the tickets the team takes. A team that tracks its own work elsewhere
-  (another tracker named in a file or a comment) is judged there, or `unknown`.
+  criteria written on the tickets the team takes. With two trackers: `tasks-labels` and
+  `tasks-backlog-health` are judged on the public tracker when the team triages there;
+  `ctx-ticket-acceptance` is judged where the team writes its own tickets, `unknown` when that
+  tracker is private.
+- Team or outside author: `author_association` hides private organisation members. Use the
+  maintainers file (MAINTAINERS, OWNERS, CODEOWNERS) when there is one.
+- Deployment run by a private system outside the repository: the part it settles is `unknown`;
+  say where it lives.
 - Pull requests from outside wait for review. For `ci-trunk-daily`, judge the maintainers' own
   changes and give the outside figure apart.
 - Ask the forge for the oldest open tickets too (sorted by last update, ascending), not only the newest.
@@ -132,25 +161,39 @@ not from the forge's list of merged requests, which is sorted by creation date:
 - Leave out empty commits and commits that only bump a version for a tag: they change nothing to check.
 - Without `forge` access, a rebased commit cannot be told from a direct push. Say so, and the
   gate is `partial` at most.
-- Dependency bots (Renovate, Dependabot, an update bot) count like people for the gate. For
-  `ci-small-prs` and `ci-trunk-daily`, give the figure with and without them and judge on the
-  changes made by the team.
+- A subject ending in `(#N)` is a lead. When the request's merge commit is not this commit (a
+  request merged later from a refreshed branch), the commit is a direct push.
+- A request merged into another request's branch (stacked requests) lands with it: the change is
+  the request that reached the default branch.
+- Leave out commits a release bot pushes to bump a version and write the changelog.
+- Bots count like people for the gate. For `ci-small-prs` and `ci-trunk-daily`, give the figure
+  with and without dependency bots and judge on the team's changes; coding agents are team work.
 
 ### Did a change go through the gate?
 
 With CI, read the forge's record of that change, not its description:
 
-- It went through the gate when the CI checks that run before merge ran on it and were green
-  (GitHub `statusCheckRollup` or `commits/SHA/check-runs`, GitLab the merge request or merge
-  train pipeline).
+- It went through the gate when the required checks ran on it and were green (GitHub
+  `statusCheckRollup` or `commits/SHA/check-runs`, GitLab the merge request or merge train
+  pipeline). Required means the forge's list (rulesets and classic protection together). A red
+  check that is not required does not stop the count: name it in the evidence.
+- Read the latest run of each check on the merged head. Cancelled and superseded runs do not count.
+- Two runs that share a required name (a placeholder job that passes when the real one is
+  skipped): read each one; the real job must be green.
+- With a merge queue, the queue's run gates. A change batched in a group is gated by the run of
+  the group's head.
+- Judge each change against the checks required at its merge. A check added later is not a
+  bypass of older changes: the workflow file's history gives the date.
 - A job that runs only after merge (on push to the default branch) gates nothing. It counts for
   `ci-on-push` only for direct commits.
 - A change merged red, or pushed by someone allowed to skip the checks (an admin bypass), did
   not go through the gate. Before calling a red merge a bypass, check that the rule existed at
   that date (the ruleset's creation date).
 - A check that cannot fail does not gate: `continue-on-error`, `|| true`, `allow_failure`, an exit
-  code forced to zero (`--issues-exit-code=0`, `--exit-zero`), "only new issues" mode. A required
-  check of that kind is still not blocking.
+  code forced to zero (`--issues-exit-code=0`, `--exit-zero`), a report that never fails. A
+  required check of that kind is still not blocking. A required summary job that treats skipped
+  jobs as passed can be emptied (by a label that skips the tests, for example): a change that
+  used that path did not go through the gate, and `ci-branch-protection` notes it.
 - Forges delete run records after a retention period. A change whose record is gone is
   `unknown`, not a failure: count it out of the 20 and say how many.
 - When a change skips jobs because it touches only docs (path rules), that is fine if the rule
@@ -196,6 +239,17 @@ Nothing independent replays a local gate, and a CI without required checks can b
 level 3 criterion `ci-branch-protection` measures that: it stays `fail` without checks the forge
 enforces. Say so in the rationale of `ci-on-push`.
 
+### Measures
+
+- `ci-under-10min`: per change, the time from the start of the first required check to the end of
+  the last one, queue and approval waits left out; the median over the last 20 changes. With a
+  merge queue, measure the queue's run. A workflow's wall time includes jobs that are not
+  required: do not use it alone.
+- `ci-small-prs`: changed lines without lockfiles, generated files, snapshots, pure renames and
+  deletions. At most 4 of the last 20 team changes over about 400 lines passes.
+- `sec-min-release-age`: convert to days (pnpm counts minutes, uv takes a duration or a date,
+  Dependabot counts days). Under one day is `partial`.
+
 ## Monorepos
 
 - Repository-scoped criteria are judged once.
@@ -208,14 +262,15 @@ enforces. Say so in the rationale of `ci-on-push`.
   (`workspace:*`, project references). Its database schema, API and logging may live in a package.
 - Two apps that are alternatives (the README says to keep one) or examples: score one, or set
   `scored: false` on the others, and say so. Otherwise the same result counts twice.
+- A repository whose only unit is a library is scored: apply the library row below.
 - Give each app its type in mind before judging: a library has no health endpoint (`na`), a CLI has no staged rollout (`na`), a front end has no database migrations (`na`). The `hints` on each app (`ui`, `http-api`, `database`, `cli`, `published-package`) help.
 
 ## Not-applicable guide by type of unit
 
 | Unit | Usually `na` |
 |---|---|
-| Library or SDK | health and alerts, run locally, staged rollout, preview environments, usage events, experiments, DAST, deploy markers |
-| CLI tool or desktop tool | staged rollout, preview environments, health and alerts, DAST, contract tests, API docs (judge generated command docs instead), deploy markers, experiments; error tracking, error-to-ticket and usage events when the project declines telemetry or makes it opt-in (say where it says so) |
+| Library or SDK | health and alerts, run locally, staged rollout, preview environments, usage events, experiments, DAST, deploy markers. Contract tests: tests against the provider APIs it wraps (recorded responses checked by live probes) count. API docs: a reference generated from the public API counts |
+| CLI tool or desktop tool | staged rollout, preview environments, health and alerts, DAST, contract tests, API docs (judge generated command docs instead), deploy markers, experiments; error tracking, error-to-ticket and usage events when the tool sends no telemetry or makes it opt-in; structured logs and log scrubbing when it only prints messages to its user; DORA metrics unless the team measures its releases. A release runbook counts for runbooks |
 | Project template or starter | judge what a copy inherits (CI, lint, types, tests, instruction file, templates, env example, devcontainer). Run-time, operations and product criteria are `na` ("template: nothing runs in production"): rollback, staged rollout, DORA, production telemetry, health and alerts, error tracking, deploy markers, usage events, experiments, isolation from production. Team practices (trunk, labels, backlog, CODEOWNERS) judge the template's own maintainers. GitHub marks templates with `is_template` |
 | Sample or reference app never deployed | the same run-time and operations criteria as a template, with the reason "not deployed" |
 | Static site or documentation | contract tests, database schema, log scrubbing, traces and metrics, health and alerts; error tracking and error-to-ticket unless the site ships client code with logic; a site with edge functions or scheduled collectors is a service for those parts |

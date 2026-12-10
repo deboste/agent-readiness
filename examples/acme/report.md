@@ -2,9 +2,9 @@
 
 **Niveau 2 sur 5, Vérifiable en local.** L’agent vérifie et corrige seul son travail, en local.
 
-56 % des points sur 69 critères comptés. Le niveau 3 (Encadré) demande 80 % de ses points et en a 46 % : il manque 15,8 points.
+56 % des points sur 59 critères comptés. Le niveau 3 (Encadré) demande 80 % de ses points et en a 46 % : il manque 15,8 points. Soit au moins 8 critères à améliorer. Le niveau 2 est atteint avec moins d’un point d’avance : un critère partiel de plus le ferait perdre.
 
-Évalué le 10 décembre 2026 au commit d0c6ac7f16, profil atlas, accès fichiers du dépôt, forge et exécution de commandes, par Claude Code (claude-fable-5-2).
+Évalué le 10 décembre 2026 au commit 645b7e5b8b, profil atlas, accès fichiers du dépôt, forge et exécution de commandes, par Claude Code (claude-fable-5-2).
 
 ## Prochaines actions
 
@@ -23,7 +23,7 @@ Ces 10 actions suffisent pour atteindre le niveau 3. Les plus rapides sont en t�
 | Vocabulaire du métier dans le dépôt `ctx-domain-vocabulary` | Rédiger un glossaire à partir des noms utilisés dans le code et faire corriger chaque définition par l’équipe. | 0,5 à 2 jours | agent, avec vos réponses |
 | Erreurs regroupées et suivies avec leur contexte `obs-error-tracking` | Ajouter le SDK d’un outil de suivi d’erreurs (Sentry ou équivalent), avec la version et le contexte de trace. | 0,5 à 2 jours | agent, avec vos réponses |
 
-Critères du niveau 3 pas encore vérifiés : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Politique d’usage de l’IA écrite (`gov-ai-policy`, entretien), Revue adaptée au risque (`gov-risk-based-review`, entretien), Les développeurs participent à l’exploitation et aux incidents (`gov-engineers-in-ops`, entretien), Les développeurs savent expliquer ce qu’ils fusionnent (`gov-engineers-explain`, entretien). Chacun peut faire bouger le calcul.
+Critères du niveau 3 pas encore vérifiés : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Politique d’usage de l’IA écrite (`gov-ai-policy`, entretien), Revue adaptée au risque (`gov-risk-based-review`, entretien), Les développeurs participent à l’exploitation et aux incidents (`gov-engineers-in-ops`, entretien), Les développeurs savent expliquer ce qu’ils fusionnent (`gov-engineers-explain`, entretien). Chacun peut faire bouger le calcul : s’il échoue, ces actions peuvent ne plus suffire.
 
 Critères du niveau 3 qui échoueront encore après ces actions : Tests de contrat (`tests-contract`). Le niveau compte des points ; un agent a besoin de chacun de ces critères. Corrigez-les aussi.
 
@@ -39,11 +39,11 @@ Le niveau passe de 1 à 2. Le taux de points passe de 53 % à 56 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 34 % | 0.6.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 40 % | 0.6.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 48 % | 0.6.1 |
-| 2026-11-30 | `71d4e58000` | 1 | 53 % | 0.6.1 |
-| 2026-12-10 | `d0c6ac7f16` | 2 | 56 % | 0.6.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 34 % | 0.7.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 40 % | 0.7.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 48 % | 0.7.0 |
+| 2026-11-30 | `71d4e58000` | 1 | 53 % | 0.7.0 |
+| 2026-12-10 | `645b7e5b8b` | 2 | 56 % | 0.7.0 |
 
 ## Niveaux
 
@@ -381,4 +381,4 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet ou non vérifiés sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins 80 % de leurs points et que tous les niveaux inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut.
 
-agent-readiness 0.6.1. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+agent-readiness 0.7.0. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)

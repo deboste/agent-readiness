@@ -1,5 +1,6 @@
 """End-to-end tests for scripts/readiness.py. Run: python3 -m unittest discover -s tests -v"""
 import json
+import os
 import re
 import subprocess
 import sys
@@ -176,6 +177,8 @@ class Monorepo(unittest.TestCase):
         blocking = run("explain", "--results", work / "results.json", "--lang", "en").stdout
         self.assertIn("## Level 2: Locally verifiable", blocking)
         self.assertIn("What blocks level 3", blocking)
+        self.assertRegex(blocking, r"`x-[a-z-]+` \([A-Za-z ]+, not counted\)")  # extensions are marked in the level list
+        self.assertNotRegex(blocking, r"`(env|ci|tasks)-[a-z-]+` \([A-Za-z ]+, not counted\)")
         self.assertTrue(lint["why"])
         # the plan names what still fails at the next level, so a level is not read as "all done"
         step = res["path"][0]
@@ -196,6 +199,9 @@ class Monorepo(unittest.TestCase):
         run("render", "--results", work / "results.json", "--out", work, "--formats", "md,html,json")
         md = (work / "report.md").read_text(encoding="utf-8")
         self.assertIn("**Niveau 2 sur 5, Vérifiable en local.**", md)
+        judged = sum(res["totals"][k] for k in ("pass", "partial", "fail"))
+        self.assertIn("sur %d critères comptés" % judged, md)  # unknown and na are not counted
+        self.assertRegex(md, r"Soit au moins \d+ critères? à améliorer")
         self.assertIn("## Prochaines actions", md)
         self.assertIn("## Autres actions", md)
         first = res["path"][0]["minimal_set"][0]
@@ -354,6 +360,49 @@ class Discovery(unittest.TestCase):
         kinds = {a["path"]: a["kind"] for a in ev["apps"]}
         self.assertEqual(kinds["packages/api"], "lib")
         self.assertEqual(kinds["packages/server"], "app")
+
+    def test_a_start_command_shared_by_most_packages_is_a_convention(self):
+        tree = {"package.json": '{"name":"root","private":true,"workspaces":["packages/*","plugins/*"]}'}
+        for i in range(12):
+            tree["plugins/p%d/package.json" % i] = '{"name":"p%d","scripts":{"start":"kit package start"}}' % i
+        tree["packages/app/package.json"] = '{"name":"app","private":true,"scripts":{"start":"kit package start"}}'
+        tree["packages/backend/package.json"] = '{"name":"backend","private":true,"scripts":{"start":"kit package start"}}'
+        ev = self.collect_apps(tree)
+        scored = sorted(a["path"] for a in ev["apps"] if a["scored"])
+        self.assertEqual(scored, ["packages/app", "packages/backend"])
+
+    def test_agents_bots_links_and_generated_files(self):
+        repo = Path(tempfile.mkdtemp())
+        make_repo(repo, {
+            "AGENTS.md": "Run `make check` before every commit, then push.\n" * 3,
+            "docs/agent.md": "# The Agent class\n" * 50,
+            ".github/workflows/AGENTS.md": "How to edit workflows.\n" * 20,
+            ".github/workflows/triage.md": "---\nsafe-outputs:\n  add-comment:\n---\nTriage.\n",
+            ".github/workflows/triage.lock.yml": "jobs:\n  x:\n    continue-on-error: true\n",
+        })
+        os.symlink("AGENTS.md", str(repo / "CLAUDE.md"))
+        subprocess.run(["git", "add", "CLAUDE.md"], cwd=repo, check=True)
+        for author, body in (("Ann Lee", "fix: a\n\nCo-authored-by: Kim Broome <k@example.invalid>"),
+                             ("acme-coder[bot]", "feat: b"), ("cursor[bot]", "fix: c"),
+                             ("renovate[bot]", "chore(deps): d"), ("Solvin Bot", "fix: e")):
+            subprocess.run(["git", "-c", "user.name=" + author, "-c", "user.email=a@example.invalid",
+                            "commit", "-q", "--allow-empty", "-m", body], cwd=repo, check=True)
+        out = Path(tempfile.mkdtemp()) / "o"
+        run("collect", "--repo", repo, "--out", out)
+        ev = json.loads((out / "evidence.json").read_text(encoding="utf-8"))
+        act = ev["repo"]["activity_90d"]
+        self.assertEqual(act["agent_bot_commits"], 1)  # cursor[bot]
+        self.assertEqual(act["bot_commits"], 2)  # renovate and the in-house bot, listed for the assessor
+        self.assertIn("acme-coder[bot]", act["bot_authors"])
+        self.assertEqual(act["agent_marked_commits"], 1)  # the Claude co-author of the first commit, not Broome (which contains roo)
+        self.assertFalse(act["window"]["truncated"])
+        instr = {i["path"]: i for i in ev["computed"]["instruction_files"]}
+        self.assertNotIn("docs/agent.md", instr)
+        self.assertEqual(instr["CLAUDE.md"]["symlink_to"], "AGENTS.md")
+        self.assertFalse(instr[".github/workflows/AGENTS.md"]["root"])
+        self.assertTrue(instr["AGENTS.md"]["root"])
+        self.assertFalse(any("lock.yml" in h["path"] for h in ev["signals"]["non_blocking"]["hits"]))
+        self.assertTrue(any(h["path"].endswith("triage.md") for h in ev["signals"]["agent_permissions"]["hits"]))
 
     def test_signal_hits_are_clean(self):
         # one hit per line, no comment lines, no fixtures, case-sensitive globs, bots are not agents

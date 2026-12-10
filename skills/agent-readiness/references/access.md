@@ -22,7 +22,8 @@ Find out where tickets live before judging any ticket criterion. When the forge 
 or only tickets opened by bots (a dependency dashboard), the team may track work elsewhere.
 Until a file, the instructions or the user names the tracker, every criterion about the tracker
 is `unknown`, not `fail`: `ctx-ticket-acceptance`, `tasks-issue-templates`, `tasks-labels`,
-`tasks-backlog-health`, `x-tasks-agent-dispatch`. Judge them together, with the same status. Two
+`tasks-backlog-health`, `x-tasks-agent-dispatch`. Judge them together, with the same status. With
+a public tracker and a private one, see "Open-source repositories" in assessment.md. Two
 exceptions: issue templates versioned in the repository are judged as they are, and labels
 defined on the forge but never used are a lead, not a verdict. `tasks-pr-template` is about pull
 requests, which do live on the forge: judge it as usual.
@@ -39,7 +40,9 @@ criteria with several requirements in assessment.md).
 
 Configuration that lives in another repository (a reusable workflow `uses: owner/repo/...@ref`,
 a CI `include: project:`, a release config `from_url`, organisation-wide `.github` defaults) is
-part of this repository's setup. The `remote_config` signal points at it. With `forge`, read it
+part of this repository's setup. So are checks that come from the organisation (required
+workflows, forge apps): list the check names on a recent change and trace each unknown one to
+its source (`actions/runs/ID` gives the workflow path). The `remote_config` signal points at it. With `forge`, read it
 with the same read-only calls and say so; when it is private or out of reach, the part it
 settles is `unknown`.
 
@@ -47,16 +50,16 @@ GitHub (`gh`, or the REST API):
 
 | Criterion | Fact and example call | Read |
 |---|---|---|
-| gate (`ci-on-push`) | the last 20 changes from `git log --first-parent`; for each, its pull request (`repos/{o}/{r}/commits/SHA/pulls`) and its checks (`gh pr view N --json statusCheckRollup,body` or `repos/{o}/{r}/commits/SHA/check-runs`) | See "The gate" in assessment.md. |
-| `ci-branch-protection` | `repos/{o}/{r}/branches/<default>` (no admin needed: `protected`, required checks, enforcement level), then `repos/{o}/{r}/rules/branches/<default>` (rulesets) | Required checks, who may bypass, force push and deletion blocked. `branches/<default>/protection` needs admin: its 404 proves nothing. A merge commit of the history missing from `git log` means a force push. |
-| `ci-under-10min`, `tests-flaky-tracked` | runs of the required workflows: `gh run list --workflow <file> --limit 60 --json conclusion,startedAt,updatedAt,event,attempt,status` | Median of successful runs from start to end (queue and approval waits left out), runs waiting for approval (`action_required`) left out. Size the sample: about 20 per required workflow. Attempts above 1 hint at flaky jobs. Checks from apps (a hosting provider) are not in this list: read their duration on a pull request. |
-| `ci-small-prs` | per change of the 20: `repos/{o}/{r}/pulls/N/files --paginate`, or `git diff --numstat SHA^1 SHA` for a squash or direct commit | Changed lines without lockfiles and generated files. With and without bot changes. A numbered series of small requests is fine. On a partial clone `git diff` downloads blobs: prefer the API then. |
-| `ci-trunk-daily`, `gov-agent-prs-identified` | `gh pr list --state merged --limit 40 --json number,createdAt,mergedAt,author,labels,reviewDecision,body` | Branch lifetime and merge days, team and outside authors apart. Agent markers (trailers, labels, bot authors of agent tools) and whether those changes got the same review. |
-| `tasks-labels`, `tasks-backlog-health`, `ctx-ticket-acceptance` | `gh label list --limit 100`, `gh issue list --state open --limit 50` twice: newest, and `--search "sort:updated-asc"` | Label families; share of unlabelled tickets; the oldest open tickets; acceptance criteria in a sample of ten the team took. |
+| gate (`ci-on-push`) | the last 20 changes from `git log --first-parent`; for each, its pull request (`repos/{o}/{r}/commits/SHA/pulls`, then `merge_commit_sha` to confirm) and its checks (`gh pr view N --json statusCheckRollup,body` or `repos/{o}/{r}/commits/SHA/check-runs`). With a merge queue, one call covers all: `gh run list --workflow <file> --event merge_group --json headSha,conclusion` | See "The gate" in assessment.md. `statusCheckRollup` keeps superseded runs and the pull request's own run: read the latest run, on the queue when there is one. Ask for 30 pull requests at a time at most: larger `--json` answers can fail. |
+| `ci-branch-protection` | `repos/{o}/{r}/branches/<default>` (classic protection: `protected`, required checks, enforcement level) and `repos/{o}/{r}/rules/branches/<default>` (rulesets: required checks, merge queue, review rules, Copilot review) | Read both and merge them: rulesets do not appear in the first, which then shows "off". Who may bypass, force push and deletion blocked. `branches/<default>/protection` needs admin: its 404 proves nothing. Classic protection keeps no dates. A merge commit of the history missing from `git log` means a force push. `reviewDecision` is null when reviews are not required. |
+| `ci-under-10min`, `tests-flaky-tracked` | runs of the required workflows: `gh run list --workflow <file> --limit 60 --json conclusion,startedAt,updatedAt,event,attempt,status` | See "Measures" in assessment.md: time the required checks, not whole workflows. Cancelled runs are common (`cancel-in-progress`): ask for 100 runs to get 20 successful ones. Attempts above 1 hint at flaky jobs, except after `action_required` (an approval for an outside contributor). Checks from apps (a hosting provider) are not in this list: read their duration on a pull request. |
+| `ci-small-prs` | `gh pr list --state merged --base <default> --limit 30 --json number,files` gives per-file sizes in one call; else `repos/{o}/{r}/pulls/N/files --paginate`, or `git diff --numstat SHA^1 SHA` for a squash or direct commit | Changed lines without lockfiles and generated files. With and without bot changes. A numbered series of small requests is fine. On a partial clone `git diff` downloads blobs: prefer the API then. |
+| `ci-trunk-daily`, `gov-agent-prs-identified` | `gh pr list --state merged --base <default> --limit 40 --json number,createdAt,mergedAt,author,labels,reviewDecision,body` | Branch lifetime and merge days, team and outside authors apart. Agent markers (trailers, labels, bot authors of agent tools) and whether those changes got the same review. |
+| `tasks-labels`, `tasks-backlog-health`, `ctx-ticket-acceptance` | `gh label list --limit 500`, `gh issue list --state open --limit 50` twice: newest, and `--search "sort:updated-asc"` | Label families; share of unlabelled tickets; the oldest open tickets; acceptance criteria in a sample of ten the team took. |
 | `sec-secret-scanning`, `sec-sast`, `sec-deps-scanned-pinned-updated`, `x-ci-automated-pr-review` | `repos/{o}/{r} --jq .security_and_analysis` (admin only), else check runs on a recent change (`commits/SHA/check-runs`) | Secret scanning and push protection; code scanning, dependency scanning and review bots that run as forge apps, with no file in the repository. |
 | `x-ci-deploy-automated`, `x-ci-preview-envs` | `repos/{o}/{r}/deployments?per_page=20` and the checks of a recent pull request | Deployments and previews made by a forge integration, with no file. |
-| `x-gov-community-files` | `repos/{o}/{r}/community/profile` | Includes organisation-wide defaults. |
-| `gov-maintenance-agents`, `x-tasks-agent-dispatch` | `gh pr list --state all --limit 40 --json author,title,labels`, `gh run list --event dynamic` | Requests opened by bots or agents on a schedule; tickets handed to an agent; agent runs started from the forge. |
+| `x-gov-community-files` | `repos/{o}/{r}/community/profile` | Includes some organisation defaults (the PR template), not all: read `repos/{org}/.github/contents/.github` for issue templates and policies. |
+| `gov-maintenance-agents`, `x-tasks-agent-dispatch` | `gh pr list --state all --limit 40 --json author,title,labels`, `gh run list --event dynamic` | Requests opened by bots or agents on a schedule; tickets handed to an agent; agent runs started from the forge. `dynamic` also lists CodeQL default setup and other forge features: read the workflow name. |
 | `repo` | `repos/{o}/{r}` | `is_template`, `archived`, default branch. A template: see the not-applicable guide in assessment.md. |
 
 GitLab (`glab`, or the REST API `https://<host>/api/v4/projects/<url-encoded path>`). The API
@@ -73,8 +76,8 @@ answers most reads of a public project without a token; with `glab`, `glab api` 
 Azure DevOps (`az repos policy list`, `az pipelines runs list`, `az repos pr list --status completed`).
 Other forges: use their API read-only if the user gives you a way in; otherwise `unknown`.
 
-Thresholds: CI median under 10 minutes passes, 10 to 20 is partial. A median merged PR
-under about 400 changed lines passes. A branch lifetime around one day or less passes, a
+Thresholds: CI median under 10 minutes passes, 10 to 20 is partial. At most 4 of 20 changes
+over about 400 changed lines passes. A branch lifetime around one day or less passes, a
 few days is partial. These are guides; state the measured number in the evidence.
 
 ## exec: run the repository's own commands

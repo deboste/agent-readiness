@@ -93,7 +93,9 @@
       ".githooks/*",
       ".overcommit.yml",
       ".lintstagedrc*",
-      "captainhook.json"
+      "captainhook.json",
+      "prek.toml",
+      ".prek.toml"
     ],
     "tasks": [
       "justfile",
@@ -276,6 +278,9 @@
     "gradle_settings": [
       "settings.gradle",
       "settings.gradle.kts"
+    ],
+    "awmd": [
+      ".github/workflows/*.md"
     ]
   },
   "signals": {
@@ -352,6 +357,9 @@
         "*-lock.json",
         "*-lock.yaml",
         "*.lockfile"
+      ],
+      "exclude": [
+        ".github/**"
       ]
     },
     "env_template": {
@@ -601,7 +609,7 @@
             "ci",
             "code"
           ],
-          "re": "pytest-xdist|-n\\s*auto|pytest-randomly|random-order|--parallel|t\\.Parallel|nextest|maxWorkers|fullyParallel|--shuffle|parallel_tests|pool:\\s*['\"]?(threads|forks)"
+          "re": "pytest-xdist|-n\\s*auto|pytest-randomly|random-order|--parallel|t\\.Parallel|nextest|(?-i:maxWorkers)|fullyParallel|--shuffle|parallel_tests|pool:\\s*['\"]?(threads|forks)"
         }
       ]
     },
@@ -611,7 +619,6 @@
         "cypress.config.*",
         "cypress/**",
         "**/e2e/**",
-        "**/integration/**",
         "**/integration_tests/**",
         "*.feature",
         "wdio.conf.*",
@@ -619,7 +626,11 @@
         "**/acceptance/**",
         "**/functional/**",
         "case:*IT.java",
-        "*_integration_test.go"
+        "*_integration_test.go",
+        "**/tests/integration/**",
+        "**/test/integration/**",
+        "/integration/**",
+        "case:*e2e*_test.go"
       ],
       "content": [
         {
@@ -627,6 +638,12 @@
             "manifests"
           ],
           "re": "playwright|cypress|selenium|puppeteer|supertest|webdriver|capybara|detox|maestro|rest-assured|cucumber|behave|robotframework"
+        },
+        {
+          "in": [
+            "code"
+          ],
+          "re": "^//go:build .*\\be2e\\b"
         }
       ]
     },
@@ -644,7 +661,7 @@
             "ci",
             "tasks"
           ],
-          "re": "\\bpact\\b|pact-|schemathesis|dredd|spring-cloud-contract|specmatic|buf breaking|openapi-diff|oasdiff|optic|graphql-inspector"
+          "re": "\\bpact\\b|@pact-foundation|\\bpact-(js|jvm|python|go|net|ruby|php|broker|provider|consumer)\\b|schemathesis|dredd|spring-cloud-contract|specmatic|buf breaking|openapi-diff|oasdiff|optic|graphql-inspector"
         }
       ]
     },
@@ -666,7 +683,7 @@
             "ci",
             "tasks"
           ],
-          "re": "coverageThreshold|fail_under|fail-under|--cov-fail-under|thresholds\\s*:|check-coverage|minimum_coverage|jacocoTestCoverageVerification|\\bjacoco\\b|kover|covermode|tarpaulin|llvm-cov|--coverage|SimpleCov|coverlet|coverage (run|report)"
+          "re": "coverageThreshold|fail_under|fail-under|--cov-fail-under|thresholds\\s*:|check-coverage|minimum_coverage|jacocoTestCoverageVerification|\\bjacoco\\b|\\bkover\\b|covermode|tarpaulin|llvm-cov|--coverage|SimpleCov|coverlet|coverage (run|report)"
         }
       ]
     },
@@ -693,7 +710,7 @@
             "ci",
             "tasks"
           ],
-          "re": "--durations|slowTestThreshold|slow-test|test-results-action|test-analytics|junit.*report|datadog-ci|--profile|buildkite.*analytics|slowestTests|--reporter=junit|testmon|knapsack"
+          "re": "--durations|slowTestThreshold|slow-test|test-results-action|test-analytics|junit.*report|datadog-ci|buildkite.*analytics|slowestTests|--reporter=junit|testmon|knapsack"
         }
       ]
     },
@@ -845,7 +862,7 @@
             "ci",
             "hooks"
           ],
-          "re": "archunit|dependency-cruiser|depcruise|import-linter|importlinter|lint-imports|eslint-plugin-boundaries|enforce-module-boundaries|deptrac|arch-go|packwerk|modulith|depguard|konsist|tach\\b|no-restricted-(imports|paths)|import/no-restricted-paths|netarchtest|pytestarch"
+          "re": "archunit|dependency-cruiser|depcruise|import-linter|importlinter|lint-imports|eslint-plugin-boundaries|@boundaries/eslint-plugin|enforce-module-boundaries|deptrac|arch-go|packwerk|modulith|depguard|konsist|\\btach\\b|no-restricted-(imports|paths)|import/no-restricted-paths|netarchtest|pytestarch"
         }
       ]
     },
@@ -881,7 +898,7 @@
             "manifests",
             "tasks"
           ],
-          "re": "complexity|max-lines|\"complexity\"|max-complexity|mccabe|C901|cyclop|gocyclo|gocognit|funlen|cognitive-complexity|cognitive_complexity|PLR09|Metrics/|cyclomatic|too-many-lines|max-statements|noExcessiveCognitiveComplexity|CyclomaticComplexity|file_length|function_body_length|max-module-lines|\\blll\\b|sonarjs"
+          "re": "max-lines|\"complexity\"|max-complexity|mccabe|C901|cyclop|gocyclo|gocognit|funlen|cognitive-complexity|cognitive_complexity|PLR09|Metrics/|cyclomatic|too-many-lines|max-statements|noExcessiveCognitiveComplexity|CyclomaticComplexity|file_length|function_body_length|max-module-lines|\\blll\\b|sonarjs"
         }
       ]
     },
@@ -956,7 +973,7 @@
             "hooks",
             "tasks"
           ],
-          "re": "osv-scanner|\\btrivy\\b|\\bgrype\\b|\\bsnyk\\b|dependency-review|npm audit|pnpm audit|yarn (npm )?audit|pip-audit|cargo[- ]audit|cargo[- ]deny|govulncheck|bundler-audit|bundle audit|\\bsafety\\b|dependency-check|composer audit|dotnet list.*--vulnerable|scorecard|socket\\.dev|\\bsocket\\b"
+          "re": "osv-scanner|\\btrivy\\b|\\bgrype\\b|\\bsnyk\\b|dependency-review|npm audit|pnpm audit|yarn (npm )?audit|pip-audit|cargo[- ]audit|cargo[- ]deny|govulncheck|bundler-audit|bundle audit|\\bsafety\\b|dependency-check|composer audit|dotnet list.*--vulnerable|socket\\.dev|socket (scan|ci)\\b"
         }
       ]
     },
@@ -966,7 +983,7 @@
           "in": [
             "depcfg"
           ],
-          "re": "minimumReleaseAge|minimum-release-age|minimumReleaseAgeExclude|cooldown|stabilityDays|exclude-newer|npmMinimalAgeGate|min-release-age|before\\s*="
+          "re": "minimumReleaseAge|minimum-release-age|minimumReleaseAgeExclude|cooldown|stabilityDays|exclude-newer|npmMinimalAgeGate:\\s*['\"]?[1-9]|min-release-age|before\\s*="
         }
       ]
     },
@@ -974,7 +991,8 @@
       "paths": [
         ".github/actionlint.y*ml",
         ".github/zizmor.yml",
-        "zizmor.yml"
+        "zizmor.yml",
+        ".github/workflows/actions.lock"
       ],
       "content": [
         {
@@ -983,7 +1001,7 @@
             "hooks",
             "tasks"
           ],
-          "re": "^\\s*permissions:\\s*(\\{\\}|read-all)\\s*$|^\\s+contents:\\s*read\\s*$|actionlint|zizmor|pinact|ratchet|harden-runner|uses:\\s*[^@\\s]+@[0-9a-f]{40}|persist-credentials:\\s*false"
+          "re": "^\\s*permissions:\\s*(\\{\\}|read-all)\\s*$|^\\s+contents:\\s*read\\s*$|actionlint|zizmor|pinact|actions-lock|ratchet|harden-runner|uses:\\s*[^@\\s]+@[0-9a-f]{40}|persist-credentials:\\s*false"
         }
       ]
     },
@@ -997,33 +1015,29 @@
             "manifests",
             "release"
           ],
-          "re": "\\bsyft\\b|cyclonedx|spdx|\\bsbom\\b|attest-build-provenance|actions/attest|slsa|\\bcosign\\b|provenance|sigstore|--sbom|goreleaser.*sbom|^\\s*sboms:|^\\s*signs:"
+          "re": "\\bsyft\\b|cyclonedx|spdx|\\bsbom\\b|attest-build-provenance|actions/attest|slsa|cosign (attest|sign)|attest-blob|slsaprovenance|provenance|--sbom|goreleaser.*sbom|^\\s*sboms:|^\\s*signs:"
         }
       ]
     },
     "agent_permissions": {
       "paths": [
-        ".claude/settings.json",
-        ".codex/config.toml",
-        "opencode.json",
-        "opencode.jsonc",
-        ".opencode/opencode.json",
         ".cursor/cli.json",
         ".cursor/sandbox.json",
-        ".gemini/settings.json",
-        ".pi/settings.json",
-        ".devin/config.json",
-        ".factory/settings.json",
-        ".amp/settings.json",
-        ".claude/approvals.yml",
-        ".github/workflows/copilot-setup-steps.yml"
+        ".claude/approvals.yml"
       ],
       "content": [
         {
           "in": [
-            "agentcfg"
+            "agentcfg",
+            "awmd"
           ],
           "re": "\"permissions?\"\\s*:|\"(allow|deny|ask)\"\\s*:|sandbox|approval_policy|\"network\"|allowedTools|disallowedTools|allowed_domains|writable_roots"
+        },
+        {
+          "in": [
+            "awmd"
+          ],
+          "re": "^\\s*(safe-outputs|network|permissions|allowed-files):"
         }
       ]
     },
@@ -1044,7 +1058,7 @@
           "in": [
             "agentcfg"
           ],
-          "re": "\"hooks\"\\s*:|PostToolUse|PreToolUse|\"Stop\"|afterFileEdit|\\[hooks\\]|post_edit|on_stop"
+          "re": "\"(PostToolUse|PreToolUse|Stop|SubagentStop)\"|PostToolUse|PreToolUse|\"Stop\"|afterFileEdit|\\[hooks\\]|post_edit|on_stop"
         }
       ]
     },
@@ -1120,7 +1134,10 @@
         "commitlint.config.*",
         ".commitlintrc*",
         ".cz.toml",
-        "release-plz.toml"
+        "release-plz.toml",
+        ".craft.yml",
+        "dist-workspace.toml",
+        "rooster.toml"
       ],
       "content": [
         {
@@ -1129,17 +1146,12 @@
             "manifests",
             "tasks"
           ],
-          "re": "semantic-release|release-please|changesets|goreleaser|release-drafter|git-cliff|standard-version|release-it|release-plz|cargo-release|commitizen|conventional-changelog|python-semantic-release|jreleaser|auto shipit|npm publish|twine upload|uv publish|cargo publish|gh release create"
+          "re": "semantic-release|release-please|changesets|goreleaser|release-drafter|git-cliff|standard-version|release-it|release-plz|cargo-dist|\\brooster\\b|getsentry/craft|cargo-release|commitizen|conventional-changelog|python-semantic-release|jreleaser|auto shipit|npm publish|twine upload|uv publish|cargo publish|gh release create"
         }
       ]
     },
     "deploy": {
       "paths": [
-        "Dockerfile*",
-        "k8s/**",
-        "helm/**",
-        "charts/**",
-        "terraform/**",
         "*.tf",
         "serverless.yml",
         "fly.toml",
@@ -1162,11 +1174,19 @@
         "azure.yaml",
         "firebase.json",
         "fastlane/**",
-        "argocd/**",
-        "deploy/**",
-        "infra/**",
         ".kamal/**",
-        "config/deploy.yml"
+        "config/deploy.yml",
+        "case:Dockerfile",
+        "case:Dockerfile.*",
+        "case:*.Dockerfile",
+        "/k8s/**",
+        "**/helm/**",
+        "/charts/**",
+        "**/terraform/**",
+        "/deploy/**",
+        "/infra/**",
+        "/argocd/**",
+        "/kubernetes/**"
       ],
       "content": [
         {
@@ -1220,7 +1240,7 @@
             "ci",
             "infra"
           ],
-          "re": "\\bpreview\\b|review[-_ ]?apps?|ephemeral|pull_request_target.*deploy|environment:\\s*\\n?\\s*name:\\s*(pr|preview|review)|pr-\\$\\{\\{|PR_NUMBER|uffizzi|namespace.*pr-|deploy-preview|pullPreview|previews:"
+          "re": "preview[-_ ]?(env|environment|deploy|url|app)s?\\b|review[-_ ]?apps?|ephemeral|pull_request_target.*deploy|environment:\\s*\\n?\\s*name:\\s*(pr|preview|review)|pr-\\$\\{\\{|uffizzi|namespace.*pr-|deploy-preview|pullPreview|previews:"
         }
       ]
     },
@@ -1273,7 +1293,12 @@
         "docs/rfcs/**",
         "rfcs/**",
         ".adr-dir",
-        "docs/design-docs/**"
+        "docs/design-docs/**",
+        "**/architecture-decisions/**",
+        "**/adrs/**",
+        "beps/**",
+        "keps/**",
+        "docs/proposals/**"
       ]
     },
     "arch_doc": {
@@ -1389,7 +1414,7 @@
             "tasks",
             "ci"
           ],
-          "re": "swagger|openapi|springdoc|drf-spectacular|drf-yasg|fastapi|utoipa|\\btsoa\\b|typedoc|\\bredoc\\b|graphql-codegen|\\bprotoc\\b|buf generate|swag init|nestjs/swagger|zod-to-openapi|hono/zod-openapi|apispec|rswag|grape-swagger|NSwag|Swashbuckle|scalar|sphinx|mkdocstrings|pdoc|rustdoc|javadoc|dokka|typespec|orval|openapi-typescript"
+          "re": "swagger|openapi|springdoc|drf-spectacular|drf-yasg|fastapi|utoipa|\\btsoa\\b|typedoc|\\bredoc\\b|graphql-codegen|\\bprotoc\\b|buf generate|swag init|nestjs/swagger|zod-to-openapi|hono/zod-openapi|apispec|rswag|grape-swagger|NSwag|Swashbuckle|scalar|\\bsphinx\\b|mkdocstrings|pdoc|rustdoc|javadoc|dokka|typespec|orval|openapi-typescript"
         }
       ]
     },
@@ -1456,7 +1481,9 @@
         "instrumentation.js",
         "tracing.ts",
         "tracing.js",
-        "**/dashboards/**"
+        "**/grafana/**/*.json",
+        "/dashboards/**",
+        "/monitoring/**"
       ],
       "content": [
         {
@@ -1484,7 +1511,7 @@
             "infra",
             "ci"
           ],
-          "re": "sentry|glitchtip|bugsnag|rollbar|honeybadger|airbrake|raygun|appsignal|crashlytics|datadog.*(rum|error)|dd-trace|newrelic|elastic-apm|errbit|exceptionless|highlight\\.io|posthog.*exception|bugsink|appcenter|logrocket|trackjs|elmah"
+          "re": "@sentry/[a-z]|sentry[-_]sdk|sentry-(go|java|rust|ruby|cli|laravel|symfony|dotnet)|io\\.sentry|Sentry\\.AspNetCore|^\\s*sentry\\s*=|glitchtip|bugsnag|rollbar|honeybadger|airbrake|raygun|appsignal|crashlytics|datadog.*(rum|error)|dd-trace|newrelic|elastic-apm|errbit|exceptionless|highlight\\.io|posthog.*exception|bugsink|appcenter|logrocket|trackjs|elmah"
         }
       ]
     },
@@ -1502,16 +1529,18 @@
     },
     "alerts": {
       "paths": [
-        "**/alerts/**",
         "*alert*.yml",
         "*alert*.yaml",
         "*.rules.yml",
-        "**/monitors/**",
         "alertmanager.yml",
         "**/slo/**",
         "**/slos/**",
-        "**/alerting/**",
-        "sloth.yml"
+        "sloth.yml",
+        "/alerts/**",
+        "/monitoring/**/alerts/**",
+        "**/alertmanager/**",
+        "**/prometheus/**/rules/**",
+        "/alerting/**"
       ],
       "content": [
         {
@@ -1671,8 +1700,14 @@
           "in": [
             "ci"
           ],
-          "re": "claude-code-action|claude-code-review|code-review|coderabbit|codex.*review|reviewdog|\\bdanger\\b|qodo|pr-agent|greptile|sourcery|bugbot|copilot.*review|ai[-_ ]?review|gemini.*review|droid.*review|opencode.*review|ellipsis|graphite|korbit|openai/codex-action|anthropics/claude|sst/opencode|google-github-actions/run-gemini-cli|factory.*droid|cursor-agent|review[-_ ]?bot|llm[-_ ]?review|automated[-_ ]?review|\\breview:\\s|security-review"
+          "re": "claude-code-action|claude-code-review|code-review|coderabbit|codex.*review|reviewdog|\\bdanger\\b|qodo|pr-agent|greptile|sourcery|bugbot|copilot.*review|ai[-_ ]?review|gemini.*review|droid.*review|opencode.*review|ellipsis|graphite|korbit|openai/codex-action|anthropics/claude|sst/opencode|google-github-actions/run-gemini-cli|factory.*droid|cursor-agent|review[-_ ]?bot|llm[-_ ]?review|automated[-_ ]?review|security-review"
         }
+      ],
+      "exclude": [
+        ".github/workflows/*preview*",
+        ".github/workflows/*dependency-review*",
+        ".github/workflows/*reviewers*",
+        ".github/workflows/*review-request*"
       ]
     },
     "maintenance_agents": {
@@ -1690,7 +1725,7 @@
           "in": [
             "ci"
           ],
-          "re": "claude-code-action|anthropics/claude|openai/codex|codex exec|claude -p|claude --print|droid exec|opencode run|gemini -p|cursor-agent|copilot.*agent|openhands|\\baider\\b|devin|sst/opencode|gh aw|agentic[-_ ]?workflow|amp -x|goose run|\\bpi -p|jules|sweep|kiro|qodo|continue\\.dev|cn -p"
+          "re": "claude-code-action|anthropics/claude|openai/codex|codex exec|claude -p|claude --print|droid exec|opencode run|gemini -p|cursor-agent|copilot.*agent|openhands|\\baider\\b|\\bdevin\\b|sst/opencode|gh aw|agentic[-_ ]?workflow|amp -x|goose run|\\bpi -p|\\bjules\\b|\\bsweep\\b|\\bkiro\\b|\\bqodo\\b|continue\\.dev|cn -p"
         }
       ]
     },
@@ -1699,9 +1734,7 @@
         ".agent-readiness.json",
         ".agent-readiness/**",
         ".agentready*",
-        ".github/workflows/*readiness*",
-        ".github/workflows/*scorecard*",
-        ".scorecard.yml"
+        ".github/workflows/*readiness*"
       ],
       "content": [
         {
@@ -1710,7 +1743,7 @@
             "tasks",
             "hooks"
           ],
-          "re": "agent[-_ ]?readiness|agentready|agent-ready|readiness[-_ ]?report|ossf/scorecard|scorecard-action|agentworthy|harness-inspect|ai-ready|readiness\\.py|readiness-fix|agents-?md.*(check|valid|lint|fresh)"
+          "re": "agent[-_ ]?readiness|agentready|agent-ready|readiness[-_ ]?report|agentworthy|harness-inspect|ai-ready|readiness\\.py|readiness-fix|agents-?md.*(check|valid|lint|fresh)"
         }
       ]
     },
@@ -1779,7 +1812,7 @@
           "in": [
             "ci"
           ],
-          "re": "issue_comment|@claude|@codex|@droid|@opencode|@copilot|@gemini|@cursor|@devin|@openhands|@jules|trigger_phrase|assignee_trigger|label_trigger|copilot-swe-agent|/opencode|if:.*contains\\(github\\.event\\.(comment|issue)"
+          "re": "@claude|@codex|@droid|@opencode|@copilot|@gemini|@cursor|@devin|@openhands|@jules|trigger_phrase|assignee_trigger|label_trigger|copilot-swe-agent|/opencode|if:.*contains\\(github\\.event\\.(comment|issue)"
         }
       ],
       "paths": [
@@ -1973,10 +2006,11 @@
         {
           "in": [
             "ci",
-            "tasks",
-            "hooks"
+            "hooks",
+            "lintcfg",
+            "tasks"
           ],
-          "re": "continue-on-error:\\s*true|\\|\\|\\s*true\\b|--issues-exit-code[= ]0|--exit-zero|only-new-issues:\\s*true|--max-warnings[= ]-1|allow_failure:\\s*true|--no-fail|fail_ci_if_error:\\s*false"
+          "re": "continue-on-error:\\s*true|^(?!.*\\b(rm|rmi|kill|pkill|swapoff|umount|unlink|mkdir|apt(-get)?|brew|docker (rm|rmi|stop|kill))\\b).*\\|\\|\\s*true\\b|--issues-exit-code[= ]0|--exit-zero|only-new-issues:\\s*true|--max-warnings[= ]-1|allow_failure:\\s*true|--no-fail|fail_ci_if_error:\\s*false|informational:\\s*true"
         }
       ]
     },
@@ -1985,9 +2019,10 @@
         {
           "in": [
             "ci",
-            "release"
+            "release",
+            "depcfg"
           ],
-          "re": "uses:\\s*[\\w.-]+/[\\w.-]+/\\.github/workflows/[^@\\s]+@|from_url:|^\\s*-?\\s*(project|remote):\\s*['\"]?[\\w.-]+/|extends:\\s*['\"]?[\\w.-]+/[\\w.-]+"
+          "re": "uses:\\s*[\\w.-]+/[\\w.-]+/\\.github/workflows/[^@\\s]+@|from_url:|^\\s*-?\\s*(project|remote):\\s*['\"]?[\\w.-]+/|\"?extends\"?\\s*:\\s*\\[?\\s*['\"]?(github>|gitlab>)?[\\w.-]+/[\\w.-]+|^\\s*['\"](github|gitlab)>[\\w.-]+/[\\w.-]+"
         }
       ]
     }
