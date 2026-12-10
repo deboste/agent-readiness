@@ -11,12 +11,12 @@
       "signals": ["compose"],
       "fix": { "effort": "M", "mode": "auto", "hint": {"en": "Add a compose file for the backing services and a task that starts them.", "fr": "Ajouter un fichier compose pour les services dont l’application dépend (base, cache, file de messages) et une tâche qui les démarre."} } },
     { "id": "x-env-db-schema", "pillar": "env", "level": 2, "scope": "app", "needs": "files",
-      "title": { "en": "Database schema and migrations versioned", "fr": "Schéma, migrations et seed versionnés" },
-      "question": { "en": "Are the database schema, its migrations and seed data versioned and applied by a command?", "fr": "Le schéma de base de données, ses migrations et le seed sont-ils versionnés et appliqués par une commande ?" },
+      "title": { "en": "Database schema and migrations versioned", "fr": "Schéma, migrations et données initiales versionnés" },
+      "question": { "en": "Are the database schema, its migrations and seed data versioned and applied by a command?", "fr": "Le schéma de base de données, ses migrations et les données initiales sont-ils versionnés et appliqués par une commande ?" },
       "pass": "Migrations live in the repository, a command applies them to a fresh database, and seed data exists for local work. Partial without seed data.",
       "na": "The app has no database.",
       "signals": ["db_migrations"],
-      "fix": { "effort": "M", "mode": "guided", "hint": {"en": "Adopt a migration tool, commit the current schema as the baseline, and add a seed command.", "fr": "Adopter un outil de migration, versionner le schéma actuel comme point de départ et ajouter une commande de seed."} } },
+      "fix": { "effort": "M", "mode": "guided", "hint": {"en": "Adopt a migration tool, commit the current schema as the baseline, and add a seed command.", "fr": "Adopter un outil de migration, versionner le schéma actuel comme point de départ et ajouter une commande qui charge les données initiales."} } },
 
     { "id": "x-loop-monorepo-orchestration", "pillar": "loop", "level": 2, "scope": "repo", "needs": "files",
       "title": { "en": "Monorepo orchestration and build cache", "fr": "Orchestration du monorepo et cache de build" },
@@ -74,11 +74,11 @@
       "fix": { "effort": "S", "mode": "auto", "hint": {"en": "Add explicit least-privilege permissions to each workflow and run actionlint or zizmor in CI.", "fr": "Déclarer des permissions minimales explicites dans chaque workflow et lancer actionlint ou zizmor en CI."} } },
     { "id": "x-sec-dast", "pillar": "sec", "level": 4, "scope": "app", "needs": "files",
       "title": { "en": "Dynamic security testing", "fr": "Tests de sécurité dynamiques (DAST)" },
-      "question": { "en": "Does a dynamic scan (DAST) run against a deployed or preview environment?", "fr": "Une analyse dynamique (DAST) tourne-t-elle sur un environnement déployé ou de preview ?" },
+      "question": { "en": "Does a dynamic scan (DAST) run against a deployed or preview environment?", "fr": "Une analyse dynamique (DAST) tourne-t-elle sur un environnement déployé ou éphémère ?" },
       "pass": "A DAST tool runs on a schedule or per release against a running instance.",
       "na": "The app exposes no network surface.",
       "signals": ["dast"],
-      "fix": { "effort": "M", "mode": "guided", "hint": {"en": "Add a baseline DAST scan against the preview or staging environment.", "fr": "Ajouter un scan DAST de base sur l’environnement de preview ou de staging."} } },
+      "fix": { "effort": "M", "mode": "guided", "hint": {"en": "Add a baseline DAST scan against the preview or staging environment.", "fr": "Ajouter un scan DAST de base sur l’environnement éphémère ou de recette."} } },
     { "id": "x-sec-personal-data", "pillar": "sec", "level": 3, "scope": "app", "needs": "team",
       "title": { "en": "Personal data handling documented", "fr": "Traitement des données personnelles documenté" },
       "question": { "en": "Is it documented where personal data lives and how code must handle it?", "fr": "Est-il documenté où se trouvent les données personnelles et comment le code doit les traiter ?" },
@@ -101,12 +101,12 @@
       "signals": ["deploy"],
       "fix": { "effort": "M", "mode": "guided", "hint": {"en": "Add a deployment workflow triggered from the default branch, with environment protection.", "fr": "Ajouter un workflow de déploiement déclenché depuis la branche principale, avec protection de l’environnement."} } },
     { "id": "x-ci-preview-envs", "pillar": "ci", "level": 4, "scope": "app", "needs": "files",
-      "title": { "en": "Preview environment per PR", "fr": "Environnement de preview par PR" },
-      "question": { "en": "Does each PR get an isolated preview environment the agent can test against?", "fr": "Chaque PR reçoit-elle un environnement de preview isolé que l’agent peut tester ?" },
+      "title": { "en": "Preview environment per PR", "fr": "Environnement éphémère par PR" },
+      "question": { "en": "Does each PR get an isolated preview environment the agent can test against?", "fr": "Chaque PR reçoit-elle un environnement éphémère isolé que l’agent peut tester ?" },
       "pass": "Pull requests deploy to an ephemeral or preview environment whose URL is posted on the PR.",
       "na": "The app is not a deployed service or site.",
       "signals": ["preview_envs"],
-      "fix": { "effort": "M", "mode": "guided", "hint": {"en": "Enable preview deployments on pull requests and post the URL as a PR comment.", "fr": "Activer les déploiements de preview sur les pull requests et publier leur URL en commentaire."} } },
+      "fix": { "effort": "M", "mode": "guided", "hint": {"en": "Enable preview deployments on pull requests and post the URL as a PR comment.", "fr": "Activer les déploiements éphémères sur les pull requests et publier leur URL en commentaire."} } },
 
     { "id": "x-ctx-multi-agent-instructions", "pillar": "ctx", "level": 2, "scope": "repo", "needs": "files",
       "title": { "en": "One instruction source for every agent", "fr": "Une seule source d’instructions pour tous les agents" },
@@ -143,7 +143,7 @@
       "fix": { "effort": "S", "mode": "auto", "hint": {"en": "Add a check that verifies every path and task named in AGENTS.md.", "fr": "Ajouter un contrôle qui vérifie chaque chemin et chaque tâche cités dans AGENTS.md."} } },
 
     { "id": "x-obs-runbooks", "pillar": "obs", "level": 3, "scope": "repo", "needs": "files",
-      "title": { "en": "Runbooks", "fr": "Runbooks" },
+      "title": { "en": "Runbooks", "fr": "Procédures d’exploitation (runbooks)" },
       "question": { "en": "Are runbooks for common incidents and operations versioned where the agent can read them?", "fr": "Les runbooks des incidents et opérations courants sont-ils versionnés là où l’agent peut les lire ?" },
       "pass": "Runbooks for the common incidents and operations exist in the repository or a linked, agent-readable source.",
       "na": "Nothing is operated from this repository.",
@@ -172,9 +172,9 @@
 
     { "id": "x-tasks-agent-dispatch", "pillar": "tasks", "level": 3, "scope": "repo", "needs": "forge",
       "title": { "en": "Tickets can be handed to an agent", "fr": "Tickets assignables à un agent" },
-      "question": { "en": "Can a ticket be handed to an agent from the tracker (label, assignment, mention) with enough context to start?", "fr": "Un ticket peut-il être confié à un agent depuis l’outil de tickets (label, assignation, mention), avec assez de contexte pour démarrer ?" },
+      "question": { "en": "Can a ticket be handed to an agent from the tracker (label, assignment, mention) with enough context to start?", "fr": "Un ticket peut-il être confié à un agent depuis l’outil de tickets (étiquette, assignation, mention), avec assez de contexte pour démarrer ?" },
       "pass": "A label, assignment or mention starts an agent on a ticket, and the trigger is documented.",
       "signals": ["agent_dispatch"],
-      "fix": { "effort": "M", "mode": "guided", "hint": {"en": "Add a workflow that starts the agent on a labelled or assigned ticket.", "fr": "Ajouter un workflow qui lance l’agent quand un ticket reçoit un label ou une assignation."} } }
+      "fix": { "effort": "M", "mode": "guided", "hint": {"en": "Add a workflow that starts the agent on a labelled or assigned ticket.", "fr": "Ajouter un workflow qui lance l’agent quand un ticket reçoit une étiquette ou une assignation."} } }
   ]
 }

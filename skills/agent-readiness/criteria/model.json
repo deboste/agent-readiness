@@ -29,7 +29,7 @@
     { "id": "loop", "name": { "en": "Local feedback loop", "fr": "Boucle de rétroaction locale" }, "factory": "Style & Validation, Build System" },
     { "id": "tests", "name": { "en": "Tests", "fr": "Tests" }, "factory": "Testing" },
     { "id": "quality", "name": { "en": "Code quality and architecture", "fr": "Qualité du code et architecture" }, "factory": "Style & Validation" },
-    { "id": "sec", "name": { "en": "Shift-left security", "fr": "Sécurité au plus tôt" }, "factory": "Security" },
+    { "id": "sec", "name": { "en": "Shift-left security", "fr": "Sécurité en amont" }, "factory": "Security" },
     { "id": "ci", "name": { "en": "Continuous integration and delivery", "fr": "Intégration et livraison continues" }, "factory": "Build System" },
     { "id": "ctx", "name": { "en": "Documentation and context", "fr": "Documentation et contexte" }, "factory": "Documentation" },
     { "id": "obs", "name": { "en": "Observability", "fr": "Observabilité" }, "factory": "Debugging & Observability" },
