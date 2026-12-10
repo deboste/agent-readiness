@@ -16,8 +16,16 @@ calls work from any directory. When the machine has several forge hosts, select 
 remote (`GH_HOST=github.com gh …`).
 
 A criterion whose `needs` is `external` can be answered with `forge` when the forge is the
-team's tool for it (tickets in GitHub Issues). When the forge holds no ticket at all, the team
-may track work elsewhere: `unknown`, and ask.
+team's tool for it (tickets in GitHub Issues).
+
+Find out where tickets live before judging any ticket criterion. When the forge holds no ticket,
+or only tickets opened by bots (a dependency dashboard), the team may track work elsewhere.
+Until a file, the instructions or the user names the tracker, every criterion about the tracker
+is `unknown`, not `fail`: `ctx-ticket-acceptance`, `tasks-issue-templates`, `tasks-labels`,
+`tasks-backlog-health`, `x-tasks-agent-dispatch`. Judge them together, with the same status. Two
+exceptions: issue templates versioned in the repository are judged as they are, and labels
+defined on the forge but never used are a lead, not a verdict. `tasks-pr-template` is about pull
+requests, which do live on the forge: judge it as usual.
 
 GitHub (`gh`). When the gate is local, the forge also settles `ci-on-push`: it maps the last 20
 changes on the default branch to their pull requests and gives their bodies (see "The gate" in
@@ -76,6 +84,7 @@ Ask which project or workspace maps to the repository if it is not obvious. No t
 Some criteria describe how the team works; no file proves them. With `interview`, ask the
 user in one round, in their language, and accept "I don't know" (keep `unknown`).
 
+- Where does the team track its work (tool and project)? This settles the ticket criteria above.
 - `env-isolated-from-prod`: Can development credentials reach production systems or real user data?
 - `ci-rollback`: When did the team last roll back, and how?
 - `gov-ai-policy`: Is there a written AI usage policy, and where?

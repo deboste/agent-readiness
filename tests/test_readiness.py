@@ -366,6 +366,14 @@ class GateRule(unittest.TestCase):
         guide = (ROOT / "skills/agent-readiness/references/assessment.md").read_text(encoding="utf-8")
         self.assertIn("commits straight to trunk", guide)
 
+    def test_ticket_criteria_wait_for_the_tracker(self):
+        guide = (ROOT / "skills/agent-readiness/references/access.md").read_text(encoding="utf-8")
+        rule = guide[guide.index("Find out where tickets live"):]
+        for cid in ("ctx-ticket-acceptance", "tasks-issue-templates", "tasks-labels", "tasks-backlog-health"):
+            self.assertIn(cid, rule[:900])
+        self.assertIn("is `unknown`, not `fail`", rule)
+        self.assertIn("Where does the team track its work", guide)
+
     def test_gate_sample_counts_changes_not_commits(self):
         guide = (ROOT / "skills/agent-readiness/references/assessment.md").read_text(encoding="utf-8")
         self.assertNotIn("--first-parent -20", guide)  # 20 commits are not 20 changes when PRs are rebased
