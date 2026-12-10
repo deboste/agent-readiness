@@ -168,6 +168,15 @@ class Monorepo(unittest.TestCase):
         self.assertEqual(res["level"]["achieved"], 2)
         self.assertEqual(res["level"]["name"], "Vérifiable en local")
         self.assertEqual(res["profile"], "atlas")
+        # explain: a finding, with the why, the status and what fixing it gives
+        lint_fr = run("explain", "quality-linter", "--results", work / "results.json").stdout
+        self.assertIn("Pourquoi c’est important pour un agent", lint_fr)
+        self.assertIn("Statut : Partiel", lint_fr)
+        self.assertIn("Le corriger rapporte 1 point au niveau 1", lint_fr)
+        blocking = run("explain", "--results", work / "results.json", "--lang", "en").stdout
+        self.assertIn("## Level 2: Locally verifiable", blocking)
+        self.assertIn("What blocks level 3", blocking)
+        self.assertTrue(lint["why"])
         self.assertEqual(res["totals"]["criteria"], 69)
         self.assertEqual(res["totals"]["extra_criteria"], 25)
         self.assertEqual(res["path"][0]["level"], 3)
@@ -308,6 +317,94 @@ class Discovery(unittest.TestCase):
             for sig in ("formatter", "lockfile", "runbooks"):
                 self.assertGreater(ev["signals"][sig]["count"], 0, sig)
 
+    def collect_apps(self, files):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "clone"
+            repo.mkdir()
+            make_repo(repo, files, git=False)
+            out = Path(tmp) / "out"
+            run("collect", "--repo", repo, "--out", out)
+            return json.loads((out / "evidence.json").read_text(encoding="utf-8"))
+
+    def test_dotnet_solution_with_one_runnable_project_is_one_unit(self):
+        lib = '<Project Sdk="Microsoft.NET.Sdk"></Project>'
+        ev = self.collect_apps({
+            "Shop.slnx": "<Solution />", "global.json": '{"sdk":{"version":"10.0.100"}}',
+            "src/Domain/Domain.csproj": lib, "src/Application/Application.csproj": lib,
+            "src/AppHost/AppHost.csproj": '<Project Sdk="Aspire.AppHost.Sdk/13.0.0"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>',
+            "src/Web/Web.csproj": '<Project Sdk="Microsoft.NET.Sdk.Web"></Project>',
+        })
+        self.assertEqual([a["path"] for a in ev["apps"]], ["."])
+        self.assertGreater(ev["signals"]["tool_versions"]["count"], 0)
+
+    def test_packages_that_only_compile_are_libraries(self):
+        ev = self.collect_apps({
+            "package.json": '{"name":"root","private":true}', "pnpm-workspace.yaml": "packages: ['apps/*','packages/*']\n",
+            "apps/web/package.json": '{"name":"web","scripts":{"dev":"next dev"},"dependencies":{"next":"1"}}',
+            "apps/mobile/package.json": '{"name":"mobile","scripts":{"dev":"expo start"},"dependencies":{"expo":"1"}}',
+            "packages/api/package.json": '{"name":"api","scripts":{"build":"tsc","dev":"tsc"}}',
+            "packages/server/package.json": '{"name":"server","scripts":{"start":"node dist/main.js"}}',
+        })
+        kinds = {a["path"]: a["kind"] for a in ev["apps"]}
+        self.assertEqual(kinds["packages/api"], "lib")
+        self.assertEqual(kinds["packages/server"], "app")
+
+    def test_signal_hits_are_clean(self):
+        # one hit per line, no comment lines, no fixtures, case-sensitive globs, bots are not agents
+        repo = Path(tempfile.mkdtemp())
+        make_repo(repo, {
+            "pom.xml": "<project>\n  <!-- spring-javaformat is not used here -->\n</project>\n",
+            "src/main/java/Visit.java": "class Visit {}\n",
+            "src/test/java/ShopIT.java": "class ShopIT {}\n",
+            ".github/workflows/ci.yml": "on: push\n# deploy to vercel one day\njobs:\n  lint:\n    steps:\n"
+                                        "      - run: golangci-lint run --issues-exit-code=0\n",
+            "test/testdata/.gitlab-ci.yml": "deploy:\n  environment: prod\n",
+            "CLAUDE.md": "# CLAUDE.md\n\n@AGENTS.md\n",
+            "AGENTS.md": "Run `make check` before every commit.\n" * 3,
+        })
+        subprocess.run(["git", "-c", "user.name=renovate[bot]", "-c", "user.email=bot@example.invalid",
+                        "commit", "-q", "--allow-empty", "-m", "chore(deps): bump"], cwd=repo, check=True)
+        out = Path(tempfile.mkdtemp()) / "o"
+        run("collect", "--repo", repo, "--out", out)
+        ev = json.loads((out / "evidence.json").read_text(encoding="utf-8"))
+        sig = ev["signals"]
+        self.assertEqual([h["path"] for h in sig["e2e"]["hits"]], ["src/test/java/ShopIT.java"])
+        self.assertEqual(sig["formatter"]["count"], 0)
+        # fixtures are evidence of service doubles only
+        self.assertEqual({name for name in sig for h in sig[name]["hits"] if "testdata" in h["path"]}, {"service_doubles"})
+        self.assertFalse(any(h.get("line") == 2 for h in sig["deploy"]["hits"]))
+        self.assertEqual([h.get("line") for h in sig["non_blocking"]["hits"]], [6])
+        claude = [f for f in ev["computed"]["instruction_files"] if f["path"] == "CLAUDE.md"][0]
+        self.assertTrue(claude["imports_only"])
+        self.assertFalse(claude["empty"])
+        self.assertEqual(ev["computed"]["git_activity"]["agent_marked_commits"], 1)  # the Claude co-author of the first commit
+        self.assertEqual(ev["computed"]["git_activity"]["bot_commits"], 1)
+
+    def test_collect_refreshes_an_unfilled_findings_file_and_keeps_a_filled_one(self):
+        repo = Path(tempfile.mkdtemp())
+        make_repo(repo, {"go.mod": "module example.invalid/x\n\ngo 1.22\n", "main.go": "package main\n"})
+        out = Path(tempfile.mkdtemp()) / "o"
+        run("collect", "--repo", repo, "--out", out)
+        (repo / "mise.toml").write_text("[tools]\ngo = \"1.22.5\"\n", encoding="utf-8")
+        run("collect", "--repo", repo, "--out", out)
+        self.assertFalse((out / "findings.template.json").exists())
+        f = json.loads((out / "findings.json").read_text(encoding="utf-8"))
+        self.assertIn("mise.toml", json.dumps(f["findings"]["env-tool-versions"]))
+        f["findings"]["env-tool-versions"]["status"] = "pass"
+        (out / "findings.json").write_text(json.dumps(f), encoding="utf-8")
+        r = run("collect", "--repo", repo, "--out", out)
+        self.assertIn("WARNING", r.stdout)
+        self.assertTrue((out / "findings.template.json").exists())
+        self.assertEqual(json.loads((out / "findings.json").read_text(encoding="utf-8"))["findings"]["env-tool-versions"]["status"], "pass")
+
+    def test_jvm_and_go_versions_and_wrappers_are_signals(self):
+        ev = self.collect_apps({"pom.xml": "<project><properties><java.version>21</java.version></properties></project>",
+                                "mvnw": "#!/bin/sh\n", ".mvn/wrapper/maven-wrapper.properties": "distributionUrl=x\n"})
+        self.assertGreater(ev["signals"]["tool_versions"]["count"], 0)
+        self.assertGreater(ev["signals"]["task_runner"]["count"], 0)
+        ev = self.collect_apps({"go.mod": "module x\n\ngo 1.24.2\n"})
+        self.assertGreater(ev["signals"]["tool_versions"]["count"], 0)
+
     def test_declared_apps_leave_sibling_apps_out_and_external_config_works(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "mono"
@@ -364,7 +461,7 @@ class GateRule(unittest.TestCase):
         self.assertIn("direct commit", crits["ci-small-prs"]["pass"])
         self.assertIn("trunk-based", crits["ci-branch-protection"]["pass"])
         guide = (ROOT / "skills/agent-readiness/references/assessment.md").read_text(encoding="utf-8")
-        self.assertIn("commits straight to trunk", guide)
+        self.assertIn("commit pushed straight to the default", guide)
 
     def test_ticket_criteria_wait_for_the_tracker(self):
         guide = (ROOT / "skills/agent-readiness/references/access.md").read_text(encoding="utf-8")
@@ -381,6 +478,17 @@ class GateRule(unittest.TestCase):
         self.assertIn("commits/SHA/pulls", guide)
         self.assertIn("Part of the gate", guide)
         self.assertIn("takes the gate's status as a ceiling", guide)
+
+    def test_ci_is_held_to_the_same_bar_as_the_local_gate(self):
+        guide = (ROOT / "skills/agent-readiness/references/assessment.md").read_text(encoding="utf-8")
+        gate = guide[guide.index("## The gate"):guide.index("## Monorepos")]
+        for text in ("Both are held to the same bar", "only after merge", "admin bypass", "retention",
+                     "cannot fail does not gate", "Leave out empty commits", "See merge request"):
+            self.assertIn(text, gate)
+        access = (ROOT / "skills/agent-readiness/references/access.md").read_text(encoding="utf-8")
+        self.assertNotIn("a 404 means classic protection is off", access)
+        self.assertIn("never \"off\"", access)
+        self.assertIn("/api/v4/projects/", access)
 
 
 class History(unittest.TestCase):
@@ -504,6 +612,7 @@ class Catalogue(unittest.TestCase):
             for lang in ("en", "fr"):
                 self.assertTrue(c["title"][lang] and c["question"][lang], c["id"])
                 self.assertTrue(c["fix"]["hint"][lang], c["id"])
+                self.assertTrue(c["why"][lang], c["id"])
             self.assertIn(c["needs"], ("files", "exec", "forge", "external", "team"), c["id"])
             self.assertIn(c["fix"]["effort"], ("S", "M", "L"), c["id"])
             self.assertIn(c["fix"]["mode"], ("auto", "guided", "human"), c["id"])
@@ -512,6 +621,25 @@ class Catalogue(unittest.TestCase):
         self.assertTrue(all(c["id"].startswith("x-") for c in ext))
         r = run("catalogue", "--lang", "fr")
         self.assertIn("# Criteria (94)", r.stdout)
+        for topic, text in (("env-tool-versions", "Pourquoi c’est important pour un agent"), ("sec", "Sécurité en amont"),
+                            ("3", "Niveau 3"), ("0", "Niveau 0")):
+            self.assertIn(text, run("explain", topic, "--lang", "fr").stdout, topic)
+        self.assertEqual(run("explain", "nope", check=False).returncode, 2)
+
+    def test_criteria_name_outcomes_not_tools(self):
+        # a criterion must still make sense when a tool is replaced; tool names only as examples
+        crit = ROOT / "skills" / "agent-readiness" / "criteria"
+        tools = re.compile(r"\b(npm|pnpm|yarn|pip|poetry|uv|Docker|Renovate|Dependabot|CodeQL|Semgrep|ESLint|Prettier|Ruff|"
+                           r"mypy|pytest|Jest|Vitest|Playwright|Sentry|Datadog|Codecov|SonarQube|Husky|lefthook|mise|asdf|nvm|"
+                           r"Terraform|Kubernetes|Jira|Linear|GitHub|GitLab)\b")
+        for name in ("atlas.json", "extensions.json"):
+            for c in json.loads((crit / name).read_text(encoding="utf-8"))["criteria"]:
+                for field in ("pass", "na"):
+                    text = c.get(field) or ""
+                    for m in tools.finditer(text):
+                        before = text[:m.start()]
+                        self.assertTrue(re.search(r"(for example|such as|e\.g\.|\()[^.]*$", before),
+                                        "%s %s names %s outside an example" % (c["id"], field, m.group(0)))
 
 
 if __name__ == "__main__":

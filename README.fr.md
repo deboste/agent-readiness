@@ -5,9 +5,10 @@ Un skill pour agents de code. Il mesure si un dépôt est prêt pour les agents,
 - **Référentiel** : les [fondations Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/). 11 piliers, 6 niveaux (0 à 5), 69 critères. Un niveau est atteint à 80 % de ses points, si tous les niveaux inférieurs le sont.
 - **Extensions** : 25 critères en plus (harnais d'agent, monorepo, durcissement de la CI…). Évalués et affichés à part par défaut. Comptés avec `profile=extended`.
 - **Périmètre** : une app, un monorepo avec plusieurs apps (un niveau par app), ou plusieurs dépôts (portefeuille).
-- **Toute stack** : l'agent lit le dépôt et juge. Un script (bibliothèque standard Python, aucun accès réseau) relève des indices et fait le calcul.
+- **Toute stack, tout outil** : les critères décrivent un résultat, pas un outil. Les noms d'outils sont des exemples, et un outil plus récent ou renommé compte pareil. L'agent lit le dépôt et juge. Un script (bibliothèque standard Python, aucun accès réseau) relève des indices et fait le calcul.
 - **Preuves** : chaque statut cite un fichier et une ligne, un résultat de commande ou une URL.
 - **Rapports** : Markdown, HTML autonome, JSON, PDF. Complet, synthèse ou écarts. Français ou anglais.
+- **Explications** : pourquoi chaque critère compte pour un agent, pourquoi il a son statut, ce qui bloque le niveau suivant. Le demander à l'agent, ou lancer `readiness.py explain`.
 - **Remédiation** : plan priorisé, corrections sur une branche, tickets, ou briefs pour d'autres agents.
 
 ## Installer
@@ -42,6 +43,7 @@ Demander à l'agent :
 - « Mesure la préparation aux agents de ce dépôt. »
 - « Agent readiness de `apps/api` seulement, piliers sécurité et CI, rapport des écarts. »
 - « Qu'est-ce qui bloque le niveau 3 ? Corrige ce que tu peux sur une branche. »
+- « Pourquoi le critère des hooks avant le commit échoue, et à quoi il sert ? »
 - « Crée les tickets pour atteindre le niveau 2. »
 
 Ou l'appeler par son nom : `/agent-readiness:agent-readiness` (plugin Claude Code), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).

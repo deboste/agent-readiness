@@ -385,6 +385,7 @@ if(kind!=='summary'){
     var b='<p class="q">'+e(c.question)+'</p><dl>';
     if(c.rationale)b+='<dt>'+e(t.finding)+'</dt><dd>'+code(c.rationale)+(c.overridden?' <span class="muted">('+e(t.overridden)+')</span>':'')+'</dd>';
     if(c.evidence)b+='<dt>'+e(t.evidence)+'</dt><dd>'+code(c.evidence)+'</dd>';
+    if(c.why)b+='<dt>'+e(t.why)+'</dt><dd>'+e(c.why)+'</dd>';
     var ap=Object.keys(c.apps||{});
     if(ap.length)b+='<dt>'+e(t.per_app)+'</dt><dd>'+ap.map(function(p){var a=c.apps[p];return '<span class="app">'+stat(a.status)+' <code>'+e(p)+'</code> '+code(a.rationale||'')+(a.evidence?' '+e(t.evidence)+e(C)+' '+code(a.evidence):'')+'</span>';}).join('')+'</dd>';
     if(c.status==='fail'||c.status==='partial')b+='<dt>'+e(t.fix)+'</dt><dd>'+code(c.fix.hint)+'<span class="muted fx">'+e(cap(t['effort_'+c.fix.effort])+', '+t['mode_'+c.fix.mode]+'.')+'</span></dd>';

@@ -5,9 +5,10 @@ A skill for AI coding agents that measures how ready a repository is for agents,
 - **Scale**: the [Atlas AI SDLC foundations](https://sdlc.edebost.com/fr/fondations/). 11 pillars, 6 levels (0 to 5), 69 criteria. A level is reached at 80 % of its points, if every lower level is reached.
 - **Extensions**: 25 more criteria (agent harness, monorepo, CI hardening…). Assessed and shown apart by default, counted with `profile=extended`.
 - **Scope**: one app, a monorepo with several apps (a level per app), or several repositories (portfolio).
-- **Any stack**: the agent reads the repository and judges; a small script (Python standard library, no network) collects leads and does the arithmetic.
+- **Any stack, any tool**: criteria describe outcomes, not tools. Tool names are examples, and a newer or renamed tool counts the same. The agent reads the repository and judges; a small script (Python standard library, no network) collects leads and does the arithmetic.
 - **Evidence**: every status cites a file and line, a command result or a URL.
 - **Reports**: Markdown, self-contained HTML, JSON, PDF. Full, summary or gaps. English or French.
+- **Explanations**: why each criterion matters for an agent, why it got its status, what blocks the next level. Ask the agent, or run `readiness.py explain`.
 - **Remediation**: prioritised plan, fixes on a branch, tickets, or briefs for other agents.
 
 Version française : [README.fr.md](README.fr.md).
@@ -45,6 +46,7 @@ Ask the agent, in English or French:
 - "Mesure la préparation aux agents de ce dépôt, rapport HTML en français."
 - "Agent readiness of `apps/api` only, security and CI pillars, gaps report."
 - "What blocks level 3? Fix what you can on a branch."
+- "Why does the pre-commit hooks criterion fail, and why does it matter?"
 
 Or call it by name: `/agent-readiness:agent-readiness` (Claude Code plugin), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
 

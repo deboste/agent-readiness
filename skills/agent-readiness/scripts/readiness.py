@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.5.2"
+VERSION = "0.6.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -79,6 +79,7 @@ def relocalize(res, lang):
         if not c:
             continue
         r["title"], r["question"] = tr(c["title"], lang), tr(c["question"], lang)
+        r["why"] = tr(c.get("why"), lang)
         r["fix"]["generic_hint"] = tr(c["hint"], lang)
         if not r.get("hint_custom"):
             r["fix"]["hint"] = r["fix"]["generic_hint"]
@@ -135,9 +136,11 @@ def glob_re(pattern):
 
 
 def compile_globs(patterns):
+    """Globs match without case, except those written `case:<glob>` (for names like `*IT.java`)."""
     if not patterns:
         return None
-    return re.compile("|".join("(?:%s)" % glob_re(p) for p in patterns), re.I)
+    return re.compile("|".join("(?-i:%s)" % glob_re(p[5:]) if p.startswith("case:") else "(?:%s)" % glob_re(p)
+                               for p in patterns), re.I)
 
 
 def read_text(repo, rel):
@@ -203,6 +206,10 @@ def load_signals(config=None):
     data = load_json(CRIT_DIR / "signals.json")
     extra = (config or {}).get("signals", {})
     data["signals"].update(extra)
+    # one list of instruction files: the agentdocs group reads every file the agent_instructions signal knows
+    known = [p.lstrip("/") for p in (data["signals"].get("agent_instructions") or {}).get("paths", [])]
+    docs = data["groups"].setdefault("agentdocs", [])
+    docs.extend(p for p in known if p not in docs)
     return data
 
 
@@ -248,12 +255,23 @@ HINTS = [
     ("cli", r'"bin"\s*:|\[project\.scripts\]|spf13/cobra|\bclap\b|\bclick\b|\btyper\b|commander|yargs|oclif|urfave/cli|argparse'),
     ("published-package", r'"publishConfig"|\[tool\.poetry\]|\[project\]\s*$|"private"\s*:\s*false|crate-type|maven-publish'),
 ]
-AGENT_MARK = re.compile(
-    r"co-authored-by:.*(claude|codex|copilot|cursor|droid|gemini|devin|opencode|aider|\bamp\b|jules|openhands)"
-    r"|generated with \[?(claude|codex|cursor|opencode)|assisted-by:|\[bot\]|🤖", re.I)
+AGENT_NAMES = "claude|codex|copilot|cursor|droid|gemini|devin|opencode|aider|\\bamp\\b|jules|openhands"
+
+
+def agent_mark(names=None):
+    """Commit markers of agents. Extra names come from `agent_names` in signals.json, so a new agent needs no code change."""
+    n = "|".join([AGENT_NAMES] + list(names or []))
+    return re.compile(r"co-authored-by:.*(%s)|generated (with|by) \[?(%s)|assisted-by:|reviewed-by:.*\b(%s)\b|🤖" % (n, n, n), re.I)
+
+
+BOT_MARK = re.compile(r"\[bot\]|\bbot\b|dependabot|renovate", re.I)
+
+
+AGENT_MARK = agent_mark()
 JUNK = re.compile(
     r"(^|/)(\.env(\.(local|dev|development|prod|production|staging|test))?|id_rsa|id_ed25519|.*\.pem|.*\.p12|.*\.pfx"
     r"|\.DS_Store|Thumbs\.db|.*\.pyc)$|(^|/)(node_modules|__pycache__|\.idea|\.venv|\.terraform)/", re.I)
+FIXTURE = re.compile(r"(^|/)(testdata|fixtures|__fixtures__|test-fixtures|__snapshots__)/", re.I)
 TODO = re.compile(r"\b(TODO|FIXME|HACK|XXX)\b(.*)")
 TICKET = re.compile(r"#\d+|[A-Z][A-Z0-9]+-\d+|https?://")
 TOOLS = ["git", "gh", "glab", "az", "docker", "podman", "node", "npm", "pnpm", "yarn", "bun", "deno", "python3",
@@ -324,19 +342,23 @@ def git_meta(repo):
         forge = "other"
     meta["forge"] = {"type": forge, "host": host, "cli": cli, "cli_installed": bool(cli and shutil.which(cli))}
     log = run(g + ["log", "--since=90.days", "-n", "3000", "--date=short", "--format=%an%x1f%ad%x1f%B%x1e"], timeout=60) or ""
-    commits, authors, days, agent = 0, set(), set(), 0
+    commits, authors, days, agent, bots = 0, set(), set(), 0, 0
     for rec in log.split("\x1e"):
         parts = rec.strip().split("\x1f")
         if len(parts) < 3:
             continue
         commits += 1
+        if BOT_MARK.search(parts[0]):
+            bots += 1  # dependency bots are neither people nor coding agents
+            continue
         authors.add(parts[0])
         days.add(parts[1])
         if AGENT_MARK.search(parts[0] + "\n" + parts[2]):
             agent += 1
-    meta["activity_90d"] = {"commits": commits, "authors": len(authors), "active_days": len(days), "agent_marked_commits": agent}
+    meta["activity_90d"] = {"commits": commits, "authors": len(authors), "active_days": len(days), "agent_marked_commits": agent, "bot_commits": bots}
+    meta["last_commit_date"] = (run(g + ["log", "-1", "--format=%cs"], timeout=30) or "").strip()
     tracked = (run(g + ["ls-files", "-z"], timeout=120) or "").split("\0")
-    junk = [f for f in tracked if f and JUNK.search(f)
+    junk = [f for f in tracked if f and JUNK.search(f) and not FIXTURE.search(f)
             and not re.search(r"\.env\.(example|sample|template|dist)$", f)]
     meta["tracked_junk"] = {"count": len(junk), "sample": junk[:10]}
     return meta
@@ -378,6 +400,7 @@ def discover_apps(repo, files, config):
         cands.append(d)
     fileset = set(files)
     root_name = Path(repo).resolve().name
+    root_solution = [f for f in files if "/" not in f and f.endswith((".sln", ".slnx"))]
     if not cands:
         return [{"path": ".", "name": root_name, "kind": "app", "scored": True,
                  "ecosystems": sorted(by_dir.get("", [])), "reason": "single unit at the repository root"}], False
@@ -386,21 +409,35 @@ def discover_apps(repo, files, config):
         first = d.split("/")[0].lower()
         reason, kind = "", "unknown"
         text = "".join(read_text(repo, d + "/" + n) for n in MANIFESTS if d + "/" + n in fileset)
+        projects = [f for f in files if f.rpartition("/")[0] == d and f.endswith((".csproj", ".fsproj"))]
+        proj = "".join(read_text(repo, f) for f in projects)
+        # a dev script that only compiles (tsc, tsup…) does not make a package an app
+        serves = [v for _, v in re.findall(r'"(start|dev|serve)"\s*:\s*"([^"]*)"', text)
+                  if not re.match(r"\s*(tsc|tsup|tsdown|unbuild|rollup|babel|swc|esbuild|vite build)\b", v)]
         if any((d + "/" + n) in fileset for n in ("Dockerfile", "main.go", "manage.py", "Procfile", "fly.toml", "vercel.json", "wrangler.toml")):
             kind, reason = "app", "has an entry point or deployment file"
+        elif projects and by_dir[d] == {"dotnet"}:
+            if re.search(r"Aspire\.AppHost\.Sdk|<IsAspireHost>\s*true", proj, re.I):
+                kind, reason = "lib", "Aspire host: starts the other projects"
+            elif re.search(r'Sdk="Microsoft\.NET\.Sdk\.(Web|Worker|BlazorWebAssembly|Razor)"|<OutputType>\s*(Exe|WinExe)', proj, re.I):
+                kind, reason = "app", ".NET project that runs (web, worker or executable)"
+            else:
+                kind, reason = "lib", ".NET class library"
         elif first in APP_DIRS:
             kind, reason = "app", "under %s/" % first
-        elif re.search(r'"(start|dev|serve)"\s*:', text):
+        elif serves:
             kind, reason = "app", "has a start or dev script"
         elif first in LIB_DIRS:
             kind, reason = "lib", "under %s/" % first
         apps.append({"path": d, "name": d.split("/")[-1], "kind": kind, "scored": kind != "lib",
                      "ecosystems": sorted(by_dir[d]), "reason": reason or "has a package manifest"})
-    if "" in by_dir and sum(1 for a in apps if a["kind"] == "app") < 2:
-        # A root manifest with fewer than two sub-apps: one product whose helpers carry their own manifest.
-        return [{"path": ".", "name": root_name, "kind": "app", "scored": True, "ecosystems": sorted(by_dir[""]),
-                 "reason": "manifest at the repository root; nested manifests (%s) treated as parts of it"
-                           % ", ".join(a["path"] for a in apps)}], False
+    if ("" in by_dir or root_solution) and sum(1 for a in apps if a["kind"] == "app") < 2:
+        # A root manifest or solution with fewer than two sub-apps: one product whose parts carry their own manifest.
+        what = "solution %s" % root_solution[0] if root_solution and "" not in by_dir else "manifest"
+        return [{"path": ".", "name": root_name, "kind": "app", "scored": True,
+                 "ecosystems": sorted(by_dir.get("") or set().union(*by_dir.values())),
+                 "reason": "%s at the repository root; nested manifests (%s) treated as parts of it"
+                           % (what, ", ".join(a["path"] for a in apps))}], False
     if not any(a["scored"] for a in apps):
         for a in apps:
             a["scored"] = True
@@ -452,19 +489,31 @@ def eval_signals(repo, files, sigdefs, apps):
     hits = {name: [] for name in sigdefs["signals"]}
     counts = {name: {} for name in sigdefs["signals"]}
 
+    seen_hits = set()
+
     def add(name, hit):
+        key = (name, hit["path"], hit.get("line"))
+        if key in seen_hits:  # a file can sit in two groups: count each line once
+            return
+        seen_hits.add(key)
         owner = app_of(hit["path"], app_paths)
         c = counts[name]
         c[owner] = c.get(owner, 0) + 1
         if c[owner] <= 4 and len(hits[name]) < 16:
             hits[name].append(hit)
 
+    excl = {name: compile_globs(d.get("exclude")) for name, d in sigdefs["signals"].items()}
+    keep_fixtures = {name for name, d in sigdefs["signals"].items() if d.get("fixtures")}
     for name, d in sigdefs["signals"].items():
         rx = compile_globs(d.get("paths"))
         if rx:
             for f in files:
-                if rx.search(f):
+                if rx.search(f) and not (excl[name] and excl[name].search(f)) and (
+                        name in keep_fixtures or not FIXTURE.search(f)):
                     add(name, {"path": f})
+    keep_comments = {name for name, d in sigdefs["signals"].items() if d.get("comments")}
+    prose = re.compile(r"\.(md|mdx|mdc|markdown|rst|txt|adoc)$|(^|/)README[^/]*$", re.I)
+    comment = re.compile(r"^\s*(#|//|/\*|\*|<!--|--\s)")
     rules = {}
     for name, d in sigdefs["signals"].items():
         for rule in d.get("content", []):
@@ -490,14 +539,23 @@ def eval_signals(repo, files, sigdefs, apps):
             text = read_text(repo, f)
             if not text:
                 continue
+            is_prose = bool(prose.search(f))
+            is_fixture = bool(FIXTURE.search(f))
             for name, rx in grules:
-                n = 0
+                if (excl[name] and excl[name].search(f)) or (is_fixture and name not in keep_fixtures):
+                    continue
+                n, seen = 0, set()
                 for m in rx.finditer(text):
                     line = text.count("\n", 0, m.start()) + 1
                     start = text.rfind("\n", 0, m.start()) + 1
                     end = text.find("\n", m.end())
-                    snippet = text[start:end if end != -1 else len(text)].strip()[:160]
-                    add(name, {"path": f, "line": line, "text": snippet})
+                    full = text[start:end if end != -1 else len(text)]
+                    # one hit per line; a comment or an indirect dependency is not a practice
+                    if line in seen or "// indirect" in full or (
+                            not is_prose and name not in keep_comments and comment.match(full)):
+                        continue
+                    seen.add(line)
+                    add(name, {"path": f, "line": line, "text": full.strip()[:160]})
                     n += 1
                     if n >= 2:
                         break
@@ -514,20 +572,25 @@ def eval_signals(repo, files, sigdefs, apps):
     return out, todo, truncated
 
 
-def instruction_files(repo, files, apps):
+def instruction_files(repo, files, apps, sigdefs=None):
     app_paths = [a["path"] for a in apps]
-    rx = re.compile(r"(^|/)(AGENTS|CLAUDE|GEMINI|AGENT)\.md$|(^|/)\.github/copilot-instructions\.md$|(^|/)\.cursorrules$", re.I)
+    known = ((sigdefs or {}).get("signals", {}).get("agent_instructions") or {}).get("paths") or []
+    extra = compile_globs([p.lstrip("/") for p in known])
+    base = re.compile(r"(^|/)(AGENTS|CLAUDE|GEMINI|AGENT)\.md$|(^|/)\.github/copilot-instructions\.md$|(^|/)\.cursorrules$", re.I)
+    rx = re.compile("|".join(x.pattern for x in (base, extra) if x), re.I)
     out = []
     for f in files:
         if not rx.search(f):
             continue
         text = read_text(repo, f)
         lines = text.count("\n") + (1 if text and not text.endswith("\n") else 0)
-        body = text.strip()
+        # headings, comments and blank lines say nothing: `# CLAUDE.md` then `@AGENTS.md` is an import file
+        body = "\n".join(l.strip() for l in text.splitlines()
+                         if l.strip() and not re.match(r"\s*(#|<!--|//)", l))
+        imports = bool(body) and all(re.fullmatch(r"@\S+", l) for l in body.splitlines())
         out.append({"path": f, "lines": lines, "root": "/" not in f or f.startswith(".github/"),
-                    "app": app_of(f, app_paths),
-                    "imports_only": bool(re.fullmatch(r"(@\S+\s*)+", body)) if body else False,
-                    "empty": len(body) < 40})
+                    "app": app_of(f, app_paths), "imports_only": imports,
+                    "empty": not imports and len(body) < 40})
     return out[:40]
 
 
@@ -569,6 +632,8 @@ def cmd_collect(args):
     config = load_config(repo, args.config)
     model, crits = load_catalogue(config)
     sigdefs = load_signals(config)
+    global AGENT_MARK
+    AGENT_MARK = agent_mark(sigdefs.get("agent_names"))
     ignore = set(sigdefs["ignore_dirs"]) | set(config.get("exclude_dirs", []))
     try:
         ignore.add(str(out.relative_to(repo)).split(os.sep)[0])
@@ -595,7 +660,7 @@ def cmd_collect(args):
             a["name"] = repo_name(repo, meta)
     stack = detect_stack(repo, files, apps)
     signals, todo, trunc_groups = eval_signals(repo, files, sigdefs, apps)
-    instr = instruction_files(repo, files, apps)
+    instr = instruction_files(repo, files, apps, sigdefs)
     forge = meta.get("forge", {})
     computed = {
         "manifest": {a["path"]: a.get("manifests", []) for a in apps},
@@ -657,14 +722,25 @@ def cmd_collect(args):
         "findings": findings,
     }
     fpath = out / "findings.json"
+    kept = False
     if fpath.exists() and not args.force:
-        fpath = out / "findings.template.json"
+        try:
+            old = load_json(fpath)
+            filled = any(f.get("status") or any((a or {}).get("status") for a in (f.get("apps") or {}).values())
+                         for f in (old.get("findings") or {}).values())
+        except (SystemExit, ValueError, AttributeError, TypeError):
+            filled = True
+        if filled:
+            fpath, kept = out / "findings.template.json", True
     write_json(fpath, template)
 
     print("repository : %s  (%s files%s)" % (repo.name, len(files), ", truncated" if truncated else ""))
     if meta.get("git"):
         print("git        : %s @ %s%s  forge=%s" % (meta.get("branch"), meta.get("commit", "")[:10],
               " (uncommitted changes)" if meta.get("dirty") else "", forge.get("type")))
+    if meta.get("git") and not (meta.get("activity_90d") or {}).get("commits"):
+        print("WARNING    : no commit in the last 90 days (last: %s). History and forge samples are old: say so in the report."
+              % (meta.get("last_commit_date") or "unknown"))
     print("languages  : %s" % (", ".join(stack["languages"]) or "none detected"))
     print("units      : %d (%s)" % (len(apps), "monorepo" if monorepo else "single"))
     for a in apps[:30]:
@@ -673,10 +749,15 @@ def cmd_collect(args):
     no_hit = [c["id"] for c in crits if c.get("signals") and c["id"] in findings
               and not any(signals.get(s, {}).get("count") for s in c["signals"] if s in signals)
               and any(s in signals for s in c["signals"])]
-    print("criteria   : %d to assess; %d have no file signal at all (likely gaps, still to confirm)" % (len(findings), len(no_hit)))
+    print("criteria   : %d to assess; %d match no known file pattern (look for an equivalent before judging)" % (len(findings), len(no_hit)))
     print("no signal  : %s" % (", ".join(no_hit) or "-"))
     print("wrote      : %s" % (out / "evidence.json"))
-    print("wrote      : %s  <- fill this in, then run `validate` and `score`" % fpath)
+    if kept:
+        print("WARNING    : %s already holds statuses and was kept. Fresh hints and units are in %s.\n"
+              "             Copy the new hints you need into findings.json, or collect again with --force to start over."
+              % (out / "findings.json", fpath))
+    else:
+        print("wrote      : %s  <- fill this in, then run `validate` and `score`" % fpath)
 
 
 # ----------------------------------------------------------------- validate
@@ -934,6 +1015,7 @@ def cmd_score(args):
             "id": c["id"], "pillar": c["pillar"], "level": c["level"], "origin": c["origin"], "scope": c["scope"],
             "needs": c["needs"], "counted": counted,
             "title": tr(c.get("title"), lang), "question": tr(c.get("question") or c.get("title"), lang),
+            "why": tr(c.get("why"), lang),
             "pass_when": c.get("pass", ""),
             "status": agg["status"], "points": round(agg["points"], 2), "max": agg["max"],
             "numerator": agg["numerator"], "denominator": agg["denominator"],
@@ -1027,7 +1109,7 @@ def cmd_score(args):
         "levels": levels, "pillars": pillars, "apps": app_out, "path": path, "actions": actions,
         "unknown": unknown, "criteria": results,
         # every translatable label in all its languages, so `render --lang` can switch language later
-        "i18n": {"criteria": {c["id"]: {"title": c.get("title"), "question": c.get("question") or c.get("title"),
+        "i18n": {"criteria": {c["id"]: {"title": c.get("title"), "question": c.get("question") or c.get("title"), "why": c.get("why") or "",
                                         "hint": (c.get("fix") or {}).get("hint", "")} for c in crits if c["id"] in {r["id"] for r in results}},
                  "levels": {str(l["level"]): {"name": l["name"], "summary": l["summary"]} for l in model["levels"]},
                  "pillars": {p["id"]: p["name"] for p in model["pillars"]}, "statuses": model["statuses"]},
@@ -1122,7 +1204,7 @@ T = {
         "apps": "Applications", "app": "Application", "kind": "Kind", "stack": "Stack", "not_scored": "not scored",
         "rest_plan": "Other actions", "rest_intro": "Every other failed or partial criterion, grouped by level.",
         "n_actions": "{k} actions", "n_action1": "1 action", "outside": "Outside the level calculation",
-        "detail": "Every criterion", "criterion": "Criterion", "status": "Status", "finding": "Finding", "evidence": "Evidence",
+        "detail": "Every criterion", "criterion": "Criterion", "status": "Status", "finding": "Finding", "why": "Why it matters", "evidence": "Evidence",
         "question": "Question", "fix": "To fix it", "per_app": "Per application", "apps_passing": "{a} of {b} applications",
         "extensions": "Extension and team criteria, outside the level calculation",
         "unknown": "Not verified", "needs": "Access needed", "overridden": "set by the repository configuration",
@@ -1180,7 +1262,7 @@ T = {
         "apps": "Applications", "app": "Application", "kind": "Type", "stack": "Stack", "not_scored": "non notée",
         "rest_plan": "Autres actions", "rest_intro": "Les autres critères échoués ou partiels, regroupés par niveau.",
         "n_actions": "{k} actions", "n_action1": "1 action", "outside": "Hors calcul du niveau",
-        "detail": "Tous les critères", "criterion": "Critère", "status": "Statut", "finding": "Constat", "evidence": "Preuve",
+        "detail": "Tous les critères", "criterion": "Critère", "status": "Statut", "finding": "Constat", "why": "Pourquoi c’est important", "evidence": "Preuve",
         "question": "Question", "fix": "Pour corriger", "per_app": "Par application", "apps_passing": "{a} sur {b} applications",
         "extensions": "Critères d’extension et d’équipe, hors calcul du niveau",
         "unknown": "Non vérifié", "needs": "Accès nécessaire", "overridden": "fixé par la configuration du dépôt",
@@ -1501,7 +1583,7 @@ def conflict_group(c):
 BRIEF = {
     "en": {
         "meta": "Criterion `{id}`, level {level}, pillar {pillar}. Effort: {effort}. Who: {mode}.",
-        "goal": "Goal", "state": "Current state", "repo": "Repository `{name}`{commit}.", "at": " at commit `{c}`",
+        "goal": "Goal", "why": "Why it matters", "state": "Current state", "repo": "Repository `{name}`{commit}.", "at": " at commit `{c}`",
         "status": "Status: {s}.", "evidence": "Evidence: {e}", "done": "Done when",
         "done_default": "The question above can be answered yes, with evidence.", "rule": "{rule}",
         "approach": "Suggested approach",
@@ -1523,7 +1605,7 @@ BRIEF = {
     },
     "fr": {
         "meta": "Critère `{id}`, niveau {level}, pilier {pillar}. Effort : {effort}. Qui : {mode}.",
-        "goal": "Objectif", "state": "État actuel", "repo": "Dépôt `{name}`{commit}.", "at": " au commit `{c}`",
+        "goal": "Objectif", "why": "Pourquoi c’est important", "state": "État actuel", "repo": "Dépôt `{name}`{commit}.", "at": " au commit `{c}`",
         "status": "Statut : {s}.", "evidence": "Preuve : {e}", "done": "Terminé quand",
         "done_default": "La réponse à la question ci-dessus est oui, preuve à l’appui.",
         "rule": "La réponse à la question ci-dessus est oui, preuve à l’appui.",
@@ -1586,7 +1668,7 @@ def cmd_briefs(args):
             "# %s" % r["title"], "",
             b["meta"].format(id=r["id"], level=r["level"], pillar=pn.get(r["pillar"], r["pillar"]),
                              effort=t["effort_" + a["effort"]], mode=t["mode_" + a["mode"]]),
-            "", "## " + b["goal"], "", r["question"], "", "## " + b["state"], "",
+            "", "## " + b["goal"], "", r["question"], ""] + (["## " + b["why"], "", r["why"], ""] if r.get("why") else []) + ["## " + b["state"], "",
             b["repo"].format(name=repo.get("name"), commit=b["at"].format(c=repo["commit"][:10]) if repo.get("commit") else ""), ""] + state + [
             "", "## " + b["done"], "", b["rule"].format(rule=r["pass_when"]) if r["pass_when"] else b["done_default"],
             "", "## " + b["approach"], "", a["hint"] or b["approach_default"],
@@ -1724,6 +1806,166 @@ def cmd_catalogue(args):
         print()
 
 
+# ------------------------------------------------------------------ explain
+
+EXPLAIN = {
+    "en": {"pillar": "Pillar", "level": "Level", "scope": "Scope", "scope_repo": "repository", "scope_app": "each app",
+           "needs": "Access needed", "question": "The question", "why": "Why it matters for an agent",
+           "pass": "Passes when", "na": "Not applicable when", "fix": "How to get there", "here": "In this repository",
+           "status": "Status", "evidence": "Evidence", "rationale": "Why this status", "apps": "By app",
+           "gain": "Fixing it gives {g} {pts} to level {lv}", "blocks": "It is one of the criteria that block level {lv}.",
+           "outside": "It is outside the level calculation (extension or team criterion).",
+           "sources": "Sources", "can": "What the agent can do", "marks": "Signs", "rule":
+           "A level is reached when its criteria get at least {thr} of their points and every lower level is reached.",
+           "criteria": "Criteria", "rate": "{r} of the points ({p} of {m}); {miss} points missing.",
+           "result": "Why this level", "blocking": "What blocks level {lv}", "unverified": "Not verified yet",
+           "none": "Nothing: the target level is reached.", "unknown_topic": "unknown topic {t!r}: give a criterion id, a pillar id or a level (0 to 5)",
+           "ref_en": " (reference text, in English)",
+           "close": "{k} criteria of this level are partial and {miss} points are missing: the level depends on judgment calls."},
+    "fr": {"pillar": "Pilier", "level": "Niveau", "scope": "Portée", "scope_repo": "le dépôt", "scope_app": "chaque app",
+           "needs": "Accès nécessaire", "question": "La question", "why": "Pourquoi c’est important pour un agent",
+           "pass": "Réussi quand", "na": "Sans objet quand", "fix": "Comment y arriver", "here": "Dans ce dépôt",
+           "status": "Statut", "evidence": "Preuve", "rationale": "Pourquoi ce statut", "apps": "Par app",
+           "gain": "Le corriger rapporte {g} {pts} au niveau {lv}", "blocks": "Il fait partie des critères qui bloquent le niveau {lv}.",
+           "outside": "Il est hors du calcul des niveaux (critère d’extension ou d’équipe).",
+           "sources": "Sources", "can": "Ce que l’agent peut faire", "marks": "Signes", "rule":
+           "Un niveau est atteint quand ses critères obtiennent au moins {thr} de leurs points et que tous les niveaux inférieurs sont atteints.",
+           "criteria": "Critères", "rate": "{r} des points ({p} sur {m}) ; il manque {miss} points.",
+           "result": "Pourquoi ce niveau", "blocking": "Ce qui bloque le niveau {lv}", "unverified": "Pas encore vérifié",
+           "none": "Rien : le niveau visé est atteint.", "unknown_topic": "sujet inconnu {t!r} : donner l’id d’un critère, l’id d’un pilier ou un niveau (0 à 5)",
+           "ref_en": " (texte de référence, en anglais)",
+           "close": "{k} critères de ce niveau sont partiels et il manque {miss} points : le niveau dépend de cas limites."},
+}
+
+
+def cmd_explain(args):
+    """Print, as Markdown, what a criterion, a pillar or a level means, and with --results what was found."""
+    config = load_config(args.repo or ".", args.config)
+    model, crits = load_catalogue(config)
+    res = load_json(args.results) if args.results else None
+    lang = args.lang or (res or {}).get("lang") or "en"
+    if res:
+        relocalize(res, lang)
+    e, t = EXPLAIN.get(lang, EXPLAIN["en"]), T.get(lang, T["en"])
+    ex = load_json(CRIT_DIR / "explain.json") if (CRIT_DIR / "explain.json").is_file() else {"pillars": {}, "levels": {}}
+    by_id = {c["id"]: c for c in crits}
+    pillars = {p["id"]: p for p in model["pillars"]}
+    levels = {l["level"]: l for l in model["levels"]}
+    found = {r["id"]: r for r in (res or {}).get("criteria", [])}
+    st_label = {k: tr(v, lang) for k, v in model["statuses"].items()}
+    topic = (args.topic or "").strip()
+    out = []
+
+    def status_of(cid):
+        r = found.get(cid)
+        return " (%s)" % st_label[r["status"]] if r else ""
+
+    def criterion(c):
+        out.append("## %s `%s`\n" % (tr(c.get("title"), lang), c["id"]))
+        out.append("%s : %s. %s : %d. %s : %s. %s : `%s`.\n" % (
+            e["pillar"], tr(pillars[c["pillar"]]["name"], lang), e["level"], c["level"], e["scope"],
+            e["scope_" + c.get("scope", "repo")], e["needs"], c.get("needs", "files")) if lang == "fr" else
+            "%s: %s. %s: %d. %s: %s. %s: `%s`.\n" % (
+            e["pillar"], tr(pillars[c["pillar"]]["name"], lang), e["level"], c["level"], e["scope"],
+            e["scope_" + c.get("scope", "repo")], e["needs"], c.get("needs", "files")))
+        out.append("**%s.** %s\n" % (e["question"], tr(c.get("question") or c.get("title"), lang)))
+        if c.get("why"):
+            out.append("**%s.** %s\n" % (e["why"], tr(c["why"], lang)))
+        ref = e["ref_en"] if lang != "en" else ""
+        if c.get("pass"):
+            out.append("**%s%s.** %s\n" % (e["pass"], ref, tr(c["pass"], lang)))
+        if c.get("na"):
+            out.append("**%s%s.** %s\n" % (e["na"], ref, tr(c["na"], lang)))
+        fix = c.get("fix") or {}
+        if fix.get("hint"):
+            out.append("**%s.** %s (%s, %s)\n" % (e["fix"], tr(fix["hint"], lang), t.get("effort_" + fix.get("effort", "M"), ""),
+                                                  t.get("mode_" + fix.get("mode", "guided"), "")))
+        r = found.get(c["id"])
+        if r:
+            out.append("### %s\n" % e["here"])
+            out.append("- %s : %s" % (e["status"], st_label[r["status"]]) if lang == "fr" else "- %s: %s" % (e["status"], st_label[r["status"]]))
+            for key, val in (("evidence", r.get("evidence")), ("rationale", r.get("rationale"))):
+                if val:
+                    out.append(("- %s : %s" if lang == "fr" else "- %s: %s") % (e[key], val))
+            for path, a in sorted((r.get("apps") or {}).items()):
+                out.append(("  - %s : %s" if lang == "fr" else "  - %s: %s") % (path, st_label.get(a.get("status"), a.get("status"))))
+            if r["status"] in ("fail", "partial"):
+                if r.get("counted"):
+                    g = r["max"] - r["points"]
+                    out.append("- " + e["gain"].format(g=num(g, lang), pts="point" if g <= 1 else "points", lv=r["level"]) + ".")
+                    if any(a["id"] == r["id"] and a.get("blocks_next_level") for a in res.get("actions", [])):
+                        out.append("- " + e["blocks"].format(lv=r["level"]))
+                else:
+                    out.append("- " + e["outside"])
+                if r["fix"].get("hint"):
+                    out.append(("- %s : %s" if lang == "fr" else "- %s: %s") % (e["fix"], r["fix"]["hint"]))
+            out.append("")
+
+    def pillar(pid):
+        p = pillars[pid]
+        out.append("## %s\n" % tr(p["name"], lang))
+        info = ex["pillars"].get(pid) or {}
+        if info.get("why"):
+            out.append("**%s.** %s\n" % (e["why"], tr(info["why"], lang)))
+        out.append("### %s\n" % e["criteria"])
+        for c in sorted([c for c in crits if c["pillar"] == pid], key=lambda c: (c["level"], c["origin"] != "atlas")):
+            out.append("- %s %d : %s `%s`%s" % (e["level"], c["level"], tr(c.get("title"), lang), c["id"], status_of(c["id"])) if lang == "fr" else
+                       "- %s %d: %s `%s`%s" % (e["level"], c["level"], tr(c.get("title"), lang), c["id"], status_of(c["id"])))
+        if info.get("sources"):
+            out.append("\n**%s.** %s\n" % (e["sources"], " ; ".join("[%s](%s)" % (s["name"], s["url"]) for s in info["sources"])))
+        out.append("")
+
+    def level(n):
+        l = levels[n]
+        out.append("## %s %d : %s\n" % (e["level"], n, tr(l["name"], lang)) if lang == "fr" else "## %s %d: %s\n" % (e["level"], n, tr(l["name"], lang)))
+        info = ex["levels"].get(str(n)) or {}
+        out.append("**%s.** %s\n" % (e["can"], tr(info.get("can") or l.get("summary"), lang)))
+        if info.get("marks"):
+            out.append("**%s.** %s\n" % (e["marks"], tr(info["marks"], lang)))
+        out.append(e["rule"].format(thr=pct(float(config.get("threshold", model["threshold"])), lang)) + "\n")
+        if n and res:
+            lv = next((x for x in res["levels"] if x["level"] == n), None)
+            if lv and lv.get("rate") is not None:
+                miss = max(0.0, res["threshold"] * lv["max"] - lv["points"])
+                out.append((e["rate"] if miss > 0 else e["rate"].split(";")[0].rstrip(" ") + ".").format(r=pct(lv["rate"], lang), p=num(lv["points"], lang), m=num(lv["max"], lang), miss=num(miss, lang)) + "\n")
+                k = sum(1 for r in res["criteria"] if r["level"] == n and r.get("counted") and r["status"] == "partial")
+                if 0 < miss <= k:
+                    out.append(e["close"].format(k=k, miss=num(round(miss, 1), lang)) + "\n")
+        if n:
+            out.append("### %s\n" % e["criteria"])
+            for c in sorted([c for c in crits if c["level"] == n], key=lambda c: (c["origin"] != "atlas", c["pillar"])):
+                out.append("- %s `%s`%s" % (tr(c.get("title"), lang), c["id"], status_of(c["id"])))
+            out.append("")
+
+    if topic in by_id:
+        criterion(by_id[topic])
+    elif topic in pillars:
+        pillar(topic)
+    elif re.fullmatch(r"(level[:\-]?)?[0-5]", topic, re.I):
+        level(int(topic[-1]))
+    elif not topic and res:
+        ach = res["level"]["achieved"]
+        level(ach)
+        nxt = min(ach + 1, 5)
+        out.append("## %s\n" % e["blocking"].format(lv=nxt))
+        blocking = [a for a in res.get("actions", []) if a.get("blocks_next_level")]
+        if not blocking or ach >= 5:
+            out.append(e["none"] + "\n")
+        for a in blocking:
+            c = by_id.get(a["id"])
+            why = tr(c.get("why"), lang) if c and c.get("why") else ""
+            out.append("- **%s** `%s` (%s). %s" % (a["title"], a["id"], st_label[a["status"]], why))
+        todo = [u for u in res.get("unknown", []) if u["level"] == nxt and u.get("counted")]
+        if todo:
+            out.append("\n### %s\n" % e["unverified"])
+            for u in todo:
+                out.append("- %s `%s`" % (u["title"], u["id"]))
+        out.append("")
+    else:
+        die(e["unknown_topic"].format(t=topic))
+    print("\n".join(out).rstrip() + "\n")
+
+
 # --------------------------------------------------------------------- main
 
 def main(argv=None):
@@ -1797,6 +2039,13 @@ def main(argv=None):
     p.add_argument("--last", type=int, default=20)
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_history)
+
+    p = sub.add_parser("explain", help="explain a criterion, a pillar or a level; with --results, what was found and why")
+    common(p)
+    p.add_argument("topic", nargs="?", default="", help="criterion id, pillar id or level 0-5; empty with --results: the level reached and what blocks the next one")
+    p.add_argument("--results", default=None)
+    p.add_argument("--lang", choices=["en", "fr"], default=None)
+    p.set_defaults(fn=cmd_explain)
 
     p = sub.add_parser("catalogue", help="print the criteria as Markdown")
     common(p)

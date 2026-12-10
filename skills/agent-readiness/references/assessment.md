@@ -23,6 +23,14 @@ Rules:
 - A repository with nothing to set up, to isolate or to keep secret (no dependency, no service, no credential) gets `na` on the matching criteria, with that reason.
 - A repository with no commit or no remote: judge files as they are on disk, say so in the rationale, and mark history and forge criteria `unknown`.
 - When in doubt between `pass` and `partial`, choose `partial` and say what is missing.
+- A criterion with several requirements, one known absent and another you cannot read (push
+  protection without admin rights, for example): `partial` at most, and `fail` unless the
+  unread part is verified. Name the unread part in the rationale.
+- Zero instances is not a gap. No TODO marker, no agent work, no external service: judge whether
+  the rule would hold when one appears; when nothing in the repository says, use `na` with that reason.
+- Before a fix reverses a setting, check whether it was chosen on purpose (the history, an ADR,
+  a comment). A loose version range in a template that must build on newer SDKs is a decision:
+  keep it, judge the rest, and say so.
 
 ## Evidence
 
@@ -50,48 +58,109 @@ Never paste a secret, a token or personal data. Cite the location.
 The collector matches file names and a few patterns. Before passing a criterion, open the file.
 
 - **Instruction files** (`ctx-agent-instructions`): pass needs exact commands and repository-specific pitfalls, in a short file. A generated tour of the directory tree, or a file of several hundred lines, is `partial`. The `computed.instruction_files` entry gives line counts and tells you when a file only imports another.
-- **The gate** (`ci-on-push`, `quality-linter` and every rule that says "the gate"): see the section below. A workflow file counts only if it triggers on push or pull request and actually runs the build, the tests, the linter. A step with `continue-on-error` or `|| true`, or a tool that is skipped when it is not installed, does not block.
+- **The gate** (`ci-on-push`, `quality-linter` and every rule that says "the gate"): see the section below. A workflow file counts only if it triggers on push or pull request and actually runs the build, the tests, the linter. A step that cannot fail (`continue-on-error`, `|| true`, `allow_failure`, an exit code forced to zero, "only new issues" mode), or a tool that is skipped when it is not installed, does not block. The `non_blocking` signal points at such lines.
 - **Tests** (`tests-unit`): count and read a sample. Two placeholder tests are `partial` at best.
 - **Lockfile** (`env-deps-locked`): check it is committed and not ignored, and that the install command uses it (frozen or locked mode).
 - **Hooks** (`loop-pre-commit-hooks`): the config must run real checks and the setup must install the hooks.
 - **Strict typing** (`quality-strict-types`): look for the strict flag and for broad escapes (`any`-allowing options, large ignore lists).
 - **Content hits** in dependency manifests show that a library is installed, not that it is used. Check one call site.
 
+## Tools change, outcomes stay
+
+Every criterion describes an outcome: versions are pinned, a check blocks a change, a secret
+cannot leak. Tool and file names in the pass texts, hints and signals are examples. Any tool
+that gives the same outcome counts, including one released after this skill.
+
+- A signal from `collect` is a known file name or pattern, a lead and nothing more. A criterion
+  with no signal is not a `fail`: look for an equivalent (a new lockfile format, a renamed
+  config, a tool configured inside a manifest, a task in another runner). Write `fail` only
+  after the search, and say what you searched.
+- A tool you do not know: read its configuration and the repository's docs to see what it
+  does, then judge the outcome.
+- A version number alone decides nothing. An old pinned version still passes pinning. An
+  outdated runtime counts against `sec-deps-scanned-pinned-updated` only when the scanner or the
+  update bot reports it.
+- Two tools for the same job during a migration: judge the one the gate runs.
+- Agent tools change fastest. Any versioned agent configuration with allow and deny rules counts
+  for `sec-agent-permissions`, any agent setup file for the environment criteria, any trailer or
+  label that marks agent work for `gov-agent-prs-identified`, whatever the vendor. Look in the
+  dot-folders at the root (`permissions`, `allow`, `deny`, `sandbox`, `mcpServers`, hooks).
+- A language's own toolchain is often the tool: `go vet`, compiler analyzers, `dotnet format`,
+  the `go` directive in `go.mod`, a Maven BOM. Judge what it enforces.
+- A command or flag in this skill that no longer works: use the current equivalent (check
+  `--help`), and say so in the rationale.
+- Teams can teach the skill their tools: extra signals in `.agent-readiness.json`
+  ([customization.md](customization.md)).
+
+## Open-source repositories
+
+Outside contributors and the public change what history and tickets measure.
+
+- Tickets written by the public measure the public. For `ctx-ticket-acceptance`, `tasks-labels`
+  and `tasks-backlog-health`, judge the team's triage: labels added, templates offered, acceptance
+  criteria written on the tickets the team takes. A team that tracks its own work elsewhere
+  (another tracker named in a file or a comment) is judged there, or `unknown`.
+- Pull requests from outside wait for review. For `ci-trunk-daily`, judge the maintainers' own
+  changes and give the outside figure apart.
+- Ask the forge for the oldest open tickets too (sorted by last update, ascending), not only the newest.
+
 ## The gate: CI or a local equivalent
 
 Several criteria ask whether a check blocks a change. What matters is what the check runs and
 whether every change goes through it, not where it runs. Two forms count:
 
-- **CI**: a pipeline that runs on every push or pull request.
+- **CI**: a pipeline that runs before a change lands (on the pull request, the merge request, the
+  merge queue or the push) and runs the build, the tests and the linter.
 - **A local gate**: one documented command, deterministic (no network, same result on any
   machine with the pinned tools), that the instruction file requires before every change reaches
   the default branch, and whose result the changes report.
 
-A change is a merged pull request or, for a team that commits straight to trunk, a commit pushed
-to the default branch. Both count: trunk-based development is not penalised. A change reports the
-gate when its pull request body or its commit message (a trailer such as `Gate: just verify ok`)
-gives the command and its result. A versioned pre-push hook that runs the whole gate and that the
-setup command installs also counts for direct commits.
+Both are held to the same bar: at least 16 of the last 20 changes went through the gate.
 
-Take the last 20 changes on the default branch. A change is one pull request or one direct
-commit, not one commit: a pull request merged by rebase lands as several commits, and they
-count once. Build the list from `git log --first-parent` on the default branch, reading as many
-commits as needed:
+### The last 20 changes
 
-- A merge or squash commit names its pull request (`Merge pull request #N`, a subject ending in
-  `(#N)`), or matches the merge commit of a merged pull request
-  (`gh pr list -R owner/repo --state merged --limit 40 --json number,body,mergeCommit`).
-- For any other commit, ask the forge which pull request contains it
-  (`gh api repos/owner/repo/commits/SHA/pulls`). A commit with no merged pull request is a
-  direct commit.
+A change is one merged pull or merge request, or one commit pushed straight to the default
+branch. Trunk-based development is not penalised. A request merged by rebase lands as several
+commits and counts once. Build the list from `git log --first-parent` on the default branch,
+not from the forge's list of merged requests, which is sorted by creation date:
+
+- A merge or squash commit names its request: `Merge pull request #N`, a subject ending in
+  `(#N)`, or `See merge request group/project!N` (GitLab).
+- Any other commit: ask the forge which request contains it (GitHub
+  `repos/owner/repo/commits/SHA/pulls`, GitLab `projects/:id/repository/commits/:sha/merge_requests`).
+  No merged request means a direct commit.
+- Leave out empty commits and commits that only bump a version for a tag: they change nothing to check.
 - Without `forge` access, a rebased commit cannot be told from a direct push. Say so, and the
   gate is `partial` at most.
+- Dependency bots (Renovate, Dependabot, an update bot) count like people for the gate. For
+  `ci-small-prs` and `ci-trunk-daily`, give the figure with and without them and judge on the
+  changes made by the team.
 
-Read each report; a text search is not enough. A change reports the gate when it says the whole
-gate ran on that change and gives the result:
+### Did a change go through the gate?
 
-- A command listed in a verification section counts as run and passed, unless the text says
-  otherwise.
+With CI, read the forge's record of that change, not its description:
+
+- It went through the gate when the CI checks that run before merge ran on it and were green
+  (GitHub `statusCheckRollup` or `commits/SHA/check-runs`, GitLab the merge request or merge
+  train pipeline).
+- A job that runs only after merge (on push to the default branch) gates nothing. It counts for
+  `ci-on-push` only for direct commits.
+- A change merged red, or pushed by someone allowed to skip the checks (an admin bypass), did
+  not go through the gate. Before calling a red merge a bypass, check that the rule existed at
+  that date (the ruleset's creation date).
+- A check that cannot fail does not gate: `continue-on-error`, `|| true`, `allow_failure`, an exit
+  code forced to zero (`--issues-exit-code=0`, `--exit-zero`), "only new issues" mode. A required
+  check of that kind is still not blocking.
+- Forges delete run records after a retention period. A change whose record is gone is
+  `unknown`, not a failure: count it out of the 20 and say how many.
+- When a change skips jobs because it touches only docs (path rules), that is fine if the rule
+  only skips files the jobs do not check.
+
+With a local gate, read each report; a text search is not enough. A change reports the gate
+when its pull request body or commit message (a trailer such as `Gate: just verify ok`) says the
+whole gate ran on that change and gives the result:
+
+- A command listed in a verification section counts as run and passed, unless the text says otherwise.
 - A gate named without its command counts when the name points to one documented gate (the
   gate of a named app, for example) and a result is given.
 - A command mentioned to say it was not run, or as a plan, does not count.
@@ -99,16 +168,21 @@ gate ran on that change and gives the result:
   once the task runner shows it includes the gate.
 - No change type is exempt: documentation and data changes report the gate too.
 - In a monorepo, a change reports the gate of every app it touches.
+- A versioned pre-push hook that runs the whole gate and that the setup command installs also
+  counts for direct commits.
 
-Then count:
+A change can go through either: CI for some changes and a local report for others both count.
+
+### Then count
 
 - 16 or more of 20 (80 %, the same threshold as a level): the gate counts.
 - 10 to 15: `partial`.
-- Fewer than 10: the local gate does not count.
+- Fewer than 10: the gate does not count.
 
-When the evidence is only in pull request bodies and `forge` is not available, the report cannot
-be checked: `partial`, and say that `forge` would settle it. Quote the count and the changes
-that do not report the gate in the evidence of `ci-on-push`.
+When the evidence is only on the forge and `forge` is not available, the count cannot be
+checked: `partial`, and say that `forge` would settle it. Quote the count and the changes that
+did not go through the gate in the evidence of `ci-on-push`. Save the forge answers you used
+under `<out>/work/forge/` so a reader can check them.
 
 A criterion that passes only through the local gate (linter, type checks, coverage threshold,
 API schema check, integration tests) takes the gate's status as a ceiling: `partial` at most
@@ -118,10 +192,9 @@ of them together, not one by one.
 A thin CI is not better than a complete local gate: judge the content. A CI that only builds is
 `partial` for `ci-on-push`.
 
-The local gate is reported by the author of the change. Nothing independent replays it. The
-level 3 criteria measure that: `ci-branch-protection` (required checks) stays `fail` without a
-check the forge enforces. Say so in the rationale of `ci-on-push` when it passes through the
-local gate.
+Nothing independent replays a local gate, and a CI without required checks can be skipped. The
+level 3 criterion `ci-branch-protection` measures that: it stays `fail` without checks the forge
+enforces. Say so in the rationale of `ci-on-push`.
 
 ## Monorepos
 
@@ -131,6 +204,10 @@ local gate.
 - The same answer for every app is fine; write the status once per app anyway, with the evidence that applies to it.
 - A repository with one scored unit has no `apps` map: fill `status` on the criterion itself.
 - You may correct `name`, `kind`, `hints` and `scored` of a unit in the `apps` list at the top of `findings.json`.
+- An app inherits the code and configuration of the workspace packages it depends on at run time
+  (`workspace:*`, project references). Its database schema, API and logging may live in a package.
+- Two apps that are alternatives (the README says to keep one) or examples: score one, or set
+  `scored: false` on the others, and say so. Otherwise the same result counts twice.
 - Give each app its type in mind before judging: a library has no health endpoint (`na`), a CLI has no staged rollout (`na`), a front end has no database migrations (`na`). The `hints` on each app (`ui`, `http-api`, `database`, `cli`, `published-package`) help.
 
 ## Not-applicable guide by type of unit
@@ -138,10 +215,12 @@ local gate.
 | Unit | Usually `na` |
 |---|---|
 | Library or SDK | health and alerts, run locally, staged rollout, preview environments, usage events, experiments, DAST, deploy markers |
-| CLI tool | staged rollout, preview environments, health and alerts, DAST; usage events only if it has no telemetry by policy |
+| CLI tool or desktop tool | staged rollout, preview environments, health and alerts, DAST, contract tests, API docs (judge generated command docs instead), deploy markers, experiments; error tracking, error-to-ticket and usage events when the project declines telemetry or makes it opt-in (say where it says so) |
+| Project template or starter | judge what a copy inherits (CI, lint, types, tests, instruction file, templates, env example, devcontainer). Run-time, operations and product criteria are `na` ("template: nothing runs in production"): rollback, staged rollout, DORA, production telemetry, health and alerts, error tracking, deploy markers, usage events, experiments, isolation from production. Team practices (trunk, labels, backlog, CODEOWNERS) judge the template's own maintainers. GitHub marks templates with `is_template` |
+| Sample or reference app never deployed | the same run-time and operations criteria as a template, with the reason "not deployed" |
 | Static site or documentation | contract tests, database schema, log scrubbing, traces and metrics, health and alerts; error tracking and error-to-ticket unless the site ships client code with logic; a site with edge functions or scheduled collectors is a service for those parts |
 | Infrastructure as code | unit tests become plan or policy tests (judge those), usage events, experiments, API docs |
-| Mobile app | health endpoint, preview environment per PR becomes preview build (judge that) |
+| Mobile app | health endpoint; preview environment per PR becomes preview build, staged rollout becomes staged store or over-the-air release, deployment becomes store submission (judge those) |
 | Data or ML pipeline | preview environments, experiments in the product sense; judge data tests as tests |
 
 Always write the reason. A reader must be able to contest it.

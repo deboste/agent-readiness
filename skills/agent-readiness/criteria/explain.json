@@ -1,0 +1,356 @@
+{
+  "schema": "agent-readiness/explain@1",
+  "source": "Pillar reasons, sources and level marks from https://sdlc.edebost.com (CC BY 4.0). French wording is the site's own.",
+  "pillars": {
+    "env": {
+      "why": {
+        "en": "An agent that has to guess the setup burns turns on trial and error. GitHub advises preinstalling dependencies for its coding agent. Stripe aims for dev machines ready in ten seconds, running in its QA environment with no access to real user data or production services, so agents work on them without asking for permission.",
+        "fr": "Un agent qui doit deviner l’installation perd ses tours en essais. GitHub conseille de préinstaller les dépendances de son agent de code. Stripe vise des machines de développement prêtes en dix secondes, dans son environnement de QA, sans accès aux données réelles des utilisateurs ni aux services de production. Les agents y travaillent sans demander d’autorisation."
+      },
+      "sources": [
+        {
+          "name": "GitHub Docs",
+          "url": "https://docs.github.com/en/copilot/tutorials/coding-agent/get-the-best-results"
+        },
+        {
+          "name": "Stripe, Minions",
+          "url": "https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2"
+        },
+        {
+          "name": "Dev Containers",
+          "url": "https://containers.dev/"
+        },
+        {
+          "name": "Factory, Agent Readiness",
+          "url": "https://docs.factory.com/agent-readiness/overview.md"
+        }
+      ]
+    },
+    "loop": {
+      "why": {
+        "en": "The faster the signal, the more the agent iterates on its own. Fast checks belong before the commit, slower ones in the pipeline. At Stripe, linters run before the push and the autofix takes under a second thanks to caching.",
+        "fr": "Plus le signal arrive vite, plus l’agent itère seul. Les contrôles rapides se placent avant le commit, les plus lents dans le pipeline. Chez Stripe, les linters tournent avant l’envoi et la correction automatique prend moins d’une seconde grâce au cache."
+      },
+      "sources": [
+        {
+          "name": "Böckeler, martinfowler.com",
+          "url": "https://martinfowler.com/articles/harness-engineering.html"
+        },
+        {
+          "name": "Stripe, Minions",
+          "url": "https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2"
+        },
+        {
+          "name": "DORA, test automation",
+          "url": "https://dora.dev/capabilities/test-automation/"
+        }
+      ]
+    },
+    "tests": {
+      "why": {
+        "en": "Tests are the agent’s main sensor. A flaky test sends a false signal, and DORA asks teams not to tolerate them. Anthropic reports that browser end-to-end tests caught bugs that unit tests missed.",
+        "fr": "Les tests sont le premier capteur de l’agent. Un test instable envoie un faux signal. DORA demande de ne pas tolérer les tests instables. Anthropic rapporte que des tests de bout en bout dans un navigateur ont trouvé des bugs que les tests unitaires laissaient passer."
+      },
+      "sources": [
+        {
+          "name": "DORA, test automation",
+          "url": "https://dora.dev/capabilities/test-automation/"
+        },
+        {
+          "name": "Anthropic, harnesses for long-running agents",
+          "url": "https://anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+        },
+        {
+          "name": "Practical test pyramid",
+          "url": "https://martinfowler.com/articles/practical-test-pyramid.html"
+        },
+        {
+          "name": "agentready, attributes",
+          "url": "https://github.com/ambient-code/agentready/blob/main/docs/attributes.md"
+        }
+      ]
+    },
+    "quality": {
+      "why": {
+        "en": "Linting, formatting and type checks are the cheapest and most reliable controls, so they can run on every change. Clear module boundaries shrink the context the agent needs. Agents copy existing patterns, bad ones included. Isolating risky code in small components also shrinks what human review has to cover. Anthropic cut its CLI startup path down to the bare minimum, so fewer changes touch the code where a crash costs the most.",
+        "fr": "Linter, formatage et typage sont les contrôles les moins chers et les plus fiables : on peut les lancer à chaque modification. Des frontières de modules nettes réduisent le contexte dont l’agent a besoin. Les agents reproduisent les motifs existants, y compris les mauvais. Isoler le code risqué dans de petits composants réduit aussi ce que la revue humaine doit couvrir. Anthropic a réduit le démarrage de sa CLI au strict nécessaire : moins de changements touchent ce chemin, où une panne coûte cher."
+      },
+      "sources": [
+        {
+          "name": "Böckeler, martinfowler.com",
+          "url": "https://martinfowler.com/articles/harness-engineering.html"
+        },
+        {
+          "name": "OpenAI, harness engineering",
+          "url": "https://openai.com/index/harness-engineering/"
+        },
+        {
+          "name": "Borg, Tornhill et al., arXiv 2601.02200",
+          "url": "https://arxiv.org/abs/2601.02200"
+        },
+        {
+          "name": "agentready, attributes",
+          "url": "https://github.com/ambient-code/agentready/blob/main/docs/attributes.md"
+        },
+        {
+          "name": "Anthropic, PR review",
+          "url": "https://claude.dev/blog/our-prs-doubled-every-45-days/"
+        }
+      ]
+    },
+    "sec": {
+      "why": {
+        "en": "An agent writes more code, faster, and can add a dependency or leak a secret. OWASP lists the agent supply chain among the top ten risks for agentic applications. The rules that matter are enforced as early as possible, by configuration and CI: on the developer’s machine and in every PR.",
+        "fr": "Un agent écrit plus de code, plus vite, et peut ajouter une dépendance ou exposer un secret. L’OWASP compte la chaîne d’approvisionnement des agents parmi les dix risques majeurs des applications agentiques. Les règles qui comptent s’appliquent au plus tôt, par la configuration et la CI : sur le poste et dans chaque PR."
+      },
+      "sources": [
+        {
+          "name": "OWASP Top 10 for Agentic Applications 2026",
+          "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+        },
+        {
+          "name": "SLSA 1.2",
+          "url": "https://slsa.dev/spec/v1.2/"
+        },
+        {
+          "name": "GitHub, push protection",
+          "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection"
+        },
+        {
+          "name": "pnpm, minimumReleaseAge",
+          "url": "https://pnpm.io/settings/dependency-resolution#minimumreleaseage"
+        },
+        {
+          "name": "Renovate, minimumReleaseAge",
+          "url": "https://docs.renovatebot.com/configuration-options/#minimumreleaseage"
+        },
+        {
+          "name": "OWASP, Logging Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ]
+    },
+    "ci": {
+      "why": {
+        "en": "CI is the last sensor and the guardrail nobody can skip. DORA aims for a verdict in under ten minutes and trunk integration at least once a day. Small batches offset the large changes agents tend to produce. After the merge, the pipeline releases in stages and rolls back on its own when needed. DORA (2026) advises replacing manual checkpoints with mandatory automated checks.",
+        "fr": "La CI est le dernier capteur et le garde-fou qu’on ne contourne pas. DORA vise un verdict en moins de dix minutes et une intégration au tronc au moins une fois par jour. Les petits lots compensent les gros changements que produisent les agents. Après la fusion, le pipeline livre par étapes et revient seul en arrière si besoin. DORA (2026) conseille de remplacer les validations manuelles par des contrôles automatiques obligatoires."
+      },
+      "sources": [
+        {
+          "name": "DORA, continuous integration",
+          "url": "https://dora.dev/capabilities/continuous-integration/"
+        },
+        {
+          "name": "DORA, small batches",
+          "url": "https://dora.dev/capabilities/working-in-small-batches/"
+        },
+        {
+          "name": "Google, Small CLs",
+          "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+        },
+        {
+          "name": "DORA, continuous delivery",
+          "url": "https://dora.dev/capabilities/continuous-delivery/"
+        },
+        {
+          "name": "DORA, ROI of AI, 2026",
+          "url": "https://dora.dev/ai/roi/report"
+        }
+      ]
+    },
+    "ctx": {
+      "why": {
+        "en": "Whatever is not in the repository does not exist for the agent. OpenAI keeps an instruction file of about a hundred lines that works as a map, with the detail in a docs folder. Anthropic suggests using this file for the check commands, the gotchas and the decisions the code does not show. The Agent Skills standard defines the SKILL.md format and leaves the parent directory up to each tool. To share skills across harnesses, keep them in .agents/skills/. If you also use Claude Code, add a symlink per skill under .claude/skills/ pointing to the original skill directory.",
+        "fr": "Ce qui n’est pas dans le dépôt n’existe pas pour l’agent. OpenAI tient un fichier d’instructions d’une centaine de lignes qui sert de carte, et range le détail dans un dossier de documentation. Anthropic conseille d’écrire dans ce fichier les commandes de vérification, les pièges et les décisions absentes du code. Le standard Agent Skills définit le format de SKILL.md, sans imposer de dossier parent. Pour partager les skills entre harnais, versionnez-les dans .agents/skills/. Si vous utilisez aussi Claude Code, ajoutez dans .claude/skills/ un lien symbolique par skill vers son dossier d’origine."
+      },
+      "sources": [
+        {
+          "name": "OpenAI, harness engineering",
+          "url": "https://openai.com/index/harness-engineering/"
+        },
+        {
+          "name": "Anthropic, best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        },
+        {
+          "name": "Gloaguen et al., arXiv 2602.11988",
+          "url": "https://arxiv.org/abs/2602.11988"
+        },
+        {
+          "name": "Joshi, martinfowler.com",
+          "url": "https://martinfowler.com/articles/what-is-code.html"
+        },
+        {
+          "name": "Pocock, domain-modeling skill",
+          "url": "https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling"
+        },
+        {
+          "name": "Agent Skills, specification",
+          "url": "https://agentskills.io/specification"
+        },
+        {
+          "name": "Agent Skills, skill discovery",
+          "url": "https://agentskills.io/client-implementation/adding-skills-support#step-1-discover-skills"
+        },
+        {
+          "name": "Claude Code, skill locations",
+          "url": "https://code.claude.com/docs/en/skills#where-skills-live"
+        },
+        {
+          "name": "agentready, attributes",
+          "url": "https://github.com/ambient-code/agentready/blob/main/docs/attributes.md"
+        }
+      ]
+    },
+    "obs": {
+      "why": {
+        "en": "To check runtime behavior, the agent has to read logs and metrics. At OpenAI, each working copy starts its own instance of the app, with logs, metrics and traces the agent can query. Later, in production, read access can let it follow the rollout of its own change.",
+        "fr": "Pour vérifier un comportement à l’exécution, l’agent doit lire des journaux et des métriques. Chez OpenAI, chaque copie de travail démarre sa propre instance de l’application, avec des journaux, des métriques et des traces que l’agent interroge. Plus tard, en production, un accès en lecture peut lui permettre de suivre le déploiement de son propre changement."
+      },
+      "sources": [
+        {
+          "name": "OpenAI, harness engineering",
+          "url": "https://openai.com/index/harness-engineering/"
+        },
+        {
+          "name": "DORA, metrics",
+          "url": "https://dora.dev/guides/dora-metrics/"
+        },
+        {
+          "name": "Sentry, issue grouping",
+          "url": "https://docs.sentry.io/product/issues/"
+        },
+        {
+          "name": "Google SRE, Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ]
+    },
+    "gov": {
+      "why": {
+        "en": "DORA puts a clear, shared position on AI use at the top of its capabilities. The 2026 report sees it as the way to reduce the verification tax. The final word belongs to deterministic controls: CI and branch protection. The review policy then says, depending on risk and regulation, what merges on a green pipeline and what waits for a person’s approval. Review by someone who did not write the code, or pair or mob programming, limits agents’ tendency to grade their own work too kindly. A review is only worth something if the reviewer can challenge what they read. In an Anthropic study, developers who handed the coding to AI understood the library they had just used less well than those who asked it conceptual questions.",
+        "fr": "DORA place en tête de ses capacités une position claire et partagée sur l’usage de l’IA. Le rapport de 2026 y voit le moyen de réduire la taxe de vérification. Le dernier mot revient aux contrôles déterministes : CI et protection de branche. Ensuite, selon le risque et la réglementation, la politique de revue dit ce qui fusionne dès que le pipeline est vert et ce qui attend l’accord d’une personne. Une relecture par quelqu’un qui n’a pas écrit le code, ou le travail en binôme ou en mob, limite un travers des agents : juger leur propre travail avec trop d’indulgence. Une revue ne vaut que si le relecteur sait contester ce qu’il lit. Dans une étude d’Anthropic, les développeurs qui confiaient le code à l’IA comprenaient moins bien la bibliothèque qu’ils venaient d’utiliser que ceux qui l’interrogeaient sur le fond."
+      },
+      "sources": [
+        {
+          "name": "DORA, clear AI stance",
+          "url": "https://dora.dev/capabilities/clear-and-communicated-ai-stance/"
+        },
+        {
+          "name": "GitHub, CODEOWNERS",
+          "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
+        },
+        {
+          "name": "Anthropic, harness design",
+          "url": "https://www.anthropic.com/engineering/harness-design-long-running-apps"
+        },
+        {
+          "name": "Factory, Agent Readiness",
+          "url": "https://factory.com/news/agent-readiness"
+        },
+        {
+          "name": "Anthropic, How AI assistance impacts the formation of coding skills",
+          "url": "https://www.anthropic.com/research/AI-assistance-coding-skills"
+        }
+      ]
+    },
+    "tasks": {
+      "why": {
+        "en": "An agent that picks up a ticket knows only what the ticket says. Issue and PR templates, priority and area labels and a triaged backlog tell it the scope, the urgency and the service involved. Factory makes this one of the pillars of its assessment.",
+        "fr": "Un agent qui prend un ticket ne sait que ce que le ticket dit. Des modèles de tickets et de PR, des étiquettes de priorité et d’équipe, un backlog trié lui donnent le périmètre, l’urgence et le service concerné. Factory en fait l’un des piliers de son évaluation."
+      },
+      "sources": [
+        {
+          "name": "Factory, Agent Readiness",
+          "url": "https://docs.factory.com/agent-readiness/overview.md"
+        },
+        {
+          "name": "GitHub Docs, issue and PR templates",
+          "url": "https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates"
+        },
+        {
+          "name": "agentready, attributes",
+          "url": "https://github.com/ambient-code/agentready/blob/main/docs/attributes.md"
+        }
+      ]
+    },
+    "product": {
+      "why": {
+        "en": "A merged PR does not tell you whether the change is used, or whether it breaks something for users. Usage events, errors that turn into tickets and measured experiments connect what the agent ships to what happens in production. DORA ties a focus on users to organizational performance.",
+        "fr": "Une PR fusionnée ne dit pas si le changement sert, ni s’il casse quelque chose chez les utilisateurs. Des événements d’usage, des erreurs qui deviennent des tickets et des expériences mesurées relient ce que l’agent livre à ce qui se passe en production. DORA associe l’attention portée aux utilisateurs à la performance de l’organisation."
+      },
+      "sources": [
+        {
+          "name": "Factory, Agent Readiness",
+          "url": "https://docs.factory.com/agent-readiness/overview.md"
+        },
+        {
+          "name": "DORA, user-centric focus",
+          "url": "https://dora.dev/capabilities/user-centric-focus/"
+        }
+      ]
+    }
+  },
+  "levels": {
+    "0": {
+      "can": {
+        "en": "The agent can read the code but cannot run or check it.",
+        "fr": "L’agent lit le code sans pouvoir le lancer ni le vérifier."
+      },
+      "marks": {
+        "en": "Setup passed on by word of mouth, no runnable tests, no dependency lock file.",
+        "fr": "Installation transmise à l’oral, pas de tests exécutables, pas de fichier de verrouillage des dépendances."
+      }
+    },
+    "1": {
+      "can": {
+        "en": "The agent builds the project and runs the tests.",
+        "fr": "L’agent construit le projet et lance les tests."
+      },
+      "marks": {
+        "en": "Pinned tool versions, one-command install, single task entry point, README with commands, unit tests, linter, build and tests on every push. A complete .gitignore.",
+        "fr": "Versions des outils fixées, installation en une commande, point d’entrée unique pour les tâches, README avec les commandes, tests unitaires, linter, build et tests lancés à chaque envoi. .gitignore complet."
+      }
+    },
+    "2": {
+      "can": {
+        "en": "The agent checks and fixes its own work locally, without help.",
+        "fr": "L’agent vérifie et corrige seul son travail, en local."
+      },
+      "marks": {
+        "en": "Same commands locally and in CI, pre-commit hooks, strict typing, short instruction file, secret detection. Dev container, issue and PR templates.",
+        "fr": "Mêmes commandes en local et en CI, hooks avant le commit, typage strict, fichier d’instructions court, détection des secrets. Dev container, modèles de tickets et de PR."
+      }
+    },
+    "3": {
+      "can": {
+        "en": "The agent ships mergeable PRs inside guardrails.",
+        "fr": "L’agent livre des PR fusionnables sous garde-fous."
+      },
+      "marks": {
+        "en": "Blocking CI under 10 minutes, daily trunk integration, protected branch, risk-based review policy, CODEOWNERS, SAST and dependency scanning, integration tests, ADRs, structured logs, AI usage policy. Ticket labels, logs free of secrets, error tracking and alerts.",
+        "fr": "CI de moins de 10 minutes et bloquante, intégration au tronc chaque jour, branche protégée, politique de revue selon le risque, CODEOWNERS, SAST et analyse des dépendances, tests d’intégration, ADR, journaux structurés, politique d’usage de l’IA. Étiquettes de tickets, journaux sans secrets, erreurs suivies et alertes."
+      }
+    },
+    "4": {
+      "can": {
+        "en": "The agent checks runtime behavior, across several tasks in parallel.",
+        "fr": "L’agent vérifie le comportement à l’exécution, sur plusieurs tâches en parallèle."
+      },
+      "marks": {
+        "en": "App you can start and drive locally, observability in development, flaky tests tracked, SBOM and provenance, architecture rules checked, staged releases with automatic rollback, DORA metrics tracked. Dead code and duplicates caught, automated releases, product usage instrumented.",
+        "fr": "Application démarrable et pilotable en local, observabilité en développement, tests instables suivis, SBOM et provenance, règles d’architecture vérifiées, livraison par étapes avec retour arrière automatique, métriques DORA suivies. Code mort et doublons détectés, publication automatisée, usage du produit instrumenté."
+      }
+    },
+    "5": {
+      "can": {
+        "en": "Agents correct drift continuously and follow their changes into production.",
+        "fr": "Des agents corrigent la dérive en continu et suivent leurs changements jusqu’en production."
+      },
+      "marks": {
+        "en": "Maintenance agents (docs, dependencies), agents reading production logs and metrics, readiness measured in CI with an alert when it slips.",
+        "fr": "Agents de maintenance (documentation, dépendances), agents qui lisent les journaux et les métriques de production, préparation mesurée en CI avec alerte en cas de recul."
+      }
+    }
+  }
+}

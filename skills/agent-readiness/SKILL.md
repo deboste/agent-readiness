@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.12 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.5.2"
+  version: "0.6.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -30,6 +30,7 @@ Below, `RD` stands for `python3 <skill directory>/scripts/readiness.py`.
 
 - **Evidence for every status.** `file:line`, a command with its result, or a URL. No evidence, no pass.
 - **Presence is not quality.** A hint from the collector is a lead. Open the file before you pass a criterion. An empty or boilerplate file fails.
+- **Judge the outcome, not the tool.** Tool names in criteria, hints and signals are examples. No signal is not a fail: look for an equivalent first, including tools newer than this skill. See "Tools change, outcomes stay" in [references/assessment.md](references/assessment.md).
 - **Stay inside the access you were given** (see Options). With `files` only, you read; you run nothing from the repository and call no API.
 - **Read-only until asked.** The assessment writes only in the output directory. You change the repository only in `fix=apply` mode, on a branch, after the user chose what to fix.
 - **Never invent project facts**: owners, decisions, policies, pitfalls. Ask, or mark the criterion `unknown`.
@@ -88,8 +89,25 @@ code or reads external tools was neither granted nor refused.
 6. **Tell the user**, in their language, in this order: the level and what it means; the two or
    three facts that explain it; what blocks the next level (from `path` in the results); what
    you could not verify and which access would settle it; where the files are. Keep it under 15 lines.
+   When the next level is missed by fewer points than it has `partial` criteria, say that the level
+   depends on judgment calls and name them: a reader takes "level 0" to mean nothing is in place.
 7. **Close the gaps** according to `fix`: [references/remediation.md](references/remediation.md).
    After any change, run steps 1 to 5 again into the same `<out>`. The new assessment is the proof.
+
+## Explaining
+
+When the user asks why a criterion matters, why it got its status, or what blocks a level,
+answer from the catalogue and the results, not from memory:
+
+- `RD explain <criterion id> --results <out>/results.json`: the question, why it matters for an
+  agent, when it passes, how to fix it, then the finding in this repository and what fixing it gives.
+- `RD explain --results <out>/results.json`: the level reached, its points, and what blocks the
+  next level with the reason for each criterion.
+- `RD explain <pillar id>` or `RD explain <level 0-5>`: what the pillar or the level covers, with sources.
+
+Without `--results` it explains the criterion in general. `--lang` picks the language.
+Then answer in your own words, in the user's language, and stay short: one reason, one example
+from their repository, one next step. The HTML report and the briefs carry the same "why".
 
 Several repositories: run steps 1 to 5 in each, then
 `RD portfolio <out1>/results.json <out2>/results.json … --out <dir>`.
@@ -111,5 +129,6 @@ To read the whole catalogue: `RD catalogue --lang fr`.
 ## Files
 
 - `criteria/atlas.json`: the 69 Atlas criteria. `criteria/extensions.json`: 25 extension criteria. `criteria/model.json`: levels, pillars, profiles. `criteria/signals.json`: file and content patterns.
-- `scripts/readiness.py`: collect, validate, score, render, briefs, portfolio, history, catalogue.
+- `scripts/readiness.py`: collect, validate, score, render, briefs, portfolio, history, catalogue, explain.
+- `criteria/explain.json`: why each pillar matters, with sources, and what each level allows (from the Atlas site).
 - `assets/report.html`: template of the self-contained HTML report.

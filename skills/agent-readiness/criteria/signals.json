@@ -1,99 +1,1996 @@
 {
   "schema": "agent-readiness/signals@1",
   "about": "File and content patterns the collector looks for. A signal is a hint for the agent, never a verdict. Patterns without a slash match a file name at any depth. Patterns with a slash match from the repository root or from any directory boundary; a leading slash anchors at the root. `**` crosses directories. Content regexes are case-insensitive and searched only in the listed groups.",
-  "ignore_dirs": [".git", "node_modules", "vendor", "dist", "build", "out", "target", ".venv", "venv", "__pycache__", ".next", ".nuxt", ".turbo", ".cache", ".gradle", ".idea", ".tox", ".mypy_cache", ".pytest_cache", ".ruff_cache", "coverage", "Pods", ".terraform", "bower_components", ".agent-readiness", "DerivedData", ".dart_tool", "bin/Debug", "bin/Release", "obj"],
+  "ignore_dirs": [
+    ".git",
+    "node_modules",
+    "vendor",
+    "dist",
+    "build",
+    "out",
+    "target",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".next",
+    ".nuxt",
+    ".turbo",
+    ".cache",
+    ".gradle",
+    ".idea",
+    ".tox",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    "coverage",
+    "Pods",
+    ".terraform",
+    "bower_components",
+    ".agent-readiness",
+    "DerivedData",
+    ".dart_tool",
+    "bin/Debug",
+    "bin/Release",
+    "obj"
+  ],
   "groups": {
-    "manifests": ["package.json", "pnpm-workspace.yaml", "pyproject.toml", "requirements*.txt", "Pipfile", "setup.py", "setup.cfg", "go.mod", "Cargo.toml", "pom.xml", "build.gradle", "build.gradle.kts", "*.csproj", "*.fsproj", "Directory.Packages.props", "Gemfile", "composer.json", "mix.exs", "pubspec.yaml", "Package.swift", "deno.json", "deno.jsonc", "build.sbt", "project.clj", "deps.edn", "Podfile"],
-    "ci": [".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/actions/**/action.yml", ".gitlab-ci.yml", ".gitlab/ci/**", ".circleci/config.yml", "azure-pipelines*.yml", ".azure-pipelines/**", "Jenkinsfile", "bitbucket-pipelines.yml", ".buildkite/*.yml", ".drone.yml", ".woodpecker.yml", ".woodpecker/*.yml", ".forgejo/workflows/*.yml", ".gitea/workflows/*.yml", "cloudbuild.yaml", ".travis.yml", ".tekton/*.yaml", "buildspec.yml"],
-    "hooks": [".pre-commit-config.yaml", "lefthook.yml", "lefthook.yaml", ".lefthook.yml", ".husky/*", ".githooks/*", ".overcommit.yml", ".lintstagedrc*", "captainhook.json"],
-    "tasks": ["justfile", ".justfile", "Taskfile.yml", "Taskfile.yaml", "Makefile", "GNUmakefile", "mise.toml", ".mise.toml", "noxfile.py", "tox.ini", "Rakefile", "magefile.go", "package.json", "turbo.json", "nx.json", "deno.json", "composer.json", "pyproject.toml"],
-    "agentcfg": [".claude/settings.json", ".claude/approvals.yml", ".codex/config.toml", "opencode.json", "opencode.jsonc", ".opencode/opencode.json", ".cursor/*.json", ".gemini/settings.json", ".pi/settings.json", ".mcp.json", ".vscode/mcp.json", ".devin/*.json", ".factory/**/*.json", ".amp/settings.json"],
-    "agentdocs": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md", ".cursorrules", ".windsurfrules", ".clinerules", "CONVENTIONS.md"],
-    "docs": ["README*", "CONTRIBUTING*", "SECURITY.md", "ARCHITECTURE.md", "docs/**/*.md", "doc/**/*.md"],
-    "lintcfg": [".eslintrc*", ".oxlintrc*", "eslint.config.*", "biome.json", "biome.jsonc", "ruff.toml", ".ruff.toml", "pyproject.toml", ".flake8", "setup.cfg", ".pylintrc", ".golangci.yml", ".golangci.yaml", ".rubocop.yml", "clippy.toml", "detekt.yml", ".swiftlint.yml", "sonar-project.properties", "tsconfig*.json", "mypy.ini", "pyrightconfig.json", "phpstan.neon*", ".editorconfig", "analysis_options.yaml", "jest.config.*", "vitest.config.*", ".nycrc*", ".coveragerc", "codecov.yml", ".codecov.yml", "pytest.ini", "tox.ini", "playwright.config.*", "Cargo.toml", "package.json", "deno.json", "Directory.Build.props", "phpunit.xml*", ".rspec", "go.mod"],
-    "depcfg": ["renovate.json", "renovate.json5", ".renovaterc*", ".github/renovate.json*", ".github/dependabot.yml", ".gitlab/renovate.json", "pnpm-workspace.yaml", ".npmrc", "bunfig.toml", "uv.toml", "pyproject.toml", ".yarnrc.yml"],
-    "infra": ["Dockerfile*", "docker-compose*.yml", "docker-compose*.yaml", "compose*.yml", "compose*.yaml", "*.tf", "k8s/**/*.yaml", "k8s/**/*.yml", "helm/**/*.yaml", "charts/**/*.yaml", "deploy/**/*.yaml", "deploy/**/*.yml", "infra/**/*.yaml", "infra/**/*.yml", "kustomization.yaml", "skaffold.yaml", "Tiltfile", "serverless.yml", "fly.toml", "render.yaml", "vercel.json", "netlify.toml", "Procfile*", "app.yaml", "Pulumi.yaml", "cdk.json", ".sops.yaml", "alerts/**/*.yaml", "alerts/**/*.yml", "monitoring/**/*.yaml", "monitoring/**/*.yml"],
-    "code": ["*.py", "*.ts", "*.tsx", "*.js", "*.jsx", "*.mjs", "*.go", "*.rs", "*.java", "*.kt", "*.cs", "*.rb", "*.php", "*.swift", "*.scala", "*.ex", "*.exs", "*.dart"]
+    "manifests": [
+      "package.json",
+      "pnpm-workspace.yaml",
+      "pyproject.toml",
+      "requirements*.txt",
+      "Pipfile",
+      "setup.py",
+      "setup.cfg",
+      "go.mod",
+      "Cargo.toml",
+      "pom.xml",
+      "build.gradle",
+      "build.gradle.kts",
+      "*.csproj",
+      "*.fsproj",
+      "Directory.Packages.props",
+      "Gemfile",
+      "composer.json",
+      "mix.exs",
+      "pubspec.yaml",
+      "Package.swift",
+      "deno.json",
+      "deno.jsonc",
+      "build.sbt",
+      "project.clj",
+      "deps.edn",
+      "Podfile"
+    ],
+    "ci": [
+      ".github/workflows/*.yml",
+      ".github/workflows/*.yaml",
+      ".github/actions/**/action.yml",
+      ".gitlab-ci.yml",
+      ".gitlab/ci/**",
+      ".circleci/config.yml",
+      "azure-pipelines*.yml",
+      ".azure-pipelines/**",
+      "Jenkinsfile",
+      "bitbucket-pipelines.yml",
+      ".buildkite/*.yml",
+      ".drone.yml",
+      ".woodpecker.yml",
+      ".woodpecker/*.yml",
+      ".forgejo/workflows/*.yml",
+      ".gitea/workflows/*.yml",
+      "cloudbuild.yaml",
+      ".travis.yml",
+      ".tekton/*.yaml",
+      "buildspec.yml"
+    ],
+    "hooks": [
+      ".pre-commit-config.yaml",
+      "lefthook.yml",
+      "lefthook.yaml",
+      ".lefthook.yml",
+      ".husky/*",
+      ".githooks/*",
+      ".overcommit.yml",
+      ".lintstagedrc*",
+      "captainhook.json"
+    ],
+    "tasks": [
+      "justfile",
+      ".justfile",
+      "Taskfile.yml",
+      "Taskfile.yaml",
+      "Makefile",
+      "GNUmakefile",
+      "mise.toml",
+      ".mise.toml",
+      "noxfile.py",
+      "tox.ini",
+      "Rakefile",
+      "magefile.go",
+      "package.json",
+      "turbo.json",
+      "nx.json",
+      "deno.json",
+      "composer.json",
+      "pyproject.toml"
+    ],
+    "agentcfg": [
+      ".claude/settings.json",
+      ".claude/approvals.yml",
+      ".codex/config.toml",
+      "opencode.json",
+      "opencode.jsonc",
+      ".opencode/opencode.json",
+      ".cursor/*.json",
+      ".gemini/settings.json",
+      ".pi/settings.json",
+      ".mcp.json",
+      ".vscode/mcp.json",
+      ".devin/*.json",
+      ".factory/**/*.json",
+      ".amp/settings.json"
+    ],
+    "agentdocs": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "GEMINI.md",
+      ".github/copilot-instructions.md",
+      ".cursorrules",
+      ".windsurfrules",
+      ".clinerules",
+      "CONVENTIONS.md"
+    ],
+    "docs": [
+      "README*",
+      "CONTRIBUTING*",
+      "SECURITY.md",
+      "ARCHITECTURE.md",
+      "docs/**/*.md",
+      "doc/**/*.md"
+    ],
+    "lintcfg": [
+      ".eslintrc*",
+      ".oxlintrc*",
+      "eslint.config.*",
+      "biome.json",
+      "biome.jsonc",
+      "ruff.toml",
+      ".ruff.toml",
+      "pyproject.toml",
+      ".flake8",
+      "setup.cfg",
+      ".pylintrc",
+      ".golangci.yml",
+      ".golangci.yaml",
+      ".rubocop.yml",
+      "clippy.toml",
+      "detekt.yml",
+      ".swiftlint.yml",
+      "sonar-project.properties",
+      "tsconfig*.json",
+      "mypy.ini",
+      "pyrightconfig.json",
+      "phpstan.neon*",
+      ".editorconfig",
+      "analysis_options.yaml",
+      "jest.config.*",
+      "vitest.config.*",
+      ".nycrc*",
+      ".coveragerc",
+      "codecov.yml",
+      ".codecov.yml",
+      "pytest.ini",
+      "tox.ini",
+      "playwright.config.*",
+      "Cargo.toml",
+      "package.json",
+      "deno.json",
+      "Directory.Build.props",
+      "phpunit.xml*",
+      ".rspec",
+      "go.mod",
+      "**/tsconfig/**/*.json",
+      "**/typescript/*.json",
+      "**/checkstyle/*.xml",
+      "Directory.Packages.props",
+      ".globalconfig"
+    ],
+    "depcfg": [
+      "renovate.json",
+      "renovate.json5",
+      ".renovaterc*",
+      ".github/renovate.json*",
+      ".github/dependabot.yml",
+      ".gitlab/renovate.json",
+      "pnpm-workspace.yaml",
+      ".npmrc",
+      "bunfig.toml",
+      "uv.toml",
+      "pyproject.toml",
+      ".yarnrc.yml"
+    ],
+    "infra": [
+      "Dockerfile*",
+      "docker-compose*.yml",
+      "docker-compose*.yaml",
+      "compose*.yml",
+      "compose*.yaml",
+      "*.tf",
+      "k8s/**/*.yaml",
+      "k8s/**/*.yml",
+      "helm/**/*.yaml",
+      "charts/**/*.yaml",
+      "deploy/**/*.yaml",
+      "deploy/**/*.yml",
+      "infra/**/*.yaml",
+      "infra/**/*.yml",
+      "kustomization.yaml",
+      "skaffold.yaml",
+      "Tiltfile",
+      "serverless.yml",
+      "fly.toml",
+      "render.yaml",
+      "vercel.json",
+      "netlify.toml",
+      "Procfile*",
+      "app.yaml",
+      "Pulumi.yaml",
+      "cdk.json",
+      ".sops.yaml",
+      "alerts/**/*.yaml",
+      "alerts/**/*.yml",
+      "monitoring/**/*.yaml",
+      "monitoring/**/*.yml"
+    ],
+    "code": [
+      "*.py",
+      "*.ts",
+      "*.tsx",
+      "*.js",
+      "*.jsx",
+      "*.mjs",
+      "*.go",
+      "*.rs",
+      "*.java",
+      "*.kt",
+      "*.cs",
+      "*.rb",
+      "*.php",
+      "*.swift",
+      "*.scala",
+      "*.ex",
+      "*.exs",
+      "*.dart"
+    ],
+    "release": [
+      ".goreleaser.yml",
+      ".goreleaser.yaml",
+      "release-please-config.json",
+      ".releaserc*",
+      "release.config.*",
+      "jreleaser.yml",
+      "jreleaser.yaml",
+      "cliff.toml"
+    ],
+    "gradle_settings": [
+      "settings.gradle",
+      "settings.gradle.kts"
+    ]
   },
   "signals": {
-    "tool_versions": {"paths": ["mise.toml", ".mise.toml", ".tool-versions", ".nvmrc", ".node-version", ".python-version", ".ruby-version", "rust-toolchain", "rust-toolchain.toml", ".sdkmanrc", "global.json", ".java-version", ".go-version", "flake.nix", ".terraform-version", "devbox.json", ".bun-version"], "content": [{"in": ["manifests"], "re": "\"(packageManager|engines|volta)\"\\s*:|^\\s*requires-python\\s*=|^toolchain\\s+go|^\\s*rust-version\\s*="}]},
-    "lockfile": {"paths": ["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb", "uv.lock", "poetry.lock", "Pipfile.lock", "pdm.lock", "Cargo.lock", "go.sum", "Gemfile.lock", "composer.lock", "gradle.lockfile", "packages.lock.json", "mix.lock", "pubspec.lock", "Package.resolved", "flake.lock", "deno.lock", "Podfile.lock", "conan.lock", "pixi.lock", "requirements*.lock", "mise.lock", "pylock.toml", "pylock.*.toml"]},
-    "env_template": {"paths": [".env.example", ".env.sample", ".env.template", ".env.dist", "example.env", ".env.*.example", "env.example"]},
-    "setup_script": {"paths": ["script/setup", "script/bootstrap", "scripts/setup*", "scripts/bootstrap*", "bin/setup", "setup.sh", "bootstrap.sh", ".github/workflows/copilot-setup-steps.yml"], "content": [{"in": ["tasks"], "re": "^\\s*(setup|bootstrap|install|init)\\s*[:=]|\"(setup|bootstrap|prepare|postinstall)\"\\s*:|^\\[tasks\\.(setup|bootstrap|install)\\]"}]},
-    "devcontainer": {"paths": [".devcontainer/**", ".devcontainer.json", ".gitpod.yml", "devbox.json", "flake.nix", "shell.nix", "devenv.nix"]},
-    "compose": {"paths": ["docker-compose*.yml", "docker-compose*.yaml", "compose*.yml", "compose*.yaml", "Tiltfile", "skaffold.yaml", "Procfile.dev", "process-compose.y*ml"]},
-    "service_doubles": {"content": [{"in": ["manifests", "infra", "lintcfg"], "re": "localstack|wiremock|mockserver|\\bmsw\\b|testcontainers|azurite|\\bmoto\\b|vcrpy|\\bvcr\\b|\\bnock\\b|responses|httpretty|respx|fake-gcs|minio|mailhog|mailpit|mockoon|prism|stripe-mock|firebase.*emulator|httpmock|webmock"}], "paths": ["**/fixtures/**", "**/__fixtures__/**", "**/cassettes/**", "**/testdata/**", "**/mocks/**", "**/__mocks__/**"]},
-    "db_migrations": {"paths": ["**/migrations/**", "prisma/schema.prisma", "**/prisma/schema.prisma", "alembic.ini", "**/alembic/**", "db/schema.rb", "db/structure.sql", "db/migrate/**", "**/drizzle/**", "drizzle.config.*", "schema.sql", "atlas.hcl", "knexfile.*", "flyway.conf", "**/db/changelog/**", "liquibase.properties", "**/seeds/**", "**/seed.*", "sqlc.yaml", "ormconfig.*"]},
-    "task_runner": {"paths": ["justfile", ".justfile", "Taskfile.yml", "Taskfile.yaml", "Makefile", "GNUmakefile", "noxfile.py", "tox.ini", "Rakefile", "magefile.go", "turbo.json", "nx.json", "moon.yml"], "content": [{"in": ["tasks"], "re": "\"scripts\"\\s*:|^\\[tasks[.\\]]|^\\[tool\\.(poe|taskipy|hatch\\.envs|pixi\\.tasks)"}]},
-    "hooks": {"paths": [".pre-commit-config.yaml", "lefthook.yml", "lefthook.yaml", ".lefthook.yml", ".husky/*", ".githooks/*", ".overcommit.yml", "captainhook.json"], "content": [{"in": ["manifests"], "re": "\"(husky|lint-staged|simple-git-hooks|lefthook)\"|pre-commit"}]},
-    "monorepo_tool": {"paths": ["turbo.json", "nx.json", "lerna.json", "rush.json", "WORKSPACE", "WORKSPACE.bazel", "MODULE.bazel", "pants.toml", "go.work", "settings.gradle", "settings.gradle.kts", "moon.yml", ".moon/**"], "content": [{"in": ["manifests"], "re": "\"workspaces\"\\s*:|^packages:|^\\[workspace\\]|^\\[tool\\.uv\\.workspace\\]|<modules>"}, {"in": ["ci"], "re": "paths(-ignore)?:|dorny/paths-filter|--affected|--filter|changes:|only:\\s*changes"}]},
-    "tests": {"paths": ["**/tests/**", "**/test/**", "**/__tests__/**", "**/spec/**", "*_test.go", "*.test.*", "*.spec.*", "test_*.py", "*_test.py", "*Test.java", "*Tests.java", "*Test.kt", "*Tests.cs", "*_spec.rb", "*_test.rb", "*_test.exs", "*Test.php", "*_test.dart", "*Tests.swift"]},
-    "test_framework": {"paths": ["jest.config.*", "vitest.config.*", "pytest.ini", "conftest.py", "phpunit.xml*", ".rspec", "karma.conf.*", ".mocharc*", "playwright.config.*"], "content": [{"in": ["manifests", "lintcfg", "tasks"], "re": "\\b(jest|vitest|mocha|ava|pytest|unittest|rspec|minitest|junit|testng|kotest|xunit|nunit|mstest|phpunit|pest|go test|testify|ginkgo|exunit|criterion|nextest|bun test|node --test|deno test)\\b|\\[tool\\.pytest"}]},
-    "test_parallel": {"content": [{"in": ["manifests", "lintcfg", "tasks", "ci"], "re": "pytest-xdist|-n\\s*auto|pytest-randomly|random-order|--parallel|t\\.Parallel|nextest|maxWorkers|fullyParallel|--shuffle|parallel_tests|pool:\\s*['\"]?(threads|forks)"}]},
-    "e2e": {"paths": ["playwright.config.*", "cypress.config.*", "cypress/**", "**/e2e/**", "**/integration/**", "**/integration_tests/**", "*.feature", "wdio.conf.*", ".maestro/**", "**/acceptance/**", "**/functional/**", "*IT.java", "*_integration_test.go"], "content": [{"in": ["manifests"], "re": "playwright|cypress|selenium|puppeteer|testcontainers|supertest|webdriver|capybara|detox|maestro|httpx|rest-assured|cucumber|behave|robotframework"}]},
-    "contract_tests": {"paths": ["**/pacts/**", "**/contracts/**", "buf.yaml", "buf.gen.yaml"], "content": [{"in": ["manifests", "ci", "tasks"], "re": "\\bpact\\b|pact-|schemathesis|dredd|spring-cloud-contract|specmatic|buf breaking|openapi-diff|oasdiff|optic|graphql-inspector"}]},
-    "coverage": {"paths": [".coveragerc", "codecov.yml", ".codecov.yml", ".nycrc*", ".octocov.yml", "sonar-project.properties", ".c8rc*"], "content": [{"in": ["lintcfg", "manifests", "ci", "tasks"], "re": "coverageThreshold|fail_under|fail-under|--cov-fail-under|thresholds\\s*:|check-coverage|minimum_coverage|jacocoTestCoverageVerification|covermode|tarpaulin|llvm-cov|--coverage|SimpleCov|coverlet|coverage (run|report)"}]},
-    "flaky": {"content": [{"in": ["manifests", "lintcfg", "ci", "tasks", "docs"], "re": "flaky|quarantine|rerunfailures|--reruns|retries\\s*:|jest\\.retryTimes|test-retry|buildpulse|trunk flaky|flakiness|deflake"}]},
-    "test_timing": {"content": [{"in": ["manifests", "lintcfg", "ci", "tasks"], "re": "--durations|slowTestThreshold|slow-test|test-results-action|test-analytics|junit.*report|datadog-ci|--profile|buildkite.*analytics|slowestTests|--reporter=junit|testmon|knapsack"}]},
-    "linter": {"paths": [".eslintrc*", "eslint.config.*", "biome.json", "biome.jsonc", "ruff.toml", ".ruff.toml", ".flake8", ".pylintrc", ".golangci.yml", ".golangci.yaml", "clippy.toml", ".clippy.toml", ".rubocop.yml", "phpcs.xml*", "phpstan.neon*", ".swiftlint.yml", "detekt.yml", "checkstyle.xml", ".oxlintrc.json", "analysis_options.yaml", ".credo.exs", ".clang-tidy", ".shellcheckrc", ".hadolint.yaml", ".stylelintrc*", ".ktlint*", ".scalafix.conf", "pmd.xml", ".tflint.hcl", ".markdownlint*", ".yamllint*"], "content": [{"in": ["manifests", "lintcfg", "hooks", "tasks", "ci"], "re": "\\[tool\\.(ruff|pylint|flake8)|\\b(eslint|biome|oxlint|ruff|pylint|flake8|golangci-lint|clippy|rubocop|ktlint|detekt|swiftlint|checkstyle|spotbugs|phpstan|psalm|credo|staticcheck|go vet|dotnet format|roslyn|shellcheck|tflint)\\b"}]},
-    "formatter": {"paths": [".prettierrc*", "prettier.config.*", "biome.json", "biome.jsonc", "rustfmt.toml", ".rustfmt.toml", ".clang-format", ".scalafmt.conf", ".editorconfig", ".formatter.exs", "dprint.json", ".swiftformat", ".php-cs-fixer*", ".csharpierrc*", ".oxfmtrc*", ".dprint.json*", "stylua.toml", ".stylua.toml"], "content": [{"in": ["manifests", "lintcfg", "hooks", "tasks", "ci"], "re": "\\[tool\\.(black|ruff\\.format|isort)|\\b(prettier|oxfmt|black|ruff format|gofmt|gofumpt|goimports|cargo fmt|rustfmt|ktfmt|spotless|google-java-format|dotnet format|csharpier|mix format|dart format|swiftformat|scalafmt|php-cs-fixer|pint|terraform fmt|shfmt|dprint|biome format)\\b"}]},
-    "typecheck": {"paths": ["tsconfig.json", "tsconfig.*.json", "mypy.ini", ".mypy.ini", "pyrightconfig.json", "psalm.xml", "phpstan.neon*", ".flowconfig", "sorbet/config", "go.mod", "Cargo.toml", "pom.xml", "build.gradle", "build.gradle.kts", "*.csproj", "Package.swift", "pubspec.yaml", "build.sbt"], "content": [{"in": ["manifests", "lintcfg", "tasks", "ci"], "re": "\\[tool\\.(mypy|pyright|ty|basedpyright)\\]|\\b(tsc|mypy|pyright|basedpyright|pyre|sorbet|steep|dialyzer|flow check)\\b"}]},
-    "typecheck_strict": {"content": [{"in": ["lintcfg", "manifests"], "re": "tsconfigs?/strict(est)?|\"strict\"\\s*:\\s*true|^\\s*strict\\s*=\\s*true|typeCheckingMode\\s*[\"=:]+\\s*\"?strict|disallow_untyped_defs\\s*=\\s*true|\"noImplicitAny\"\\s*:\\s*true|TreatWarningsAsErrors>true|<Nullable>enable|allWarningsAsErrors|-Werror|deny\\(warnings\\)|level:\\s*(max|9|10)|# typed: strict|strict-casts"}]},
-    "arch_rules": {"paths": [".dependency-cruiser.*", ".importlinter", "deptrac.yaml", "packwerk.yml", "package.yml", ".arch-go.yml", "arch-go.yml", "sentrux.toml"], "content": [{"in": ["manifests", "lintcfg", "tasks", "ci", "hooks"], "re": "archunit|dependency-cruiser|depcruise|import-linter|importlinter|lint-imports|eslint-plugin-boundaries|enforce-module-boundaries|deptrac|arch-go|packwerk|modulith|depguard|konsist|tach\\b|no-restricted-(imports|paths)|import/no-restricted-paths|netarchtest|pytestarch"}]},
-    "dead_dup": {"paths": ["knip.json", "knip.jsonc", ".knip.json", "knip.ts", "knip.config.*", ".jscpd.json", "sonar-project.properties", ".vulture*"], "content": [{"in": ["manifests", "lintcfg", "tasks", "ci", "hooks"], "re": "\\b(knip|jscpd|vulture|ts-prune|depcheck|unimported|deadcode|cargo-udeps|cargo-machete|deptry|unused-deps|ts-unused-exports|pmd.*cpd|\\bcpd\\b|dupl\\b|sonar|unparam|unused\\b|creosote|fawltydeps|periphery|\"F401\"|F841)"}]},
-    "complexity": {"content": [{"in": ["lintcfg", "manifests", "tasks"], "re": "complexity|max-lines|\"complexity\"|max-complexity|mccabe|C901|cyclop|gocyclo|gocognit|funlen|cognitive-complexity|cognitive_complexity|PLR09|Metrics/|cyclomatic|too-many-lines|max-statements|noExcessiveCognitiveComplexity|CyclomaticComplexity|file_length|function_body_length|max-module-lines|\\blll\\b|sonarjs"}]},
-    "secret_scan": {"paths": [".gitleaks.toml", ".gitleaksignore", ".secrets.baseline", ".trufflehog*", ".ggshield*", ".secretlintrc*", ".gitguardian.y*ml"], "content": [{"in": ["ci", "hooks", "manifests", "tasks"], "re": "gitleaks|trufflehog|detect-secrets|ggshield|secretlint|git-secrets|talisman|secret[-_ ]?(scan|check)|check_secrets|detect-private-key"}]},
-    "sast": {"paths": [".semgrep.yml", ".semgrep/**", ".semgrepignore", ".github/codeql/**", ".github/workflows/*codeql*", ".bandit", "sonar-project.properties", ".snyk"], "content": [{"in": ["ci", "hooks", "tasks", "lintcfg"], "re": "codeql|semgrep|sonar(qube|cloud|-scanner)?|snyk code|\\bbandit\\b|gosec|brakeman|bearer|checkmarx|spotbugs|find-sec-bugs|njsscan|opengrep|security-code-scan|\\[tool\\.ruff[^\\]]*\\][^\\[]*\"S\"|psalm.*taint|SAST"}]},
-    "dep_update": {"paths": ["renovate.json", "renovate.json5", ".renovaterc*", ".github/renovate.json*", ".github/dependabot.yml", ".github/dependabot.yaml", ".gitlab/renovate.json"]},
-    "dep_scan": {"paths": ["deny.toml", ".trivyignore", "osv-scanner.toml", ".grype.yaml", ".snyk"], "content": [{"in": ["ci", "hooks", "tasks"], "re": "osv-scanner|\\btrivy\\b|\\bgrype\\b|\\bsnyk\\b|dependency-review|npm audit|pnpm audit|yarn (npm )?audit|pip-audit|cargo[- ]audit|cargo[- ]deny|govulncheck|bundler-audit|bundle audit|\\bsafety\\b|dependency-check|composer audit|dotnet list.*--vulnerable|scorecard|socket\\.dev|\\bsocket\\b"}]},
-    "min_release_age": {"content": [{"in": ["depcfg"], "re": "minimumReleaseAge|minimum-release-age|minimumReleaseAgeExclude|cooldown|stabilityDays|exclude-newer|npmMinimalAgeGate|min-release-age|before\\s*="}]},
-    "ci_hardening": {"paths": [".github/actionlint.y*ml", ".github/zizmor.yml", "zizmor.yml"], "content": [{"in": ["ci", "hooks", "tasks"], "re": "^\\s*permissions:\\s*(\\{\\}|read-all|$)|actionlint|zizmor|pinact|ratchet|harden-runner|uses:\\s*[^@\\s]+@[0-9a-f]{40}|persist-credentials:\\s*false"}]},
-    "sbom": {"content": [{"in": ["ci", "tasks", "infra"], "re": "\\bsyft\\b|cyclonedx|spdx|\\bsbom\\b|attest-build-provenance|actions/attest|slsa|\\bcosign\\b|provenance|sigstore|--sbom|goreleaser.*sbom"}]},
-    "agent_permissions": {"paths": [".claude/settings.json", ".codex/config.toml", "opencode.json", "opencode.jsonc", ".opencode/opencode.json", ".cursor/cli.json", ".cursor/sandbox.json", ".gemini/settings.json", ".pi/settings.json", ".devin/config.json", ".factory/settings.json", ".amp/settings.json", ".claude/approvals.yml", ".github/workflows/copilot-setup-steps.yml"], "content": [{"in": ["agentcfg"], "re": "\"permissions?\"\\s*:|\"(allow|deny|ask)\"\\s*:|sandbox|approval_policy|\"network\"|allowedTools|disallowedTools|allowed_domains|writable_roots"}]},
-    "agent_hooks": {"paths": [".claude/hooks/**", ".cursor/hooks.json", ".codex/hooks*", ".opencode/plugin/**", ".opencode/plugins/**", ".pi/extensions/**", ".devin/hooks*", ".factory/hooks/**", ".gemini/hooks/**"], "content": [{"in": ["agentcfg"], "re": "\"hooks\"\\s*:|PostToolUse|PreToolUse|\"Stop\"|afterFileEdit|\\[hooks\\]|post_edit|on_stop"}]},
-    "agent_telemetry": {"content": [{"in": ["agentcfg", "agentdocs", "ci"], "re": "CLAUDE_CODE_ENABLE_TELEMETRY|OTEL_EXPORTER|\\[otel\\]|langfuse|helicone|ccusage|agent.?(usage|cost|telemetry|analytics)|token.?usage"}]},
-    "gitignore": {"paths": ["/.gitignore"]},
-    "ci": {"paths": [".github/workflows/*.yml", ".github/workflows/*.yaml", ".gitlab-ci.yml", ".circleci/config.yml", "azure-pipelines*.yml", "Jenkinsfile", "bitbucket-pipelines.yml", ".buildkite/*.yml", ".drone.yml", ".woodpecker.yml", ".woodpecker/*.yml", ".forgejo/workflows/*.yml", ".gitea/workflows/*.yml", "cloudbuild.yaml", ".travis.yml", ".tekton/*.yaml", "buildspec.yml", ".teamcity/**"]},
-    "rulesets_file": {"paths": [".github/rulesets/**", ".github/settings.yml", ".github/branch-protection*", "safe-settings*"], "content": [{"in": ["infra"], "re": "github_branch_protection|github_repository_ruleset|gitlab_branch_protection|required_status_checks"}]},
-    "release": {"paths": ["release-please-config.json", ".release-please-manifest.json", ".changeset/config.json", ".releaserc*", "release.config.*", "cliff.toml", ".goreleaser.yml", ".goreleaser.yaml", ".github/release-drafter.yml", ".github/release.yml", "CHANGELOG.md", ".versionrc*", "commitlint.config.*", ".commitlintrc*", ".cz.toml", "release-plz.toml"], "content": [{"in": ["ci", "manifests", "tasks"], "re": "semantic-release|release-please|changesets|goreleaser|release-drafter|git-cliff|standard-version|release-it|release-plz|cargo-release|commitizen|conventional-changelog|python-semantic-release|jreleaser|auto shipit|npm publish|twine upload|uv publish|cargo publish|gh release create"}]},
-    "deploy": {"paths": ["Dockerfile*", "k8s/**", "helm/**", "charts/**", "terraform/**", "*.tf", "serverless.yml", "fly.toml", "vercel.json", "netlify.toml", "render.yaml", "Pulumi.yaml", "cdk.json", "app.yaml", "Procfile", "kustomization.yaml", "skaffold.yaml", "wrangler.toml", "wrangler.jsonc", "apprunner.yaml", "railway.json", "railway.toml", "samconfig.toml", "template.yaml", "azure.yaml", "firebase.json", "fastlane/**", "argocd/**", "deploy/**", "infra/**", ".kamal/**", "config/deploy.yml"], "content": [{"in": ["ci"], "re": "\\bdeploy|argocd|\\bflux\\b|helm upgrade|kubectl (apply|rollout|set image)|terraform apply|serverless deploy|\\bvercel\\b|netlify|flyctl|fly deploy|cdk deploy|gcloud (run|app) deploy|aws-actions|azure/webapps-deploy|wrangler (deploy|publish)|kamal|environment:\\s*(prod|production|staging)|docker push|ecs (update|deploy)|firebase deploy|fastlane"}]},
-    "progressive": {"content": [{"in": ["ci", "infra", "docs"], "re": "argo-?rollouts|kind:\\s*Rollout|flagger|\\bcanary\\b|blue[-/ ]?green|progressive (delivery|rollout)|traffic[-_ ]?(split|percent|shift)|--no-traffic|auto[-_ ]?rollback|rollback.?on.?failure|CodeDeployDefault|linear10|gradual rollout|skew protection"}]},
-    "feature_flags": {"content": [{"in": ["manifests", "infra"], "re": "launchdarkly|unleash|growthbook|openfeature|flagsmith|posthog|statsig|flipt|split\\.io|splitio|configcat|flipper|optimizely|devcycle|featbit|flagd|go-feature-flag|vercel/flags|feature[-_]?(flags?|toggles?)"}]},
-    "preview_envs": {"paths": ["vercel.json", "netlify.toml", "render.yaml", ".platform.app.yaml", "okteto.yml", ".github/workflows/*preview*", "amplify.yml"], "content": [{"in": ["ci", "infra"], "re": "\\bpreview\\b|review[-_ ]?apps?|ephemeral|pull_request_target.*deploy|environment:\\s*\\n?\\s*name:\\s*(pr|preview|review)|pr-\\$\\{\\{|PR_NUMBER|uffizzi|namespace.*pr-|deploy-preview|pullPreview|previews:"}]},
-    "readme": {"paths": ["/README*", "/readme*", "/docs/README*"]},
-    "agent_instructions": {"paths": ["/AGENTS.md", "/CLAUDE.md", "/GEMINI.md", "/.github/copilot-instructions.md", "/.cursorrules", "/.cursor/rules/**", "/.windsurfrules", "/.windsurf/rules/**", "/CONVENTIONS.md", "/.clinerules", "/.clinerules/**", "/.junie/guidelines.md", "/.kiro/steering/**", "/.rules", "/WARP.md", "/.github/instructions/**", "/.claude/CLAUDE.md", "/.claude/rules/**", "/.roo/rules/**", "/.amazonq/rules/**", "/.agents/AGENTS.md", "/AGENT.md", "/.goosehints", "/.aider.conf.yml"]},
-    "adr": {"paths": ["docs/adr/**", "doc/adr/**", "docs/adrs/**", "docs/decisions/**", "adr/**", "docs/architecture/decisions/**", "docs/architecture/adr/**", "**/adr/*.md", "docs/rfcs/**", "rfcs/**", ".adr-dir", "docs/design-docs/**"]},
-    "arch_doc": {"paths": ["ARCHITECTURE.md", "docs/architecture*", "docs/architecture/**", "docs/design/**", "*.c4", "workspace.dsl", "docs/**/*.mmd", "docs/**/*.puml", "docs/c4/**", "docs/overview*", "docs/system*", "DESIGN.md", "docs/diagrams/**", "catalog-info.yaml", "docs/arc42/**"]},
-    "glossary": {"paths": ["GLOSSARY.md", "docs/glossary*", "docs/domain/**", "CONTEXT.md", "CONTEXT-MAP.md", "UBIQUITOUS_LANGUAGE.md", "docs/ubiquitous*", "**/CONTEXT.md", "docs/vocabulary*", "docs/lexique*", "docs/glossaire*", "docs/domain*", "docs/concepts*"]},
-    "skills": {"paths": [".claude/skills/**/SKILL.md", ".agents/skills/**/SKILL.md", ".opencode/skills/**/SKILL.md", ".codex/skills/**/SKILL.md", ".pi/skills/**/SKILL.md", ".claude/commands/**", ".claude/agents/**", ".github/prompts/**", ".cursor/commands/**", ".opencode/command/**", ".opencode/commands/**", ".opencode/agent/**", ".opencode/agents/**", ".codex/prompts/**", ".github/skills/**/SKILL.md", ".github/agents/**", ".gemini/commands/**", ".factory/skills/**", ".factory/droids/**", ".factory/commands/**", "skills/**/SKILL.md", ".cursor/skills/**/SKILL.md", ".gemini/skills/**/SKILL.md"]},
-    "mcp": {"paths": [".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json", "mcp.json", ".gemini/settings.json", ".codex/config.toml", ".amazonq/mcp.json", ".roo/mcp.json", ".factory/mcp.json", ".kiro/settings/mcp.json", ".junie/mcp/**"], "content": [{"in": ["agentcfg"], "re": "mcpServers|mcp_servers|\"mcp\"\\s*:|\\[mcp"}]},
-    "api_docs": {"paths": ["openapi.*", "swagger.*", "**/openapi*.json", "**/openapi*.yaml", "**/openapi*.yml", "*.proto", "schema.graphql", "*.graphqls", "asyncapi.*", "**/api-docs/**", "buf.yaml", "typedoc.json", "docs/api/**", "redocly.yaml", ".spectral.y*ml", "smithy-build.json", "*.tsp"], "content": [{"in": ["manifests", "tasks", "ci"], "re": "swagger|openapi|springdoc|drf-spectacular|drf-yasg|fastapi|utoipa|\\btsoa\\b|typedoc|redoc|graphql-codegen|protoc|buf generate|swag init|nestjs/swagger|zod-to-openapi|hono/zod-openapi|apispec|rswag|grape-swagger|NSwag|Swashbuckle|scalar|sphinx|mkdocstrings|pdoc|rustdoc|javadoc|dokka|typespec|orval|openapi-typescript"}]},
-    "doc_check": {"paths": [".lychee.toml", "lychee.toml", ".markdownlint*", ".vale.ini", ".markdown-link-check.json", ".linkcheckerrc", ".htmltest.yml"], "content": [{"in": ["ci", "hooks", "tasks", "manifests"], "re": "lychee|markdown-link-check|linkinator|\\bvale\\b|markdownlint|doctest|mkdocs build.*--strict|htmltest|remark-validate-links|linkcheck|link-check|docs?[-_ ]?(lint|check|drift|fresh)|check-links|sphinx.*-W|cspell|typos|agents-?md.*(check|valid|lint)|dead[-_ ]?links"}]},
-    "structured_logging": {"content": [{"in": ["manifests"], "re": "\\b(pino|winston|bunyan|structlog|loguru|python-json-logger|pythonjsonlogger|zap|zerolog|logrus|slog|serilog|logback|log4j|logstash-logback|tracing|slf4j|semantic_logger|lograge|monolog|timber|ecs-logging|consola|tslog|loglevel|logfmt|kotlin-logging|microsoft\\.extensions\\.logging|nlog|ougai|logger_json|opentelemetry.*logs?|logtape|roarr)\\b"}, {"in": ["code"], "re": "log/slog|slog\\.(Info|Error|New)|logging\\.config|JSONFormatter|JsonFormatter|getLogger\\(|tracing::(info|error|instrument)|LoggerFactory\\.getLogger|ILogger<"}]},
-    "log_scrubbing": {"content": [{"in": ["code", "lintcfg", "infra"], "re": "\\bredact(ion|ed|Paths|_keys)?\\b|scrub(ber|bing)?_?(fields|keys|data)|mask(ed|ing)?[-_ ]?(fields|keys|secrets|pii|sensitive|password|token)|sanitiz(e|er)[-_ ]?(log|header|field)|filter_parameters|sensitive[-_ ]?(fields|keys|data|headers|params)|before_?[sS]end|send_default_pii|SensitiveDataFilter|pii[-_ ]?(filter|scrub|mask)|ReplaceAttr|\\[REDACTED\\]"}]},
-    "otel": {"paths": ["otel-collector*.y*ml", "**/otel*.y*ml", "**/otelcol*.y*ml", "prometheus.yml", "**/grafana/**", "tempo.yaml", "jaeger*.y*ml", "instrumentation.ts", "instrumentation.js", "tracing.ts", "tracing.js", "**/dashboards/**"], "content": [{"in": ["manifests", "infra"], "re": "opentelemetry|\\botel\\b|otlp|prometheus|micrometer|jaeger|zipkin|dd-trace|ddtrace|datadog|newrelic|honeycomb|statsd|appsignal|elastic-apm|grafana|signoz|aws-xray|applicationinsights|logfire|opencensus"}]},
-    "error_tracking": {"paths": ["sentry.properties", ".sentryclirc", "sentry.*.config.*", "bugsnag.json", "instrument.ts", "instrument.js"], "content": [{"in": ["manifests", "infra", "ci"], "re": "sentry|glitchtip|bugsnag|rollbar|honeybadger|airbrake|raygun|appsignal|crashlytics|datadog.*(rum|error)|dd-trace|newrelic|elastic-apm|errbit|exceptionless|highlight\\.io|posthog.*exception|bugsink|appcenter|logrocket|trackjs|elmah"}]},
-    "health": {"content": [{"in": ["code", "infra", "docs"], "re": "/health(z|check)?\\b|/livez|/readyz|/readiness|/liveness|/-/healthy|HEALTHCHECK|livenessProbe|readinessProbe|startupProbe|healthcheck:|health_check|AddHealthChecks|actuator/health|grpc\\.health|healthCheckPath"}]},
-    "alerts": {"paths": ["**/alerts/**", "*alert*.yml", "*alert*.yaml", "*.rules.yml", "**/monitors/**", "alertmanager.yml", "**/slo/**", "**/slos/**", "**/alerting/**", "sloth.yml"], "content": [{"in": ["infra", "ci", "docs"], "re": "alertmanager|pagerduty|opsgenie|datadog_monitor|kind:\\s*PrometheusRule|aws_cloudwatch_metric_alarm|incident\\.io|betterstack|alert[-_ ]?(rule|policy|routing)|google_monitoring_alert_policy|azurerm_monitor|checkly|newrelic_alert|^\\s*-?\\s*alert:\\s"}]},
-    "runbooks": {"paths": ["docs/runbooks/**", "runbooks/**", "RUNBOOK*.md", "docs/runbook*", "docs/*runbook*", "docs/**/*runbook*", "docs/ops/**", "docs/playbooks/**", "playbooks/**", "docs/oncall/**", "docs/operations/**", "docs/incident*", "docs/troubleshooting*", "TROUBLESHOOTING.md", "OPERATIONS.md", "docs/rollback*", "docs/exploitation/**"]},
-    "run_local": {"paths": ["Procfile.dev", "Tiltfile", ".claude/launch.json", "docker-compose*.y*ml", "compose*.y*ml", "manage.py", "bin/dev", "skaffold.yaml", ".vscode/launch.json", "process-compose.y*ml", "mprocs.yaml", "overmind*", "nodemon.json", ".air.toml", "devspace.yaml", "garden.yml", "AppHost.csproj", "*.AppHost.csproj"], "content": [{"in": ["tasks"], "re": "\"(dev|start|serve|preview|watch)\"\\s*:|^(dev|run|serve|start|up|watch)\\b[^:=\\n]*:|^\\[tasks\\.(dev|run|serve|start|up)\\]|runserver|uvicorn|flask run|rails s|php artisan serve|cargo run|go run|air\\b|nodemon|vite|next dev|dotnet (run|watch)|bootRun|quarkus:dev|mix phx\\.server|fastapi dev|bun (run )?dev|expo start|tauri dev|wrangler dev|sam local|func start|npm run dev|pnpm dev|turbo (run )?dev|nx (serve|dev)|docker compose up"}, {"in": ["agentcfg"], "re": "playwright|chrome-devtools|puppeteer|browser|browsermcp|stagehand|browser-use|agent-browser|mobile-mcp|maestro|ios-simulator|xcodebuild"}]},
-    "ai_policy": {"paths": ["AI_POLICY.md", "AI-POLICY.md", "docs/ai-policy*", "docs/ai-usage*", "docs/ai/**", "AI_USAGE.md", "docs/policies/ai*", ".github/AI_POLICY.md", "docs/genai*", "docs/llm-policy*", "AI.md", "docs/ai-guidelines*", "docs/agentic*", "docs/agents/**", "docs/charte-ia*", "docs/politique-ia*"], "content": [{"in": ["docs", "agentdocs"], "re": "AI (usage|use|policy|assist|guideline|contribution|disclosure|generated)|generative AI|AI-(assisted|generated)|LLM (usage|policy|generated)|(usage|politique|charte).{0,12}(de l.)?IA\\b|Assisted-by|coding agents? (policy|usage|guideline)|approved (AI|models?|tools)|AI tools? (allowed|permitted|approved)|use of (AI|LLM|copilot|agents)"}]},
-    "codeowners": {"paths": ["/CODEOWNERS", "/.github/CODEOWNERS", "/docs/CODEOWNERS", "/.gitlab/CODEOWNERS", "OWNERS", "/.bitbucket/CODEOWNERS", "OWNERS.md", "MAINTAINERS*", "/.gitea/CODEOWNERS", "/.forgejo/CODEOWNERS"]},
-    "review_policy": {"paths": [".github/mergify.yml", ".mergify.yml", ".kodiak.toml", "bors.toml", ".claude/approvals.yml", ".github/workflows/*automerge*", ".github/workflows/*auto-merge*", ".github/rulesets/**", "docs/review*", "docs/code-review*", "REVIEW.md", "REVIEWING.md", ".policy.yml"], "content": [{"in": ["docs", "agentdocs", "ci"], "re": "review policy|code review (policy|guideline|process)|risk[-_ ]?(based|level|class|tier)|required (review|approval)|review requirements|(low|high)[-_ ]?risk|needs (human )?review|two[-_ ]?person|four[-_ ]?eyes|merge (policy|queue)|merge_group|politique de revue|approval (policy|rules)|review tiers?|ship/show/ask|ship.show.ask|gh pr merge --auto|enable-pull-request-automerge|when to (request|skip) review"}]},
-    "pr_review_bot": {"paths": [".coderabbit.yaml", ".coderabbit.yml", "dangerfile.*", "Dangerfile", ".claude/approvals.yml", ".pr_agent.toml", "greptile.json", ".cursor/BUGBOT.md", ".sourcery.yaml", ".reviewdog.yml", ".github/workflows/*review*"], "content": [{"in": ["ci"], "re": "claude-code-action|claude-code-review|code-review|coderabbit|codex.*review|reviewdog|\\bdanger\\b|qodo|pr-agent|greptile|sourcery|bugbot|copilot.*review|ai[-_ ]?review|gemini.*review|droid.*review|opencode.*review|ellipsis|graphite|korbit|openai/codex-action|anthropics/claude|sst/opencode|google-github-actions/run-gemini-cli|factory.*droid|cursor-agent|review[-_ ]?bot|llm[-_ ]?review|automated[-_ ]?review|\\breview:\\s|security-review"}]},
-    "maintenance_agents": {"paths": [".github/aw/**", ".claude/routines/**", ".github/workflows/*maintenance*", ".github/workflows/*janitor*", ".github/workflows/*drift*", ".github/workflows/*doc-sync*", ".github/workflows/*agentic*"], "content": [{"in": ["ci"], "re": "schedule:|cron:|workflow_dispatch"}, {"in": ["ci"], "re": "claude-code-action|anthropics/claude|openai/codex|codex exec|claude -p|claude --print|droid exec|opencode run|gemini -p|cursor-agent|copilot.*agent|openhands|\\baider\\b|devin|sst/opencode|gh aw|agentic[-_ ]?workflow|amp -x|goose run|\\bpi -p|jules|sweep|kiro|qodo|continue\\.dev|cn -p"}]},
-    "readiness_ci": {"paths": [".agent-readiness.json", ".agent-readiness/**", ".agentready*", ".github/workflows/*readiness*", ".github/workflows/*scorecard*", ".scorecard.yml"], "content": [{"in": ["ci", "tasks", "hooks"], "re": "agent[-_ ]?readiness|agentready|agent-ready|readiness[-_ ]?report|ossf/scorecard|scorecard-action|agentworthy|harness-inspect|ai-ready|readiness\\.py|readiness-fix|agents-?md.*(check|valid|lint|fresh)"}]},
-    "issue_templates": {"paths": [".github/ISSUE_TEMPLATE/**", ".github/ISSUE_TEMPLATE.md", ".github/issue_template.md", ".gitlab/issue_templates/**", "ISSUE_TEMPLATE.md", ".gitea/ISSUE_TEMPLATE/**", ".gitea/issue_template/**", ".forgejo/ISSUE_TEMPLATE/**", ".forgejo/issue_template/**", "docs/templates/issue*", "docs/templates/ticket*"]},
-    "pr_template": {"paths": [".github/pull_request_template.md", ".github/PULL_REQUEST_TEMPLATE.md", ".github/PULL_REQUEST_TEMPLATE/**", "PULL_REQUEST_TEMPLATE.md", "pull_request_template.md", "docs/pull_request_template.md", ".gitlab/merge_request_templates/**", ".azuredevops/pull_request_template.md", ".azuredevops/pull_request_template/**", ".gitea/pull_request_template.md", ".gitea/PULL_REQUEST_TEMPLATE.md", ".forgejo/pull_request_template.md", ".forgejo/PULL_REQUEST_TEMPLATE.md", "docs/PULL_REQUEST_TEMPLATE.md", ".bitbucket/pull_request_template.md", ".github/pull_request_template/**"]},
-    "labels": {"paths": [".github/labels.yml", ".github/labels.yaml", ".github/labels.json", ".github/labeler.yml", ".github/labeler.yaml", ".github/workflows/*label*", ".github/workflows/*stale*", ".github/workflows/*triage*", ".github/stale.yml", ".github/issue-labeler.yml", ".gitlab/triage-policies.yml", ".triage-policies.yml"], "content": [{"in": ["ci"], "re": "actions/labeler|actions/stale|issue-labeler|add-labels|addLabels|days-before-(stale|close)|gitlab-triage|label-sync|needs-triage|actions/add-to-project"}]},
-    "agent_dispatch": {"content": [{"in": ["ci"], "re": "issue_comment|@claude|@codex|@droid|@opencode|@copilot|@gemini|@cursor|@devin|@openhands|@jules|trigger_phrase|assignee_trigger|label_trigger|copilot-swe-agent|/opencode|if:.*contains\\(github\\.event\\.(comment|issue)"}], "paths": [".github/workflows/*claude*", ".github/workflows/*codex*", ".github/workflows/*droid*", ".github/workflows/*opencode*", ".github/workflows/*copilot*", ".github/workflows/*gemini*", ".github/workflows/*jules*", ".github/workflows/*devin*", ".github/workflows/*openhands*", ".github/workflows/*cursor*", ".github/workflows/copilot-setup-steps.yml", ".cursor/environment.json", ".codex/environments/**", ".openhands/**", ".jules/**"]},
-    "analytics": {"content": [{"in": ["manifests", "infra"], "re": "posthog|amplitude|mixpanel|analytics-(node|next|python|ruby|js)|@segment/|rudderstack|rudder-sdk|plausible|matomo|snowplow|pendo|google-analytics|\\bgtag\\b|firebase[-/]analytics|umami|fathom|vercel/analytics|statsig|openpanel|aptabase|telemetrydeck|\\bga4\\b|react-ga|mparticle|usage[-_ ]?(events?|analytics|tracking)"}]},
-    "tech_debt": {"paths": ["TECH_DEBT.md", "TECHDEBT.md", "docs/tech-debt*", "docs/technical-debt*", "docs/dette*", "DEBT.md", "KNOWN_ISSUES.md", "docs/known-issues*"], "content": [{"in": ["lintcfg", "manifests", "ci", "hooks", "tasks"], "re": "no-warning-comments|TD00[1-5]|FIX00[1-4]|todo-to-issue|todo[-_ ]?(lint|check|tracker|issue)|godox|expiring-todo|todocheck|todo_or_die|ForbiddenComment|\\\"W0511\\\"|ban-todo|require-todo-ticket"}]},
-    "perf_tooling": {"paths": [".size-limit*", ".bundlewatch*", "lighthouserc*", ".lighthouserc*", "**/benchmarks/**", "**/benches/**", "k6/**", "*.k6.js", "locustfile.py", "artillery*.y*ml", "**/jmh/**", "codspeed.yml", "*_bench_test.go", "*.bench.ts", "*.bench.js", "**/load-tests/**", "**/loadtest*/**"], "content": [{"in": ["manifests", "ci", "tasks", "lintcfg"], "re": "\\bbullet\\b|nplusone|prosopite|n\\+1|size-limit|bundlesize|bundlewatch|bundlemon|lighthouse|\\bk6\\b|criterion|pytest-benchmark|hyperfine|codspeed|bencher|\\bjmh\\b|locust|artillery|gatling|go test.*-bench|cargo bench|BenchmarkDotNet|assertNumQueries|strict_loading|preventLazyLoading|perf(ormance)?[-_ ]?budget|vitest bench|tinybench|mitata|autocannon"}]},
-    "secrets_mgmt": {"paths": [".sops.yaml", "**/*.sops.*", ".doppler.yaml", "doppler.yaml", ".infisical.json", "**/sealed-secrets/**", "**/external-secrets/**", "*.sealed.yaml", ".env.vault", "config/credentials.yml.enc", "config/credentials/*.yml.enc", ".git-crypt/**", ".teller.yml", "fnox.toml", ".env.schema"], "content": [{"in": ["ci", "infra", "manifests", "tasks", "docs", "agentdocs"], "re": "hashicorp/vault|vault (kv|read|login)|\\bdoppler\\b|\\bsops\\b|sealed-?secrets|external-?secrets|secrets?[-_ ]?manager|secretsmanager|1password|op://|\\bop (run|read|inject)|infisical|key ?vault|dotenvx|\\$\\{\\{\\s*secrets\\.|aws ssm|parameter store|gcloud secrets|az keyvault|git-crypt|bitwarden|credentials\\.yml\\.enc|kubeseal|ExternalSecret|SealedSecret|id-token:\\s*write|configure-aws-credentials|google-github-actions/auth|azure/login|vault-action|secret(Key)?Ref|withCredentials|masked variables?"}]},
-    "dast": {"paths": [".zap/**", "zap*.yaml", "zap*.conf", ".zap-rules.tsv", "nuclei*.y*ml", "stackhawk.yml", "**/dast/**", ".clusterfuzzlite/**"], "content": [{"in": ["ci", "tasks"], "re": "\\bzap\\b|zaproxy|dastardly|nuclei|stackhawk|hawkscan|\\bburp\\b|\\bDAST\\b|schemathesis|restler|rapidast|dynamic[-_ ]?(scan|analysis)|api[-_ ]?fuzz"}]},
-    "pii_docs": {"paths": ["PRIVACY.md", "docs/privacy*", "docs/gdpr*", "docs/rgpd*", "docs/data-protection*", "docs/data-classification*", "docs/pii*", "docs/compliance/**", "docs/data-retention*", "docs/data-handling*", "docs/dpia*", "docs/conformite/**", "docs/donnees-personnelles*", "docs/protection-donnees*", "docs/security/data*"], "content": [{"in": ["docs", "agentdocs"], "re": "\\bPII\\b|\\bGDPR\\b|\\bRGPD\\b|personal data|personally identifiable|données (personnelles|à caractère personnel)|data retention|durée de conservation|data (classification|protection|minimi[sz]ation)|right to (erasure|be forgotten)|\\bPHI\\b|\\bHIPAA\\b|\\bCCPA\\b|PCI[- ]?DSS|pseudonymi[sz]|anonymi[sz]|\\bDPIA\\b|\\bAIPD\\b|données de santé|health data"}]},
-    "community": {"paths": ["/LICENSE*", "/LICENCE*", "/COPYING*", "/SECURITY.md", "/.github/SECURITY.md", "/docs/SECURITY.md", "/CONTRIBUTING*", "/.github/CONTRIBUTING*", "/docs/CONTRIBUTING*", "/CODE_OF_CONDUCT*", "/.github/CODE_OF_CONDUCT*"]}
+    "tool_versions": {
+      "paths": [
+        "mise.toml",
+        ".mise.toml",
+        ".tool-versions",
+        ".nvmrc",
+        ".node-version",
+        ".python-version",
+        ".ruby-version",
+        "rust-toolchain",
+        "rust-toolchain.toml",
+        ".sdkmanrc",
+        "global.json",
+        ".java-version",
+        ".go-version",
+        "flake.nix",
+        ".terraform-version",
+        "devbox.json",
+        ".bun-version",
+        ".mvn/wrapper/maven-wrapper.properties",
+        "gradle/wrapper/gradle-wrapper.properties",
+        ".*-version",
+        ".*-versions"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests"
+          ],
+          "re": "\"(packageManager|engines|volta)\"\\s*:|^\\s*requires-python\\s*=|^toolchain\\s+go|^\\s*rust-version\\s*=|^go\\s+\\d+\\.\\d+(\\.\\d+)?\\s*$|<java\\.version>|<maven\\.compiler\\.release>|JavaLanguageVersion\\.of\\("
+        },
+        {
+          "in": [
+            "ci"
+          ],
+          "re": "(go|node|python|java|ruby|dotnet)-version-file:"
+        }
+      ]
+    },
+    "lockfile": {
+      "paths": [
+        "package-lock.json",
+        "npm-shrinkwrap.json",
+        "pnpm-lock.yaml",
+        "yarn.lock",
+        "bun.lock",
+        "bun.lockb",
+        "uv.lock",
+        "poetry.lock",
+        "Pipfile.lock",
+        "pdm.lock",
+        "Cargo.lock",
+        "go.sum",
+        "Gemfile.lock",
+        "composer.lock",
+        "gradle.lockfile",
+        "packages.lock.json",
+        "mix.lock",
+        "pubspec.lock",
+        "Package.resolved",
+        "flake.lock",
+        "deno.lock",
+        "Podfile.lock",
+        "conan.lock",
+        "pixi.lock",
+        "requirements*.lock",
+        "mise.lock",
+        "pylock.toml",
+        "pylock.*.toml",
+        "*.lock",
+        "*-lock.json",
+        "*-lock.yaml",
+        "*.lockfile"
+      ]
+    },
+    "env_template": {
+      "paths": [
+        ".env.example",
+        ".env.sample",
+        ".env.template",
+        ".env.dist",
+        "example.env",
+        ".env.*.example",
+        "env.example"
+      ]
+    },
+    "setup_script": {
+      "paths": [
+        "script/setup",
+        "script/bootstrap",
+        "scripts/setup*",
+        "scripts/bootstrap*",
+        "bin/setup",
+        "setup.sh",
+        "bootstrap.sh",
+        ".github/workflows/copilot-setup-steps.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "tasks"
+          ],
+          "re": "^\\s*(setup|bootstrap|install|init)\\s*[:=]|\"(setup|bootstrap|prepare)\"\\s*:|^\\[tasks\\.(setup|bootstrap|install)\\]"
+        }
+      ]
+    },
+    "devcontainer": {
+      "paths": [
+        ".devcontainer/**",
+        ".devcontainer.json",
+        ".gitpod.yml",
+        "devbox.json",
+        "flake.nix",
+        "shell.nix",
+        "devenv.nix",
+        ".gitlab/duo/agent-config.yml",
+        ".devfile.yaml",
+        ".devfile.yml",
+        "devfile.yaml"
+      ]
+    },
+    "compose": {
+      "paths": [
+        "docker-compose*.yml",
+        "docker-compose*.yaml",
+        "compose*.yml",
+        "compose*.yaml",
+        "Tiltfile",
+        "skaffold.yaml",
+        "Procfile.dev",
+        "process-compose.y*ml"
+      ]
+    },
+    "service_doubles": {
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "infra",
+            "lintcfg"
+          ],
+          "re": "localstack|wiremock|mockserver|\\bmsw\\b|testcontainers|azurite|\\bmoto\\b|vcrpy|\\bvcr\\b|\\bnock\\b|responses|httpretty|respx|fake-gcs|minio|mailhog|mailpit|mockoon|prism|stripe-mock|firebase.*emulator|httpmock|webmock"
+        },
+        {
+          "in": [
+            "code"
+          ],
+          "re": "net/http/httptest|unittest\\.mock|MockWebServer|WireMockServer|mockito|httptest\\.NewServer|respx\\.mock|msw/node"
+        }
+      ],
+      "paths": [
+        "**/fixtures/**",
+        "**/__fixtures__/**",
+        "**/cassettes/**",
+        "**/testdata/**",
+        "**/mocks/**",
+        "**/__mocks__/**"
+      ],
+      "fixtures": true
+    },
+    "db_migrations": {
+      "paths": [
+        "**/migrations/**",
+        "prisma/schema.prisma",
+        "**/prisma/schema.prisma",
+        "alembic.ini",
+        "**/alembic/**",
+        "db/schema.rb",
+        "db/structure.sql",
+        "db/migrate/**",
+        "**/drizzle/**",
+        "drizzle.config.*",
+        "schema.sql",
+        "atlas.hcl",
+        "knexfile.*",
+        "flyway.conf",
+        "**/db/changelog/**",
+        "liquibase.properties",
+        "**/seeds/**",
+        "**/seed.*",
+        "sqlc.yaml",
+        "ormconfig.*"
+      ]
+    },
+    "task_runner": {
+      "paths": [
+        "justfile",
+        ".justfile",
+        "Taskfile.yml",
+        "Taskfile.yaml",
+        "Makefile",
+        "GNUmakefile",
+        "noxfile.py",
+        "tox.ini",
+        "Rakefile",
+        "magefile.go",
+        "turbo.json",
+        "nx.json",
+        "moon.yml",
+        "mvnw",
+        "gradlew"
+      ],
+      "content": [
+        {
+          "in": [
+            "tasks"
+          ],
+          "re": "\"scripts\"\\s*:|^\\[tasks[.\\]]|^\\[tool\\.(poe|taskipy|hatch\\.envs|pixi\\.tasks)"
+        }
+      ]
+    },
+    "hooks": {
+      "paths": [
+        ".pre-commit-config.yaml",
+        "lefthook.yml",
+        "lefthook.yaml",
+        ".lefthook.yml",
+        ".husky/*",
+        ".githooks/*",
+        ".overcommit.yml",
+        "captainhook.json"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests"
+          ],
+          "re": "\"(husky|lint-staged|simple-git-hooks|lefthook)\"|pre-commit"
+        }
+      ]
+    },
+    "monorepo_tool": {
+      "paths": [
+        "turbo.json",
+        "nx.json",
+        "lerna.json",
+        "rush.json",
+        "WORKSPACE",
+        "WORKSPACE.bazel",
+        "MODULE.bazel",
+        "pants.toml",
+        "go.work",
+        "moon.yml",
+        ".moon/**"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests"
+          ],
+          "re": "\"workspaces\"\\s*:|^packages:|^\\[workspace\\]|^\\[tool\\.uv\\.workspace\\]|<modules>"
+        },
+        {
+          "in": [
+            "ci"
+          ],
+          "re": "dorny/paths-filter|--affected|--filter|changes:|only:\\s*changes"
+        },
+        {
+          "in": [
+            "gradle_settings"
+          ],
+          "re": "^\\s*include\\s*[(\"']"
+        }
+      ]
+    },
+    "tests": {
+      "paths": [
+        "**/tests/**",
+        "**/test/**",
+        "**/__tests__/**",
+        "**/spec/**",
+        "*_test.go",
+        "*.test.*",
+        "*.spec.*",
+        "test_*.py",
+        "*_test.py",
+        "*Test.java",
+        "*Tests.java",
+        "*Test.kt",
+        "*Tests.cs",
+        "*_spec.rb",
+        "*_test.rb",
+        "*_test.exs",
+        "*Test.php",
+        "*_test.dart",
+        "*Tests.swift"
+      ]
+    },
+    "test_framework": {
+      "paths": [
+        "jest.config.*",
+        "vitest.config.*",
+        "pytest.ini",
+        "conftest.py",
+        "phpunit.xml*",
+        ".rspec",
+        "karma.conf.*",
+        ".mocharc*",
+        "playwright.config.*"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "lintcfg",
+            "tasks"
+          ],
+          "re": "\\b(jest|vitest|mocha|ava|pytest|unittest|rspec|minitest|junit|testng|kotest|xunit|nunit|mstest|phpunit|pest|go test|testify|ginkgo|exunit|criterion|nextest|bun test|node --test|deno test)\\b|\\[tool\\.pytest"
+        }
+      ]
+    },
+    "test_parallel": {
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "lintcfg",
+            "tasks",
+            "ci",
+            "code"
+          ],
+          "re": "pytest-xdist|-n\\s*auto|pytest-randomly|random-order|--parallel|t\\.Parallel|nextest|maxWorkers|fullyParallel|--shuffle|parallel_tests|pool:\\s*['\"]?(threads|forks)"
+        }
+      ]
+    },
+    "e2e": {
+      "paths": [
+        "playwright.config.*",
+        "cypress.config.*",
+        "cypress/**",
+        "**/e2e/**",
+        "**/integration/**",
+        "**/integration_tests/**",
+        "*.feature",
+        "wdio.conf.*",
+        ".maestro/**",
+        "**/acceptance/**",
+        "**/functional/**",
+        "case:*IT.java",
+        "*_integration_test.go"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests"
+          ],
+          "re": "playwright|cypress|selenium|puppeteer|supertest|webdriver|capybara|detox|maestro|rest-assured|cucumber|behave|robotframework"
+        }
+      ]
+    },
+    "contract_tests": {
+      "paths": [
+        "**/pacts/**",
+        "**/contracts/**",
+        "buf.yaml",
+        "buf.gen.yaml"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "ci",
+            "tasks"
+          ],
+          "re": "\\bpact\\b|pact-|schemathesis|dredd|spring-cloud-contract|specmatic|buf breaking|openapi-diff|oasdiff|optic|graphql-inspector"
+        }
+      ]
+    },
+    "coverage": {
+      "paths": [
+        ".coveragerc",
+        "codecov.yml",
+        ".codecov.yml",
+        ".nycrc*",
+        ".octocov.yml",
+        "sonar-project.properties",
+        ".c8rc*"
+      ],
+      "content": [
+        {
+          "in": [
+            "lintcfg",
+            "manifests",
+            "ci",
+            "tasks"
+          ],
+          "re": "coverageThreshold|fail_under|fail-under|--cov-fail-under|thresholds\\s*:|check-coverage|minimum_coverage|jacocoTestCoverageVerification|\\bjacoco\\b|kover|covermode|tarpaulin|llvm-cov|--coverage|SimpleCov|coverlet|coverage (run|report)"
+        }
+      ]
+    },
+    "flaky": {
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "lintcfg",
+            "ci",
+            "tasks",
+            "docs"
+          ],
+          "re": "flaky|quarantine|rerunfailures|--reruns|retries\\s*:|jest\\.retryTimes|test-retry|buildpulse|trunk flaky|flakiness|deflake|rerunFailingTestsCount"
+        }
+      ]
+    },
+    "test_timing": {
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "lintcfg",
+            "ci",
+            "tasks"
+          ],
+          "re": "--durations|slowTestThreshold|slow-test|test-results-action|test-analytics|junit.*report|datadog-ci|--profile|buildkite.*analytics|slowestTests|--reporter=junit|testmon|knapsack"
+        }
+      ]
+    },
+    "linter": {
+      "paths": [
+        ".eslintrc*",
+        "eslint.config.*",
+        "biome.json",
+        "biome.jsonc",
+        "ruff.toml",
+        ".ruff.toml",
+        ".flake8",
+        ".pylintrc",
+        ".golangci.yml",
+        ".golangci.yaml",
+        "clippy.toml",
+        ".clippy.toml",
+        ".rubocop.yml",
+        "phpcs.xml*",
+        "phpstan.neon*",
+        ".swiftlint.yml",
+        "detekt.yml",
+        "checkstyle.xml",
+        ".oxlintrc.json",
+        "analysis_options.yaml",
+        ".credo.exs",
+        ".clang-tidy",
+        ".shellcheckrc",
+        ".hadolint.yaml",
+        ".stylelintrc*",
+        ".ktlint*",
+        ".scalafix.conf",
+        "pmd.xml",
+        ".tflint.hcl",
+        ".markdownlint*",
+        ".yamllint*",
+        "**/checkstyle/*.xml",
+        ".globalconfig"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "lintcfg",
+            "hooks",
+            "tasks",
+            "ci"
+          ],
+          "re": "\\[tool\\.(ruff|pylint|flake8)|\\b(eslint|biome|oxlint|ruff|pylint|flake8|golangci-lint|clippy|rubocop|ktlint|detekt|swiftlint|checkstyle|spotbugs|phpstan|psalm|credo|staticcheck|go vet|dotnet format|roslyn|shellcheck|tflint)\\b|TreatWarningsAsErrors>true|<AnalysisLevel>|<AnalysisMode>|EnforceCodeStyleInBuild|StyleCop\\.Analyzers|Roslynator|SonarAnalyzer|Meziantou\\.Analyzer"
+        }
+      ]
+    },
+    "formatter": {
+      "paths": [
+        ".prettierrc*",
+        "prettier.config.*",
+        "biome.json",
+        "biome.jsonc",
+        "rustfmt.toml",
+        ".rustfmt.toml",
+        ".clang-format",
+        ".scalafmt.conf",
+        ".editorconfig",
+        ".formatter.exs",
+        "dprint.json",
+        ".swiftformat",
+        ".php-cs-fixer*",
+        ".csharpierrc*",
+        ".oxfmtrc*",
+        ".dprint.json*",
+        "stylua.toml",
+        ".stylua.toml"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "lintcfg",
+            "hooks",
+            "tasks",
+            "ci"
+          ],
+          "re": "\\[tool\\.(black|ruff\\.format|isort)|\\b(prettier|oxfmt|black|ruff format|gofmt|gofumpt|goimports|cargo fmt|rustfmt|ktfmt|spotless|google-java-format|spring-javaformat|palantir-java-format|diffplug\\.spotless|dotnet format|csharpier|mix format|dart format|swiftformat|scalafmt|php-cs-fixer|pint|terraform fmt|shfmt|dprint|biome format)\\b"
+        }
+      ]
+    },
+    "typecheck": {
+      "paths": [
+        "tsconfig.json",
+        "tsconfig.*.json",
+        "mypy.ini",
+        ".mypy.ini",
+        "pyrightconfig.json",
+        "psalm.xml",
+        "phpstan.neon*",
+        ".flowconfig",
+        "sorbet/config",
+        "go.mod",
+        "Cargo.toml",
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts",
+        "*.csproj",
+        "Package.swift",
+        "pubspec.yaml",
+        "build.sbt"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "lintcfg",
+            "tasks",
+            "ci"
+          ],
+          "re": "\\[tool\\.(mypy|pyright|ty|basedpyright)\\]|\\b(tsc|mypy|pyright|basedpyright|pyre|sorbet|steep|dialyzer|flow check)\\b"
+        }
+      ]
+    },
+    "typecheck_strict": {
+      "content": [
+        {
+          "in": [
+            "lintcfg",
+            "manifests"
+          ],
+          "re": "tsconfigs?/strict(est)?|\"strict\"\\s*:\\s*true|^\\s*strict\\s*=\\s*true|typeCheckingMode\\s*[\"=:]+\\s*\"?strict|disallow_untyped_defs\\s*=\\s*true|\"noImplicitAny\"\\s*:\\s*true|TreatWarningsAsErrors>true|<Nullable>enable|allWarningsAsErrors|-Werror|deny\\(warnings\\)|level:\\s*(max|9|10)|# typed: strict|strict-casts"
+        }
+      ],
+      "comments": true
+    },
+    "arch_rules": {
+      "paths": [
+        ".dependency-cruiser.*",
+        ".importlinter",
+        "deptrac.yaml",
+        "packwerk.yml",
+        "package.yml",
+        ".arch-go.yml",
+        "arch-go.yml",
+        "sentrux.toml"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "lintcfg",
+            "tasks",
+            "ci",
+            "hooks"
+          ],
+          "re": "archunit|dependency-cruiser|depcruise|import-linter|importlinter|lint-imports|eslint-plugin-boundaries|enforce-module-boundaries|deptrac|arch-go|packwerk|modulith|depguard|konsist|tach\\b|no-restricted-(imports|paths)|import/no-restricted-paths|netarchtest|pytestarch"
+        }
+      ]
+    },
+    "dead_dup": {
+      "paths": [
+        "knip.json",
+        "knip.jsonc",
+        ".knip.json",
+        "knip.ts",
+        "knip.config.*",
+        ".jscpd.json",
+        "sonar-project.properties",
+        ".vulture*"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "lintcfg",
+            "tasks",
+            "ci",
+            "hooks"
+          ],
+          "re": "\\b(knip|jscpd|vulture|ts-prune|depcheck|unimported|deadcode|cargo-udeps|cargo-machete|deptry|unused-deps|ts-unused-exports|pmd.*cpd|\\bcpd\\b|dupl\\b|sonar|unparam|unused\\b|creosote|fawltydeps|periphery|\"F401\"|F841)"
+        }
+      ]
+    },
+    "complexity": {
+      "content": [
+        {
+          "in": [
+            "lintcfg",
+            "manifests",
+            "tasks"
+          ],
+          "re": "complexity|max-lines|\"complexity\"|max-complexity|mccabe|C901|cyclop|gocyclo|gocognit|funlen|cognitive-complexity|cognitive_complexity|PLR09|Metrics/|cyclomatic|too-many-lines|max-statements|noExcessiveCognitiveComplexity|CyclomaticComplexity|file_length|function_body_length|max-module-lines|\\blll\\b|sonarjs"
+        }
+      ]
+    },
+    "secret_scan": {
+      "paths": [
+        ".gitleaks.toml",
+        ".gitleaksignore",
+        ".secrets.baseline",
+        ".trufflehog*",
+        ".ggshield*",
+        ".secretlintrc*",
+        ".gitguardian.y*ml"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci",
+            "hooks",
+            "manifests",
+            "tasks"
+          ],
+          "re": "gitleaks|trufflehog|detect-secrets|ggshield|secretlint|git-secrets|talisman|secret[-_ ]?(scan|check|detection)|check_secrets|detect-private-key"
+        }
+      ]
+    },
+    "sast": {
+      "paths": [
+        ".semgrep.yml",
+        ".semgrep/**",
+        ".semgrepignore",
+        ".github/codeql/**",
+        ".github/workflows/*codeql*",
+        ".bandit",
+        "sonar-project.properties",
+        ".snyk"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci",
+            "hooks",
+            "tasks",
+            "lintcfg"
+          ],
+          "re": "codeql|semgrep|sonar(qube|cloud|-scanner)?|snyk code|\\bbandit\\b|gosec|brakeman|bearer|checkmarx|spotbugs|find-sec-bugs|njsscan|opengrep|security-code-scan|\\[tool\\.ruff[^\\]]*\\][^\\[]*\"S\"|psalm.*taint|\\bSAST\\b"
+        }
+      ]
+    },
+    "dep_update": {
+      "paths": [
+        "renovate.json",
+        "renovate.json5",
+        ".renovaterc*",
+        ".github/renovate.json*",
+        ".github/dependabot.yml",
+        ".github/dependabot.yaml",
+        ".gitlab/renovate.json"
+      ]
+    },
+    "dep_scan": {
+      "paths": [
+        "deny.toml",
+        ".trivyignore",
+        "osv-scanner.toml",
+        ".grype.yaml",
+        ".snyk"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci",
+            "hooks",
+            "tasks"
+          ],
+          "re": "osv-scanner|\\btrivy\\b|\\bgrype\\b|\\bsnyk\\b|dependency-review|npm audit|pnpm audit|yarn (npm )?audit|pip-audit|cargo[- ]audit|cargo[- ]deny|govulncheck|bundler-audit|bundle audit|\\bsafety\\b|dependency-check|composer audit|dotnet list.*--vulnerable|scorecard|socket\\.dev|\\bsocket\\b"
+        }
+      ]
+    },
+    "min_release_age": {
+      "content": [
+        {
+          "in": [
+            "depcfg"
+          ],
+          "re": "minimumReleaseAge|minimum-release-age|minimumReleaseAgeExclude|cooldown|stabilityDays|exclude-newer|npmMinimalAgeGate|min-release-age|before\\s*="
+        }
+      ]
+    },
+    "ci_hardening": {
+      "paths": [
+        ".github/actionlint.y*ml",
+        ".github/zizmor.yml",
+        "zizmor.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci",
+            "hooks",
+            "tasks"
+          ],
+          "re": "^\\s*permissions:\\s*(\\{\\}|read-all)\\s*$|^\\s+contents:\\s*read\\s*$|actionlint|zizmor|pinact|ratchet|harden-runner|uses:\\s*[^@\\s]+@[0-9a-f]{40}|persist-credentials:\\s*false"
+        }
+      ]
+    },
+    "sbom": {
+      "content": [
+        {
+          "in": [
+            "ci",
+            "tasks",
+            "infra",
+            "manifests",
+            "release"
+          ],
+          "re": "\\bsyft\\b|cyclonedx|spdx|\\bsbom\\b|attest-build-provenance|actions/attest|slsa|\\bcosign\\b|provenance|sigstore|--sbom|goreleaser.*sbom|^\\s*sboms:|^\\s*signs:"
+        }
+      ]
+    },
+    "agent_permissions": {
+      "paths": [
+        ".claude/settings.json",
+        ".codex/config.toml",
+        "opencode.json",
+        "opencode.jsonc",
+        ".opencode/opencode.json",
+        ".cursor/cli.json",
+        ".cursor/sandbox.json",
+        ".gemini/settings.json",
+        ".pi/settings.json",
+        ".devin/config.json",
+        ".factory/settings.json",
+        ".amp/settings.json",
+        ".claude/approvals.yml",
+        ".github/workflows/copilot-setup-steps.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "agentcfg"
+          ],
+          "re": "\"permissions?\"\\s*:|\"(allow|deny|ask)\"\\s*:|sandbox|approval_policy|\"network\"|allowedTools|disallowedTools|allowed_domains|writable_roots"
+        }
+      ]
+    },
+    "agent_hooks": {
+      "paths": [
+        ".claude/hooks/**",
+        ".cursor/hooks.json",
+        ".codex/hooks*",
+        ".opencode/plugin/**",
+        ".opencode/plugins/**",
+        ".pi/extensions/**",
+        ".devin/hooks*",
+        ".factory/hooks/**",
+        ".gemini/hooks/**"
+      ],
+      "content": [
+        {
+          "in": [
+            "agentcfg"
+          ],
+          "re": "\"hooks\"\\s*:|PostToolUse|PreToolUse|\"Stop\"|afterFileEdit|\\[hooks\\]|post_edit|on_stop"
+        }
+      ]
+    },
+    "agent_telemetry": {
+      "content": [
+        {
+          "in": [
+            "agentcfg",
+            "agentdocs",
+            "ci"
+          ],
+          "re": "CLAUDE_CODE_ENABLE_TELEMETRY|OTEL_EXPORTER|\\[otel\\]|langfuse|helicone|ccusage|agent.?(usage|cost|telemetry|analytics)|token.?usage"
+        }
+      ]
+    },
+    "gitignore": {
+      "paths": [
+        "/.gitignore"
+      ]
+    },
+    "ci": {
+      "paths": [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        ".gitlab-ci.yml",
+        ".circleci/config.yml",
+        "azure-pipelines*.yml",
+        "Jenkinsfile",
+        "bitbucket-pipelines.yml",
+        ".buildkite/*.yml",
+        ".drone.yml",
+        ".woodpecker.yml",
+        ".woodpecker/*.yml",
+        ".forgejo/workflows/*.yml",
+        ".gitea/workflows/*.yml",
+        "cloudbuild.yaml",
+        ".travis.yml",
+        ".tekton/*.yaml",
+        "buildspec.yml",
+        ".teamcity/**"
+      ]
+    },
+    "rulesets_file": {
+      "paths": [
+        ".github/rulesets/**",
+        ".github/settings.yml",
+        ".github/branch-protection*",
+        "safe-settings*"
+      ],
+      "content": [
+        {
+          "in": [
+            "infra"
+          ],
+          "re": "github_branch_protection|github_repository_ruleset|gitlab_branch_protection|required_status_checks"
+        }
+      ]
+    },
+    "release": {
+      "paths": [
+        "release-please-config.json",
+        ".release-please-manifest.json",
+        ".changeset/config.json",
+        ".releaserc*",
+        "release.config.*",
+        "cliff.toml",
+        ".goreleaser.yml",
+        ".goreleaser.yaml",
+        ".github/release-drafter.yml",
+        ".github/release.yml",
+        "CHANGELOG.md",
+        ".versionrc*",
+        "commitlint.config.*",
+        ".commitlintrc*",
+        ".cz.toml",
+        "release-plz.toml"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci",
+            "manifests",
+            "tasks"
+          ],
+          "re": "semantic-release|release-please|changesets|goreleaser|release-drafter|git-cliff|standard-version|release-it|release-plz|cargo-release|commitizen|conventional-changelog|python-semantic-release|jreleaser|auto shipit|npm publish|twine upload|uv publish|cargo publish|gh release create"
+        }
+      ]
+    },
+    "deploy": {
+      "paths": [
+        "Dockerfile*",
+        "k8s/**",
+        "helm/**",
+        "charts/**",
+        "terraform/**",
+        "*.tf",
+        "serverless.yml",
+        "fly.toml",
+        "vercel.json",
+        "netlify.toml",
+        "render.yaml",
+        "Pulumi.yaml",
+        "cdk.json",
+        "app.yaml",
+        "Procfile",
+        "kustomization.yaml",
+        "skaffold.yaml",
+        "wrangler.toml",
+        "wrangler.jsonc",
+        "apprunner.yaml",
+        "railway.json",
+        "railway.toml",
+        "samconfig.toml",
+        "template.yaml",
+        "azure.yaml",
+        "firebase.json",
+        "fastlane/**",
+        "argocd/**",
+        "deploy/**",
+        "infra/**",
+        ".kamal/**",
+        "config/deploy.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci"
+          ],
+          "re": "\\bdeploy|argocd|\\bflux\\b|helm upgrade|kubectl (apply|rollout|set image)|terraform apply|serverless deploy|\\bvercel\\b|netlify|flyctl|fly deploy|cdk deploy|gcloud (run|app) deploy|aws-actions|azure/webapps-deploy|wrangler (deploy|publish)|kamal|environment:\\s*(prod|production|staging)|docker push|ecs (update|deploy)|firebase deploy|fastlane"
+        }
+      ],
+      "exclude": [
+        ".devcontainer/**",
+        "**/.devcontainer/**"
+      ]
+    },
+    "progressive": {
+      "content": [
+        {
+          "in": [
+            "ci",
+            "infra",
+            "docs"
+          ],
+          "re": "argo-?rollouts|kind:\\s*Rollout|flagger|\\bcanary\\b|blue[-/ ]?green|progressive (delivery|rollout)|traffic[-_ ]?(split|percent|shift)|--no-traffic|auto[-_ ]?rollback|rollback.?on.?failure|CodeDeployDefault|linear10|gradual rollout|skew protection"
+        }
+      ]
+    },
+    "feature_flags": {
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "infra"
+          ],
+          "re": "launchdarkly|unleash|growthbook|openfeature|flagsmith|posthog|statsig|flipt|split\\.io|splitio|configcat|flipper|optimizely|devcycle|featbit|flagd|go-feature-flag|vercel/flags|feature[-_]?(flags?|toggles?)"
+        }
+      ]
+    },
+    "preview_envs": {
+      "paths": [
+        "vercel.json",
+        "netlify.toml",
+        "render.yaml",
+        ".platform.app.yaml",
+        "okteto.yml",
+        ".github/workflows/*preview*",
+        "amplify.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci",
+            "infra"
+          ],
+          "re": "\\bpreview\\b|review[-_ ]?apps?|ephemeral|pull_request_target.*deploy|environment:\\s*\\n?\\s*name:\\s*(pr|preview|review)|pr-\\$\\{\\{|PR_NUMBER|uffizzi|namespace.*pr-|deploy-preview|pullPreview|previews:"
+        }
+      ]
+    },
+    "readme": {
+      "paths": [
+        "/README*",
+        "/readme*",
+        "/docs/README*"
+      ]
+    },
+    "agent_instructions": {
+      "paths": [
+        "/AGENTS.md",
+        "/CLAUDE.md",
+        "/GEMINI.md",
+        "/.github/copilot-instructions.md",
+        "/.cursorrules",
+        "/.cursor/rules/**",
+        "/.windsurfrules",
+        "/.windsurf/rules/**",
+        "/CONVENTIONS.md",
+        "/.clinerules",
+        "/.clinerules/**",
+        "/.junie/guidelines.md",
+        "/.kiro/steering/**",
+        "/.rules",
+        "/WARP.md",
+        "/.github/instructions/**",
+        "/.claude/CLAUDE.md",
+        "/.claude/rules/**",
+        "/.roo/rules/**",
+        "/.amazonq/rules/**",
+        "/.agents/AGENTS.md",
+        "/AGENT.md",
+        "/.goosehints",
+        "/.aider.conf.yml",
+        "/.gitlab/duo/chat-rules.md"
+      ]
+    },
+    "adr": {
+      "paths": [
+        "docs/adr/**",
+        "doc/adr/**",
+        "docs/adrs/**",
+        "docs/decisions/**",
+        "adr/**",
+        "docs/architecture/decisions/**",
+        "docs/architecture/adr/**",
+        "**/adr/*.md",
+        "docs/rfcs/**",
+        "rfcs/**",
+        ".adr-dir",
+        "docs/design-docs/**"
+      ]
+    },
+    "arch_doc": {
+      "paths": [
+        "ARCHITECTURE.md",
+        "docs/architecture*",
+        "docs/architecture/**",
+        "docs/design/**",
+        "*.c4",
+        "workspace.dsl",
+        "docs/**/*.mmd",
+        "docs/**/*.puml",
+        "docs/c4/**",
+        "docs/overview*",
+        "docs/system*",
+        "DESIGN.md",
+        "docs/diagrams/**",
+        "catalog-info.yaml",
+        "docs/arc42/**"
+      ]
+    },
+    "glossary": {
+      "paths": [
+        "GLOSSARY.md",
+        "docs/glossary*",
+        "docs/domain/**",
+        "CONTEXT.md",
+        "CONTEXT-MAP.md",
+        "UBIQUITOUS_LANGUAGE.md",
+        "docs/ubiquitous*",
+        "**/CONTEXT.md",
+        "docs/vocabulary*",
+        "docs/lexique*",
+        "docs/glossaire*",
+        "docs/domain*",
+        "docs/concepts*"
+      ]
+    },
+    "skills": {
+      "paths": [
+        ".claude/skills/**/SKILL.md",
+        ".agents/skills/**/SKILL.md",
+        ".opencode/skills/**/SKILL.md",
+        ".codex/skills/**/SKILL.md",
+        ".pi/skills/**/SKILL.md",
+        ".claude/commands/**",
+        ".claude/agents/**",
+        ".github/prompts/**",
+        ".cursor/commands/**",
+        ".opencode/command/**",
+        ".opencode/commands/**",
+        ".opencode/agent/**",
+        ".opencode/agents/**",
+        ".codex/prompts/**",
+        ".github/skills/**/SKILL.md",
+        ".github/agents/**",
+        ".gemini/commands/**",
+        ".factory/skills/**",
+        ".factory/droids/**",
+        ".factory/commands/**",
+        "skills/**/SKILL.md",
+        ".cursor/skills/**/SKILL.md",
+        ".gemini/skills/**/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "paths": [
+        ".mcp.json",
+        ".cursor/mcp.json",
+        ".vscode/mcp.json",
+        "mcp.json",
+        ".gemini/settings.json",
+        ".codex/config.toml",
+        ".amazonq/mcp.json",
+        ".roo/mcp.json",
+        ".factory/mcp.json",
+        ".kiro/settings/mcp.json",
+        ".junie/mcp/**"
+      ],
+      "content": [
+        {
+          "in": [
+            "agentcfg"
+          ],
+          "re": "mcpServers|mcp_servers|\"mcp\"\\s*:|\\[mcp"
+        }
+      ]
+    },
+    "api_docs": {
+      "paths": [
+        "openapi.*",
+        "swagger.*",
+        "**/openapi*.json",
+        "**/openapi*.yaml",
+        "**/openapi*.yml",
+        "*.proto",
+        "schema.graphql",
+        "*.graphqls",
+        "asyncapi.*",
+        "**/api-docs/**",
+        "buf.yaml",
+        "typedoc.json",
+        "docs/api/**",
+        "redocly.yaml",
+        ".spectral.y*ml",
+        "smithy-build.json",
+        "*.tsp"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "tasks",
+            "ci"
+          ],
+          "re": "swagger|openapi|springdoc|drf-spectacular|drf-yasg|fastapi|utoipa|\\btsoa\\b|typedoc|\\bredoc\\b|graphql-codegen|\\bprotoc\\b|buf generate|swag init|nestjs/swagger|zod-to-openapi|hono/zod-openapi|apispec|rswag|grape-swagger|NSwag|Swashbuckle|scalar|sphinx|mkdocstrings|pdoc|rustdoc|javadoc|dokka|typespec|orval|openapi-typescript"
+        }
+      ]
+    },
+    "doc_check": {
+      "paths": [
+        ".lychee.toml",
+        "lychee.toml",
+        ".markdownlint*",
+        ".vale.ini",
+        ".markdown-link-check.json",
+        ".linkcheckerrc",
+        ".htmltest.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci",
+            "hooks",
+            "tasks",
+            "manifests"
+          ],
+          "re": "lychee|markdown-link-check|linkinator|\\bvale\\b|markdownlint|doctest|mkdocs build.*--strict|htmltest|remark-validate-links|linkcheck|link-check|docs?[-_ ]?(lint|check|drift|fresh)|check-links|sphinx.*-W|cspell|typos|agents-?md.*(check|valid|lint)|dead[-_ ]?links"
+        }
+      ]
+    },
+    "structured_logging": {
+      "content": [
+        {
+          "in": [
+            "manifests"
+          ],
+          "re": "\\b(pino|winston|bunyan|structlog|loguru|python-json-logger|pythonjsonlogger|zap|zerolog|logrus|slog|serilog|logback|log4j|logstash-logback|tracing|slf4j|semantic_logger|lograge|monolog|timber|ecs-logging|consola|tslog|loglevel|logfmt|kotlin-logging|microsoft\\.extensions\\.logging|nlog|ougai|logger_json|opentelemetry.*logs?|logtape|roarr)\\b"
+        },
+        {
+          "in": [
+            "code"
+          ],
+          "re": "log/slog|slog\\.(Info|Error|New)|logging\\.config|JSONFormatter|JsonFormatter|getLogger\\(|tracing::(info|error|instrument)|LoggerFactory\\.getLogger|ILogger<"
+        }
+      ]
+    },
+    "log_scrubbing": {
+      "content": [
+        {
+          "in": [
+            "code",
+            "lintcfg",
+            "infra"
+          ],
+          "re": "\\bredact(ion|ed|Paths|_keys)?\\b|scrub(ber|bing)?_?(fields|keys|data)|mask(ed|ing)?[-_ ]?(fields|keys|secrets|pii|sensitive|password|token)|sanitiz(e|er)[-_ ]?(log|header|field)|filter_parameters|sensitive[-_ ]?(fields|keys|data|headers|params)|before_?[sS]end|send_default_pii|SensitiveDataFilter|pii[-_ ]?(filter|scrub|mask)|ReplaceAttr|\\[REDACTED\\]"
+        }
+      ]
+    },
+    "otel": {
+      "paths": [
+        "otel-collector*.y*ml",
+        "**/otel*.y*ml",
+        "**/otelcol*.y*ml",
+        "prometheus.yml",
+        "**/grafana/**",
+        "tempo.yaml",
+        "jaeger*.y*ml",
+        "instrumentation.ts",
+        "instrumentation.js",
+        "tracing.ts",
+        "tracing.js",
+        "**/dashboards/**"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "infra"
+          ],
+          "re": "opentelemetry|\\botel\\b|otlp|prometheus|micrometer|jaeger|zipkin|dd-trace|ddtrace|datadog|newrelic|honeycomb|statsd|appsignal|elastic-apm|grafana|signoz|aws-xray|applicationinsights|logfire|opencensus"
+        }
+      ]
+    },
+    "error_tracking": {
+      "paths": [
+        "sentry.properties",
+        ".sentryclirc",
+        "sentry.*.config.*",
+        "bugsnag.json",
+        "instrument.ts",
+        "instrument.js"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "infra",
+            "ci"
+          ],
+          "re": "sentry|glitchtip|bugsnag|rollbar|honeybadger|airbrake|raygun|appsignal|crashlytics|datadog.*(rum|error)|dd-trace|newrelic|elastic-apm|errbit|exceptionless|highlight\\.io|posthog.*exception|bugsink|appcenter|logrocket|trackjs|elmah"
+        }
+      ]
+    },
+    "health": {
+      "content": [
+        {
+          "in": [
+            "code",
+            "infra",
+            "docs"
+          ],
+          "re": "/health(z|check)?\\b|/livez|/readyz|/readiness|/liveness|/-/healthy|HEALTHCHECK|livenessProbe|readinessProbe|startupProbe|healthcheck:|health_check|AddHealthChecks|actuator/health|grpc\\.health|healthCheckPath"
+        }
+      ]
+    },
+    "alerts": {
+      "paths": [
+        "**/alerts/**",
+        "*alert*.yml",
+        "*alert*.yaml",
+        "*.rules.yml",
+        "**/monitors/**",
+        "alertmanager.yml",
+        "**/slo/**",
+        "**/slos/**",
+        "**/alerting/**",
+        "sloth.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "infra",
+            "ci",
+            "docs"
+          ],
+          "re": "alertmanager|pagerduty|opsgenie|datadog_monitor|kind:\\s*PrometheusRule|aws_cloudwatch_metric_alarm|incident\\.io|betterstack|alert[-_ ]?(rule|policy|routing)|google_monitoring_alert_policy|azurerm_monitor|checkly|newrelic_alert|^\\s*-?\\s*alert:\\s"
+        }
+      ]
+    },
+    "runbooks": {
+      "paths": [
+        "docs/runbooks/**",
+        "runbooks/**",
+        "RUNBOOK*.md",
+        "docs/runbook*",
+        "docs/*runbook*",
+        "docs/**/*runbook*",
+        "docs/ops/**",
+        "docs/playbooks/**",
+        "playbooks/**",
+        "docs/oncall/**",
+        "docs/operations/**",
+        "docs/incident*",
+        "docs/troubleshooting*",
+        "TROUBLESHOOTING.md",
+        "OPERATIONS.md",
+        "docs/rollback*",
+        "docs/exploitation/**"
+      ]
+    },
+    "run_local": {
+      "paths": [
+        "Procfile.dev",
+        "Tiltfile",
+        ".claude/launch.json",
+        "docker-compose*.y*ml",
+        "compose*.y*ml",
+        "manage.py",
+        "bin/dev",
+        "skaffold.yaml",
+        ".vscode/launch.json",
+        "process-compose.y*ml",
+        "mprocs.yaml",
+        "overmind*",
+        "nodemon.json",
+        ".air.toml",
+        "devspace.yaml",
+        "garden.yml",
+        "AppHost.csproj",
+        "*.AppHost.csproj"
+      ],
+      "content": [
+        {
+          "in": [
+            "tasks"
+          ],
+          "re": "\"(dev|start|serve|preview|watch)\"\\s*:|^(dev|run|serve|start|up|watch)\\b[^:=\\n]*:|^\\[tasks\\.(dev|run|serve|start|up)\\]|runserver|uvicorn|flask run|rails s|php artisan serve|cargo run|go run|air\\b|nodemon|vite|next dev|dotnet (run|watch)|bootRun|quarkus:dev|mix phx\\.server|fastapi dev|bun (run )?dev|expo start|tauri dev|wrangler dev|sam local|func start|npm run dev|pnpm dev|turbo (run )?dev|nx (serve|dev)|docker compose up"
+        },
+        {
+          "in": [
+            "agentcfg"
+          ],
+          "re": "playwright|chrome-devtools|puppeteer|browser|browsermcp|stagehand|browser-use|agent-browser|mobile-mcp|maestro|ios-simulator|xcodebuild"
+        }
+      ]
+    },
+    "ai_policy": {
+      "paths": [
+        "AI_POLICY.md",
+        "AI-POLICY.md",
+        "docs/ai-policy*",
+        "docs/ai-usage*",
+        "docs/ai/**",
+        "AI_USAGE.md",
+        "docs/policies/ai*",
+        ".github/AI_POLICY.md",
+        "docs/genai*",
+        "docs/llm-policy*",
+        "AI.md",
+        "docs/ai-guidelines*",
+        "docs/agentic*",
+        "docs/agents/**",
+        "docs/charte-ia*",
+        "docs/politique-ia*"
+      ],
+      "content": [
+        {
+          "in": [
+            "docs",
+            "agentdocs"
+          ],
+          "re": "AI (usage|use|policy|assist|guideline|contribution|disclosure|generated)|generative AI|AI-(assisted|generated)|LLM (usage|policy|generated)|(usage|politique|charte).{0,12}(de l.)?IA\\b|Assisted-by|coding agents? (policy|usage|guideline)|approved (AI|models?|tools)|AI tools? (allowed|permitted|approved)|use of (AI|LLM|copilot|agents)"
+        }
+      ]
+    },
+    "codeowners": {
+      "paths": [
+        "/CODEOWNERS",
+        "/.github/CODEOWNERS",
+        "/docs/CODEOWNERS",
+        "/.gitlab/CODEOWNERS",
+        "OWNERS",
+        "/.bitbucket/CODEOWNERS",
+        "OWNERS.md",
+        "MAINTAINERS*",
+        "/.gitea/CODEOWNERS",
+        "/.forgejo/CODEOWNERS"
+      ]
+    },
+    "review_policy": {
+      "paths": [
+        ".github/mergify.yml",
+        ".mergify.yml",
+        ".kodiak.toml",
+        "bors.toml",
+        ".claude/approvals.yml",
+        ".github/workflows/*automerge*",
+        ".github/workflows/*auto-merge*",
+        ".github/rulesets/**",
+        "docs/review*",
+        "docs/code-review*",
+        "REVIEW.md",
+        "REVIEWING.md",
+        ".policy.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "docs",
+            "agentdocs",
+            "ci"
+          ],
+          "re": "review policy|code review (policy|guideline|process)|risk[-_ ]?(based|level|class|tier)|required (review|approval)|review requirements|(low|high)[-_ ]?risk|needs (human )?review|two[-_ ]?person|four[-_ ]?eyes|merge (policy|queue)|politique de revue|approval (policy|rules)|review tiers?|ship/show/ask|ship.show.ask|gh pr merge --auto|enable-pull-request-automerge|when to (request|skip) review"
+        }
+      ]
+    },
+    "pr_review_bot": {
+      "paths": [
+        ".coderabbit.yaml",
+        ".coderabbit.yml",
+        "dangerfile.*",
+        "Dangerfile",
+        ".claude/approvals.yml",
+        ".pr_agent.toml",
+        "greptile.json",
+        ".cursor/BUGBOT.md",
+        ".sourcery.yaml",
+        ".reviewdog.yml",
+        ".github/workflows/*review*",
+        ".gitlab/duo/mr-review-instructions.y*ml"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci"
+          ],
+          "re": "claude-code-action|claude-code-review|code-review|coderabbit|codex.*review|reviewdog|\\bdanger\\b|qodo|pr-agent|greptile|sourcery|bugbot|copilot.*review|ai[-_ ]?review|gemini.*review|droid.*review|opencode.*review|ellipsis|graphite|korbit|openai/codex-action|anthropics/claude|sst/opencode|google-github-actions/run-gemini-cli|factory.*droid|cursor-agent|review[-_ ]?bot|llm[-_ ]?review|automated[-_ ]?review|\\breview:\\s|security-review"
+        }
+      ]
+    },
+    "maintenance_agents": {
+      "paths": [
+        ".github/aw/**",
+        ".claude/routines/**",
+        ".github/workflows/*maintenance*",
+        ".github/workflows/*janitor*",
+        ".github/workflows/*drift*",
+        ".github/workflows/*doc-sync*",
+        ".github/workflows/*agentic*"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci"
+          ],
+          "re": "claude-code-action|anthropics/claude|openai/codex|codex exec|claude -p|claude --print|droid exec|opencode run|gemini -p|cursor-agent|copilot.*agent|openhands|\\baider\\b|devin|sst/opencode|gh aw|agentic[-_ ]?workflow|amp -x|goose run|\\bpi -p|jules|sweep|kiro|qodo|continue\\.dev|cn -p"
+        }
+      ]
+    },
+    "readiness_ci": {
+      "paths": [
+        ".agent-readiness.json",
+        ".agent-readiness/**",
+        ".agentready*",
+        ".github/workflows/*readiness*",
+        ".github/workflows/*scorecard*",
+        ".scorecard.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci",
+            "tasks",
+            "hooks"
+          ],
+          "re": "agent[-_ ]?readiness|agentready|agent-ready|readiness[-_ ]?report|ossf/scorecard|scorecard-action|agentworthy|harness-inspect|ai-ready|readiness\\.py|readiness-fix|agents-?md.*(check|valid|lint|fresh)"
+        }
+      ]
+    },
+    "issue_templates": {
+      "paths": [
+        ".github/ISSUE_TEMPLATE/**",
+        ".github/ISSUE_TEMPLATE.md",
+        ".github/issue_template.md",
+        ".gitlab/issue_templates/**",
+        "ISSUE_TEMPLATE.md",
+        ".gitea/ISSUE_TEMPLATE/**",
+        ".gitea/issue_template/**",
+        ".forgejo/ISSUE_TEMPLATE/**",
+        ".forgejo/issue_template/**",
+        "docs/templates/issue*",
+        "docs/templates/ticket*"
+      ]
+    },
+    "pr_template": {
+      "paths": [
+        ".github/pull_request_template.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        ".github/PULL_REQUEST_TEMPLATE/**",
+        "PULL_REQUEST_TEMPLATE.md",
+        "pull_request_template.md",
+        "docs/pull_request_template.md",
+        ".gitlab/merge_request_templates/**",
+        ".azuredevops/pull_request_template.md",
+        ".azuredevops/pull_request_template/**",
+        ".gitea/pull_request_template.md",
+        ".gitea/PULL_REQUEST_TEMPLATE.md",
+        ".forgejo/pull_request_template.md",
+        ".forgejo/PULL_REQUEST_TEMPLATE.md",
+        "docs/PULL_REQUEST_TEMPLATE.md",
+        ".bitbucket/pull_request_template.md",
+        ".github/pull_request_template/**"
+      ]
+    },
+    "labels": {
+      "paths": [
+        ".github/labels.yml",
+        ".github/labels.yaml",
+        ".github/labels.json",
+        ".github/labeler.yml",
+        ".github/labeler.yaml",
+        ".github/workflows/*label*",
+        ".github/workflows/*stale*",
+        ".github/workflows/*triage*",
+        ".github/stale.yml",
+        ".github/issue-labeler.yml",
+        ".gitlab/triage-policies.yml",
+        ".triage-policies.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci"
+          ],
+          "re": "actions/labeler|actions/stale|issue-labeler|add-labels|addLabels|days-before-(stale|close)|gitlab-triage|label-sync|needs-triage|actions/add-to-project"
+        }
+      ]
+    },
+    "agent_dispatch": {
+      "content": [
+        {
+          "in": [
+            "ci"
+          ],
+          "re": "issue_comment|@claude|@codex|@droid|@opencode|@copilot|@gemini|@cursor|@devin|@openhands|@jules|trigger_phrase|assignee_trigger|label_trigger|copilot-swe-agent|/opencode|if:.*contains\\(github\\.event\\.(comment|issue)"
+        }
+      ],
+      "paths": [
+        ".github/workflows/*claude*",
+        ".github/workflows/*codex*",
+        ".github/workflows/*droid*",
+        ".github/workflows/*opencode*",
+        ".github/workflows/*copilot*",
+        ".github/workflows/*gemini*",
+        ".github/workflows/*jules*",
+        ".github/workflows/*devin*",
+        ".github/workflows/*openhands*",
+        ".github/workflows/*cursor*",
+        ".github/workflows/copilot-setup-steps.yml",
+        ".cursor/environment.json",
+        ".codex/environments/**",
+        ".openhands/**",
+        ".jules/**",
+        ".gitlab-dap-factory.yml",
+        ".gitlab/duo/flows/**"
+      ]
+    },
+    "analytics": {
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "infra"
+          ],
+          "re": "posthog|amplitude|mixpanel|analytics-(node|next|python|ruby|js)|@segment/|rudderstack|rudder-sdk|plausible|matomo|snowplow|pendo|google-analytics|\\bgtag\\b|firebase[-/]analytics|umami|fathom|vercel/analytics|statsig|openpanel|aptabase|telemetrydeck|\\bga4\\b|react-ga|mparticle|usage[-_ ]?(events?|analytics|tracking)"
+        }
+      ]
+    },
+    "tech_debt": {
+      "paths": [
+        "TECH_DEBT.md",
+        "TECHDEBT.md",
+        "docs/tech-debt*",
+        "docs/technical-debt*",
+        "docs/dette*",
+        "DEBT.md",
+        "KNOWN_ISSUES.md",
+        "docs/known-issues*"
+      ],
+      "content": [
+        {
+          "in": [
+            "lintcfg",
+            "manifests",
+            "ci",
+            "hooks",
+            "tasks"
+          ],
+          "re": "no-warning-comments|TD00[1-5]|FIX00[1-4]|todo-to-issue|todo[-_ ]?(lint|check|tracker|issue)|godox|expiring-todo|todocheck|todo_or_die|ForbiddenComment|\\\"W0511\\\"|ban-todo|require-todo-ticket"
+        }
+      ]
+    },
+    "perf_tooling": {
+      "paths": [
+        ".size-limit*",
+        ".bundlewatch*",
+        "lighthouserc*",
+        ".lighthouserc*",
+        "**/benchmarks/**",
+        "**/benches/**",
+        "k6/**",
+        "*.k6.js",
+        "locustfile.py",
+        "artillery*.y*ml",
+        "**/jmh/**",
+        "codspeed.yml",
+        "*_bench_test.go",
+        "*.bench.ts",
+        "*.bench.js",
+        "**/load-tests/**",
+        "**/loadtest*/**",
+        "*.jmx",
+        "**/gatling/**",
+        "**/jmeter/**"
+      ],
+      "content": [
+        {
+          "in": [
+            "manifests",
+            "ci",
+            "tasks",
+            "lintcfg"
+          ],
+          "re": "\\bbullet\\b|nplusone|prosopite|n\\+1|size-limit|bundlesize|bundlewatch|bundlemon|lighthouse|\\bk6\\b|criterion|pytest-benchmark|hyperfine|codspeed|bencher|\\bjmh\\b|locust|artillery|gatling|go test.*-bench|cargo bench|BenchmarkDotNet|assertNumQueries|strict_loading|preventLazyLoading|perf(ormance)?[-_ ]?budget|vitest bench|tinybench|mitata|autocannon"
+        }
+      ]
+    },
+    "secrets_mgmt": {
+      "paths": [
+        ".sops.yaml",
+        "**/*.sops.*",
+        ".doppler.yaml",
+        "doppler.yaml",
+        ".infisical.json",
+        "**/sealed-secrets/**",
+        "**/external-secrets/**",
+        "*.sealed.yaml",
+        ".env.vault",
+        "config/credentials.yml.enc",
+        "config/credentials/*.yml.enc",
+        ".git-crypt/**",
+        ".teller.yml",
+        "fnox.toml",
+        ".env.schema"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci",
+            "infra",
+            "manifests",
+            "tasks",
+            "docs",
+            "agentdocs"
+          ],
+          "re": "hashicorp/vault|vault (kv|read|login)|\\bdoppler\\b|\\bsops\\b|sealed-?secrets|external-?secrets|secrets?[-_ ]?manager|secretsmanager|1password|op://|\\bop (run|read|inject)|infisical|key ?vault|dotenvx|aws ssm|parameter store|gcloud secrets|az keyvault|git-crypt|bitwarden|credentials\\.yml\\.enc|kubeseal|ExternalSecret|SealedSecret|id-token:\\s*write|configure-aws-credentials|google-github-actions/auth|azure/login|vault-action|withCredentials|masked variables?"
+        }
+      ]
+    },
+    "dast": {
+      "paths": [
+        ".zap/**",
+        "zap*.yaml",
+        "zap*.conf",
+        ".zap-rules.tsv",
+        "nuclei*.y*ml",
+        "stackhawk.yml",
+        "**/dast/**",
+        ".clusterfuzzlite/**"
+      ],
+      "content": [
+        {
+          "in": [
+            "ci",
+            "tasks"
+          ],
+          "re": "\\bzap\\b|zaproxy|dastardly|nuclei|stackhawk|hawkscan|\\bburp\\b|\\bDAST\\b|schemathesis|restler|rapidast|dynamic[-_ ]?(scan|analysis)|api[-_ ]?fuzz"
+        }
+      ]
+    },
+    "pii_docs": {
+      "paths": [
+        "PRIVACY.md",
+        "docs/privacy*",
+        "docs/gdpr*",
+        "docs/rgpd*",
+        "docs/data-protection*",
+        "docs/data-classification*",
+        "docs/pii*",
+        "docs/compliance/**",
+        "docs/data-retention*",
+        "docs/data-handling*",
+        "docs/dpia*",
+        "docs/conformite/**",
+        "docs/donnees-personnelles*",
+        "docs/protection-donnees*",
+        "docs/security/data*"
+      ],
+      "content": [
+        {
+          "in": [
+            "docs",
+            "agentdocs"
+          ],
+          "re": "\\bPII\\b|\\bGDPR\\b|\\bRGPD\\b|personal data|personally identifiable|données (personnelles|à caractère personnel)|data retention|durée de conservation|data (classification|protection|minimi[sz]ation)|right to (erasure|be forgotten)|\\bPHI\\b|\\bHIPAA\\b|\\bCCPA\\b|PCI[- ]?DSS|pseudonymi[sz]|anonymi[sz]|\\bDPIA\\b|\\bAIPD\\b|données de santé|health data"
+        }
+      ]
+    },
+    "community": {
+      "paths": [
+        "/LICENSE*",
+        "/LICENCE*",
+        "/COPYING*",
+        "/SECURITY.md",
+        "/.github/SECURITY.md",
+        "/docs/SECURITY.md",
+        "/CONTRIBUTING*",
+        "/.github/CONTRIBUTING*",
+        "/docs/CONTRIBUTING*",
+        "/CODE_OF_CONDUCT*",
+        "/.github/CODE_OF_CONDUCT*"
+      ]
+    },
+    "non_blocking": {
+      "content": [
+        {
+          "in": [
+            "ci",
+            "tasks",
+            "hooks"
+          ],
+          "re": "continue-on-error:\\s*true|\\|\\|\\s*true\\b|--issues-exit-code[= ]0|--exit-zero|only-new-issues:\\s*true|--max-warnings[= ]-1|allow_failure:\\s*true|--no-fail|fail_ci_if_error:\\s*false"
+        }
+      ]
+    },
+    "remote_config": {
+      "content": [
+        {
+          "in": [
+            "ci",
+            "release"
+          ],
+          "re": "uses:\\s*[\\w.-]+/[\\w.-]+/\\.github/workflows/[^@\\s]+@|from_url:|^\\s*-?\\s*(project|remote):\\s*['\"]?[\\w.-]+/|extends:\\s*['\"]?[\\w.-]+/[\\w.-]+"
+        }
+      ]
+    }
   },
   "computed": {
     "manifest": "Package manifests found per app (from stack detection).",
@@ -103,5 +2000,20 @@
     "forge_cli": "Forge type from the remote URL and whether the matching CLI is installed.",
     "todo_count": "Number of TODO, FIXME, HACK and XXX markers in code, with and without a ticket reference.",
     "agent_instructions_nested": "Instruction files below the repository root, per app."
-  }
+  },
+  "agent_names": [
+    "windsurf",
+    "kiro",
+    "junie",
+    "goose",
+    "cline",
+    "roo",
+    "qodo",
+    "factory",
+    "warp",
+    "codegen",
+    "sweep",
+    "tabnine",
+    "duo"
+  ]
 }
