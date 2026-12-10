@@ -353,10 +353,18 @@
         "mise.lock",
         "pylock.toml",
         "pylock.*.toml",
-        "*.lock",
-        "*-lock.json",
-        "*-lock.yaml",
-        "*.lockfile"
+        "/*.lock",
+        "/*/*.lock",
+        "/*/*/*.lock",
+        "/*-lock.json",
+        "/*/*-lock.json",
+        "/*/*/*-lock.json",
+        "/*-lock.yaml",
+        "/*/*-lock.yaml",
+        "/*/*/*-lock.yaml",
+        "/*.lockfile",
+        "/*/*.lockfile",
+        "/*/*/*.lockfile"
       ],
       "exclude": [
         ".github/**"
@@ -487,7 +495,13 @@
         "nx.json",
         "moon.yml",
         "mvnw",
-        "gradlew"
+        "gradlew",
+        "build.cake",
+        "build.ps1",
+        ".nuke/**",
+        "**/_build.csproj",
+        "Earthfile",
+        "pixi.toml"
       ],
       "content": [
         {
@@ -683,7 +697,7 @@
             "ci",
             "tasks"
           ],
-          "re": "coverageThreshold|fail_under|fail-under|--cov-fail-under|thresholds\\s*:|check-coverage|minimum_coverage|jacocoTestCoverageVerification|\\bjacoco\\b|\\bkover\\b|covermode|tarpaulin|llvm-cov|--coverage|SimpleCov|coverlet|coverage (run|report)"
+          "re": "\\bjacoco\\b|\\bkover\\b|covermode|tarpaulin|llvm-cov|--coverage|--cov\\b|SimpleCov|coverlet|coverage (run|report)|c8 |\\bnyc\\b|istanbul|v8 coverage|coverage\\s*[:=]\\s*\\{"
         }
       ]
     },
@@ -2023,6 +2037,39 @@
             "depcfg"
           ],
           "re": "uses:\\s*[\\w.-]+/[\\w.-]+/\\.github/workflows/[^@\\s]+@|from_url:|^\\s*-?\\s*(project|remote):\\s*['\"]?[\\w.-]+/|\"?extends\"?\\s*:\\s*\\[?\\s*['\"]?(github>|gitlab>)?[\\w.-]+/[\\w.-]+|^\\s*['\"](github|gitlab)>[\\w.-]+/[\\w.-]+"
+        }
+      ]
+    },
+    "template": {
+      "paths": [
+        "cookiecutter.json",
+        "copier.yml",
+        "copier.yaml",
+        ".template.config/template.json",
+        "**/.template.config/template.json",
+        ".github/workflows/*template-cleanup*",
+        "template.toml",
+        ".github/template.yml"
+      ],
+      "content": [
+        {
+          "in": [
+            "docs"
+          ],
+          "re": "use this template|click .{0,20}template|npx create-[a-z0-9-]+|npm create [a-z0-9-]+|pnpm create [a-z0-9-]+|bun create [a-z0-9-]+|\\bdegit\\b|cookiecutter (gh:|https)|copier copy|dotnet new install|starter (kit|template)|this template"
+        }
+      ]
+    },
+    "coverage_threshold": {
+      "content": [
+        {
+          "in": [
+            "lintcfg",
+            "manifests",
+            "ci",
+            "tasks"
+          ],
+          "re": "coverageThreshold|fail_under|fail-under|--cov-fail-under|thresholds\\s*:|check-coverage|minimum_coverage|jacocoTestCoverageVerification|minimumCoverage|--fail-under|<Threshold>|/p:Threshold|\\btarget:\\s*\\d+(\\.\\d+)?%|failOnCoverageBelow|coverage_threshold|minCoverage"
         }
       ]
     }

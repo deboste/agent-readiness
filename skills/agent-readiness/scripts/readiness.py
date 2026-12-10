@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -443,7 +443,12 @@ def discover_apps(repo, files, config):
         projects = [f for f in files if f.rpartition("/")[0] == d and f.endswith((".csproj", ".fsproj"))]
         proj = "".join(read_text(repo, f) for f in projects)
         serves = serving[d]
-        if serves and all(v in shared for v in serves) and not re.search(r'"private"\s*:\s*true', text):
+        published = not re.search(r'"private"\s*:\s*true', text)
+        if serves and all(v in shared for v in serves) and published:
+            serves = []
+        # a published package under a library folder whose start script only watches files is a tool, not a service
+        if serves and published and first in LIB_DIRS and all(
+                re.match(r"\s*(yarn |npx |pnpm )?(nodemon|ts-node-dev|chokidar|onchange|watchexec)\b|.*\s--watch\b|\s*tsx watch\b", v) for v in serves):
             serves = []
         if any((d + "/" + n) in fileset for n in ("Dockerfile", "main.go", "manage.py", "Procfile", "fly.toml", "vercel.json", "wrangler.toml")):
             kind, reason = "app", "has an entry point or deployment file"
@@ -759,6 +764,8 @@ def cmd_collect(args):
         "todo_count": todo,
         "agent_instructions_nested": [i["path"] for i in instr if not i["root"]],
         "instruction_files": instr,
+        "template": {"likely": bool(signals.get("template", {}).get("count")),
+                     "evidence": [fmt_hit(h) for h in signals.get("template", {}).get("hits", [])[:4]]},
     }
     evidence = {
         "schema": "agent-readiness/evidence@1", "skill_version": VERSION,
@@ -829,6 +836,9 @@ def cmd_collect(args):
         print("WARNING    : no commit in the last 90 days (last: %s). History and forge samples are old: say so in the report."
               % (meta.get("last_commit_date") or "unknown"))
     print("languages  : %s" % (", ".join(stack["languages"]) or "none detected"))
+    if computed["template"]["likely"]:
+        print("template   : likely (%s). Confirm (GitHub: is_template), then apply the template row of the\n"
+              "             not-applicable guide." % "; ".join(computed["template"]["evidence"][:2]))
     print("units      : %d (%s)" % (len(apps), "monorepo" if monorepo else "single"))
     n_scored = sum(1 for a in apps if a.get("scored"))
     if n_scored > 12 and not config.get("apps"):

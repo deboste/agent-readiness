@@ -119,7 +119,7 @@
       "question": { "en": "Is a coverage threshold set and checked in CI?", "fr": "Un seuil de couverture est-il fixé et vérifié en CI ?" },
       "why": { "en": "An agent can add code without tests. A coverage threshold that blocks the gate makes untested code visible and stops it.", "fr": "Un agent peut ajouter du code sans tests. Un seuil de couverture qui bloque le gate rend ce code visible et l’arrête." },
       "pass": "Coverage is measured and a result under a stated threshold fails the gate: CI or the local gate (see assessment.md). Partial when measured without a blocking threshold, or when the local gate checks it but changes do not report it.",
-      "signals": ["coverage", "non_blocking"],
+      "signals": ["coverage", "coverage_threshold", "non_blocking"],
       "fix": { "effort": "S", "mode": "auto", "hint": {"en": "Enable coverage in the test command and set the threshold just under the current value.", "fr": "Activer la couverture dans la commande de test et fixer le seuil juste sous la valeur actuelle."} } },
     { "id": "tests-duration-tracked", "pillar": "tests", "level": 4, "scope": "repo", "needs": "forge",
       "title": { "en": "Test duration tracked", "fr": "Durée des tests suivie" },

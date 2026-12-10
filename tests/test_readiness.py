@@ -371,6 +371,23 @@ class Discovery(unittest.TestCase):
         scored = sorted(a["path"] for a in ev["apps"] if a["scored"])
         self.assertEqual(scored, ["packages/app", "packages/backend"])
 
+    def test_templates_watchers_and_coverage_thresholds(self):
+        ev = self.collect_apps({
+            "package.json": '{"name":"root","private":true,"workspaces":["apps/*","packages/*"]}',
+            "README.md": "# Starter\n\nRun `npx create-acme-app` or click Use this template.\n",
+            "apps/web/package.json": '{"name":"web","private":true,"scripts":{"dev":"next dev"},"dependencies":{"next":"1"}}',
+            "apps/api/package.json": '{"name":"api","private":true,"scripts":{"start":"node dist/main.js"}}',
+            "packages/cli/package.json": '{"name":"@acme/cli","bin":{"acme":"bin/acme"},"scripts":{"start":"nodemon --"}}',
+            "packages/ui/package.json": '{"name":"@acme/ui","scripts":{"build":"tsc"}}',
+            "vitest.config.ts": "export default { test: { coverage: { thresholds: { lines: 80 } } } }\n",
+            "fixtures/deep/x/y/data.lock": "x\n",
+        })
+        kinds = {a["path"]: a["kind"] for a in ev["apps"]}
+        self.assertEqual(kinds["packages/cli"], "lib")
+        self.assertTrue(ev["computed"]["template"]["likely"])
+        self.assertGreater(ev["signals"]["coverage_threshold"]["count"], 0)
+        self.assertFalse(any(h["path"].endswith("data.lock") for h in ev["signals"]["lockfile"]["hits"]))
+
     def test_agents_bots_links_and_generated_files(self):
         repo = Path(tempfile.mkdtemp())
         make_repo(repo, {
