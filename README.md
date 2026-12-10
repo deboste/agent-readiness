@@ -35,7 +35,7 @@ pi install git:github.com/deboste/agent-readiness
 
 By hand: copy `skills/agent-readiness/` to `.agents/skills/` in the repository (or `~/.agents/skills/`). Claude Code reads `.claude/skills/`.
 
-Requirements: git, Python 3.8 or later. Optional: `gh`, `glab` or `az` for forge data; a Chromium-based browser for PDF.
+Requirements: git and Python 3 (tested on 3.12 and later). Optional: `gh`, `glab` or `az` for forge data; a Chromium-based browser for PDF.
 
 ## Use
 

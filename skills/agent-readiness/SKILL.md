@@ -11,7 +11,7 @@ description: >-
   "prepare this repository for agents", or in French "agent readiness", "préparation aux
   agents", "audit de préparation", "niveau de préparation du dépôt".
 license: MIT
-compatibility: Needs git and Python 3.8+ for the bundled script (no dependency, no network). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
+compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.12 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
   version: "0.1.0"
