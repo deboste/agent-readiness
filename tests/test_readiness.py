@@ -737,6 +737,13 @@ class SingleAppWithConfig(unittest.TestCase):
             self.assertEqual(res["lang"], "fr")
             custom = [c for c in res["criteria"] if c["id"] == "acme-license-header"][0]
             self.assertFalse(custom["counted"])
+            for status, previous in (("unknown", True), ("pass", False)):
+                fill(out / "findings.json", lambda cid, app, entry: status if cid == "acme-license-header" else "pass")
+                args = ["--previous", out / "results.json"] if previous else []
+                run("score", "--findings", out / "findings.json", "--out", out, "--fail-on-regression", *args)
+                comparison = json.loads((out / "results.json").read_text(encoding="utf-8"))["previous"]
+                self.assertEqual(comparison["regressed"], [])
+                self.assertEqual(comparison["improved"], [])
             run("render", "--results", out / "results.json", "--out", out, "--formats", "md")
 
 

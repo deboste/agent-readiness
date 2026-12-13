@@ -1205,7 +1205,7 @@ def same_state(a, b):
 
 def diff_previous(before, meta, out):
     """before: {criterion id: (points, max)}; meta: level, rate, pillar rates of the earlier assessment."""
-    res = out["criteria"]
+    res = [r for r in out["criteria"] if r["counted"]]
     improved = [r["id"] for r in res if r["id"] in before and r["max"] > 0 and before[r["id"]][1] > 0 and r["points"] > before[r["id"]][0]]
     regressed = [r["id"] for r in res if r["id"] in before and r["max"] > 0 and before[r["id"]][1] > 0 and r["points"] < before[r["id"]][0]]
     moved = []

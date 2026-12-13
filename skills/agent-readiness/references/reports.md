@@ -104,8 +104,8 @@ share of points.
 RD score --findings <out>/work/findings.json --out <out> --fail-under 2 --fail-on-regression
 ```
 
-Exit code 3 when the level is under `--fail-under` or when a criterion lost points since the
-previous assessment. The script only counts: a CI job needs a filled `findings.json`, so run
+Exit code 3 when the level is under `--fail-under` or when a counted Atlas criterion lost points
+since the previous assessment. Team checks are reported separately and never trigger this gate. The script only counts: a CI job needs a filled `findings.json`, so run
 the assessment with a headless agent in the job, or commit the findings and re-score them. A
 level that moves because the judgment changed is noise: keep the same rubric, access and,
 when you can, the same model between runs. Name the agent and the model in `assessor` at the
