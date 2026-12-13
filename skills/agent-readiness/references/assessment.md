@@ -2,7 +2,7 @@
 
 Read this before filling `findings.json`.
 
-## Atlas v3: what can the agent check?
+## What can the agent check?
 
 For each scored unit, follow the README and any linked contribution or test guide. A native
 build, import or run command counts. Accept compatible tool ranges and reproducible equivalents

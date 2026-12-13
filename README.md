@@ -113,7 +113,7 @@ You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code pl
 
 ## What you get
 
-- **A level per repository and application.** Atlas v3 requires 80% at each level. Each app must meet its own prerequisites. Repository checks apply to all apps. Missing evidence leaves the level unconfirmed. Keep earlier reports and collect fresh findings in a new directory.
+- **A level per repository and application.** Atlas requires 80% at each level. Each app must meet its own prerequisites. Repository checks apply to all apps. Missing evidence leaves the level unconfirmed.
 - **Evidence for every status.** A file and line, a command result or a URL, plus one sentence of rationale.
 - **Compare options.** “What could the agent do alone after approval? What if we only fix the API tests?” Compare projected levels with the actual result. Each priority explains the consequence for your project.
 - **Share an excerpt.** “Prepare a copy with the level and verified checks, without the repository name.” The `share` mode writes only selected groups to a new directory. The `summary` report remains internal.
@@ -155,9 +155,9 @@ Access levels:
 - `external`: reads tickets, observability and analytics through the tools of the session.
 - `interview`: asks you the questions no file can answer.
 
-Atlas v3 has 70 criteria: 5 at level 1, then 15, 20, 20 and 10. Applicability depends on the project. Database migrations, for example, do not apply without a database. Missing evidence stays unverified and earns no points. Only inapplicable criteria leave the denominator.
+Atlas has 70 criteria: 5 at level 1, then 15, 20, 20 and 10. Applicability depends on the project. Database migrations, for example, do not apply without a database. Missing evidence stays unverified and earns no points. Only inapplicable criteria leave the denominator.
 
-**Moving from v2.** Keep previous reports. Remove profile and scoring overrides and collect fresh evidence in a new directory. Do not compare results across rubrics. Team checks appear separately and never change the level.
+Team checks appear in the report without affecting the level.
 
 Team defaults, overrides and team criteria go in `.agent-readiness.json`: see [customization](skills/agent-readiness/references/customization.md).
 

@@ -2,11 +2,15 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.14.1 - 2026-12-13
+
+### Changed
+- The report explains which checks apply to each application and which apply once to the whole repository.
+
 ## 0.14.0 - 2026-12-13
 
 ### Changed
-- Atlas v3 uses one set of 70 criteria across the skill and the self-assessment. Missing evidence earns no points and remains distinct from failure. Team checks do not affect the level.
-- Breaking change: retire the extended profile, scoring overrides and v2 findings as scoring inputs. Keep old results for rendering and start a new assessment. See [migration](skills/agent-readiness/references/customization.md).
+- The skill and the Foundations self-assessment use the same 70 criteria. Missing evidence earns no points and remains distinct from failure. Team checks do not affect the level.
 
 ## 0.13.0 - 2026-12-13
 
@@ -38,9 +42,8 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 ## 0.11.0 - 2026-12-13
 
 ### Changed
-- Atlas v2 keeps the 69 questions and the cumulative 80% threshold. Level 1 checks local setup, launch and a meaningful behavior check. Level 2 requires a focused test and fast checks. Level 3 requires integration evidence and secret scanning. Levels 4 and 5 require action on test timings and recurring maintenance pull requests respectively.
+- Each level requires 80% of the available points. Level 1 checks local setup, launch and a meaningful behavior check. Level 2 requires a focused test and fast checks. Level 3 requires integration evidence and secret scanning. Levels 4 and 5 require action on test timings and recurring maintenance pull requests respectively.
 - Each scored application must satisfy the prerequisites. Reports distinguish missing evidence from a demonstrated gap and show whether evidence comes from files, a local run or CI.
-- Keep earlier reports and collect new findings in a separate directory. Previous rubrics remain readable but are not compared or combined with v2.
 
 ## 0.10.0 - 2026-12-13
 
