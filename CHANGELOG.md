@@ -2,6 +2,15 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.12.0 - 2026-12-13
+
+### Added
+- Open a criterion for examples of partial and insufficient results and a concrete way to verify it. The 94 built-in criteria include guidance in English and French.
+- Reports show project priorities separately from the shortest path to the next level. Briefs distinguish evidence checks, repository edits and team decisions.
+
+### Changed
+- The next plan minimizes the number of criteria, preferring lower effort for equal gains. Only unmet prerequisites count as blockers in explanations and portfolios. Scores and thresholds are unchanged.
+
 ## 0.11.0 - 2026-12-13
 
 ### Changed

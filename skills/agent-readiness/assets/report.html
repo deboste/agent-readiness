@@ -357,11 +357,14 @@ function criterionLinks(ids){
     return kind==='summary'||!title[id]?'<code>'+e(id)+'</code>':jump('criterion',id,id);
   }).join(' ');
 }
-function act(a){
-  return '<li><div class="ab"><h3>'+e(a.title)+'</h3><p>'+code(a.hint)+'</p><p class="id">'+criterionLinks(a.id)+e(pn[a.pillar]||a.pillar)+'</p></div>'+
-         '<div class="aa"><b>'+e(t['effort_'+a.effort]||a.effort)+'</b><span>'+e(t['mode_'+a.mode]||a.mode)+'</span></div></li>';
+function effort(a){
+  return D.efforts[a.id.split(', ')[0]]||t['effort_'+a.effort]||a.effort;
 }
-
+function act(a){
+  var role=a.role&&a.role!=='extra'?'<p class="muted">'+e(t[a.role])+'</p>':'';
+  return '<li><div class="ab">'+role+'<h3>'+e(a.title)+'</h3><p>'+code(a.tip||D.tips[a.id]||a.hint)+'</p><p class="id">'+criterionLinks(a.id)+e(pn[a.pillar]||a.pillar)+'</p></div>'+
+         '<div class="aa"><b>'+e(cap(effort(a)))+'</b><span>'+e(t['mode_'+(a.work||a.mode)])+'</span></div></li>';
+}
 var step=D.path[0],compact=window.matchMedia('(max-width:760px)');
 var detailsLabel=FR?'Détails de l’évaluation':'Assessment details';
 var overview=FR?'Synthèse':'Overview';
@@ -377,7 +380,7 @@ h.push('<p class="facts">'+e(d.rate_line)+'</p>');
 if(step&&step.rate!=null){
   var missing=String(step.missing_points).replace('.',FR?',':'.')+' '+(step.missing_points<=1?t.pts1:t.pts);
   h.push('<div class="goal"><div><p class="kick">'+e(t.pf_next)+'</p><b>'+step.level+' · '+e(step.name)+'</b></div><strong>'+pct(step.rate)+'</strong></div>'+bar(step.rate,true,true));
-  h.push('<div class="scale"><span>'+e(t.threshold)+e(C)+' '+pct(D.threshold)+'</span><b>'+e(step.missing_points?(FR?'Il manque '+missing:missing+' missing'):(FR?'Seuil atteint':'Threshold met'))+'</b></div>');
+  h.push('<div class="scale"><span>'+e(t.threshold_label)+e(C)+' '+pct(D.threshold)+'</span><b>'+e(step.missing_points?(FR?'Il manque '+missing:missing+' missing'):(FR?'Seuil atteint':'Threshold met'))+'</b></div>');
   if(d.gate)h.push('<p class="note">'+e(d.gate)+'</p>');
   if(kind!=='summary')h.push(jump('level',step.level,(FR?'Voir les écarts du niveau ':'View gaps for level ')+step.level+' →'));
 }else h.push('<p class="summary">'+e(d.gap_line)+'</p>');
@@ -397,14 +400,21 @@ if(nx){
     h.push('<p class="context note">'+(kind==='summary'?'<b>'+first+'</b>':jump('criterion','ci-on-push',first+' →'))+
       (FR?' Les 20 dernières intégrations peuvent suffire à confirmer les contrôles requis.':' The last 20 changes may provide enough evidence of the required checks.')+'</p>');
   }
-  var alternative=step.check_ci_first&&nx.actions.length===1&&step.reachable&&!nx.still.length;
-  h.push('<p class="lead">'+e(alternative?(FR?'Sinon, une action suffit :':'Otherwise, one change is enough:'):nx.intro)+'</p>');
+  h.push('<p class="lead">'+e(nx.intro)+'</p>');
   if(nx.actions.length)h.push('<ol class="acts">'+nx.actions.map(act).join('')+'</ol>');
   if(nx.verify.length)h.push('<p class="verify">'+e(nx.verify_title)+e(C)+' '+nx.verify.map(function(v){return e(v.title)+' (<code>'+e(v.id)+'</code>, '+e(v.needs)+')';}).join(', ')+'. '+e(t.next_verify_note)+'</p>');
   if(nx.still&&nx.still.length&&nx.actions.length)h.push('<p class="verify">'+e(nx.still_title)+e(C)+' '+nx.still.map(function(v){return e(v.title)+' (<code>'+e(v.id)+'</code>)';}).join(', ')+'. '+e(nx.still_note)+'</p>');
   h.push('</section>');
 }
 
+if(d.priorities.length){
+  h.push(sec('priorities',t.priorities),'<p class="lead">'+e(t.priorities_note)+'</p><ul class="acts plain">');
+  d.priorities.forEach(function(a){
+    var label=kind==='summary'?e(a.title):jump('criterion',a.id,a.title);
+    h.push('<li><div class="ab"><h3>'+label+'</h3><p>'+code(a.hint)+'</p></div><div class="aa"><b>'+e(t[a.reason])+'</b>'+e(t['mode_'+a.work])+'</div></li>');
+  });
+  h.push('</ul><p class="verify">'+e(t.ask)+'</p></section>');
+}else if(nx||d.rest.length)h.push('<p class="verify">'+e(t.ask)+'</p>');
 function trend(H){
   var W=640,Ht=190,l=44,r=58,tp=16,b=28,n=H.length;
   function x(i){return l+(W-l-r)*i/(n-1);}
@@ -473,9 +483,21 @@ if(kind!=='summary'){
     if(c.why)b+='<dt>'+e(t.why)+'</dt><dd>'+e(c.why)+'</dd>';
     var ap=Object.keys(c.apps||{});
     if(ap.length)b+='<dt>'+e(t.per_app)+'</dt><dd>'+ap.map(function(p){var a=c.apps[p];return '<span class="app">'+stat(a.status)+' <code>'+e(p)+'</code> '+code(a.rationale||'')+(a.evidence?' '+e(t.evidence)+e(C)+' '+code(a.evidence)+proof(a):'')+'</span>';}).join('')+'</dd>';
-    if(c.status==='fail'||c.status==='partial')b+='<dt>'+e(t.fix)+'</dt><dd>'+code(c.fix.hint)+'<span class="muted fx">'+e(cap(t['effort_'+c.fix.effort])+', '+t['mode_'+c.fix.mode]+'.')+'</span></dd>';
+    if(c.status==='fail'||c.status==='partial'){
+      var label=c.work==='investigate'?t.read_first:t.fix;
+      b+='<dt>'+e(label)+'</dt><dd>'+code(D.tips[c.id]||c.fix.hint)+'<span class="muted fx">'+e(cap(effort({id:c.id,effort:c.fix.effort}))+', '+t['mode_'+(c.work||c.fix.mode)]+'.')+'</span></dd>';
+    }
     if(c.status==='unknown')b+='<dt>'+e(t.needs)+'</dt><dd>'+e(t['access_'+(c.needs==='team'?'interview':c.needs)]||c.needs)+'</dd>';
+    if(c.minimum)b+='<dt>'+e(t.level)+' '+c.level+'</dt><dd>'+e(t['min_'+c.minimum])+'</dd>';
     b+='</dl>';
+    var guide=D.guides&&D.guides[c.id];
+    if(guide){
+      b+='<details class="grp study"'+(printing?' open':'')+'><summary>'+CHV+e(t.guide)+'</summary><dl>';
+      ['pass','partial','fail','na','verify'].forEach(function(k){
+        if(guide[k])b+='<dt>'+e(t[k+'_example'])+'</dt><dd>'+code(guide[k])+'</dd>';
+      });
+      b+='</dl></details>';
+    }
     var line=c.rationale||ap.map(function(p){return p+' '+S[c.apps[p].status].toLowerCase();}).join(', ');
     return '<details class="c" data-pending="'+!!c.pending+'" data-counted="'+c.counted+'" data-id="'+e(c.id)+'" data-s="'+c.status+'" data-p="'+e(c.pillar)+'" data-l="'+c.level+'" data-q="'+e(searchText([c.title,c.id,c.rationale,c.question,c.evidence,c.fix&&c.fix.hint,ap.map(function(p){return [p,c.apps[p].rationale,c.apps[p].evidence].join(' ');}).join(' ')].join(' ')))+'"'+(printing?' open':'')+'><summary>'+CHV+stat(c.status,share)+
       '<span class="t">'+e(c.title)+'</span><span class="r">'+code(line)+'</span><span class="cm">'+e(t.level)+' '+c.level+'<code>'+e(c.id)+'</code></span></summary><div class="body">'+b+'</div></details>';

@@ -115,8 +115,8 @@ Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (
 
 - **Un niveau par dépôt et par application.** La grille Atlas v2 exige 80 % des points à chaque palier. Chaque application doit satisfaire ses propres prérequis. Les contrôles partagés valent pour tout le dépôt. Un prérequis non vérifié laisse le palier à confirmer. Conservez les anciens rapports et relancez la collecte dans un nouveau dossier.
 - **Une preuve pour chaque statut.** Un fichier et une ligne, un résultat de commande ou une URL, avec une phrase de justification.
-- **Les prochaines actions.** La liste de corrections la plus courte pour passer au niveau suivant, les plus rapides d’abord, avec l’effort et qui peut les faire.
-- **Des explications.** Pourquoi chaque critère compte pour un agent, et pourquoi il a son statut. Demandez à l’agent, ou lancez `readiness.py explain`.
+- **Deux façons de choisir.** Repérez les prérequis obligatoires et les corrections qui apportent les points manquants. Examinez aussi ce qui réduit les risques ou rend l’agent plus autonome, même si le niveau ne change pas.
+- **Exemples et vérification.** Ouvrez un critère pour comprendre son intérêt, comparer un résultat partiel à un contre-exemple et vérifier la correction. Demandez « Que peux-tu faire et qu’est-ce qui nécessite un administrateur ? »
 - **Des rapports.** Markdown, HTML autonome (clair et sombre, imprimable), JSON, PDF. En français ou en anglais. Accédez aux preuves depuis une action ou affichez uniquement les écarts qui comptent pour le prochain niveau.
 - **Un historique.** Chaque mesure est gardée. Le rapport suivant montre les progrès, les reculs et l’évolution.
 - **Des corrections.** Sur une branche, en tickets, ou en briefs pour d’autres agents. Jamais sans votre accord.

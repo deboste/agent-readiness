@@ -21,6 +21,22 @@ matching forge result. A workflow definition alone cannot establish enforcement.
 Report tracked secrets or sensitive outputs at any level, without printing values. Stop actions
 that could disclose them. Missing ignore patterns alone do not prove an exposure.
 
+## Advice is separate from the verdict
+
+For each actionable finding, set `effort` and `mode` alongside `fix`, at criterion scope even
+in a monorepo. Estimate the actual work across affected apps, including rollout and coordination.
+A shared documentation line may cover several apps; different test runners may need separate
+changes. Defaults are rough guides. Give a file or setting, a realistic next step, and an
+observable outcome. Label any command you did not run. Do not invent a project command.
+
+- `investigate: true` means read-only verification first. Use it when the check might exist but
+  the results or policy are inaccessible, including partial forge access. Say what would settle it.
+- `priority: "risk"` or `"autonomy"` marks a particularly consequential gap. Leave the rest null.
+  Explain the consequence in `rationale`. Never infer severity from a score. If a fix requires
+  administrator permissions, name that decision and separate it from local changes.
+- Use the examples in `explain` to teach the distinction between partial and insufficient
+  evidence. The catalogue and assessment rules remain authoritative, not the example tool.
+
 ## The five statuses
 
 | Status | Use it when | Needs |

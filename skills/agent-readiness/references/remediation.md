@@ -6,19 +6,32 @@ report: the plan is in it. `RD` stands for `python3 <skill directory>/scripts/re
 Common rules:
 
 - Work level by level, lowest first. A level 4 fix does not raise a repository stuck at level 1.
-- Start from `path[].minimal_set` in `results.json`: the cheapest set of criteria that reaches the next level.
+- Show two options: `path[0].minimal_set` (fewest criteria if each passes) and `priorities`
+  (immediate risk reduction or a faster, safer feedback loop, even outside the level). Explain
+  the trade-off. Do not mix other priorities into the approved batch. `required` cannot be
+  substituted. `threshold` can: demonstrate the gain before recommending an alternative.
+  If `reachable` is false, this is a partial plan, not a promise of promotion.
 - Use the tools the repository already has. Do not add a second linter, task runner or CI system.
 - Never weaken a check to pass a criterion. Never write a secret. Never invent owners, policies or decisions.
 - After any change, assess again into the same output directory: the report shows what improved. A fix counts when the new assessment passes the criterion.
 
 ## plan: prioritised plan (default)
 
-Already in the report (`actions[]`). When asked for more detail, give for each action of the
+Offer a next step in plain language, then stop. Tailor the offer to the smallest useful
+change, investigation, explanation or handoff. No flags are needed in conversation.
+
+The report already gives the plan. When asked for more detail, give for each action of the
 minimal set: the change, the files, the effort, who must decide. Group what one pull request can carry.
 
 ## apply: fix in the repository
 
-Each action has a mode:
+Read `work` before `mode`. An `investigate` item is read-only. Check the missing evidence
+within granted access or ask for the exact result. Do not change files or settings. Reassess
+before proposing a patch. An unknown criterion needs evidence, not a speculative fix.
+For secret detection, separate the local check from an administrator’s confirmation of push
+protection or blocking CI. Do not claim either based on the other.
+
+Each editable or decision action has a mode:
 
 | Mode | Meaning | What you do |
 |---|---|---|
@@ -33,7 +46,10 @@ Steps:
 3. Apply one criterion per commit, smallest first. Message: `chore(readiness): <criterion id>, <what changed>`.
 4. Verify each change with the repository's own command (the hook runs, the task passes, the workflow file parses). A change you could not verify is reported as such.
 5. Do not turn on a blocking check that fails today on existing code. Add it as non-blocking or scoped to changed files, and say what remains to make it blocking.
-6. Re-run the assessment into the same output directory.
+6. Re-run the assessment into the same output directory. For each item give the previous and
+   new status, a concrete diff or evidence reference, the command and observed result, the reason
+   it works, and what to repeat when the code changes. State explicitly if the level did not move.
+   A reviewed patch alone cannot prove enforcement over a history of integrations.
 7. Push and open a pull request only if the user asked for it. Body: level before and after, criteria closed, criteria left, how each was verified. Mark the PR as agent-written as the repository's rules require.
 
 Content rules for the files you write:
@@ -46,7 +62,7 @@ Content rules for the files you write:
 
 ## tickets: create tickets
 
-1. `RD briefs --results <out>/results.json --out <out> --select next` writes `tickets.json`: title, body, labels (`agent-readiness`, `pillar:<id>`, `level:<n>`, `effort:<S|M|L>`).
+1. `RD briefs --results <out>/results.json --out <out> --select next` writes `tickets.json`: title, body, labels (`agent-readiness`, `pillar:<id>`, `level:<n>`, `effort:<S|M|L>` when priced). Without a project estimate, investigations, team decisions and secret scanning have no effort label and are excluded by `--max-effort`.
 2. Show the list (title, level, effort). Ask which ones to create and in which tracker.
 3. Before creating, search for an open ticket with the same title prefix `[agent-readiness]` and criterion id; update it instead of duplicating.
 4. Create with the forge CLI (`gh issue create --title … --body-file … --label …`) or the tracker tool available in the session. Create missing labels only if the user agrees.
@@ -59,13 +75,13 @@ Content rules for the files you write:
 Each `briefs/NN-<criterion>.md` stands alone: goal, current state with evidence, done-when,
 suggested approach, rules, how to verify. `briefs.md` lists them with a conflict group.
 
-- Briefs in the same conflict group touch the same files: run them one after another.
-- Other briefs can run in parallel: subagents, separate sessions, cloud agents, or tickets assigned to an agent. Give each its own branch or worktree.
-- `human` actions get a brief too; it is a decision note for a person, not a task for an agent.
+- Conflict groups are hints, not evidence that paths overlap. Run edits to the same files one after another.
+- After confirming that the changes are independent, briefs can run in parallel: subagents, separate sessions, cloud agents, or tickets assigned to an agent. Give each its own branch or worktree.
+- `human` briefs are decision notes for people. `investigate` briefs request evidence, not edits.
 - You stay responsible for the result: read each diff, then run the assessment again.
 
 ## Order that works
 
-1. Level 1 and 2 gaps in one pull request: pinned versions, lockfile, one setup command, task runner, instruction file, single-test command.
+1. Levels 1 and 2, grouped only when the changes belong together: pinned versions, lockfile, one setup command, task runner, instruction file, single-test command.
 2. Level 3: blocking CI checks, branch rules (human), hooks, secret scanning, templates.
 3. Level 4 and 5 need telemetry and team practices: plan them as tickets, not as one agent run.

@@ -13,7 +13,7 @@ STORY = {
                            "Add `uv run ruff check` to the root `lint` script, which CI and the hook already run."),
                    "web": (P, "ESLint runs in `pnpm lint`, which the hook and CI both run.", "`apps/web/eslint.config.js`, `lefthook.yml:4`")},
 "sec-gitignore": (P, "`.gitignore` covers `node_modules`, `.env` and `dist`. No such file is tracked.", "`.gitignore`, `git ls-files | grep -c '\\.env$'`: 0"),
-"ci-on-push": (H, "The workflow defines build and test jobs. Pre-merge runs still need verification.", "`.github/workflows/ci.yml:1`"),
+"ci-on-push": (H, "The workflow defines build and test jobs. We have not verified whether these jobs passed before each change was merged.", "`.github/workflows/ci.yml:1`"),
 "ctx-readme-commands": (P, "The README covers install, build and test commands for both apps.", "`README.md:3`"),
 # level 2
 "env-one-command-setup": (H, "`pnpm install` is enough for the web app. The API also needs `uv sync`, and no `.env.example` lists the variables.", "`README.md:3`",

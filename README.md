@@ -115,8 +115,8 @@ You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code pl
 
 - **A level per repository and application.** Atlas v2 requires 80% at each level. Each app must meet its own prerequisites. Repository checks apply to all apps. Missing evidence leaves the level unconfirmed. Keep earlier reports and collect fresh findings in a new directory.
 - **Evidence for every status.** A file and line, a command result or a URL, plus one sentence of rationale.
-- **The next actions.** The shortest set of fixes to reach the next level, quickest first, with effort and who can do it.
-- **Explanations.** Why each criterion matters for an agent, and why it got its status. Ask the agent, or run `readiness.py explain`.
+- **Two ways to prioritize.** See which requirements are mandatory and which changes can supply the remaining points. Review security and autonomy separately, even if another change would raise the level faster.
+- **Examples and checks.** Open a criterion to see why it matters, what partial and insufficient results look like, and how to verify the change. Ask “Which part can you do, and what needs an administrator?”
 - **Reports.** Markdown, self-contained HTML (light and dark, printable), JSON, PDF. In English or French. Jump from an action to its evidence, or see only the gaps that count towards the next level.
 - **History.** Each assessment is kept. The next report shows what improved, what regressed and the trend.
 - **Fixes.** On a branch, as tickets, or as briefs for other agents. Never without your go-ahead.
