@@ -179,7 +179,7 @@ Les critères décrivent un résultat, pas un outil. Les noms d’outils sont de
 1. `readiness.py collect` liste les applications, la pile technique et les indices dans les fichiers. Il écrit un gabarit de constats.
 2. L’agent juge chaque critère : `pass`, `partial`, `fail`, `na` ou `unknown`, avec une preuve et une justification.
 3. `readiness.py score` calcule les niveaux, le niveau de chaque application, le chemin le plus court vers le niveau suivant et le plan classé. Il tient l’historique ; `--fail-on-regression` peut bloquer un job de CI.
-4. `readiness.py render` écrit les rapports. `briefs` écrit un brief par action et `tickets.json`. `portfolio` résume plusieurs dépôts.
+4. `readiness.py render` écrit les rapports. `briefs` écrit un brief par action et `tickets.json`. `portfolio` indique pour chaque dépôt le niveau atteint et la progression vers le suivant.
 
 Le script fait le calcul et l’agent juge chaque critère. Le niveau se recalcule à l’identique, et chaque statut se justifie.
 

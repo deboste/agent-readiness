@@ -4,11 +4,11 @@
 
 56% of the points across 59 counted criteria. Level 3 (Guardrailed) needs 80% of its points and has 46%: 15.8 points are missing. That is at least 8 criteria to improve. Level 2 is reached by less than one point: one more partial criterion would lose it.
 
-Assessed on 11 December 2026 at commit 7c3e9a14b2, profile atlas, access repository files, forge and command runs, by Claude Code (claude-opus-5-5).
+Assessed on 13 December 2026 at commit 7c3e9a14b2, profile atlas, access repository files, forge and command runs, by Claude Code (claude-opus-5-5).
 
 ## Next actions
 
-These 10 actions are enough to reach level 3. The quickest are listed first.
+These 10 actions are enough to reach level 3. The quickest are listed first. Still failing after this plan: Contract tests.
 
 | Action | What to do | Effort | Who |
 |---|---|---|---|
@@ -39,11 +39,11 @@ The level goes from 1 to 2. The share of points goes from 53% to 56%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 34% | 0.8.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 40% | 0.8.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 48% | 0.8.1 |
-| 2026-11-30 | `71d4e58000` | 1 | 53% | 0.8.1 |
-| 2026-12-11 | `7c3e9a14b2` | 2 | 56% | 0.8.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 34% | 0.9.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 40% | 0.9.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 48% | 0.9.0 |
+| 2026-11-30 | `71d4e58000` | 1 | 53% | 0.9.0 |
+| 2026-12-13 | `7c3e9a14b2` | 2 | 56% | 0.9.0 |
 
 ## Levels
 
@@ -354,7 +354,7 @@ Every other failed or partial criterion, grouped by level.
 | Dynamic security testing `x-sec-dast` | 4 | Not applicable |  |
 | `apps/api` |  | Not applicable | No staging environment to scan. |
 | `apps/web` |  | Not applicable | No staging environment to scan. |
-| Personal data handling documented `x-sec-personal-data` | 3 | Not verified (0 of 2 applications) |  |
+| Personal data handling documented `x-sec-personal-data` | 3 | Not verified (0 of 2 applications) | apps/api: Ask the team.; apps/web: Ask the team. |
 | `apps/api` |  | Not verified | Ask the team. |
 | `apps/web` |  | Not verified | Ask the team. |
 | Automated review on every PR `x-ci-automated-pr-review` | 3 | Fail | No automated review on pull requests. Evidence: `.github/workflows/` |
@@ -370,7 +370,7 @@ Every other failed or partial criterion, grouped by level.
 | Architecture overview `x-ctx-architecture-doc` | 3 | Fail | No architecture overview. Evidence: no `ARCHITECTURE.md` |
 | Instruction file validated automatically `x-ctx-instructions-validated` | 4 | Fail | Nothing checks the paths and commands cited in AGENTS.md. Evidence: `.github/workflows/ci.yml` |
 | Runbooks `x-obs-runbooks` | 3 | Fail | No runbooks. Evidence: no `docs/runbooks/` |
-| Deployments visible in telemetry `x-obs-deploy-markers` | 4 | Not verified (0 of 2 applications) |  |
+| Deployments visible in telemetry `x-obs-deploy-markers` | 4 | Not verified (0 of 2 applications) | apps/api: No access to telemetry.; apps/web: No access to telemetry. |
 | `apps/api` |  | Not verified | No access to telemetry. |
 | `apps/web` |  | Not verified | No access to telemetry. |
 | Contributing guide, license and security policy `x-gov-community-files` | 2 | Partial | CODEOWNERS exists. CONTRIBUTING.md, the license and SECURITY.md are missing. Evidence: `.github/` |
@@ -381,4 +381,4 @@ Every other failed or partial criterion, grouped by level.
 
 A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. Criteria that are not applicable or not verified leave the calculation. A level is reached when its criteria get at least 80% of their points and every lower level is reached. The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status.
 
-agent-readiness 0.8.1. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)
+agent-readiness 0.9.0. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)

@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.8.1"
+VERSION = "0.9.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -223,7 +223,7 @@ MANIFESTS = {
 }
 MANIFEST_SUFFIX = {".csproj": "dotnet", ".fsproj": "dotnet", ".tf": "terraform"}
 NOT_AN_APP = {"examples", "example", "docs", "doc", "scripts", "tools", "test", "tests", "e2e", "fixtures",
-              "testdata", "samples", "sample", "benchmarks", "vendor", "third_party", "templates", "template",
+              "testdata", "samples", "sample", "playground", "playgrounds", "benchmarks", "vendor", "third_party", "templates", "template",
               ".github", "__tests__", "spec", "stubs", "typings", "node_modules"}
 APP_DIRS = {"apps", "app", "services", "service", "cmd", "backend", "frontend", "server", "client", "web",
             "api", "mobile", "functions", "lambdas", "workers", "sites", "site", "bff", "gateway", "ui"}
@@ -234,6 +234,7 @@ LANG_EXT = {
     ".mjs": "JavaScript", ".go": "Go", ".rs": "Rust", ".java": "Java", ".kt": "Kotlin", ".cs": "C#",
     ".rb": "Ruby", ".php": "PHP", ".swift": "Swift", ".scala": "Scala", ".ex": "Elixir", ".exs": "Elixir",
     ".dart": "Dart", ".c": "C", ".cc": "C++", ".cpp": "C++", ".h": "C/C++", ".tf": "Terraform",
+    ".bash": "Shell", ".zsh": "Shell", ".ps1": "PowerShell", ".psm1": "PowerShell",
     ".sql": "SQL", ".sh": "Shell", ".vue": "Vue", ".svelte": "Svelte",
 }
 FRAMEWORKS = [
@@ -250,9 +251,9 @@ FRAMEWORKS = [
 ]
 HINTS = [
     ("ui", r'"(react|vue|svelte|next|nuxt|astro|@angular/core|solid-js|preact)"\s*:|flutter:|react-native|streamlit|jinja|htmx'),
-    ("http-api", r'express|fastify|"hono"|nestjs|fastapi|\bflask\b|django|rails|spring-boot|quarkus|gin-gonic|labstack/echo|gofiber|axum|actix-web|AspNetCore|phoenix|laravel|symfony|grpc|graphql'),
+    ("http-api", r'"express"\s*:|fastify|"hono"|nestjs|fastapi|\bflask\b|django|rails|spring-boot|quarkus|gin-gonic|labstack/echo|gofiber|axum|actix-web|AspNetCore|phoenix|laravel|symfony|grpc|graphql'),
     ("database", r'prisma|sqlalchemy|typeorm|sequelize|drizzle|knex|gorm|diesel|\bsqlx\b|activerecord|\becto\b|hibernate|EntityFramework|psycopg|\bpg\b|mysql|mongo|redis|sqlite|pymongo|jdbc|doctrine|eloquent|\bpgx\b'),
-    ("cli", r'"bin"\s*:|\[project\.scripts\]|spf13/cobra|\bclap\b|\bclick\b|\btyper\b|commander|yargs|oclif|urfave/cli|argparse'),
+    ("cli", r'"bin"\s*:|^\s*\[\[bin\]\]|\[project\.scripts\]|spf13/cobra|\bclap\b|\bclick\b|\btyper\b|commander|yargs|oclif|urfave/cli|argparse'),
     ("published-package", r'"publishConfig"|\[tool\.poetry\]|\[project\]\s*$|"private"\s*:\s*false|crate-type|maven-publish'),
 ]
 AGENT_NAMES = "claude|codex|copilot|cursor|droid|gemini|devin|opencode|aider|\\bamp\\b|jules|openhands"
@@ -284,10 +285,14 @@ TOOLS = ["git", "gh", "glab", "az", "docker", "podman", "node", "npm", "pnpm", "
          "mise", "pre-commit", "lefthook", "wkhtmltopdf"]
 
 
+def is_checkout(repo):
+    root = run(["git", "-C", str(repo), "rev-parse", "--show-toplevel"])
+    return bool(root and Path(root.rstrip("\r\n")).resolve() == Path(repo).resolve())
+
+
 def list_files(repo, ignore):
     files = None
-    inside = run(["git", "-C", str(repo), "rev-parse", "--is-inside-work-tree"])
-    if inside and inside.strip() == "true":
+    if is_checkout(repo):
         out = run(["git", "-C", str(repo), "ls-files", "-co", "--exclude-standard", "-z"], timeout=120)
         if out is not None:
             files = [f for f in out.split("\0") if f]
@@ -318,10 +323,10 @@ def git_meta(repo):
     if not shutil.which("git"):
         return meta
     g = ["git", "-C", str(repo)]
-    inside = run(g + ["rev-parse", "--is-inside-work-tree"])
-    if not inside or inside.strip() != "true":
+    if not is_checkout(repo):
         return meta
     meta["git"] = True
+    meta["shallow"] = (run(g + ["rev-parse", "--is-shallow-repository"]) or "").strip() == "true"
     meta["commit"] = (run(g + ["rev-parse", "HEAD"]) or "").strip()
     meta["branch"] = (run(g + ["rev-parse", "--abbrev-ref", "HEAD"]) or "").strip()
     meta["dirty"] = bool((run(g + ["status", "--porcelain"]) or "").strip())
@@ -373,7 +378,7 @@ def git_meta(repo):
         "authors": len(authors), "active_days": len(days),
         "agent_marked_commits": agent, "agent_bot_commits": agent_bots, "bot_commits": bots,
         "bot_authors": dict(sorted(logins.items(), key=lambda kv: -kv[1])[:10]),
-        "window": {"from": oldest, "truncated": commits >= cap}}
+        "window": {"from": oldest, "truncated": commits >= cap or meta["shallow"]}}
     meta["last_commit_date"] = (run(g + ["log", "-1", "--format=%cs"], timeout=30) or "").strip()
     tracked = (run(g + ["ls-files", "-z"], timeout=120) or "").split("\0")
     junk = [f for f in tracked if f and JUNK.search(f) and not FIXTURE.search(f)
@@ -453,12 +458,17 @@ def discover_apps(repo, files, config):
         if any((d + "/" + n) in fileset for n in ("Dockerfile", "main.go", "manage.py", "Procfile", "fly.toml", "vercel.json", "wrangler.toml")):
             kind, reason = "app", "has an entry point or deployment file"
         elif projects and by_dir[d] == {"dotnet"}:
-            if re.search(r"Aspire\.AppHost\.Sdk|<IsAspireHost>\s*true", proj, re.I):
+            if re.search(r"Aspire\.AppHost\.Sdk|Aspire\.Hosting\.AppHost\b|<IsAspireHost>\s*true", proj, re.I):
                 kind, reason = "lib", "Aspire host: starts the other projects"
-            elif re.search(r'Sdk="Microsoft\.NET\.Sdk\.(Web|Worker|BlazorWebAssembly|Razor)"|<OutputType>\s*(Exe|WinExe)', proj, re.I):
+            elif re.search(r'Sdk="Microsoft\.NET\.Sdk\.(Web|Worker|BlazorWebAssembly)"|<OutputType\b[^>]*>\s*(Exe|WinExe)\s*</OutputType>', proj, re.I):
                 kind, reason = "app", ".NET project that runs (web, worker or executable)"
             else:
                 kind, reason = "lib", ".NET class library"
+        elif (first in LIB_DIRS and serves and all(re.search(r"(?:^|\s)(?:\./)?playground/?(?:\s|$)", v) for v in serves)):
+            kind, reason = "lib", "development command only starts a playground"
+        elif (first in LIB_DIRS and serves and all(re.match(r"email dev(?:\s|$)", v) for v in serves)
+              and re.search(r'"export"\s*:\s*"email export\b', text)):
+            kind, reason = "lib", "email templates with a preview server and a static export"
         elif first in APP_DIRS:
             kind, reason = "app", "under %s/" % first
         elif serves:
@@ -488,23 +498,57 @@ def app_of(path, app_paths):
     return best
 
 
+def script_language(path):
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        with path.open("rb") as stream:
+            line = stream.readline(256).decode("ascii", "ignore")
+    except OSError:
+        return None
+    match = re.match(r"^#!\s*(?:/[^/\s]+)*/(?:env\s+(?:-S\s+)?)?"
+                     r"(bash|sh|zsh|dash|python[23]?(?:\.\d+)?|node|ruby|pwsh)(?:\s|$)", line)
+    if match:
+        tool = match.group(1)
+        if tool.startswith("python"):
+            return "Python"
+        return {"node": "JavaScript", "ruby": "Ruby", "pwsh": "PowerShell"}.get(tool, "Shell")
+    return None
+
+
+def stack_manifest(repo, path):
+    text = read_text(repo, path)
+    if path.rsplit("/", 1)[-1] == "pyproject.toml":
+        text = re.sub(r"(?ms)^\s*\[(?:dependency-groups|tool\.poetry\.group\.(?:dev|test)\.dependencies)\]"
+                      r".*?(?=^\s*\[\[?[\w\"']|\Z)", "", text)
+    return "\n".join(line for line in text.splitlines() if "// indirect" not in line)
+
+
 def detect_stack(repo, files, apps):
     app_paths = [a["path"] for a in apps]
     langs = {p: {} for p in app_paths + ["."]}
+    cli_owners = set()
     manifests = {p: [] for p in app_paths + ["."]}
     for f in files:
         owner = app_of(f, app_paths)
         name = f.rsplit("/", 1)[-1]
         ext = os.path.splitext(name)[1].lower()
+        if name == "Makefile.am" and re.search(r"^bin_PROGRAMS\s*[:+]?=\s*\S", read_text(repo, f), re.M):
+            cli_owners.add(owner)
         lang = LANG_EXT.get(ext)
+        if not ext and not name.startswith("."):
+            lang = script_language(Path(repo) / f)
         if lang:
             langs[owner][lang] = langs[owner].get(lang, 0) + 1
         if name in MANIFESTS or ext in (".csproj", ".fsproj"):
             manifests[owner].append(f)
     for a in apps:
         p = a["path"]
-        own = sorted((m for m in manifests.get(p, []) if not FIXTURE.search(m)), key=lambda m: (m.count("/"), m))[:12]
-        text = "\n".join(l for m in own for l in read_text(repo, m).splitlines() if "// indirect" not in l)
+        candidates = [m for m in manifests.get(p, []) if not FIXTURE.search(m)
+                      and not re.search(r"(?:^|/)create-[^/]+/template-[^/]+/", m)
+                      and not any(part.lower() in NOT_AN_APP for part in Path(m).relative_to(p).parent.parts)]
+        own = sorted(candidates, key=lambda m: (m.count("/"), m))[:12]
+        text = "\n".join(stack_manifest(repo, m) for m in own)
         counts = dict(langs.get(p, {}))
         if p != "." and not counts:
             counts = {}
@@ -512,6 +556,8 @@ def detect_stack(repo, files, apps):
         a["languages"] = [k for k, _ in sorted(counts.items(), key=lambda kv: -kv[1])[:3]]
         a["frameworks"] = [n for n, rx in FRAMEWORKS if re.search(rx, text, re.I | re.M)]
         a["hints"] = [n for n, rx in HINTS if re.search(rx, text, re.I | re.M)]
+        if p in cli_owners and "cli" not in a["hints"]:
+            a["hints"].append("cli")
     total = {}
     for d in langs.values():
         for k, v in d.items():
@@ -839,6 +885,8 @@ def cmd_collect(args):
     if computed["template"]["likely"]:
         print("template   : likely (%s). Confirm (GitHub: is_template), then apply the template row of the\n"
               "             not-applicable guide." % "; ".join(computed["template"]["evidence"][:2]))
+    if meta.get("shallow"):
+        print("WARNING    : shallow clone. Local history may not cover 90 days or the last 20 changes.")
     print("units      : %d (%s)" % (len(apps), "monorepo" if monorepo else "single"))
     n_scored = sum(1 for a in apps if a.get("scored"))
     if n_scored > 12 and not config.get("apps"):
@@ -955,8 +1003,9 @@ def aggregate(c, f, scored_apps, points, unknown_fail):
                 npass += 1
         if napp == 0:
             return dict(status="na", points=0.0, max=0.0, numerator=0, denominator=0, unverified=0.0, per_app=per)
-        if n == 0:
-            return dict(status="unknown", points=0.0, max=0.0, numerator=0, denominator=napp, unverified=2.0, per_app=per)
+        if unver == napp:
+            return dict(status="unknown", points=0.0, max=2.0 if unknown_fail else 0.0,
+                        numerator=0, denominator=napp, unverified=2.0, per_app=per)
         mean = total / n
         status = "pass" if mean >= 2 else "fail" if mean <= 0 else "partial"
         return dict(status=status, points=mean, max=2.0, numerator=npass, denominator=napp,
@@ -973,18 +1022,16 @@ def aggregate(c, f, scored_apps, points, unknown_fail):
 
 def level_table(rows, threshold):
     """rows: list of (level, points, max, unverified). Return per-level stats and achieved level."""
-    levels, achieved, open_ = [], 0, True
+    levels, achieved, open_ = [], 0, any(r[2] or r[3] for r in rows)
     for lv in range(1, 6):
         sel = [r for r in rows if r[0] == lv]
         p = sum(r[1] for r in sel)
         m = sum(r[2] for r in sel)
         u = sum(r[3] for r in sel)
         rate = (p / m) if m > 0 else None
-        if rate is None:
-            reached = (u == 0)
-        else:
-            reached = rate + 1e-9 >= threshold
-        provisional = (u / (m + u)) > 0.2 if (m + u) > 0 else False
+        reached = open_ and (u == 0 if rate is None else rate + 1e-9 >= threshold)
+        possible = sum(max(r[2], r[3]) for r in sel)
+        provisional = u > 0.2 * possible
         if open_ and reached:
             achieved = lv
         else:
@@ -997,7 +1044,7 @@ def level_table(rows, threshold):
 
 def rules_fingerprint(crits, threshold, points):
     """Changes when a rule that can move a score changes: catalogue, team overrides, threshold, points."""
-    rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na_when")] for c in crits]
+    rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na")] for c in crits]
     blob = json.dumps([rows, threshold, points], sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:12]
 
@@ -1112,7 +1159,10 @@ def cmd_score(args):
                 else:
                     app_rows[p].append(row)
         fix = c.get("fix", {})
+        pending = ["%s: %s" % (p, a["rationale"]) for p, a in agg["per_app"].items() if a["status"] == "unknown"]
+        gain = agg["max"] - agg["points"] - (agg["unverified"] if unknown_fail else 0)
         results.append({
+            "gain": round(max(0, gain), 8), "unverified_points": agg["unverified"],
             "id": c["id"], "pillar": c["pillar"], "level": c["level"], "origin": c["origin"], "scope": c["scope"],
             "needs": c["needs"], "counted": counted,
             "title": tr(c.get("title"), lang), "question": tr(c.get("question") or c.get("title"), lang),
@@ -1120,7 +1170,7 @@ def cmd_score(args):
             "pass_when": c.get("pass", ""),
             "status": agg["status"], "points": round(agg["points"], 2), "max": agg["max"],
             "numerator": agg["numerator"], "denominator": agg["denominator"],
-            "evidence": f.get("evidence", ""), "rationale": f.get("rationale", ""),
+            "evidence": f.get("evidence", ""), "rationale": f.get("rationale") or "; ".join(pending),
             "overridden": bool(f.get("overridden")), "hint_custom": bool(f.get("fix")),
             "apps": agg["per_app"],
             "fix": {"effort": f.get("effort") if f.get("effort") in ("S", "M", "L") else fix.get("effort", "M"),
@@ -1129,6 +1179,8 @@ def cmd_score(args):
         })
     if not results:
         die("no assessed criterion found in the findings")
+    if not any(r[2] or r[3] for r in rows):
+        die("no applicable criterion in this profile and scope; cannot calculate a level")
     levels, achieved = level_table(rows, threshold)
     _, core_level = level_table(core_rows, threshold)
     lvl_names = {l["level"]: l for l in model["levels"]}
@@ -1165,46 +1217,55 @@ def cmd_score(args):
 
     target = args.target or config.get("target_level") or min(achieved + 1, 5)
     target = max(1, min(5, int(target)))
-    gaps = [r for r in results if r["status"] in ("fail", "partial")]
+    gaps = [r for r in results if r["gain"] > 0]
     gaps.sort(key=lambda r: (r["level"], 0 if r["counted"] else 1, EFFORT_ORDER.get(r["fix"]["effort"], 1), r["points"]))
     nxt = min(achieved + 1, 5)
     actions = []
     for i, r in enumerate(gaps, 1):
         actions.append({"rank": i, "id": r["id"], "title": r["title"], "pillar": r["pillar"], "level": r["level"],
                         "status": r["status"], "counted": r["counted"], "effort": r["fix"]["effort"],
-                        "mode": r["fix"]["mode"], "hint": r["fix"]["hint"], "gain": round(r["max"] - r["points"], 2),
+                        "mode": r["fix"]["mode"], "hint": r["fix"]["hint"], "gain": r["gain"],
                         "blocks_next_level": bool(r["counted"] and r["level"] == nxt and achieved < 5),
                         "within_target": r["level"] <= target})
     path = []
     for lv in range(achieved + 1, target + 1):
         st = levels[lv - 1]
-        need = max(0.0, threshold * st["max"] - st["points"])
+        need = max(0.0, threshold * st["max"] - sum(row[1] for row in rows if row[0] == lv))
         pool = [a for a in actions if a["level"] == lv and a["counted"]]
         pool.sort(key=lambda a: (EFFORT_ORDER.get(a["effort"], 1), -a["gain"]))
+        best, minimum = 0.0, None
+        for k, gain in enumerate(sorted((a["gain"] for a in pool), reverse=True), 1):
+            best += gain
+            if best + 1e-7 >= need:
+                minimum = k
+                break
         chosen, got = [], 0.0
         for a in pool:
-            if got + 1e-9 >= need:
+            if got + 1e-7 >= need:
                 break
             chosen.append(a["id"])
             got += a["gain"]
         path.append({"level": lv, "name": st["name"], "rate": st["rate"], "missing_points": round(need, 2),
-                     "reachable": got + 1e-9 >= need, "minimal_set": chosen,
-                     "to_verify": [r["id"] for r in counted_res if r["level"] == lv and r["status"] == "unknown"],
+                     "reachable": st["rate"] is not None and got + 1e-7 >= need, "minimal_set": chosen,
+                     "min_changes": minimum if need > 1e-7 else None,
+                     "check_ci_first": "forge" not in data.get("access", []) and 0 < need <= 1 and any(
+                         a["id"] == "ci-on-push" and a["status"] == "partial" for a in pool),
+                     "to_verify": [r["id"] for r in counted_res if r["level"] == lv and r["unverified_points"]],
                      # the level can be reached with these still failing: the report names them
                      "still_failing": [r["id"] for r in counted_res if r["level"] == lv and r["status"] == "fail"
                                        and r["id"] not in chosen],
                      "partials": sum(1 for r in counted_res if r["level"] == lv and r["status"] == "partial"),
                      "fails": sum(1 for r in counted_res if r["level"] == lv and r["status"] == "fail")})
     unknown = [{"id": r["id"], "title": r["title"], "level": r["level"], "pillar": r["pillar"], "needs": r["needs"],
-                "rationale": r["rationale"], "counted": r["counted"]} for r in results if r["status"] == "unknown"]
-    out = {
+                "rationale": r["rationale"], "counted": r["counted"]} for r in results if r["unverified_points"]]
+    out: dict = {
         "schema": "agent-readiness/results@1", "skill_version": VERSION, "rules": rules_fingerprint(crits, threshold, points),
         "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "lang": lang, "profile": profile, "threshold": threshold,
         "unknown_policy": "fail" if unknown_fail else "exclude",
         "pillars_filter": sorted(wanted), "access": data.get("access", ["files"]),
         "assessor": {k: str(v).strip() for k, v in (data.get("assessor") or {}).items() if k in ("agent", "model") and str(v or "").strip()} or None,
-        "repo": {k: repo_meta.get(k) for k in ("name", "remote", "commit", "branch", "dirty", "default_branch")},
+        "repo": {k: repo_meta.get(k) for k in ("name", "remote", "commit", "branch", "dirty", "default_branch", "shallow")},
         "level": {"achieved": achieved, "name": tr(lvl_names[achieved]["name"], lang),
                   "summary": tr(lvl_names[achieved]["summary"], lang) if achieved or levels[0]["rate"] is None else "",
                   "provisional": any(l["provisional"] for l in levels[:max(achieved, 1)]),
@@ -1285,6 +1346,9 @@ T = {
         "gap_line": "Level {n} ({name}) needs {thr} of its points and has {rate}: {m} {pts} missing.",
         "gap_verify": "Level {n} ({name}) cannot be judged yet: too many of its criteria are not verified.",
         "top_line": "Level 5 is reached.",
+        "verify_ci": "Before changing code, check the last 20 changes on the forge. If missing evidence alone explains the partial CI result, confirming it could close the gap.",
+        "shallow": "The clone has limited history. Check the sample before drawing conclusions about team practices.",
+        "target_met": "The target of level {n} has been met.",
         "gap_steps": "That is at least {c} criteria to improve.", "gap_steps1": "That is at least 1 criterion to improve.",
         "gap_profile": "Higher levels score better ({lv}): what blocks is a few criteria of level {n}.",
         "level_rate": "level {n} at {r}", "pts": "points are", "pts1": "point is",
@@ -1298,7 +1362,8 @@ T = {
         "next_short": "These actions are not enough on their own. The criteria not verified at this level count too.",
         "next_none": "No action closes the gap yet. Settle the criteria not verified at this level first.",
         "next_verify": "Level {n} criteria not verified yet", "next_verify_note": "Each one can move the result: if it fails, these actions may no longer be enough.",
-        "next_close": "No criterion of this level fails: {k} are partial and {m} points are missing. The level depends on judgment calls, not on missing foundations.",
+        "next_close": "No criterion fails at this level. Partially met criteria: {k}.",
+        "next_risk": "Still failing after this plan: {items}.",
         "next_still": "Level {n} criteria that will still fail after these actions",
         "next_still_note": "The level counts points; an agent needs each of these criteria. Fix them too.",
         "what": "What to do", "action": "Action", "effort": "Effort", "mode": "Who",
@@ -1323,8 +1388,9 @@ T = {
         "unknown": "Not verified", "needs": "Access needed", "overridden": "set by the repository configuration",
         "all": "All", "gaps": "Gaps", "all_pillars": "All pillars", "all_levels": "All levels", "search": "Search a criterion",
         "method": "Method",
-        "method_text": "A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. Criteria that are not applicable or not verified "
-                       "leave the calculation. A level is reached when its criteria get at least {thr} of their points and every lower level is reached. "
+        "exclude": "Criteria that are not applicable or not verified leave the calculation.",
+        "strict": "Inapplicable criteria are excluded; unverified criteria score zero.",
+        "method_text": "A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. {policy} A level is reached when its criteria get at least {thr} of their points and every lower level is reached. "
                        "The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. "
                        "A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status.",
         "footer": "agent-readiness {v}. {source}",
@@ -1338,7 +1404,7 @@ T = {
         "colon": ":", "list_sep": ", ", "and": " and ",
         "pf_title": "Agent readiness of {k} repositories", "pf_title1": "Agent readiness of 1 repository",
         "pf_line": "Mean level, rounded down: {level}. Lowest {min}, highest {max}. Mean share of points: {rate}.",
-        "pf_repo": "Repository", "pf_trend": "Since the previous assessment", "pf_weakest": "Weakest pillar", "pf_blockers": "Blocking criteria",
+        "pf_next": "Next level", "pf_repo": "Repository", "pf_trend": "Since the previous assessment", "pf_weakest": "Weakest pillar", "pf_blockers": "Blocking criteria",
         "pf_stale": "over {n} days old", "pf_points": "{d} points", "pf_point1": "{d} point", "pf_same": "unchanged", "pf_level_was": "level was {n}",
         "pf_rules": "rules changed", "pf_first": "first assessment",
         "pf_common": "Criteria that block the most repositories", "pf_common_row": "{title} ({id}): {k} repositories",
@@ -1350,6 +1416,9 @@ T = {
         "gap_line": "Le niveau {n} ({name}) demande {thr} de ses points et en a {rate} : il manque {m} {pts}.",
         "gap_verify": "Le niveau {n} ({name}) ne peut pas encore être jugé : trop de ses critères ne sont pas vérifiés.",
         "top_line": "Le niveau 5 est atteint.",
+        "verify_ci": "Avant de modifier le dépôt, vérifiez les 20 dernières intégrations sur la forge. Si seule la preuve d’exécution manque à la CI, cette vérification peut suffire à franchir le palier.",
+        "shallow": "Historique du clone incomplet. Vérifiez la période couverte avant de conclure sur les pratiques de l’équipe.",
+        "target_met": "L’objectif de niveau {n} est atteint.",
         "gap_steps": "Soit au moins {c} critères à améliorer.", "gap_steps1": "Soit au moins 1 critère à améliorer.",
         "gap_profile": "Les niveaux au-dessus ont de meilleurs scores ({lv}) : ce qui bloque, ce sont quelques critères du niveau {n}.",
         "level_rate": "niveau {n} à {r}", "pts": "points", "pts1": "point",
@@ -1363,7 +1432,8 @@ T = {
         "next_short": "Ces actions ne suffisent pas à elles seules. Les critères non vérifiés de ce niveau comptent aussi.",
         "next_none": "Aucune action ne comble encore l’écart. Il faut d’abord trancher les critères non vérifiés de ce niveau.",
         "next_verify": "Critères du niveau {n} pas encore vérifiés", "next_verify_note": "Chacun peut faire bouger le calcul : s’il échoue, ces actions peuvent ne plus suffire.",
-        "next_close": "Aucun critère de ce niveau n’échoue : {k} sont partiels et il manque {m} points. Le niveau dépend de cas limites, pas de fondations absentes.",
+        "next_close": "Aucun échec à ce niveau. Critères partiellement satisfaits : {k}.",
+        "next_risk": "Échecs que ce plan ne corrige pas : {items}.",
         "next_still": "Critères du niveau {n} qui échoueront encore après ces actions",
         "next_still_note": "Le niveau compte des points ; un agent a besoin de chacun de ces critères. Corrigez-les aussi.",
         "what": "Quoi faire", "action": "Action", "effort": "Effort", "mode": "Qui",
@@ -1388,8 +1458,9 @@ T = {
         "unknown": "Non vérifié", "needs": "Accès nécessaire", "overridden": "fixé par la configuration du dépôt",
         "all": "Tous", "gaps": "Écarts", "all_pillars": "Tous les piliers", "all_levels": "Tous les niveaux", "search": "Chercher un critère",
         "method": "Méthode",
-        "method_text": "Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet ou non vérifiés "
-                       "sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins {thr} de leurs points et que tous les niveaux "
+        "exclude": "Les critères sans objet ou non vérifiés sortent du calcul.",
+        "strict": "Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point.",
+        "method_text": "Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. {policy} Un niveau est atteint quand ses critères obtiennent au moins {thr} de leurs points et que tous les niveaux "
                        "inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. "
                        "Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut.",
         "footer": "agent-readiness {v}. {source}",
@@ -1403,7 +1474,7 @@ T = {
         "colon": " :", "list_sep": ", ", "and": " et ",
         "pf_title": "Préparation aux agents de {k} dépôts", "pf_title1": "Préparation aux agents d’un dépôt",
         "pf_line": "Niveau moyen, arrondi à l’entier inférieur : {level}. Le plus bas est {min}, le plus haut {max}. Taux de points moyen : {rate}.",
-        "pf_repo": "Dépôt", "pf_trend": "Depuis l’évaluation précédente", "pf_weakest": "Pilier le plus faible", "pf_blockers": "Critères bloquants",
+        "pf_next": "Palier suivant", "pf_repo": "Dépôt", "pf_trend": "Depuis l’évaluation précédente", "pf_weakest": "Pilier le plus faible", "pf_blockers": "Critères bloquants",
         "pf_stale": "plus de {n} jours", "pf_points": "{d} points", "pf_point1": "{d} point", "pf_same": "inchangé", "pf_level_was": "niveau {n} avant",
         "pf_rules": "règles modifiées", "pf_first": "première évaluation",
         "pf_common": "Critères qui bloquent le plus de dépôts", "pf_common_row": "{title} ({id}) : {k} dépôts",
@@ -1449,12 +1520,14 @@ def digest(res):
     acc = lambda k: t.get("access_" + NEEDS_ACCESS.get(k, k), k)
     d = {"lang": lang, "title": t["doc_title"].format(repo=repo.get("name") or "?"),
          "verdict": t["verdict"].format(n=lv["achieved"], name=lv["name"]), "summary": lv["summary"],
-         "rate_line": t["rate_line"].format(rate=pct(tot["rate"], lang), k=tot["pass"] + tot["partial"] + tot["fail"])}
+         "rate_line": t["rate_line"].format(rate=pct(tot["rate"], lang), k=tot["pass"] + tot["partial"] + tot["fail"]
+                                    + (tot["unknown"] if res.get("unknown_policy") == "fail" else 0))}
     step = res["path"][0] if res["path"] else None
     reached = next((l for l in res["levels"] if l["level"] == lv["achieved"]), None) if lv["achieved"] else None
     margin = reached["points"] - thr * reached["max"] if reached and reached.get("rate") is not None else None
     if step is None:
-        d["gap_line"], d["next"] = t["top_line"], None
+        d["gap_line"] = t["top_line"] if lv["achieved"] == 5 else t["target_met"].format(n=lv["target"])
+        d["next"] = None
     else:
         acts, same = [], {}
         for i in step["minimal_set"]:
@@ -1477,14 +1550,16 @@ def digest(res):
             d["gap_line"] = t["gap_line"].format(n=step["level"], name=step["name"], thr=pct(thr, lang), rate=pct(step["rate"], lang),
                                                  m=num(step["missing_points"], lang),
                                                  pts=t["pts1"] if step["missing_points"] <= 1 else t["pts"])
-            # points move by whole steps: a fail to pass is worth 2, a partial to pass 1
-            steps = int(-(-step["missing_points"] // 2))
-            d["gap_line"] += " " + (t["gap_steps1"] if steps <= 1 else t["gap_steps"]).format(c=max(steps, 1))
+            steps = step.get("min_changes")
+            if steps:
+                d["gap_line"] += " " + (t["gap_steps1"] if steps == 1 else t["gap_steps"]).format(c=steps)
             higher = [l for l in res["levels"] if l["level"] > step["level"] and l.get("rate") is not None
                       and not l.get("provisional") and l["rate"] >= step["rate"] + 0.05]
             if higher:
                 d["gap_line"] += " " + t["gap_profile"].format(n=step["level"], lv=t["list_sep"].join(
                     t["level_rate"].format(n=l["level"], r=pct(l["rate"], lang)) for l in higher))
+        if step.get("check_ci_first"):
+            d["gap_line"] += " " + t["verify_ci"]
         if not acts:
             intro = t["next_none"]
         elif not step["reachable"]:
@@ -1492,8 +1567,10 @@ def digest(res):
         else:
             intro = (t["next_intro1"] if len(acts) == 1 else t["next_intro"]).format(k=len(acts), n=step["level"])
         still = [{"id": i, "title": crit[i]["title"]} for i in step.get("still_failing", []) if i in crit]
+        if still and step["reachable"]:
+            intro += " " + t["next_risk"].format(items=t["list_sep"].join(v["title"] for v in still))
         close = ""
-        if step["rate"] is not None and not step.get("fails") and 0 < step["missing_points"] <= step.get("partials", 0):
+        if step["reachable"] and not step.get("fails") and 0 < step["missing_points"] <= step.get("partials", 0):
             close = t["next_close"].format(k=step["partials"], m=num(step["missing_points"], lang))
         d["next"] = {"level": step["level"], "name": step["name"], "intro": intro, "actions": acts, "verify": verify,
                      "verify_title": t["next_verify"].format(n=step["level"]), "close": close, "still": still,
@@ -1513,6 +1590,8 @@ def digest(res):
         by=t["meta_by"].format(who=who) if who else "")
     if res["profile"] != "atlas":
         d["meta_line"] += " " + t["meta_core"].format(n=lv["atlas_core"])
+    if repo.get("shallow"):
+        d["meta_line"] += " " + t["shallow"]
     d["meta_who"] = who
     d["provisional"] = t["provisional"] if lv["provisional"] else ""
     p = res.get("previous")
@@ -1536,7 +1615,8 @@ def digest(res):
     d["rest"] = [g for g in d["rest"] if g["actions"]]
     for g in d["rest"]:
         g["count"] = t["n_action1"] if len(g["actions"]) == 1 else t["n_actions"].format(k=len(g["actions"]))
-    d["method"] = t["method_text"].format(thr=pct(thr, lang))
+    policy = "strict" if res.get("unknown_policy") == "fail" else "exclude"
+    d["method"] = t["method_text"].format(thr=pct(thr, lang), policy=t[policy])
     d["threshold_note"] = t["threshold_note"].format(thr=pct(thr, lang))
     d["footer"] = t["footer"].format(v=res["skill_version"], source=tr(res["model"]["source"], lang))
     return d
@@ -1853,7 +1933,7 @@ def cmd_portfolio(args):
         relocalize(it, lang)
     t = T.get(lang, T["en"])
     now = datetime.datetime.now().astimezone()
-    rows = []
+    rows: list[dict] = []
     for r in items:
         weakest = min((p for p in r["pillars"] if p["rate"] is not None), key=lambda p: p["rate"], default=None)
         try:
@@ -1861,7 +1941,9 @@ def cmd_portfolio(args):
         except (ValueError, TypeError):
             age = None
         pv = r.get("previous") or {}
-        rows.append({"repo": r["repo"].get("name"), "level": r["level"]["achieved"], "level_name": r["level"]["name"],
+        next_level = next((l for l in r["levels"] if l["level"] == r["level"]["achieved"] + 1), {})
+        rows.append({"next_level": next_level.get("level"), "next_rate": next_level.get("rate"),
+                     "repo": r["repo"].get("name"), "level": r["level"]["achieved"], "level_name": r["level"]["name"],
                      "rate": r["totals"]["rate"], "provisional": r["level"]["provisional"], "profile": r["profile"],
                      "apps": len([a for a in r["apps"] if a.get("scored")]) or 1,
                      "weakest_pillar": weakest["name"] if weakest else None,
@@ -1909,11 +1991,12 @@ def cmd_portfolio(args):
 
     L = ["# " + (t["pf_title1"] if len(rows) == 1 else t["pf_title"].format(k=len(rows))), "",
          t["pf_line"].format(level=summary["mean_level_floor"], min=summary["min_level"], max=summary["max_level"], rate=pct(summary["mean_rate"], lang)),
-         "", "| %s | %s | %s | %s | %s | %s | %s | %s |" % (t["pf_repo"], t["level"], t["rate_short"], t["pf_trend"], t["apps"], t["pf_weakest"], t["pf_blockers"], t["date"]),
-         "|---|---|---|---|---|---|---|---|"]
+         "", "| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (t["pf_repo"], t["level"], t["pf_next"], t["rate_short"], t["pf_trend"], t["apps"], t["pf_weakest"], t["pf_blockers"], t["date"]),
+         "|---|---|---|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: (r["level"], r["rate"] or 0)):
-        L.append("| %s | %d, %s%s | %s | %s | %d | %s | %d | %s%s |" % (
-            r["repo"], r["level"], r["level_name"], " (%s)" % t["lv_provisional"] if r["provisional"] else "", pct(r["rate"], lang), moved(r), r["apps"],
+        progress = "%d: %s" % (r["next_level"], pct(r["next_rate"], lang)) if r["next_level"] else ""
+        L.append("| %s | %d, %s%s | %s | %s | %s | %d | %s | %d | %s%s |" % (
+            r["repo"], r["level"], r["level_name"], " (%s)" % t["lv_provisional"] if r["provisional"] else "", progress, pct(r["rate"], lang), moved(r), r["apps"],
             r["weakest_pillar"] or "", len(r["blockers"]), (r["generated"] or "")[:10],
             " (%s)" % t["pf_stale"].format(n=STALE_DAYS) if r["stale"] else ""))
     if any((r["previous"] or {}).get("rules_changed") for r in rows):
@@ -2050,7 +2133,7 @@ def cmd_explain(args):
                 out.append(("  - %s : %s" if lang == "fr" else "  - %s: %s") % (path, st_label.get(a.get("status"), a.get("status"))))
             if r["status"] in ("fail", "partial"):
                 if r.get("counted"):
-                    g = r["max"] - r["points"]
+                    g = r.get("gain", r["max"] - r["points"])
                     out.append("- " + e["gain"].format(g=num(g, lang), pts="point" if g <= 1 else "points", lv=r["level"]) + ".")
                     if any(a["id"] == r["id"] and a.get("blocks_next_level") for a in res.get("actions", [])):
                         out.append("- " + e["blocks"].format(lv=r["level"]))

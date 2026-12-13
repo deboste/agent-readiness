@@ -281,6 +281,12 @@
     ],
     "awmd": [
       ".github/workflows/*.md"
+    ],
+    "project_readme": [
+      "/README*"
+    ],
+    "composer": [
+      "/composer.json"
     ]
   },
   "signals": {
@@ -509,6 +515,12 @@
             "tasks"
           ],
           "re": "\"scripts\"\\s*:|^\\[tasks[.\\]]|^\\[tool\\.(poe|taskipy|hatch\\.envs|pixi\\.tasks)"
+        },
+        {
+          "in": [
+            "ci"
+          ],
+          "re": "\\bmix\\s+(?:deps\\.get|test|format|compile)\\b"
         }
       ]
     },
@@ -1338,6 +1350,7 @@
       "paths": [
         "GLOSSARY.md",
         "docs/glossary*",
+        "doc/glossary*",
         "docs/domain/**",
         "CONTEXT.md",
         "CONTEXT-MAP.md",
@@ -2054,9 +2067,15 @@
       "content": [
         {
           "in": [
-            "docs"
+            "project_readme"
           ],
           "re": "use this template|click .{0,20}template|npx create-[a-z0-9-]+|npm create [a-z0-9-]+|pnpm create [a-z0-9-]+|bun create [a-z0-9-]+|\\bdegit\\b|cookiecutter (gh:|https)|copier copy|dotnet new install|starter (kit|template)|this template"
+        },
+        {
+          "in": [
+            "composer"
+          ],
+          "re": "\"description\"\\s*:\\s*\"(?:the |a )?skeleton application for\\b"
         }
       ]
     },

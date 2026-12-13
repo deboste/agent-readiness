@@ -2,6 +2,19 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.9.0 - 2026-12-13
+
+### Added
+- Portfolio rows show progress towards the next level. Reports distinguish the fewest criteria needed from the effort-first plan.
+- Recognise extensionless scripts by their interpreter, PowerShell sources and email template preview packages. Flag incomplete history in shallow clones.
+
+### Fixed
+- Distinguish .NET executables, Razor libraries and Aspire hosts. Recognise Cargo and Automake commands, Mix tasks, RDoc glossaries and Laravel starter projects. Ignore template mentions in nested documentation.
+- Point out when checking recent CI runs could settle the next level without changing the repository.
+- Keep Git evidence scoped to the checkout being assessed. Exclude example manifests and Python development groups from runtime framework hints.
+- Reject scores with no applicable criteria. Apply the lower-level requirement to every level and report the requested target accurately.
+- Count unverified points once, including in strict mode. Separate missing app evidence from the gains available through fixes.
+
 ## 0.8.1 - 2026-12-11
 
 ### Added

@@ -4,11 +4,11 @@
 
 56 % des points sur 59 critères comptés. Le niveau 3 (Encadré) demande 80 % de ses points et en a 46 % : il manque 15,8 points. Soit au moins 8 critères à améliorer. Le niveau 2 est atteint avec moins d’un point d’avance : un critère partiel de plus le ferait perdre.
 
-Évalué le 11 décembre 2026 au commit 7c3e9a14b2, profil atlas, accès fichiers du dépôt, forge et exécution de commandes, par Claude Code (claude-opus-5-5).
+Évalué le 13 décembre 2026 au commit 7c3e9a14b2, profil atlas, accès fichiers du dépôt, forge et exécution de commandes, par Claude Code (claude-opus-5-5).
 
 ## Prochaines actions
 
-Ces 10 actions suffisent pour atteindre le niveau 3. Les plus rapides sont en tête.
+Ces 10 actions suffisent pour atteindre le niveau 3. Les plus rapides sont en tête. Échecs que ce plan ne corrige pas : Tests de contrat.
 
 | Action | Quoi faire | Effort | Qui |
 |---|---|---|---|
@@ -39,11 +39,11 @@ Le niveau passe de 1 à 2. Le taux de points passe de 53 % à 56 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 34 % | 0.8.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 40 % | 0.8.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 48 % | 0.8.1 |
-| 2026-11-30 | `71d4e58000` | 1 | 53 % | 0.8.1 |
-| 2026-12-11 | `7c3e9a14b2` | 2 | 56 % | 0.8.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 34 % | 0.9.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 40 % | 0.9.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 48 % | 0.9.0 |
+| 2026-11-30 | `71d4e58000` | 1 | 53 % | 0.9.0 |
+| 2026-12-13 | `7c3e9a14b2` | 2 | 56 % | 0.9.0 |
 
 ## Niveaux
 
@@ -354,7 +354,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | Tests de sécurité dynamiques (DAST) `x-sec-dast` | 4 | Sans objet |  |
 | `apps/api` |  | Sans objet | Aucun environnement de préproduction à analyser. |
 | `apps/web` |  | Sans objet | Aucun environnement de préproduction à analyser. |
-| Traitement des données personnelles documenté `x-sec-personal-data` | 3 | Non vérifié (0 sur 2 applications) |  |
+| Traitement des données personnelles documenté `x-sec-personal-data` | 3 | Non vérifié (0 sur 2 applications) | apps/api: Question à poser à l’équipe.; apps/web: Question à poser à l’équipe. |
 | `apps/api` |  | Non vérifié | Question à poser à l’équipe. |
 | `apps/web` |  | Non vérifié | Question à poser à l’équipe. |
 | Revue automatique à chaque PR `x-ci-automated-pr-review` | 3 | Échoué | Aucune revue automatique sur les pull requests. Preuve : `.github/workflows/` |
@@ -370,7 +370,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | Vue d’ensemble de l’architecture `x-ctx-architecture-doc` | 3 | Échoué | Aucune vue d’ensemble de l’architecture. Preuve : pas de `ARCHITECTURE.md` |
 | Fichier d’instructions validé automatiquement `x-ctx-instructions-validated` | 4 | Échoué | Rien ne vérifie les chemins et les commandes cités dans AGENTS.md. Preuve : `.github/workflows/ci.yml` |
 | Procédures d’exploitation (runbooks) `x-obs-runbooks` | 3 | Échoué | Aucun runbook. Preuve : pas de `docs/runbooks/` |
-| Déploiements visibles dans la télémétrie `x-obs-deploy-markers` | 4 | Non vérifié (0 sur 2 applications) |  |
+| Déploiements visibles dans la télémétrie `x-obs-deploy-markers` | 4 | Non vérifié (0 sur 2 applications) | apps/api: Aucun accès à la télémétrie.; apps/web: Aucun accès à la télémétrie. |
 | `apps/api` |  | Non vérifié | Aucun accès à la télémétrie. |
 | `apps/web` |  | Non vérifié | Aucun accès à la télémétrie. |
 | Guide de contribution, licence et politique de sécurité `x-gov-community-files` | 2 | Partiel | CODEOWNERS existe. Il manque CONTRIBUTING.md, la licence et SECURITY.md. Preuve : `.github/` |
@@ -381,4 +381,4 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet ou non vérifiés sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins 80 % de leurs points et que tous les niveaux inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut.
 
-agent-readiness 0.8.1. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+agent-readiness 0.9.0. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)

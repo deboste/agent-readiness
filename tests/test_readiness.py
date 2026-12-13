@@ -252,6 +252,109 @@ class Monorepo(unittest.TestCase):
         pf = json.loads((work / "pf" / "portfolio.json").read_text(encoding="utf-8"))
         self.assertEqual(pf["repositories"], 2)
 
+    def test_unknowns_do_not_turn_into_fixes_or_disappear_from_the_denominator(self):
+        work = Path(self.tmp.name) / "uncertain"
+        work.mkdir()
+        fp = work / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        fill(fp, lambda cid, app, f: "unknown" if f["level"] == 1 else "pass")
+        for policy in ("exclude", "fail"):
+            run("score", "--findings", fp, "--out", work, "--unknown", policy)
+            result = json.loads((work / "results.json").read_text())
+            self.assertFalse(result["path"][0]["reachable"])
+            self.assertFalse(result["path"][0]["minimal_set"])
+            self.assertEqual(len(result["path"][0]["to_verify"]), result["levels"][0]["criteria"])
+            self.assertTrue(result["level"]["provisional"])
+            run("render", "--results", work / "results.json", "--out", work, "--formats", "md")
+            if policy == "fail":
+                self.assertIn("unverified criteria score zero", (work / "report.md").read_text())
+
+    def test_no_applicable_core_cannot_pass_a_gate(self):
+        work = Path(self.tmp.name) / "no-core"
+        work.mkdir()
+        fp = work / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        fill(fp, lambda cid, app, f: "pass" if cid.startswith("x-") else "na")
+        result = run("score", "--findings", fp, "--out", work, "--fail-under", 1, check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((work / "results.json").exists())
+
+    def test_target_below_achieved_does_not_claim_level_five(self):
+        work = Path(self.tmp.name) / "low-target"
+        work.mkdir()
+        fp = work / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        fill(fp, lambda cid, app, f: "pass" if f["level"] < 3 else "fail")
+        run("score", "--findings", fp, "--out", work, "--target", 1)
+        run("render", "--results", work / "results.json", "--out", work, "--formats", "md")
+        self.assertNotIn("Level 5 is reached", (work / "report.md").read_text())
+
+    def test_partial_points_need_two_changes_and_portfolio_shows_the_gap(self):
+        work = Path(self.tmp.name) / "close"
+        work.mkdir()
+        fp = work / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        partial = {"env-deps-locked", "tests-unit", "quality-linter", "ci-on-push", "loop-task-runner"}
+        fill(fp, lambda cid, app, f: "partial" if cid in partial else "pass")
+        run("score", "--findings", fp, "--out", work)
+        result = json.loads((work / "results.json").read_text())
+        self.assertEqual(result["path"][0]["min_changes"], 2)
+        self.assertFalse(result["levels"][1]["reached"])
+        run("portfolio", work / "results.json", "--out", work)
+        row = json.loads((work / "portfolio.json").read_text())["rows"][0]
+        self.assertEqual(row["next_level"], 1)
+        self.assertEqual(row["next_rate"], result["levels"][0]["rate"])
+
+    def test_strict_policy_keeps_missing_app_evidence_out_of_fix_gains(self):
+        work = Path(self.tmp.name) / "mixed"
+        work.mkdir()
+        fp = work / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        def decide(cid, app, f):
+            if cid == "tests-unit":
+                return "pass" if app == "apps/api" else "unknown"
+            if cid == "quality-linter":
+                return "fail" if app == "apps/api" else "unknown"
+            return "na" if f["level"] == 1 else "pass"
+        fill(fp, decide)
+        run("score", "--findings", fp, "--out", work, "--unknown", "fail")
+        result = json.loads((work / "results.json").read_text())
+        step = result["path"][0]
+        self.assertFalse(step["reachable"])
+        self.assertEqual(step["minimal_set"], ["quality-linter"])
+        self.assertEqual(set(step["to_verify"]), {"quality-linter", "tests-unit"})
+        self.assertEqual(result["actions"][0]["gain"], 1)
+        self.assertTrue(result["level"]["provisional"])
+
+    def test_eighty_percent_inclusive_and_above_twenty_percent_unverified(self):
+        work = Path(self.tmp.name) / "threshold"
+        work.mkdir()
+        fp = work / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        for n in (4, 5):
+            ids = [c["id"] for c in CATALOGUE if c["level"] == 1][:n]
+            fill(fp, lambda cid, app, f: "unknown" if cid == ids[0] else
+                 "pass" if cid in ids or f["level"] != 1 else "na")
+            run("score", "--findings", fp, "--out", work, "--unknown", "fail")
+            level = json.loads((work / "results.json").read_text())["levels"][0]
+            self.assertEqual(level["provisional"], n == 4)
+            self.assertEqual(level["reached"], n == 5)
+
+    def test_check_forge_before_recommending_changes_when_ci_can_close_the_gap(self):
+        work = Path(self.tmp.name) / "forge"
+        work.mkdir()
+        fp = work / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        partial = {"env-tool-versions", "env-deps-locked", "sec-gitignore", "ci-on-push"}
+        data = fill(fp, lambda cid, app, f: "partial" if cid in partial else "pass")
+        for access in (["files"], ["files", "forge"]):
+            data["access"] = access
+            fp.write_text(json.dumps(data))
+            run("score", "--findings", fp, "--out", work)
+            result = json.loads((work / "results.json").read_text())
+            self.assertEqual(result["path"][0]["check_ci_first"], "forge" not in access)
+            self.assertEqual(result["level"]["achieved"], 0)
+
     def test_unknown_policy_and_level_zero(self):
         work = Path(self.tmp.name) / "zero"
         work.mkdir(exist_ok=True)
@@ -309,6 +412,79 @@ class SingleAppWithConfig(unittest.TestCase):
 
 
 class Discovery(unittest.TestCase):
+    def test_generator_templates_and_aspire_hosts_do_not_ship_as_separate_apps(self):
+        ev = self.collect_apps({"package.json": "{}", "packages/create-tool/package.json": '{"bin":"index.js"}',
+                                "packages/create-tool/template-react/package.json": '{"dependencies":{"react":"19"}}'})
+        self.assertNotIn("React", ev["apps"][0]["frameworks"])
+        ev = self.collect_apps({"src/Host/App.csproj": '<OutputType>Exe</OutputType><PackageReference Include="Aspire.Hosting.AppHost" />',
+                                "src/Api/Api.csproj": '<Project Sdk="Microsoft.NET.Sdk.Web"/>'})
+        self.assertEqual([a["path"] for a in ev["apps"] if a["scored"]], ["src/Api"])
+
+    def test_project_output_and_preview_are_not_independent_of_context(self):
+        ev = self.collect_apps({
+            "src/Mobile/App.csproj": '<Project Sdk="Microsoft.NET.Sdk"><OutputType Condition="flag">Exe</OutputType><UseMaui>true</UseMaui></Project>',
+            "src/Components/Ui.csproj": '<Project Sdk="Microsoft.NET.Sdk.Razor"/>',
+            "src/Web/Web.csproj": '<Project Sdk="Microsoft.NET.Sdk.Web"/>',
+            "src/Server/Api.csproj": '<Project Sdk="Microsoft.NET.Sdk.Web"/>',
+        })
+        self.assertEqual({a["path"] for a in ev["apps"] if a["scored"]}, {"src/Mobile", "src/Web", "src/Server"})
+        ev = self.collect_apps({"package.json": "{}", "packages/core/package.json": '{"exports":"./index.js"}',
+                                "packages/playground/package.json": '{"scripts":{"dev":"vite"}}',
+                                "packages/nuxt/package.json": '{"scripts":{"dev":"nuxi dev playground"}}'})
+        self.assertEqual([a["path"] for a in ev["apps"] if a["scored"]], ["."])
+
+    def test_cli_and_framework_hints_use_specific_markers(self):
+        ev = self.collect_apps({"Cargo.toml": 'description="regular expressions"\n[[bin]]\nname="tool"'})
+        self.assertIn("cli", ev["apps"][0]["hints"])
+        self.assertNotIn("http-api", ev["apps"][0]["hints"])
+        ev = self.collect_apps({"Makefile.am": "bin_PROGRAMS = jq"})
+        self.assertIn("cli", ev["apps"][0]["hints"])
+        ev = self.collect_apps({"package.json": '{"rules":{"no-confusing-void-expression":"off"}}'})
+        self.assertNotIn("http-api", ev["apps"][0]["hints"])
+        ev = self.collect_apps({"package.json": '{"dependencies":{"express":"5"}}'})
+        self.assertIn("http-api", ev["apps"][0]["hints"])
+
+    def test_template_leads_and_language_specific_tools(self):
+        ev = self.collect_apps({"docs/blog/news.md": "npm create widget",
+                                "docs/guide/README.md": "Click this template to get a document",
+                                ".github/workflows/ci.yml": "run: mix test", "doc/glossary.rdoc": "= Terms"})
+        self.assertFalse(ev["computed"]["template"]["likely"])
+        for name in ("glossary", "task_runner"):
+            self.assertGreater(ev["signals"][name]["count"], 0)
+        ev = self.collect_apps({"composer.json": '{"description":"The skeleton application for the Laravel framework."}'})
+        self.assertTrue(ev["computed"]["template"]["likely"])
+
+    def test_nested_export_does_not_inherit_the_host_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            make_repo(tmp, {".gitignore": "exports/\n"})
+            repo = Path(tmp) / "exports" / "project"
+            make_repo(repo, {"app.py": "pass"}, git=False)
+            out = Path(tmp) / "out"
+            run("collect", "--repo", repo, "--out", out)
+            ev = json.loads((out / "evidence.json").read_text())
+            self.assertFalse(ev["repo"]["git"])
+            self.assertEqual(ev["stack"]["languages"], ["Python"])
+
+    def test_extensionless_scripts_and_tooling(self):
+        ev = self.collect_apps({"neofetch": "#!/usr/bin/env bash\n", "bin/helper": "#!/usr/bin/python3 -u\n",
+                                "README": "Try #!/usr/bin/node", "empty": "", "helper.ps1": "Write-Host 1"})
+        self.assertEqual(set(ev["stack"]["languages"]), {"Shell", "Python", "PowerShell"})
+
+    def test_examples_and_dev_dependencies_do_not_turn_an_sdk_into_a_service(self):
+        ev = self.collect_apps({"pyproject.toml": '[project]\nname="sdk"\n[dependency-groups]\ndev=["fastapi"]',
+                                "examples/live/requirements.txt": "flask", "tests/demo/requirements.txt": "django"})
+        self.assertFalse(ev["apps"][0]["frameworks"])
+        self.assertNotIn("http-api", ev["apps"][0]["hints"])
+        ev = self.collect_apps({"pyproject.toml": '[dependency-groups]\ndev=["flask"]\n[project]\ndependencies=["fastapi"]'})
+        self.assertEqual(ev["apps"][0]["frameworks"], ["FastAPI"])
+
+    def test_email_preview_exported_to_backend_is_not_a_third_service(self):
+        ev = self.collect_apps({"package.json": "{}", "backend/pyproject.toml": "[project]",
+                                "frontend/package.json": '{"scripts":{"dev":"vite"}}',
+                                "packages/mail/package.json": '{"scripts":{"dev":"email dev --port 3333","export":"email export --outDir ../../backend/templates"}}'})
+        self.assertEqual([a["path"] for a in ev["apps"] if a["scored"]], ["backend", "frontend"])
+
+
     def test_root_manifest_with_one_nested_manifest_is_one_unit(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "clone"

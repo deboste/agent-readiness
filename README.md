@@ -179,7 +179,7 @@ Criteria describe outcomes, not tools. Tool names are examples, and a newer or r
 1. `readiness.py collect` lists the apps, the stack and file signals, and writes a findings template.
 2. The agent judges each criterion: `pass`, `partial`, `fail`, `na` or `unknown`, with evidence and rationale.
 3. `readiness.py score` computes the levels, the level of each app, the shortest path to the next level and the ranked plan. It keeps the history; `--fail-on-regression` can gate a CI job.
-4. `readiness.py render` writes the reports. `briefs` writes one brief per action and `tickets.json`. `portfolio` sums up several repositories.
+4. `readiness.py render` writes the reports. `briefs` writes one brief per action and `tickets.json`. `portfolio` shows each repository’s level and how close it is to the next one.
 
 The script does the arithmetic and the agent judges each criterion. The level can be recomputed exactly, and every status comes with its reason.
 

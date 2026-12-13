@@ -76,6 +76,34 @@ The collector matches file names and a few patterns. Before passing a criterion,
 - **Strict typing** (`quality-strict-types`): look for the strict flag and for broad escapes (`any`-allowing options, large ignore lists).
 - **Content hits** in dependency manifests show that a library is installed, not that it is used. Check one call site.
 
+## Identify the product before assigning gaps
+
+- Start at the shipped entry point. For an extensionless script, inspect its interpreter,
+  installer and manual. A Makefile that copies one script is not a test runner. For a CLI,
+  use the documented non-interactive invocation as evidence for local control.
+- Separate runtime dependencies from extras, development groups, test hosts and examples.
+  A Python SDK can use an HTTP framework only to test clients. Do not prescribe service
+  monitoring unless a service is actually shipped. Conversely, inspect optional adapters
+  for contracts the SDK promises to its users.
+- Follow build outputs. A preview server that exports templates into a backend is tooling,
+  not another deployed service. Assess the generated assets with the consuming unit.
+- Check the effective control, including lock manifests that resolve action tags to commits.
+  Verify that the workflow uses the lock. A reporting step with a zero coverage floor may
+  precede a separate blocking step with a real floor; cite both.
+- For `sec-gitignore`, group local secrets (environment files and keys), generated
+  output (build and dependencies), and editor or OS files. Check each relevant family
+  against the index, including any documented templates. Name the missing families:
+  one missing family is partial, more than one fails. Do not prescribe a list of file
+  extensions without checking equivalent rules and the paths the project actually uses.
+- For a library or tool, distinguish an HTTP client, test server or optional database
+  driver from an API or database the project operates. A framework may also be assessing
+  its own source. Confirm the responsibility at an entry point before scoring operations.
+- In a solution, an Aspire host orchestrates the other projects. Check platform-specific
+  output types before treating a mobile project as a library. A Razor SDK alone does not
+  prove that the project runs independently.
+- A shallow clone can establish the content of a commit, not the absence of earlier work.
+  If the window is incomplete, report the sample and request forge history where needed.
+
 ## Tools change, outcomes stay
 
 Every criterion describes an outcome: versions are pinned, a check blocks a change, a secret
