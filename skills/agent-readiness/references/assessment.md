@@ -357,10 +357,7 @@ Always write the reason. A reader must be able to contest it.
 
 ## Without the script
 
-If Python 3 is not available and cannot be used:
-
-1. Read `criteria/atlas.json` for the questions, the `pass` and `na` rules.
-2. Find the units yourself: workspace definitions, then directories that hold a package manifest.
-3. Judge each criterion with the rules above and keep a table: id, level, status, evidence, rationale.
-4. Compute by hand, level by level: points = 2 × pass + 1 × partial; maximum = 2 × (pass + partial + fail + unknown). Require 80 % of the maximum at each applicable level, all lower applicable levels and every `minimum` in `criteria/atlas.json`. For `scope: app`, check that minimum in every scored app before averaging. For `scope: repo`, assess the shared evidence once and apply the result to all apps. An unverified minimum blocks promotion regardless of points.
-5. Write the Markdown report with the same sections as [reports.md](reports.md) lists. State in the method section that the script did not run and the numbers were computed by hand.
+If the bundled script is unavailable or not permitted, report only qualitative observations
+with evidence in chat. Do not calculate a score or level by hand, write unprotected files,
+or present a partial assessment as a complete report. Name the blocked step and what the
+user would need to allow or install to resume.
