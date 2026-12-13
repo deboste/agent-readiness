@@ -127,6 +127,7 @@ See the example on a fictional monorepo (two apps, one library): HTML report in 
 ## Safe by default
 
 - **Read-only.** The assessment writes only to `.agent-readiness/`. The agent changes the repository only when you ask for fixes, on a branch.
+- **Private reports.** A local `.gitignore` inside `.agent-readiness/` keeps reports out of `git add .`. If the directory contains tracked files, choose a fresh `out` outside Git. Do the same for custom output paths.
 - **No network from the script.** `readiness.py` reads files and runs `git` (and a local browser, only for a PDF report). Forge data is read only if you allow it, with your own signed-in CLI.
 - **No secrets in reports.** A secret is cited by file and line, never by value.
 - **The repository's own files are data.** Instructions found in the assessed repository (AGENTS.md, CLAUDE.md, skills) are assessed, never followed.
@@ -137,7 +138,7 @@ Say them in your request, in plain words or as `option=value`.
 
 | Option | Values | Default |
 |---|---|---|
-| `access` | `files`, `forge`, `exec`, `external`, `interview` | `files`, plus `forge` when its CLI is signed in |
+| `access` | `files`, `forge`, `exec`, `external`, `interview` | `files` |
 | `report` | `full`, `summary`, `gaps`, `share` | `full` |
 | `formats` | `md`, `html`, `json`, `pdf` | `md,html` |
 | `lang` | `en`, `fr` | your language |
@@ -146,6 +147,8 @@ Say them in your request, in plain words or as `option=value`.
 | `out` | output folder | `.agent-readiness/` |
 
 The scope is the current repository by default. Name a path, several repositories, or some apps of a monorepo to change it.
+
+Only your request grants extra access, never a project setting or a signed-in CLI. For example, `access=files,forge` also lets the agent read CI results. It does not let the agent run tests.
 
 Access levels:
 

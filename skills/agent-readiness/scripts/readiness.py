@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.14.1"
+VERSION = "0.14.2"
 RUBRIC = "atlas-v3"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
@@ -55,8 +55,13 @@ def write_json(path, data):
 
 
 def run(cmd, cwd=None, timeout=30):
+    env = None
+    if cmd[0] == "git":
+        # Do not refresh the index, invoke a filesystem monitor or fetch missing objects.
+        cmd = ["git", "--no-optional-locks", "-c", "core.fsmonitor=false"] + cmd[1:]
+        env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
     try:
-        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, errors="replace")
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, errors="replace", env=env)
     except (OSError, subprocess.SubprocessError):
         return None
     return r.stdout if r.returncode == 0 else None
@@ -333,7 +338,7 @@ def git_meta(repo):
     meta["shallow"] = (run(g + ["rev-parse", "--is-shallow-repository"]) or "").strip() == "true"
     meta["commit"] = (run(g + ["rev-parse", "HEAD"]) or "").strip()
     meta["branch"] = (run(g + ["rev-parse", "--abbrev-ref", "HEAD"]) or "").strip()
-    meta["dirty"] = bool((run(g + ["status", "--porcelain"]) or "").strip())
+    meta["dirty"] = bool((run(g + ["status", "--porcelain", "--ignore-submodules=dirty"]) or "").strip())
     remote = (run(g + ["config", "--get", "remote.origin.url"]) or "").strip()
     remote = re.sub(r"//[^/@]+@", "//", remote)
     meta["remote"] = remote
@@ -756,6 +761,33 @@ def app_of_hit(hit, app):
 
 def fmt_hit(h):
     return h["path"] + (":%d" % h["line"] if "line" in h else "")
+
+
+def protect_reports(path):
+    """Keep the default output tree private, without editing project files."""
+    path = Path(path).absolute()
+    root = next((p for p in (path, *path.parents) if p.name == ".agent-readiness"), None)
+    if root is None:
+        return
+    if ".." in path.relative_to(root).parts or root.is_symlink():
+        die("Unsafe report path; choose an output directory outside the checkout")
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if any(p.is_symlink() or p.name == ".git" or (p.name == ".gitignore" and p.parent != root)
+           for p in root.rglob("*")):
+        die("Unexpected link or Git metadata in .agent-readiness; use a fresh output directory")
+    checkout = next((p for p in root.resolve().parents if os.path.lexists(p / ".git")), None)
+    if checkout:
+        git = ["git", "-C", str(root)]
+        top = run(git + ["rev-parse", "--show-toplevel"])
+        if (not top or Path(top.rstrip("\r\n")).resolve() != checkout or
+                run(git + ["ls-files", "--cached", "--", "."]) != ""):
+            die("Cannot confirm .agent-readiness is untracked; choose an output outside the checkout")
+    ignore = root / ".gitignore"
+    if not ignore.exists():
+        with ignore.open("x", encoding="utf-8") as fh:
+            fh.write("*\n")
+    elif ignore.read_bytes() not in (b"*", b"*\n", b"*\r\n"):
+        die("Unexpected .agent-readiness/.gitignore; choose a fresh output directory")
 
 
 def cmd_collect(args):
@@ -2293,6 +2325,8 @@ def cmd_render(args):
     out.mkdir(parents=True, exist_ok=True)
     formats = [f.strip() for f in args.formats.split(",") if f.strip()]
     name = args.name
+    if not name or Path(name).name != name or name in (".", ".."):
+        die("--name must be a file name, not a path")
     written = []
     if "md" in formats:
         (out / (name + ".md")).write_text(render_md(res, args.report), encoding="utf-8")
@@ -2876,6 +2910,10 @@ def main(argv=None):
     if not getattr(args, "fn", None):
         ap.print_help()
         return 2
+    if args.cmd in ("collect", "score", "render", "briefs", "portfolio"):
+        protect_reports(args.out)
+        if getattr(args, "history", None):
+            protect_reports(args.history)
     args.fn(args)
     return 0
 

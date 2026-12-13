@@ -61,6 +61,55 @@ def make_repo(tmp, files, git=True):
         subprocess.run(["git"] + env + ["commit", "-q", "-m", "init\n\nCo-Authored-By: Claude <noreply@anthropic.com>"], cwd=tmp, check=True)
 
 
+class PrivateOutput(unittest.TestCase):
+    def test_default_reports_stay_out_of_git(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            make_repo(repo, {"README.md": "test", ".agent-readiness.json": '{"access":["forge","exec"]}'})
+            out = repo / ".agent-readiness"
+            run("collect", "--repo", repo, "--out", out / "work")
+            findings = out / "work/findings.json"
+            self.assertEqual(fill(findings, lambda *_: "unknown")["access"], ["files"])
+            run("score", "--findings", findings, "--out", out)
+            run("render", "--results", out / "results.json", "--out", out, "--formats", "md,html,json")
+            self.assertTrue((out / "report.html").is_file())
+            subprocess.run(["git", "add", "."], cwd=repo, check=True)
+            self.assertEqual(subprocess.check_output(["git", "status", "--porcelain"], cwd=repo), b"")
+
+    def test_unverifiable_ignore_or_index_refuses_default_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            make_repo(repo, {"README.md": "test"})
+            out = repo / ".agent-readiness"
+            out.mkdir()
+            ignore = out / ".gitignore"
+            for pattern, env in [(" *\n", {}), ("*\n", {"PATH": ""}),
+                                 ("*\n", {"GIT_DIR": str(repo / "missing")})]:
+                with self.subTest(pattern=pattern, env=env):
+                    ignore.write_text(pattern, encoding="utf-8")
+                    r = subprocess.run([sys.executable, str(SCRIPT), "collect", "--repo", tmp,
+                                        "--out", str(out / "work")], capture_output=True,
+                                       env=dict(os.environ, **env))
+                    self.assertEqual(r.returncode, 2, r.stderr)
+                    self.assertFalse((out / "work").exists())
+                    self.assertEqual(ignore.read_text(encoding="utf-8"), pattern)
+
+    def test_unsafe_output_refused_before_collection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            out = repo / ".agent-readiness"
+            make_repo(repo, {".agent-readiness/work/findings.json": "tracked"})
+            self.assertNotEqual(run("collect", "--repo", repo, "--out", out / "work", check=False).returncode, 0)
+            self.assertFalse((out / "work/evidence.json").exists())
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            out = repo / ".agent-readiness"
+            make_repo(repo, {"README.md": "test"})
+            out.symlink_to(repo, target_is_directory=True)
+            self.assertNotEqual(run("collect", "--repo", repo, "--out", out / "work", check=False).returncode, 0)
+            self.assertFalse((repo / "work").exists())
+
+
 def fill(findings_path, decide):
     data = json.loads(Path(findings_path).read_text(encoding="utf-8"))
     for cid, f in data["findings"].items():
