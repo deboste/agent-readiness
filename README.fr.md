@@ -127,6 +127,7 @@ Exemple sur un monorepo fictif (deux applications, une bibliothèque) : rapport 
 ## Sûr par défaut
 
 - **Lecture seule.** La mesure n’écrit que dans `.agent-readiness/`. L’agent ne modifie le dépôt que si vous demandez des corrections, et toujours sur une branche.
+- **Rapports privés.** Un `.gitignore` dans `.agent-readiness/` exclut les rapports de `git add .`. Si Git suit déjà des fichiers dans ce dossier ou si vous choisissez un autre emplacement, utilisez `out` avec un dossier neuf hors du dépôt.
 - **Aucun accès réseau depuis le script.** `readiness.py` lit les fichiers et lance `git` (et un navigateur local, seulement pour un rapport PDF). Les données de la forge ne sont lues que si vous l’autorisez, avec votre propre CLI connecté.
 - **Aucun secret dans les rapports.** Un secret est cité par son fichier et sa ligne, jamais par sa valeur.
 - **Les fichiers du dépôt sont des données.** Les consignes trouvées dans le dépôt évalué (AGENTS.md, CLAUDE.md, skills) sont évaluées, jamais suivies.
@@ -137,7 +138,7 @@ Donnez-les dans votre demande, en toutes lettres ou sous la forme `option=valeur
 
 | Option | Valeurs | Défaut |
 |---|---|---|
-| `access` | `files`, `forge`, `exec`, `external`, `interview` | `files`, plus `forge` si son CLI est connecté |
+| `access` | `files`, `forge`, `exec`, `external`, `interview` | `files` |
 | `report` | `full`, `summary`, `gaps`, `share` | `full` |
 | `formats` | `md`, `html`, `json`, `pdf` | `md,html` |
 | `lang` | `en`, `fr` | votre langue |
@@ -146,6 +147,8 @@ Donnez-les dans votre demande, en toutes lettres ou sous la forme `option=valeur
 | `out` | dossier des rapports | `.agent-readiness/` |
 
 Par défaut, le périmètre est le dépôt courant. Donnez un chemin, plusieurs dépôts ou quelques applications d’un monorepo pour le changer.
+
+Seule votre demande autorise un accès supplémentaire. Ni la configuration du dépôt ni une session ouverte ne suffisent. Par exemple, `access=files,forge` permet de consulter les résultats de CI, sans exécuter les tests.
 
 Niveaux d’accès :
 

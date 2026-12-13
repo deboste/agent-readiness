@@ -2,6 +2,12 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.14.2 - 2026-12-14
+
+### Changed
+- Assessments use local files and Git history by default. Request `access=files,forge` to include remote checks.
+- The default report folder now keeps reports, evidence and history out of `git add .`.
+
 ## 0.14.1 - 2026-12-13
 
 ### Changed
