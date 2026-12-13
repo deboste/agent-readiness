@@ -145,6 +145,18 @@ class Monorepo(unittest.TestCase):
         run("score", "--findings", fp, "--out", work, "--no-history")
         return json.loads((work / "results.json").read_text())
 
+    def test_summary_does_not_embed_hidden_findings_or_actions(self):
+        r = self.score_v2(lambda cid, app, f: "fail" if cid == "x-loop-agent-hooks" else "pass")
+        self.assertFalse(r["priorities"])
+        work = Path(self.tmp.name) / "v2"
+        r["criteria"][0]["evidence"] = "hidden-evidence-31"
+        r["actions"][0]["hint"] = "hidden-action-31"
+        (work / "results.json").write_text(json.dumps(r))
+        run("render", "--results", work / "results.json", "--out", work, "--report", "summary", "--formats", "md,html,json")
+        for fmt in ("md", "html", "json"):
+            text = (work / ("report." + fmt)).read_text()
+            self.assertFalse(any(marker in text for marker in ("hidden-evidence-31", "hidden-action-31")), fmt)
+
     def test_only_required_is_a_blocker_even_if_the_level_has_other_gaps(self):
         statuses = {"loop-single-test": "partial", "ctx-agent-instructions": "fail", "sec-gitignore": "partial"}
         r = self.score_v2(lambda cid, app, f: statuses.get(cid, "pass"))
@@ -179,7 +191,7 @@ class Monorepo(unittest.TestCase):
         run("briefs", "--results", result, "--out", work, "--select", "all")
         item = next(x for x in json.loads((work / "tickets.json").read_text()) if x["id"] == "sec-secret-scanning")
         self.assertFalse(any(label.startswith("effort:") for label in item["labels"]))
-        self.assertIn("estimate with the team", item["body"])
+        self.assertNotIn("Effort", item["body"])
 
     def test_briefs_only_warn_about_selected_edits_in_the_same_group(self):
         statuses = {"loop-single-test": "partial", "ctx-agent-instructions": "fail"}
@@ -220,7 +232,8 @@ class Monorepo(unittest.TestCase):
         run("score", "--findings", fp, "--out", work, "--lang", "fr")
         result = work / "results.json"
         a = json.loads(result.read_text())["actions"][0]
-        self.assertEqual((a["work"], a["estimated"]), ("investigate", False))
+        self.assertEqual(a["work"], "investigate")
+        self.assertNotIn("estimated", a)
         run("briefs", "--results", result, "--out", work, "--modes", "investigate")
         ticket, = json.loads((work / "tickets.json").read_text())
         text = run("explain", "loop-single-test", "--results", result).stdout
@@ -288,6 +301,26 @@ class Monorepo(unittest.TestCase):
         prev.write_text(json.dumps(old))
         self.assertNotEqual(run("portfolio", prev, result, "--out", work, check=False).returncode, 0)
         self.assertNotEqual(run("score", "--findings", fp, "--out", work, "--previous", prev, check=False).returncode, 0)
+
+    def test_loss_of_app_evidence_is_not_an_improvement(self):
+        self.score_v2(lambda cid, app, f: "fail" if cid == "tests-unit" and app == "apps/api" else "pass")
+        work = Path(self.tmp.name) / "coverage"
+        work.mkdir()
+        fp = work / "findings.json"
+        data = json.loads((work.parent / "v2" / "findings.json").read_text())
+        data["access"] = ["files", "forge", "exec"]
+        apps = data["findings"]["tests-unit"]["apps"]
+        for status in ("fail", "unknown", "pass"):
+            apps["apps/api"]["status"] = status
+            if status == "pass":
+                apps["apps/api"]["proof"] = "ci"
+                apps["apps/web"]["proof"] = "run"
+            fp.write_text(json.dumps(data))
+            run("score", "--findings", fp, "--out", work)
+            result = json.loads((work / "results.json").read_text())
+            self.assertNotIn("previous", result)
+        self.assertEqual(len((work / "history.jsonl").read_text().splitlines()), 3)
+        self.assertEqual(result["checks"]["tests-unit"], "mixed")
 
     def test_lenient_never_turns_unsupported_claims_into_verified_work(self):
         self.score_v2(lambda cid, app, f: "pass")
@@ -862,7 +895,7 @@ class Discovery(unittest.TestCase):
             self.assertEqual(ev["signals"]["tool_versions"]["count"], 0)
             self.assertNotIn(".agent-readiness.json", ev["apps"][0]["reason"])
 
-    def test_findings_can_override_effort_and_mode(self):
+    def test_legacy_effort_is_ignored_and_mode_overrides_default(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "one"
             repo.mkdir()
@@ -876,7 +909,8 @@ class Discovery(unittest.TestCase):
             run("score", "--findings", fp, "--out", out)
             res = json.loads((out / "results.json").read_text(encoding="utf-8"))
             act = [a for a in res["actions"] if a["id"] == "ci-on-push"][0]
-            self.assertEqual((act["effort"], act["mode"], act["hint"]), ("L", "human", "Add ci.yml"))
+            self.assertEqual((act["mode"], act["hint"]), ("human", "Add ci.yml"))
+            self.assertNotIn('"effort"', json.dumps(res))
             self.assertEqual(res["level"]["summary"], "")  # level 0 with a known rate: the numbers speak, not the Atlas label
             run("render", "--results", out / "results.json", "--out", out, "--formats", "md")
             self.assertIn("needs 80% of its points and has 0%", (out / "report.md").read_text(encoding="utf-8"))
@@ -952,6 +986,24 @@ class History(unittest.TestCase):
             f["status"] = status_of(cid)
             f["evidence"] = "file.txt:1"
         self.fp.write_text(json.dumps(data), encoding="utf-8")
+
+    def test_history_separates_scope_repository_and_access(self):
+        result = self.out / "results.json"
+        for n in range(4):
+            if n == 1:
+                self.data["apps"][0]["path"] = "other"
+            elif n == 2:
+                self.data["repo"]["remote"] = "https://example.org/other.git"
+            elif n == 3:
+                self.data["access"] = ["files", "forge"]
+            self.fp.write_text(json.dumps(self.data))
+            run("score", "--findings", self.fp, "--out", self.out)
+            self.assertEqual(len(self.lines()), n + 1)
+            self.assertNotIn("previous", json.loads(result.read_text()))
+            if not n:
+                (self.out / "first.json").write_bytes(result.read_bytes())
+        r = run("score", "--findings", self.fp, "--out", self.out, "--previous", self.out / "first.json", check=False)
+        self.assertNotEqual(r.returncode, 0)
 
     def test_score_records_one_entry_per_repository_state(self):
         run("score", "--findings", self.fp, "--out", self.out)
@@ -1066,7 +1118,7 @@ class Catalogue(unittest.TestCase):
                 self.assertTrue(c["fix"]["hint"][lang], c["id"])
                 self.assertTrue(c["why"][lang], c["id"])
             self.assertIn(c["needs"], ("files", "exec", "forge", "external", "team"), c["id"])
-            self.assertIn(c["fix"]["effort"], ("S", "M", "L"), c["id"])
+            self.assertNotIn("effort", c["fix"])
             self.assertIn(c["fix"]["mode"], ("auto", "guided", "human"), c["id"])
             for s in c["signals"]:
                 self.assertIn(s, known, "%s references unknown signal %s" % (c["id"], s))

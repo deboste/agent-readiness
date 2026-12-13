@@ -14,13 +14,13 @@ Avant de déléguer, vérifiez les écarts de sécurité signalés.
 
 Un plan possible pour le niveau 3 : 5 actions. Seuls les prérequis sont obligatoires. Vous pouvez remplacer les options par d’autres corrections qui rapportent assez de points à ce niveau. Ce plan suppose la réussite complète des critères retenus. Réévaluez après chaque modification.
 
-| Action | Quoi faire | Effort | Qui |
-|---|---|---|---|
-| Prérequis : Contrôles à l’intégration `ci-on-push` | Sur les 20 derniers changements intégrés, vérifier que les contrôles obligatoires ont réussi avant chaque intégration, en CI ou en local. La configuration seule ne justifie pas de modifier la CI. | moins d’1 h | vérifier les preuves d’abord |
-| Option pour atteindre le seuil : Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | Versionner `.claude/settings.json` : refuser la lecture de `.env*` et l’écriture dans `packages/ui/generated`, autoriser `pnpm` et `uv`. | 0,5 à 2 jours | agent avec votre aide |
-| Option pour atteindre le seuil : Décisions d’architecture consignées (ADR) `ctx-adr` | Créer docs/adr/ avec un modèle. Écrire les premières fiches à partir des décisions que l’équipe énonce, sans inventer de justification. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Option pour atteindre le seuil : Vocabulaire du métier dans le dépôt `ctx-domain-vocabulary` | Rédiger un glossaire à partir des noms utilisés dans le code et faire corriger chaque définition par l’équipe. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Option pour atteindre le seuil : Tests de contrat `tests-contract` | Ajouter des tests de contrat, côté consommateur ou sur le schéma, pour chaque interface entre services. | repère : plus de 2 jours | agent avec votre aide |
+| Action | Quoi faire | Qui |
+|---|---|---|
+| Prérequis : Contrôles à l’intégration `ci-on-push` | Sur les 20 derniers changements intégrés, vérifier que les contrôles obligatoires ont réussi avant chaque intégration, en CI ou en local. La configuration seule ne justifie pas de modifier la CI. | vérifier les preuves d’abord |
+| Option pour atteindre le seuil : Tests de contrat `tests-contract` | Ajouter des tests de contrat, côté consommateur ou sur le schéma, pour chaque interface entre services. | agent avec votre aide |
+| Option pour atteindre le seuil : Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | Versionner `.claude/settings.json` : refuser la lecture de `.env*` et l’écriture dans `packages/ui/generated`, autoriser `pnpm` et `uv`. | agent avec votre aide |
+| Option pour atteindre le seuil : Décisions d’architecture consignées (ADR) `ctx-adr` | Créer docs/adr/ avec un modèle. Écrire les premières fiches à partir des décisions que l’équipe énonce, sans inventer de justification. | agent avec votre aide |
+| Option pour atteindre le seuil : Vocabulaire du métier dans le dépôt `ctx-domain-vocabulary` | Rédiger un glossaire à partir des noms utilisés dans le code et faire corriger chaque définition par l’équipe. | agent avec votre aide |
 
 Critères du niveau 3 pas encore vérifiés : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Politique d’usage de l’IA écrite (`gov-ai-policy`, entretien), Revue adaptée au risque (`gov-risk-based-review`, entretien), Les développeurs savent expliquer ce qu’ils fusionnent (`gov-engineers-explain`, entretien). Chacun peut faire bouger le calcul : s’il échoue, ces actions peuvent ne plus suffire.
 
@@ -46,11 +46,11 @@ Le niveau reste à 2. Le taux de points passe de 52 % à 55 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33 % | 0.12.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 39 % | 0.12.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 47 % | 0.12.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 52 % | 0.12.0 |
-| 2026-12-13 | `7c3e9a14b2` | 2 | 55 % | 0.12.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33 % | 0.12.1 |
+| 2026-10-12 | `9be07d3000` | 1 | 39 % | 0.12.1 |
+| 2026-11-09 | `c27a91e000` | 1 | 47 % | 0.12.1 |
+| 2026-11-30 | `71d4e58000` | 2 | 52 % | 0.12.1 |
+| 2026-12-13 | `7c3e9a14b2` | 2 | 55 % | 0.12.1 |
 
 ## Niveaux
 
@@ -92,78 +92,78 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 ### Niveau 2 (4 actions)
 
-| Action | Quoi faire | Effort | Qui |
-|---|---|---|---|
-| Qualité du code en local `quality-linter` | Rendre les contrôles accessibles en local et signaler les violations par un code d’échec. | repère : moins d’1 h | agent après accord |
-| Environnement reproductible `env-devcontainer` | Préciser les prérequis système manquants et la procédure sur un poste vierge. | repère : 0,5 à 2 jours | agent après accord |
-| Installation en une commande `env-one-command-setup` | Ajouter un script `setup` qui lance `pnpm install` puis `uv sync`, et un `.env.example` à la racine. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Typage statique strict `quality-strict-types` | Activer le mode strict, mettre les erreurs existantes en baseline fichier par fichier, et bloquer les nouvelles dans la gate. | repère : 0,5 à 2 jours | agent avec votre aide |
+| Action | Quoi faire | Qui |
+|---|---|---|
+| Environnement reproductible `env-devcontainer` | Préciser les prérequis système manquants et la procédure sur un poste vierge. | agent après accord |
+| Installation en une commande `env-one-command-setup` | Ajouter un script `setup` qui lance `pnpm install` puis `uv sync`, et un `.env.example` à la racine. | agent avec votre aide |
+| Qualité du code en local `quality-linter` | Rendre les contrôles accessibles en local et signaler les violations par un code d’échec. | agent après accord |
+| Typage statique strict `quality-strict-types` | Activer le mode strict, mettre les erreurs existantes en baseline fichier par fichier, et bloquer les nouvelles dans la gate. | agent avec votre aide |
 
 ### Niveau 3 (6 actions)
 
-| Action | Quoi faire | Effort | Qui |
-|---|---|---|---|
-| Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | Ajouter `pnpm audit --prod` et `uv run pip-audit` au workflow de CI. | repère : moins d’1 h | agent après accord |
-| PR d’agents identifiables, même politique de revue `gov-agent-prs-identified` | Écrire dans CONTRIBUTING.md que tout travail d’agent garde sa ligne `Co-Authored-By`, et ajouter l’étiquette `agent`. | repère : moins d’1 h | agent avec votre aide |
-| Journaux sans secrets ni données personnelles `sec-log-scrubbing` | Configurer dans le logger le masquage des tokens, des mots de passe et des champs personnels, avec un test. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Services externes simulés en local `env-local-service-doubles` | Ajouter un émulateur ou des fixtures enregistrées pour chaque service externe, et les utiliser par défaut dans les tests. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Petites PR `ci-small-prs` | Écrire dans AGENTS.md et CONTRIBUTING.md une limite de 400 lignes par PR, et ajouter une étiquette de taille. | à estimer avec l’équipe | équipe ou administrateur |
-| Tests d’intégration ou de bout en bout `tests-integration-e2e` | Lister les parcours critiques avec l’équipe, écrire un test d’intégration ou de bout en bout par parcours et les lancer dans la gate. | repère : plus de 2 jours | agent avec votre aide |
+| Action | Quoi faire | Qui |
+|---|---|---|
+| Journaux sans secrets ni données personnelles `sec-log-scrubbing` | Configurer dans le logger le masquage des tokens, des mots de passe et des champs personnels, avec un test. | agent avec votre aide |
+| Services externes simulés en local `env-local-service-doubles` | Ajouter un émulateur ou des fixtures enregistrées pour chaque service externe, et les utiliser par défaut dans les tests. | agent avec votre aide |
+| Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | Ajouter `pnpm audit --prod` et `uv run pip-audit` au workflow de CI. | agent après accord |
+| Petites PR `ci-small-prs` | Écrire dans AGENTS.md et CONTRIBUTING.md une limite de 400 lignes par PR, et ajouter une étiquette de taille. | équipe ou administrateur |
+| PR d’agents identifiables, même politique de revue `gov-agent-prs-identified` | Écrire dans CONTRIBUTING.md que tout travail d’agent garde sa ligne `Co-Authored-By`, et ajouter l’étiquette `agent`. | agent avec votre aide |
+| Tests d’intégration ou de bout en bout `tests-integration-e2e` | Lister les parcours critiques avec l’équipe, écrire un test d’intégration ou de bout en bout par parcours et les lancer dans la gate. | agent avec votre aide |
 
 ### Niveau 4 (14 actions)
 
-| Action | Quoi faire | Effort | Qui |
-|---|---|---|---|
-| Durée des tests suivie `tests-duration-tracked` | Activer le rapport des tests les plus lents et le publier comme artefact de CI. | repère : moins d’1 h | agent après accord |
-| Seuil de couverture bloquant `tests-coverage-threshold` | Activer la couverture dans la commande de test et fixer le seuil juste sous la valeur actuelle. | repère : moins d’1 h | agent après accord |
-| Limite de taille ou de complexité `quality-size-complexity` | Activer les règles de complexité et de longueur du linter, avec un seuil juste au-dessus du pire cas actuel. | repère : moins d’1 h | agent après accord |
-| SAST à chaque PR `sec-sast` | Ajouter un workflow CodeQL pour JavaScript et Python, déclenché sur `pull_request`. | repère : moins d’1 h | agent après accord |
-| Code mort, doublons et dépendances inutilisées détectés `quality-dead-dup-unused` | Ajouter knip, jscpd, vulture, deptry ou leurs équivalents, et les lancer dans la gate. | repère : moins d’1 h | agent après accord |
-| Tests instables suivis `tests-flaky-tracked` | Activer la détection des tests instables, ajouter un tag de quarantaine et ouvrir un ticket par test mis en quarantaine. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Règles d’architecture vérifiées `quality-arch-rules` | Écrire avec l’équipe les couches voulues, puis les vérifier avec l’outil de l’écosystème (dependency-cruiser, import-linter…) dans la gate. | repère : 0,5 à 2 jours | agent avec votre aide |
-| SBOM et provenance `sec-sbom-provenance` | Ajouter Syft pour le SBOM et l’action d’attestation de la forge au workflow de release. | repère : 0,5 à 2 jours | agent après accord |
-| Publication et notes de version automatisées `ci-release-automation` | Ajouter release-please ou Changesets et adopter une convention de commit que l’outil sait lire. | repère : 0,5 à 2 jours | agent après accord |
-| Traces et métriques en local `obs-traces-metrics-dev` | Ajouter l’instrumentation OpenTelemetry, avec un collecteur et une interface de consultation (Jaeger ou équivalent) dans le fichier compose de dev. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Erreurs regroupées et suivies avec leur contexte `obs-error-tracking` | Ajouter le SDK d’un outil de suivi d’erreurs (Sentry ou équivalent), avec la version et le contexte de trace. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Contrôle de santé et alertes `obs-health-alerts` | Ajouter une route /health et des règles d’alerte versionnées, envoyées à l’équipe responsable. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Journaux structurés lisibles en local `obs-structured-logs` | Adopter un logger structuré, remplacer les print, et documenter comment lire les journaux en local. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Application démarrable et pilotable en local `obs-run-locally` | Ajouter une commande dev qui démarre l’application et ses services, et documenter comment un agent la pilote (navigateur, compte de test). | repère : 0,5 à 2 jours | agent avec votre aide |
+| Action | Quoi faire | Qui |
+|---|---|---|
+| Durée des tests suivie `tests-duration-tracked` | Activer le rapport des tests les plus lents et le publier comme artefact de CI. | agent après accord |
+| Tests instables suivis `tests-flaky-tracked` | Activer la détection des tests instables, ajouter un tag de quarantaine et ouvrir un ticket par test mis en quarantaine. | agent avec votre aide |
+| Seuil de couverture bloquant `tests-coverage-threshold` | Activer la couverture dans la commande de test et fixer le seuil juste sous la valeur actuelle. | agent après accord |
+| Règles d’architecture vérifiées `quality-arch-rules` | Écrire avec l’équipe les couches voulues, puis les vérifier avec l’outil de l’écosystème (dependency-cruiser, import-linter…) dans la gate. | agent avec votre aide |
+| Limite de taille ou de complexité `quality-size-complexity` | Activer les règles de complexité et de longueur du linter, avec un seuil juste au-dessus du pire cas actuel. | agent après accord |
+| SAST à chaque PR `sec-sast` | Ajouter un workflow CodeQL pour JavaScript et Python, déclenché sur `pull_request`. | agent après accord |
+| SBOM et provenance `sec-sbom-provenance` | Ajouter Syft pour le SBOM et l’action d’attestation de la forge au workflow de release. | agent après accord |
+| Publication et notes de version automatisées `ci-release-automation` | Ajouter release-please ou Changesets et adopter une convention de commit que l’outil sait lire. | agent après accord |
+| Traces et métriques en local `obs-traces-metrics-dev` | Ajouter l’instrumentation OpenTelemetry, avec un collecteur et une interface de consultation (Jaeger ou équivalent) dans le fichier compose de dev. | agent avec votre aide |
+| Erreurs regroupées et suivies avec leur contexte `obs-error-tracking` | Ajouter le SDK d’un outil de suivi d’erreurs (Sentry ou équivalent), avec la version et le contexte de trace. | agent avec votre aide |
+| Contrôle de santé et alertes `obs-health-alerts` | Ajouter une route /health et des règles d’alerte versionnées, envoyées à l’équipe responsable. | agent avec votre aide |
+| Code mort, doublons et dépendances inutilisées détectés `quality-dead-dup-unused` | Ajouter knip, jscpd, vulture, deptry ou leurs équivalents, et les lancer dans la gate. | agent après accord |
+| Journaux structurés lisibles en local `obs-structured-logs` | Adopter un logger structuré, remplacer les print, et documenter comment lire les journaux en local. | agent avec votre aide |
+| Application démarrable et pilotable en local `obs-run-locally` | Ajouter une commande dev qui démarre l’application et ses services, et documenter comment un agent la pilote (navigateur, compte de test). | agent avec votre aide |
 
 ### Niveau 5 (7 actions)
 
-| Action | Quoi faire | Effort | Qui |
-|---|---|---|---|
-| Agents de maintenance `gov-maintenance-agents` | Planifier un workflow d’agent qui ouvre de petites PR pour corriger la documentation obsolète et faire du nettoyage. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Documentation périmée détectée automatiquement `ctx-doc-freshness-check` | Ajouter un vérificateur de liens et de chemins (lychee ou équivalent) à la CI et à une tâche planifiée. | repère : moins d’1 h | agent après accord |
-| Skills de l’équipe versionnées avec un responsable `ctx-team-skills` | Déplacer les skills partagées dans le dépôt et ajouter une ligne CODEOWNERS pour chacune. | repère : moins d’1 h | agent avec votre aide |
-| Étiquettes de type, de priorité et de périmètre `tasks-labels` | Définir les trois familles d’étiquettes (type, priorité, périmètre) et ajouter une règle de tri automatique. | repère : moins d’1 h | agent avec votre aide |
-| Backlog tenu à jour `tasks-backlog-health` | Faire un tri, fermer les tickets obsolètes et automatiser la fermeture des tickets inactifs. | à estimer avec l’équipe | équipe ou administrateur |
-| Expérimentations mesurées `product-experiments` | Ajouter un outil de feature flags avec déploiement progressif et le relier à la mesure d’usage. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Déploiement progressif avec retour arrière automatique `ci-progressive-delivery` | Mettre en place des feature flags et un déploiement canary ou par étapes, avec un retour arrière déclenché par les contrôles de santé. | à estimer avec l’équipe | équipe ou administrateur |
+| Action | Quoi faire | Qui |
+|---|---|---|
+| Agents de maintenance `gov-maintenance-agents` | Planifier un workflow d’agent qui ouvre de petites PR pour corriger la documentation obsolète et faire du nettoyage. | agent avec votre aide |
+| Déploiement progressif avec retour arrière automatique `ci-progressive-delivery` | Mettre en place des feature flags et un déploiement canary ou par étapes, avec un retour arrière déclenché par les contrôles de santé. | équipe ou administrateur |
+| Documentation périmée détectée automatiquement `ctx-doc-freshness-check` | Ajouter un vérificateur de liens et de chemins (lychee ou équivalent) à la CI et à une tâche planifiée. | agent après accord |
+| Skills de l’équipe versionnées avec un responsable `ctx-team-skills` | Déplacer les skills partagées dans le dépôt et ajouter une ligne CODEOWNERS pour chacune. | agent avec votre aide |
+| Étiquettes de type, de priorité et de périmètre `tasks-labels` | Définir les trois familles d’étiquettes (type, priorité, périmètre) et ajouter une règle de tri automatique. | agent avec votre aide |
+| Backlog tenu à jour `tasks-backlog-health` | Faire un tri, fermer les tickets obsolètes et automatiser la fermeture des tickets inactifs. | équipe ou administrateur |
+| Expérimentations mesurées `product-experiments` | Ajouter un outil de feature flags avec déploiement progressif et le relier à la mesure d’usage. | agent avec votre aide |
 
 ### Hors calcul du niveau (19 actions)
 
-| Action | Quoi faire | Effort | Qui |
-|---|---|---|---|
-| Guide de contribution, licence et politique de sécurité `x-gov-community-files` | Ajouter les fichiers manquants. Demander à l’équipe la licence et le contact de sécurité. | repère : moins d’1 h | agent avec votre aide |
-| Services locaux démarrés en une commande `x-env-local-services` | Ajouter un fichier compose pour les services dont l’application dépend (base, cache, file de messages) et une tâche qui les démarre. | repère : 0,5 à 2 jours | agent après accord |
-| Secrets servis par un gestionnaire de secrets `x-sec-secrets-management` | Déplacer les secrets dans un gestionnaire de secrets, faire tourner ceux qui ont été commités et documenter comment les récupérer. | à estimer avec l’équipe | équipe ou administrateur |
-| Schéma, migrations et données initiales versionnés `x-env-db-schema` | Adopter un outil de migration, versionner le schéma actuel comme point de départ et ajouter une commande qui charge les données initiales. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Orchestration du monorepo et cache de build `x-loop-monorepo-orchestration` | Ajouter un orchestrateur de monorepo (Turborepo, Nx…) avec cache et exécution limitée au code modifié, en local et en CI. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Hooks de l’agent pour les contrôles rapides `x-loop-agent-hooks` | Ajouter à la configuration de l’agent un hook, après chaque modification ou en fin de tâche, qui lance la cible de vérification rapide. | repère : moins d’1 h | agent après accord |
-| Dette technique suivie `x-quality-tech-debt-tracking` | Ajouter une règle de lint qui exige une référence de ticket sur les commentaires TODO et FIXME. | repère : moins d’1 h | agent après accord |
-| Revue automatique à chaque PR `x-ci-automated-pr-review` | Ajouter sur les pull requests un workflow d’agent de revue, avec la checklist de revue de l’équipe. | repère : moins d’1 h | agent avec votre aide |
-| Instructions par composant `x-ctx-nested-instructions` | Ajouter un AGENTS.md court par application, avec ses commandes et ses pièges, et les lier depuis le fichier racine. | repère : moins d’1 h | agent avec votre aide |
-| Serveurs MCP configurés dans le dépôt `x-ctx-mcp-config` | Versionner une configuration MCP de projet pour les serveurs que l’équipe utilise, avec des variables d’environnement pour les identifiants. | repère : moins d’1 h | agent avec votre aide |
-| Workflows de CI durcis `x-sec-ci-hardening` | Déclarer des permissions minimales explicites dans chaque workflow et lancer actionlint ou zizmor en CI. | repère : moins d’1 h | agent après accord |
-| Vue d’ensemble de l’architecture `x-ctx-architecture-doc` | Rédiger ARCHITECTURE.md à partir de l’arborescence et le faire corriger par l’équipe. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Procédures d’exploitation (runbooks) `x-obs-runbooks` | Écrire un runbook par incident ou opération récurrente, à partir de ce que l’équipe décrit. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Tickets assignables à un agent `x-tasks-agent-dispatch` | Ajouter un workflow qui lance l’agent quand un ticket reçoit une étiquette ou une assignation. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Déploiement automatisé depuis la branche principale `x-ci-deploy-automated` | Ajouter un workflow de déploiement déclenché depuis la branche principale, avec protection de l’environnement. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Tests isolés et parallélisables `x-tests-isolation` | Donner à chaque worker de test sa base ou son schéma et son port, puis activer l’exécution en parallèle et en ordre aléatoire. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Fichier d’instructions validé automatiquement `x-ctx-instructions-validated` | Ajouter un contrôle qui vérifie chaque chemin et chaque tâche cités dans AGENTS.md. | repère : moins d’1 h | agent après accord |
-| Régressions de performance détectées par un outil `x-quality-perf-guards` | Ajouter le garde-fou adapté : détecteur de N+1 pour un ORM, budget de taille pour une interface, contrôle de benchmark pour une bibliothèque. | repère : 0,5 à 2 jours | agent avec votre aide |
-| Environnement éphémère par PR `x-ci-preview-envs` | Activer les déploiements éphémères sur les pull requests et publier leur URL en commentaire. | repère : 0,5 à 2 jours | agent avec votre aide |
+| Action | Quoi faire | Qui |
+|---|---|---|
+| Services locaux démarrés en une commande `x-env-local-services` | Ajouter un fichier compose pour les services dont l’application dépend (base, cache, file de messages) et une tâche qui les démarre. | agent après accord |
+| Secrets servis par un gestionnaire de secrets `x-sec-secrets-management` | Déplacer les secrets dans un gestionnaire de secrets, faire tourner ceux qui ont été commités et documenter comment les récupérer. | équipe ou administrateur |
+| Schéma, migrations et données initiales versionnés `x-env-db-schema` | Adopter un outil de migration, versionner le schéma actuel comme point de départ et ajouter une commande qui charge les données initiales. | agent avec votre aide |
+| Orchestration du monorepo et cache de build `x-loop-monorepo-orchestration` | Ajouter un orchestrateur de monorepo (Turborepo, Nx…) avec cache et exécution limitée au code modifié, en local et en CI. | agent avec votre aide |
+| Guide de contribution, licence et politique de sécurité `x-gov-community-files` | Ajouter les fichiers manquants. Demander à l’équipe la licence et le contact de sécurité. | agent avec votre aide |
+| Hooks de l’agent pour les contrôles rapides `x-loop-agent-hooks` | Ajouter à la configuration de l’agent un hook, après chaque modification ou en fin de tâche, qui lance la cible de vérification rapide. | agent après accord |
+| Dette technique suivie `x-quality-tech-debt-tracking` | Ajouter une règle de lint qui exige une référence de ticket sur les commentaires TODO et FIXME. | agent après accord |
+| Revue automatique à chaque PR `x-ci-automated-pr-review` | Ajouter sur les pull requests un workflow d’agent de revue, avec la checklist de revue de l’équipe. | agent avec votre aide |
+| Instructions par composant `x-ctx-nested-instructions` | Ajouter un AGENTS.md court par application, avec ses commandes et ses pièges, et les lier depuis le fichier racine. | agent avec votre aide |
+| Serveurs MCP configurés dans le dépôt `x-ctx-mcp-config` | Versionner une configuration MCP de projet pour les serveurs que l’équipe utilise, avec des variables d’environnement pour les identifiants. | agent avec votre aide |
+| Vue d’ensemble de l’architecture `x-ctx-architecture-doc` | Rédiger ARCHITECTURE.md à partir de l’arborescence et le faire corriger par l’équipe. | agent avec votre aide |
+| Procédures d’exploitation (runbooks) `x-obs-runbooks` | Écrire un runbook par incident ou opération récurrente, à partir de ce que l’équipe décrit. | agent avec votre aide |
+| Tickets assignables à un agent `x-tasks-agent-dispatch` | Ajouter un workflow qui lance l’agent quand un ticket reçoit une étiquette ou une assignation. | agent avec votre aide |
+| Workflows de CI durcis `x-sec-ci-hardening` | Déclarer des permissions minimales explicites dans chaque workflow et lancer actionlint ou zizmor en CI. | agent après accord |
+| Déploiement automatisé depuis la branche principale `x-ci-deploy-automated` | Ajouter un workflow de déploiement déclenché depuis la branche principale, avec protection de l’environnement. | agent avec votre aide |
+| Tests isolés et parallélisables `x-tests-isolation` | Donner à chaque worker de test sa base ou son schéma et son port, puis activer l’exécution en parallèle et en ordre aléatoire. | agent avec votre aide |
+| Régressions de performance détectées par un outil `x-quality-perf-guards` | Ajouter le garde-fou adapté : détecteur de N+1 pour un ORM, budget de taille pour une interface, contrôle de benchmark pour une bibliothèque. | agent avec votre aide |
+| Fichier d’instructions validé automatiquement `x-ctx-instructions-validated` | Ajouter un contrôle qui vérifie chaque chemin et chaque tâche cités dans AGENTS.md. | agent après accord |
+| Environnement éphémère par PR `x-ci-preview-envs` | Activer les déploiements éphémères sur les pull requests et publier leur URL en commentaire. | agent avec votre aide |
 
 ## Tous les critères
 
@@ -395,4 +395,4 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet ou non vérifiés sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins 80 % de leurs points et que tous les niveaux inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut. Grille Atlas v2 : les prérequis propres à une application valent pour chacune. Les autres valent pour tout le dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5.
 
-agent-readiness 0.12.0. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+agent-readiness 0.12.1. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)

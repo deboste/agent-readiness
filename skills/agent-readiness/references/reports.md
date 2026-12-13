@@ -12,7 +12,7 @@
 | `<out>/history.jsonl` | `score` | One line per assessed state of the repository: date, commit, level, rates per level and per pillar, status of every criterion. |
 | `<out>/report.md` | `render` | Markdown report. Reads well in a pull request or a wiki. |
 | `<out>/report.html` | `render` | One self-contained page: section links, filters, search, light and dark theme, readable on a phone, printable. No network call. |
-| `<out>/report.json` | `render` | Copy of the results for tools. |
+| `<out>/report.json` | `render` | Results for tools, reduced to the overview in summary mode. |
 | `<out>/report.pdf` | `render` | Printed from the HTML page. |
 | `<out>/briefs/`, `briefs.md`, `tickets.json` | `briefs` | See [remediation.md](remediation.md). |
 
@@ -24,7 +24,7 @@ and `report.md`: the history is what lets the next run show the trend.
 `RD render --results <out>/results.json --out <out> --formats md,html --report <type>`
 
 - `full`: the verdict and the gap to the next level, the actions that close it, the change since the previous assessment, pillars, apps (monorepo only), the other actions by level, every criterion with its finding and evidence, method.
-- `summary`: the same top part, without the other actions and the criterion detail.
+- `summary`: internal overview without hidden findings or other actions, including in the embedded data and JSON. Visible next steps may name internal files.
 - `gaps`: same as `full`, but the criterion detail keeps only what fails, is partial or is unverified. For the people who will do the work.
 
 `--name` changes the file base name (`--name readiness-2026-Q1`). `--lang` switches every label to that language: levels, pillars, criterion titles and questions, generic fixes. Findings and rationales stay in the language they were written in.
@@ -60,35 +60,36 @@ install a browser for this.
 - `path[]`: for the next level (and up to the target), the points missing, the `minimal_set` of criteria selected for the shortest plan, and `to_verify`.
   `min_changes` counts the fewest criteria that could cover the gap from their actual
   remaining points, before grouping related fixes. Required criteria come first, then the
-  largest remaining gains, preferring lower effort on ties. `null` means no positive gap or insufficient verified fixes. Unverified apps are
+  largest remaining gains, preserving plan order on ties. `null` means no positive gap or insufficient verified fixes. Unverified apps are
   listed under `to_verify` even when another app passed the same criterion.
   `check_ci_first` flags a partial CI result within one point of the threshold when
   forge access was not used. It is a prompt to inspect the reason, not a score change.
-- `actions[]`: every failing or partial criterion, ranked by level then effort, with `fix.hint`, `fix.mode` (`auto`, `guided`, `human`) and `fix.effort` (`S`, `M`, `L`).
+- `actions[]`: every failing or partial criterion, ranked by level and prerequisite, with `hint` and `mode` (`auto`, `guided`, `human`).
   `blocks_next_level` now means a known unmet prerequisite, not every gap at the next level.
   Use `role` (`required`, `threshold`, `extra`) for the next plan. `work` includes `investigate`
-  for read-only evidence gathering. `estimated` marks a catalogue fallback. `briefs --modes`
+  for read-only evidence gathering. `briefs --modes`
   filters on `work`. Re-score existing v2 findings to generate the shortest plan and new fields;
   rendering a saved result preserves its original plan. Findings keep their original language.
 - `priorities[]`: up to two risk items and one autonomy item. Assessor priorities come first
   within each group. Otherwise use evidenced protection and feedback gaps, favoring unmet
-  prerequisites, failures and lower effort. This is a review order, not a severity score.
-- `previous`: the last comparable assessment, with `improved`, `regressed`, `added`, the pillars that moved, and `rules_changed` when the rules fingerprint differs.
+  prerequisites and failures. This is a review order, not a severity score.
+- `previous`: the last comparable assessment, with `improved`, `regressed`, `added`, and the pillars that moved.
 - `history[]`: date, commit, level, rate and skill version of the last 24 comparable assessments, this one included.
 - `assessor`: the agent and model that judged, when the findings name them.
 
 ## Comparing over time and gating CI
 
 `score` keeps the history itself. Each run appends one line to `<out>/history.jsonl` and
-compares with the last comparable line (same profile, same pillar filter, same policy for
+compares with the last comparable line (same repository, scored apps, rules, access, profile, pillar filter and policy for
 unverified criteria). The reports then show what changed since the previous assessment, the
 pillars that moved, a table of the last assessments and, in the HTML report, the curve of the
 share of points.
 
-- Scoring the same commit again replaces its line: a corrected judgment is not a new point.
-- Each line carries a fingerprint of the rules (catalogue, team overrides, threshold). When it
-  differs from the previous line, the two are still compared, with a warning: part of the
-  difference comes from the rules.
+- A repeated clean commit replaces only the last entry in its own series. Different access,
+  scope, rules, proof sources or per-criterion coverage start distinct series. A remote identifies a repository, otherwise its local
+  path does. Older rows without scope remain in the file but are never inferred to match.
+  Re-score archived findings before explicit comparison. Use separate output folders per scope;
+  the shared history does not protect individual reports against overwriting.
 - `--history <file>` puts the history elsewhere (a shared folder, another repository).
   `--no-history` reads and writes nothing. `--previous <results.json>` compares with a file
   you choose.

@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.12.0"
+  version: "0.12.1"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -79,7 +79,9 @@ code or reads external tools was neither granted nor refused.
    More than about 8 scored apps: ask which ones matter, or score a representative sample and say so.
 3. **Assess.** Fill `findings.json`, one pillar at a time: `status`, `evidence`, `rationale`,
    and `fix` for every `fail` or `partial`. Name the affected unit, a concrete change using its
-   tools and a check the user can repeat. Calibrate `effort` and `mode` to this repository.
+   tools and a check the user can repeat. Set `mode` to match actual permissions.
+   Never estimate implementation time or assign effort sizes, even in prose, plans or tickets.
+   Keep measured test and CI durations separate from recommendations.
    Set `investigate` when proof must come first, even if some access was granted. Mark the
    most consequential gaps with `priority` (`risk` or `autonomy`) and justify them in `rationale`.
    Set the `access` list at the top of the file to
@@ -111,7 +113,7 @@ code or reads external tools was neither granted nor refused.
    the granted access. Never promote a partial result on that possibility alone.
    Distinguish prerequisites (`required`), missing proof (`pending`), one choice to earn
    the remaining points (`threshold`) and other improvements. Give a separate project priority
-   from `priorities`, using the actual evidence and cost. A security gap may matter sooner than
+   from `priorities`, using the evidence and affected workflow. A security gap may matter sooner than
    the next level. Never infer an exposed secret or absent remote control from missing access.
 7. **Offer a next step** in plain language. For example: “I can explain why the API test
    matters, check recent integrations, or show you a small change on a branch. I can also

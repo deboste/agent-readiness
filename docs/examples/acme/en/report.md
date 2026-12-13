@@ -14,13 +14,13 @@ Review the security findings before delegating.
 
 One possible plan for level 3: 5 actions. Only prerequisites are mandatory. Other changes can replace the options if they earn enough points at this level. This plan assumes the selected criteria pass in full. Reassess after each change.
 
-| Action | What to do | Effort | Who |
-|---|---|---|---|
-| Required: Checks on merged changes `ci-on-push` | For the last 20 changes already merged, verify that required checks passed before each merge, in CI or locally. The configuration alone does not justify changing CI. | under 1 h | check evidence first |
-| One way to reach the threshold: Agent permissions enforced by configuration `sec-agent-permissions` | Commit a `.claude/settings.json` that denies reading `.env*` and writing to `packages/ui/generated`, and allows `pnpm` and `uv`. | 0.5 to 2 days | agent with your input |
-| One way to reach the threshold: Architecture decision records `ctx-adr` | Create docs/adr/ with a template. Write the first records from decisions the team states; never invent a rationale. | guide: 0.5 to 2 days | agent with your input |
-| One way to reach the threshold: Domain vocabulary in the repository `ctx-domain-vocabulary` | Draft a glossary from the names used in the code and have the team correct each definition. | guide: 0.5 to 2 days | agent with your input |
-| One way to reach the threshold: Contract tests `tests-contract` | Add consumer or schema contract tests for each inter-service interface. | guide: over 2 days | agent with your input |
+| Action | What to do | Who |
+|---|---|---|
+| Required: Checks on merged changes `ci-on-push` | For the last 20 changes already merged, verify that required checks passed before each merge, in CI or locally. The configuration alone does not justify changing CI. | check evidence first |
+| One way to reach the threshold: Contract tests `tests-contract` | Add consumer or schema contract tests for each inter-service interface. | agent with your input |
+| One way to reach the threshold: Agent permissions enforced by configuration `sec-agent-permissions` | Commit a `.claude/settings.json` that denies reading `.env*` and writing to `packages/ui/generated`, and allows `pnpm` and `uv`. | agent with your input |
+| One way to reach the threshold: Architecture decision records `ctx-adr` | Create docs/adr/ with a template. Write the first records from decisions the team states; never invent a rationale. | agent with your input |
+| One way to reach the threshold: Domain vocabulary in the repository `ctx-domain-vocabulary` | Draft a glossary from the names used in the code and have the team correct each definition. | agent with your input |
 
 Level 3 criteria not verified yet: Agent environment isolated from production (`env-isolated-from-prod`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Written AI usage policy (`gov-ai-policy`, interview), Risk-based review policy (`gov-risk-based-review`, interview), Engineers can explain what they merge (`gov-engineers-explain`, interview). Each one can move the result: if it fails, these actions may no longer be enough.
 
@@ -46,11 +46,11 @@ The level stays at 2. The share of points goes from 52% to 55%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.12.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 39% | 0.12.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 47% | 0.12.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 52% | 0.12.0 |
-| 2026-12-13 | `7c3e9a14b2` | 2 | 55% | 0.12.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.12.1 |
+| 2026-10-12 | `9be07d3000` | 1 | 39% | 0.12.1 |
+| 2026-11-09 | `c27a91e000` | 1 | 47% | 0.12.1 |
+| 2026-11-30 | `71d4e58000` | 2 | 52% | 0.12.1 |
+| 2026-12-13 | `7c3e9a14b2` | 2 | 55% | 0.12.1 |
 
 ## Levels
 
@@ -92,78 +92,78 @@ Every other failed or partial criterion, grouped by level.
 
 ### Level 2 (4 actions)
 
-| Action | What to do | Effort | Who |
-|---|---|---|---|
-| Local quality checks `quality-linter` | Expose the relevant checks locally and return a failure on violations. | guide: under 1 h | agent after approval |
-| Recreate the environment `env-devcontainer` | Document missing system prerequisites and a clean setup. | guide: 0.5 to 2 days | agent after approval |
-| One-command setup `env-one-command-setup` | Add a `setup` script that runs `pnpm install` then `uv sync`, and a `.env.example` at the root. | guide: 0.5 to 2 days | agent with your input |
-| Strict static typing `quality-strict-types` | Enable strict mode, baseline existing errors per file, and block new ones in the gate. | guide: 0.5 to 2 days | agent with your input |
+| Action | What to do | Who |
+|---|---|---|
+| Recreate the environment `env-devcontainer` | Document missing system prerequisites and a clean setup. | agent after approval |
+| One-command setup `env-one-command-setup` | Add a `setup` script that runs `pnpm install` then `uv sync`, and a `.env.example` at the root. | agent with your input |
+| Local quality checks `quality-linter` | Expose the relevant checks locally and return a failure on violations. | agent after approval |
+| Strict static typing `quality-strict-types` | Enable strict mode, baseline existing errors per file, and block new ones in the gate. | agent with your input |
 
 ### Level 3 (6 actions)
 
-| Action | What to do | Effort | Who |
-|---|---|---|---|
-| Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | Add `pnpm audit --prod` and `uv run pip-audit` to the CI workflow. | guide: under 1 h | agent after approval |
-| Agent PRs identifiable, same review policy `gov-agent-prs-identified` | State in CONTRIBUTING.md that all agent work keeps its `Co-Authored-By` line, and add the `agent` label. | guide: under 1 h | agent with your input |
-| Logs scrubbed of secrets and personal data `sec-log-scrubbing` | Configure the logger's redaction list for tokens, passwords and personal fields, with a test. | guide: 0.5 to 2 days | agent with your input |
-| Local stand-ins for external services `env-local-service-doubles` | Add emulators or recorded fixtures for each external service and make tests use them by default. | guide: 0.5 to 2 days | agent with your input |
-| Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | estimate with the team | team or administrator |
-| Integration or end-to-end tests `tests-integration-e2e` | List the critical paths with the team, then add one integration or end-to-end test per path and run them in the gate. | guide: over 2 days | agent with your input |
+| Action | What to do | Who |
+|---|---|---|
+| Logs scrubbed of secrets and personal data `sec-log-scrubbing` | Configure the logger's redaction list for tokens, passwords and personal fields, with a test. | agent with your input |
+| Local stand-ins for external services `env-local-service-doubles` | Add emulators or recorded fixtures for each external service and make tests use them by default. | agent with your input |
+| Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | Add `pnpm audit --prod` and `uv run pip-audit` to the CI workflow. | agent after approval |
+| Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | team or administrator |
+| Agent PRs identifiable, same review policy `gov-agent-prs-identified` | State in CONTRIBUTING.md that all agent work keeps its `Co-Authored-By` line, and add the `agent` label. | agent with your input |
+| Integration or end-to-end tests `tests-integration-e2e` | List the critical paths with the team, then add one integration or end-to-end test per path and run them in the gate. | agent with your input |
 
 ### Level 4 (14 actions)
 
-| Action | What to do | Effort | Who |
-|---|---|---|---|
-| Test duration tracked `tests-duration-tracked` | Turn on the runner's slowest-tests report and publish it as a CI artifact. | guide: under 1 h | agent after approval |
-| Coverage threshold enforced by the gate `tests-coverage-threshold` | Enable coverage in the test command and set the threshold just under the current value. | guide: under 1 h | agent after approval |
-| File size or complexity limit `quality-size-complexity` | Enable the linter's complexity and max-lines rules with a threshold just above today's worst case. | guide: under 1 h | agent after approval |
-| SAST on every PR `sec-sast` | Add a CodeQL workflow for JavaScript and Python, triggered on `pull_request`. | guide: under 1 h | agent after approval |
-| Dead code, duplicates and unused dependencies detected `quality-dead-dup-unused` | Add knip, jscpd, vulture, deptry or the ecosystem's equivalents, and run them in the gate. | guide: under 1 h | agent after approval |
-| Flaky tests tracked `tests-flaky-tracked` | Enable flaky detection in the test runner or CI, add a quarantine tag and open a ticket per quarantined test. | guide: 0.5 to 2 days | agent with your input |
-| Architecture rules enforced `quality-arch-rules` | Write the intended layering with the team, encode it in the ecosystem's boundary tool, and run it in the gate. | guide: 0.5 to 2 days | agent with your input |
-| SBOM and provenance `sec-sbom-provenance` | Add Syft for the SBOM and the forge's attestation action to the release workflow. | guide: 0.5 to 2 days | agent after approval |
-| Automated release notes and publishing `ci-release-automation` | Add release-please or Changesets and adopt a commit convention it can read. | guide: 0.5 to 2 days | agent after approval |
-| Traces and metrics in development `obs-traces-metrics-dev` | Add OpenTelemetry instrumentation and a local collector and viewer in the dev compose file. | guide: 0.5 to 2 days | agent with your input |
-| Errors grouped and tracked with context `obs-error-tracking` | Add an error tracker SDK with release and trace context. | guide: 0.5 to 2 days | agent with your input |
-| Health endpoint and alerts `obs-health-alerts` | Add a health endpoint and versioned alert rules routed to the owning team. | guide: 0.5 to 2 days | agent with your input |
-| Structured logs readable locally `obs-structured-logs` | Adopt a structured logger, replace print-style logging, and document how to read logs locally. | guide: 0.5 to 2 days | agent with your input |
-| App runnable and drivable locally `obs-run-locally` | Add a dev command that starts the app and its services, and document how an agent drives it (browser tool, seeded account). | guide: 0.5 to 2 days | agent with your input |
+| Action | What to do | Who |
+|---|---|---|
+| Test duration tracked `tests-duration-tracked` | Turn on the runner's slowest-tests report and publish it as a CI artifact. | agent after approval |
+| Flaky tests tracked `tests-flaky-tracked` | Enable flaky detection in the test runner or CI, add a quarantine tag and open a ticket per quarantined test. | agent with your input |
+| Coverage threshold enforced by the gate `tests-coverage-threshold` | Enable coverage in the test command and set the threshold just under the current value. | agent after approval |
+| Architecture rules enforced `quality-arch-rules` | Write the intended layering with the team, encode it in the ecosystem's boundary tool, and run it in the gate. | agent with your input |
+| File size or complexity limit `quality-size-complexity` | Enable the linter's complexity and max-lines rules with a threshold just above today's worst case. | agent after approval |
+| SAST on every PR `sec-sast` | Add a CodeQL workflow for JavaScript and Python, triggered on `pull_request`. | agent after approval |
+| SBOM and provenance `sec-sbom-provenance` | Add Syft for the SBOM and the forge's attestation action to the release workflow. | agent after approval |
+| Automated release notes and publishing `ci-release-automation` | Add release-please or Changesets and adopt a commit convention it can read. | agent after approval |
+| Traces and metrics in development `obs-traces-metrics-dev` | Add OpenTelemetry instrumentation and a local collector and viewer in the dev compose file. | agent with your input |
+| Errors grouped and tracked with context `obs-error-tracking` | Add an error tracker SDK with release and trace context. | agent with your input |
+| Health endpoint and alerts `obs-health-alerts` | Add a health endpoint and versioned alert rules routed to the owning team. | agent with your input |
+| Dead code, duplicates and unused dependencies detected `quality-dead-dup-unused` | Add knip, jscpd, vulture, deptry or the ecosystem's equivalents, and run them in the gate. | agent after approval |
+| Structured logs readable locally `obs-structured-logs` | Adopt a structured logger, replace print-style logging, and document how to read logs locally. | agent with your input |
+| App runnable and drivable locally `obs-run-locally` | Add a dev command that starts the app and its services, and document how an agent drives it (browser tool, seeded account). | agent with your input |
 
 ### Level 5 (7 actions)
 
-| Action | What to do | Effort | Who |
-|---|---|---|---|
-| Maintenance agents `gov-maintenance-agents` | Schedule an agent workflow that opens small PRs for documentation drift and clean-up. | guide: 0.5 to 2 days | agent with your input |
-| Stale documentation detected automatically `ctx-doc-freshness-check` | Add a link and path checker (lychee or equivalent) to CI and on a schedule. | guide: under 1 h | agent after approval |
-| Team skills versioned with an owner `ctx-team-skills` | Move shared skills into the repository and add a CODEOWNERS entry for each. | guide: under 1 h | agent with your input |
-| Type, priority and area labels `tasks-labels` | Define the three label families and add a labeler or triage rule. | guide: under 1 h | agent with your input |
-| Backlog kept healthy `tasks-backlog-health` | Run a triage pass, close stale tickets and add a stale-ticket automation. | estimate with the team | team or administrator |
-| Controlled experiments `product-experiments` | Add a feature-flag tool with percentage rollout and connect it to analytics. | guide: 0.5 to 2 days | agent with your input |
-| Staged rollout with automatic rollback `ci-progressive-delivery` | Introduce feature flags and a canary or staged deployment with health-based rollback. | estimate with the team | team or administrator |
+| Action | What to do | Who |
+|---|---|---|
+| Maintenance agents `gov-maintenance-agents` | Schedule an agent workflow that opens small PRs for documentation drift and clean-up. | agent with your input |
+| Staged rollout with automatic rollback `ci-progressive-delivery` | Introduce feature flags and a canary or staged deployment with health-based rollback. | team or administrator |
+| Stale documentation detected automatically `ctx-doc-freshness-check` | Add a link and path checker (lychee or equivalent) to CI and on a schedule. | agent after approval |
+| Team skills versioned with an owner `ctx-team-skills` | Move shared skills into the repository and add a CODEOWNERS entry for each. | agent with your input |
+| Type, priority and area labels `tasks-labels` | Define the three label families and add a labeler or triage rule. | agent with your input |
+| Backlog kept healthy `tasks-backlog-health` | Run a triage pass, close stale tickets and add a stale-ticket automation. | team or administrator |
+| Controlled experiments `product-experiments` | Add a feature-flag tool with percentage rollout and connect it to analytics. | agent with your input |
 
 ### Outside the level calculation (19 actions)
 
-| Action | What to do | Effort | Who |
-|---|---|---|---|
-| Contributing guide, license and security policy `x-gov-community-files` | Add the missing files. Ask the team for the license and the security contact. | guide: under 1 h | agent with your input |
-| Local services start with one command `x-env-local-services` | Add a compose file for the backing services and a task that starts them. | guide: 0.5 to 2 days | agent after approval |
-| Secrets come from a manager `x-sec-secrets-management` | Move secrets to a manager, rotate any that were committed, and document how to fetch them. | estimate with the team | team or administrator |
-| Database schema and migrations versioned `x-env-db-schema` | Adopt a migration tool, commit the current schema as the baseline, and add a seed command. | guide: 0.5 to 2 days | agent with your input |
-| Monorepo orchestration and build cache `x-loop-monorepo-orchestration` | Add a workspace task runner with affected-only execution and caching, locally and in CI. | guide: 0.5 to 2 days | agent with your input |
-| Agent hooks run fast checks `x-loop-agent-hooks` | Add a post-edit or stop hook to the agent configuration that runs the fast check target. | guide: under 1 h | agent after approval |
-| Technical debt tracked `x-quality-tech-debt-tracking` | Add a lint rule requiring a ticket reference on TODO and FIXME comments. | guide: under 1 h | agent after approval |
-| Automated review on every PR `x-ci-automated-pr-review` | Add a review agent workflow on pull requests, with the team's review checklist. | guide: under 1 h | agent with your input |
-| Component-level instructions `x-ctx-nested-instructions` | Add a short AGENTS.md per app with its own commands and pitfalls, and link them from the root file. | guide: under 1 h | agent with your input |
-| MCP servers configured in the repository `x-ctx-mcp-config` | Commit a project MCP configuration for the servers the team uses, with environment variable references for credentials. | guide: under 1 h | agent with your input |
-| CI workflows hardened `x-sec-ci-hardening` | Add explicit least-privilege permissions to each workflow and run actionlint or zizmor in CI. | guide: under 1 h | agent after approval |
-| Architecture overview `x-ctx-architecture-doc` | Draft ARCHITECTURE.md from the repository layout and have the team correct it. | guide: 0.5 to 2 days | agent with your input |
-| Runbooks `x-obs-runbooks` | Write a runbook per recurring incident or operation from what the team describes. | guide: 0.5 to 2 days | agent with your input |
-| Tickets can be handed to an agent `x-tasks-agent-dispatch` | Add a workflow that starts the agent on a labelled or assigned ticket. | guide: 0.5 to 2 days | agent with your input |
-| Deployment automated from trunk `x-ci-deploy-automated` | Add a deployment workflow triggered from the default branch, with environment protection. | guide: 0.5 to 2 days | agent with your input |
-| Tests isolated and parallelisable `x-tests-isolation` | Give each test worker its own database or schema and port, then enable parallel and random-order runs. | guide: 0.5 to 2 days | agent with your input |
-| Instruction file validated automatically `x-ctx-instructions-validated` | Add a check that verifies every path and task named in AGENTS.md. | guide: under 1 h | agent after approval |
-| Performance regressions caught by tooling `x-quality-perf-guards` | Add the guard that fits the app: N+1 detector for ORMs, size budget for front ends, benchmark check for libraries. | guide: 0.5 to 2 days | agent with your input |
-| Preview environment per PR `x-ci-preview-envs` | Enable preview deployments on pull requests and post the URL as a PR comment. | guide: 0.5 to 2 days | agent with your input |
+| Action | What to do | Who |
+|---|---|---|
+| Local services start with one command `x-env-local-services` | Add a compose file for the backing services and a task that starts them. | agent after approval |
+| Secrets come from a manager `x-sec-secrets-management` | Move secrets to a manager, rotate any that were committed, and document how to fetch them. | team or administrator |
+| Database schema and migrations versioned `x-env-db-schema` | Adopt a migration tool, commit the current schema as the baseline, and add a seed command. | agent with your input |
+| Monorepo orchestration and build cache `x-loop-monorepo-orchestration` | Add a workspace task runner with affected-only execution and caching, locally and in CI. | agent with your input |
+| Contributing guide, license and security policy `x-gov-community-files` | Add the missing files. Ask the team for the license and the security contact. | agent with your input |
+| Agent hooks run fast checks `x-loop-agent-hooks` | Add a post-edit or stop hook to the agent configuration that runs the fast check target. | agent after approval |
+| Technical debt tracked `x-quality-tech-debt-tracking` | Add a lint rule requiring a ticket reference on TODO and FIXME comments. | agent after approval |
+| Automated review on every PR `x-ci-automated-pr-review` | Add a review agent workflow on pull requests, with the team's review checklist. | agent with your input |
+| Component-level instructions `x-ctx-nested-instructions` | Add a short AGENTS.md per app with its own commands and pitfalls, and link them from the root file. | agent with your input |
+| MCP servers configured in the repository `x-ctx-mcp-config` | Commit a project MCP configuration for the servers the team uses, with environment variable references for credentials. | agent with your input |
+| Architecture overview `x-ctx-architecture-doc` | Draft ARCHITECTURE.md from the repository layout and have the team correct it. | agent with your input |
+| Runbooks `x-obs-runbooks` | Write a runbook per recurring incident or operation from what the team describes. | agent with your input |
+| Tickets can be handed to an agent `x-tasks-agent-dispatch` | Add a workflow that starts the agent on a labelled or assigned ticket. | agent with your input |
+| CI workflows hardened `x-sec-ci-hardening` | Add explicit least-privilege permissions to each workflow and run actionlint or zizmor in CI. | agent after approval |
+| Deployment automated from trunk `x-ci-deploy-automated` | Add a deployment workflow triggered from the default branch, with environment protection. | agent with your input |
+| Tests isolated and parallelisable `x-tests-isolation` | Give each test worker its own database or schema and port, then enable parallel and random-order runs. | agent with your input |
+| Performance regressions caught by tooling `x-quality-perf-guards` | Add the guard that fits the app: N+1 detector for ORMs, size budget for front ends, benchmark check for libraries. | agent with your input |
+| Instruction file validated automatically `x-ctx-instructions-validated` | Add a check that verifies every path and task named in AGENTS.md. | agent after approval |
+| Preview environment per PR `x-ci-preview-envs` | Enable preview deployments on pull requests and post the URL as a PR comment. | agent with your input |
 
 ## Every criterion
 
@@ -395,4 +395,4 @@ Every other failed or partial criterion, grouped by level.
 
 A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. Criteria that are not applicable or not verified leave the calculation. A level is reached when its criteria get at least 80% of their points and every lower level is reached. The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status. Atlas v2: app prerequisites apply to each app. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.
 
-agent-readiness 0.12.0. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)
+agent-readiness 0.12.1. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)
