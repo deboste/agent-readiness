@@ -113,7 +113,7 @@ Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (
 
 ## Ce que vous obtenez
 
-- **Un niveau par dépôt, et par application dans un monorepo.** Niveaux 0 à 5. Un niveau est atteint à 80 % de ses points, si tous les niveaux inférieurs le sont.
+- **Un niveau par dépôt et par application.** La grille Atlas v2 exige 80 % des points à chaque palier. Chaque application doit satisfaire ses propres prérequis. Les contrôles partagés valent pour tout le dépôt. Un prérequis non vérifié laisse le palier à confirmer. Conservez les anciens rapports et relancez la collecte dans un nouveau dossier.
 - **Une preuve pour chaque statut.** Un fichier et une ligne, un résultat de commande ou une URL, avec une phrase de justification.
 - **Les prochaines actions.** La liste de corrections la plus courte pour passer au niveau suivant, les plus rapides d’abord, avec l’effort et qui peut les faire.
 - **Des explications.** Pourquoi chaque critère compte pour un agent, et pourquoi il a son statut. Demandez à l’agent, ou lancez `readiness.py explain`.
@@ -165,12 +165,12 @@ Les réglages d’équipe vont dans `.agent-readiness.json` : options par défau
 
 | Niveau | Nom | L’agent peut |
 |---|---|---|
-| 0 | Opaque | lire le code, sans pouvoir le lancer ni le vérifier. |
-| 1 | Exécutable | construire le projet et lancer les tests. |
-| 2 | Vérifiable en local | vérifier et corriger seul son travail, en local. |
-| 3 | Encadré | livrer des PR fusionnables sous garde-fous. |
-| 4 | Rapide et observable | vérifier le comportement à l’exécution, sur plusieurs tâches en parallèle. |
-| 5 | Auto-entretenu | corriger la dérive en continu et suivre ses changements jusqu’en production. |
+| 0 | Opaque | lire le code, sans disposer de contrôle local du comportement. |
+| 1 | Exécutable | construire ou lancer le projet et vérifier un comportement essentiel. |
+| 2 | Vérifiable en local | isoler un test et vérifier sa correction avant de partager le code. |
+| 3 | Encadré | proposer un changement vérifié avant intégration, avec détection des secrets au moins à une étape. |
+| 4 | Rapide et observable | repérer les tests lents grâce aux mesures et diagnostiquer les échecs. |
+| 5 | Auto-entretenu | proposer régulièrement des corrections de maintenance au-delà des mises à jour de dépendances. |
 
 Les critères décrivent un résultat, pas un outil. Les noms d’outils sont des exemples, et un outil plus récent ou renommé compte de la même façon. Un contrôle compte s’il tourne en CI, ou en local avant chaque changement, de façon obligatoire, avec un résultat donné pour chaque changement. L’échelle est une proposition de l’Atlas AI SDLC. Ce n’est ni une norme ni une certification. Lire les [piliers et les questions](https://sdlc.edebost.com/fr/fondations/).
 

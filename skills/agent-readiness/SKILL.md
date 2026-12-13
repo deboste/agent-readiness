@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.10.0"
+  version: "0.11.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -134,8 +134,24 @@ the same level, compare the next level’s rate and the missing evidence, not ju
 - Each criterion scores pass 2, partial 1, fail 0. `na` is excluded. `unknown` is excluded
   by default; `unknown=fail` gives it zero points but still asks for evidence, not a fix.
 - An app-scoped criterion in a monorepo scores the mean of its apps and shows `passing apps / applicable apps`.
-- A level is reached when its criteria get at least 80 % of their points **and** every lower level is reached. Level 0 means level 1 is not reached.
-- A level is flagged provisional when more than 20 % of its points are unverified. Say so; offer the access that would verify them.
+- Atlas v2 requires 80 % at each applicable level and all prior levels. Enforce each `minimum`
+  at its stated scope: once for the repository or separately for each scored app.
+  1. Run: a local behavior check (`pass`), plus at least `partial` on compatible tools,
+     reproducible dependencies, build or launch, and the guide.
+  2. Verify locally: a focused test (`pass`) and fast checks before sharing (at least `partial`).
+  3. Integrate: verified checks on changes (`pass`) and secret scanning (at least `partial`).
+  4. Diagnose: test timings are used to address slow tests (`pass`).
+  5. Maintain: agents routinely propose maintenance PRs beyond dependency bumps (`pass`).
+  A missing prerequisite cannot be skipped, even with `na`, a pillar filter or `unknown=exclude`.
+- Read `level.state` before the numeric floor: `unknown` is undetermined, `below` means level 1
+  was not met, `blocked` means level 0 (Opaque) with a demonstrated lack of checks, `met` gives
+  the achieved level. Never infer that code cannot run from a low score.
+- For each finding or app, record `proof`: `files` (default), `run` for an observed command
+  with `exec`, `ci` for a verified CI result with `forge`. Report the command and outcome.
+  Test discovery, execution and success are distinct. Never claim a green run from files.
+- Keep previous results. Collect fresh findings in a new directory when upgrading to Atlas v2.
+  Do not relabel old findings or compare across rubrics.
+- A level is provisional if a prerequisite or more than 20 % of its points remain unverified. Say so; offer the access that would verify them.
 - This is the Atlas AI SDLC scale. It is a proposal, not a standard. Say that if someone treats the level as a certification.
 
 ## Customising

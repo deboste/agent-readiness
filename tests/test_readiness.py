@@ -136,6 +136,93 @@ class Monorepo(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("status is None", r.stdout)
 
+    def score_v2(self, decide):
+        work = Path(self.tmp.name) / "v2"
+        work.mkdir(exist_ok=True)
+        fp = work / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        fill(fp, decide)
+        run("score", "--findings", fp, "--out", work, "--no-history")
+        return json.loads((work / "results.json").read_text())
+
+    def test_shared_prerequisites_define_each_step_even_with_every_other_check_passing(self):
+        for key, floor, minimum in (("loop-pre-commit-hooks", 1, 1), ("sec-secret-scanning", 2, 1),
+                                    ("ci-on-push", 2, 2), ("tests-duration-tracked", 3, 2),
+                                    ("gov-maintenance-agents", 4, 2)):
+            with self.subTest(key=key):
+                for status in ("fail", "partial", "unknown", "na"):
+                    result = self.score_v2(lambda cid, app, f: status if cid == key else "pass")
+                    expected = 5 if minimum == 1 and status == "partial" else floor
+                    self.assertEqual(result["level"]["achieved"], expected)
+                    self.assertEqual({a["level"] for a in result["apps"] if a["scored"]}, {expected})
+                    if status in ("unknown", "na"):
+                        self.assertEqual(result["path"][0]["pending"], [key])
+                    elif expected != 5:
+                        self.assertEqual(result["path"][0]["required"], [key])
+
+    def test_required_check_is_not_offset_by_points_or_other_apps(self):
+        for key, floor in (("tests-unit", 0), ("loop-single-test", 1), ("env-deps-locked", 0)):
+            r = self.score_v2(lambda cid, app, f: "fail" if cid == key and app == "apps/api" else "pass")
+            self.assertGreaterEqual(r["levels"][floor]["rate"], 0.8)
+            self.assertEqual(r["level"]["achieved"], floor)
+            self.assertEqual(r["level"]["atlas_core"], floor)
+            self.assertEqual(r["path"][0]["minimal_set"], [key])
+            self.assertEqual(r["path"][0]["min_changes"], 1)
+            self.assertEqual({a["path"]: a["level"] for a in r["apps"] if a["scored"]}, {"apps/api": floor, "apps/web": 5})
+
+    def test_missing_proof_cannot_certify_or_condemn_the_repo(self):
+        for status in ("unknown", "na"):
+            r = self.score_v2(lambda cid, app, f: status if cid == "tests-unit" and app == "apps/api" else "pass")
+            self.assertEqual(r["level"]["state"], "unknown")
+            self.assertFalse(r["path"][0]["reachable"])
+            self.assertIn("tests-unit", r["path"][0]["to_verify"])
+            self.assertEqual(r["path"][0]["minimal_set"], [])
+
+    def test_unknown_is_not_an_opaque_repo_or_a_portfolio_zero(self):
+        self.score_v2(lambda cid, app, f: "unknown" if cid == "tests-unit" else "pass")
+        work = Path(self.tmp.name) / "v2"
+        fp, result = work / "findings.json", work / "results.json"
+        run("score", "--findings", fp, "--out", work, "--unknown", "fail")
+        run("portfolio", result, "--out", work)
+        pf = json.loads((work / "portfolio.json").read_text())
+        self.assertIsNone(pf["mean_level_floor"])
+        self.assertIsNone(pf["rows"][0]["level"])
+        self.assertIsNone(json.loads(result.read_text())["history"][-1]["level"])
+        self.assertNotIn("Opaque", run("explain", "--results", result).stdout)
+        run("render", "--results", result, "--out", work, "--formats", "md,html", "--lang", "fr")
+        self.assertIn("Indéterminé", (work / "report.md").read_text())
+        old = json.loads(result.read_text())
+        old.pop("rubric")
+        prev = work / "old.json"
+        prev.write_text(json.dumps(old))
+        self.assertNotEqual(run("portfolio", prev, result, "--out", work, check=False).returncode, 0)
+        self.assertNotEqual(run("score", "--findings", fp, "--out", work, "--previous", prev, check=False).returncode, 0)
+
+    def test_lenient_never_turns_unsupported_claims_into_verified_work(self):
+        self.score_v2(lambda cid, app, f: "pass")
+        work = Path(self.tmp.name) / "v2"
+        fp = work / "findings.json"
+        data = json.loads(fp.read_text())
+        data["access"] = ["files"]
+        check = data["findings"]["tests-unit"]["apps"]["apps/web"]
+        for change in ({"proof": "run"}, {"proof": "ci"}, {"proof": "files", "evidence": ""}):
+            check.update(change)
+            fp.write_text(json.dumps(data))
+            self.assertNotEqual(run("validate", "--findings", fp, check=False).returncode, 0)
+            run("score", "--findings", fp, "--out", work, "--lenient")
+            result = json.loads((work / "results.json").read_text())
+            self.assertEqual(result["level"]["state"], "unknown")
+            self.assertEqual(result["checks"]["tests-unit"], "unconfirmed")
+
+    def test_eighty_percent_needs_all_five_and_a_real_check(self):
+        r = self.score_v2(lambda cid, app, f: "partial" if cid in ("env-tool-versions", "ctx-readme-commands") else "pass")
+        self.assertEqual(r["levels"][0]["rate"], 0.8)
+        self.assertEqual(r["level"]["achieved"], 5)
+        r = self.score_v2(lambda cid, app, f: "partial" if cid == "tests-unit" else "pass")
+        self.assertEqual(r["level"]["state"], "below")
+        self.assertEqual(r["level"]["achieved"], 0)
+        self.assertEqual(r["path"][0]["minimal_set"], ["tests-unit"])
+
     def test_score_render_briefs(self):
         work = Path(self.tmp.name) / "work"
         work.mkdir(exist_ok=True)
@@ -147,7 +234,9 @@ class Monorepo(unittest.TestCase):
                 return "pass" if app == "apps/web" else "fail"
             if cid == "tests-contract":
                 return "na"
-            if cid == "ci-under-10min":
+            if cid == "ci-on-push":
+                return "pass"
+            if cid == "ci-branch-protection":
                 return "unknown"
             if entry["level"] == 1:
                 return "pass"
@@ -159,11 +248,11 @@ class Monorepo(unittest.TestCase):
         run("validate", "--findings", fpath, "--repo", self.repo)
         r = run("score", "--findings", fpath, "--repo", self.repo, "--out", work, "--lang", "fr")
         res = json.loads((work / "results.json").read_text(encoding="utf-8"))
-        # level 1: quality-linter is 1/2 apps -> 1 point of 2; everything else passes -> well above 80 %
+        # Quality is scored at level 2, separately from the five prerequisites.
         self.assertTrue(res["levels"][0]["reached"])
         lint = [c for c in res["criteria"] if c["id"] == "quality-linter"][0]
         self.assertEqual((lint["status"], lint["points"], lint["numerator"], lint["denominator"]), ("partial", 1.0, 1, 2))
-        # level 2: two partial task criteria among the atlas level-2 criteria
+        # One of the two apps lacks a local linter.
         self.assertTrue(res["levels"][1]["reached"])
         self.assertFalse(res["levels"][2]["reached"])
         self.assertEqual(res["level"]["achieved"], 2)
@@ -173,7 +262,7 @@ class Monorepo(unittest.TestCase):
         lint_fr = run("explain", "quality-linter", "--results", work / "results.json").stdout
         self.assertIn("Pourquoi c’est important pour un agent", lint_fr)
         self.assertIn("Statut : Partiel", lint_fr)
-        self.assertIn("Le corriger rapporte 1 point au niveau 1", lint_fr)
+        self.assertIn("Le corriger rapporte 1 point au niveau 2", lint_fr)
         blocking = run("explain", "--results", work / "results.json", "--lang", "en").stdout
         self.assertIn("## Level 2: Locally verifiable", blocking)
         self.assertIn("What blocks level 3", blocking)
@@ -190,7 +279,7 @@ class Monorepo(unittest.TestCase):
         self.assertEqual(res["totals"]["extra_criteria"], 25)
         self.assertEqual(res["path"][0]["level"], 3)
         self.assertTrue(res["path"][0]["minimal_set"])
-        self.assertIn("ci-under-10min", res["path"][0]["to_verify"])
+        self.assertIn("ci-branch-protection", res["path"][0]["to_verify"])
         by_app = {a["path"]: a for a in res["apps"]}
         self.assertEqual(by_app["apps/web"]["level"], 2)
         self.assertIsNone(by_app["packages/ui"].get("level"))
@@ -294,7 +383,7 @@ class Monorepo(unittest.TestCase):
         work.mkdir()
         fp = work / "findings.json"
         fp.write_bytes((self.out / "findings.json").read_bytes())
-        partial = {"env-deps-locked", "tests-unit", "quality-linter", "ci-on-push", "loop-task-runner"}
+        partial = {"env-deps-locked", "tests-unit", "ctx-readme-commands", "loop-task-runner"}
         fill(fp, lambda cid, app, f: "partial" if cid in partial else "pass")
         run("score", "--findings", fp, "--out", work)
         result = json.loads((work / "results.json").read_text())
@@ -313,16 +402,16 @@ class Monorepo(unittest.TestCase):
         def decide(cid, app, f):
             if cid == "tests-unit":
                 return "pass" if app == "apps/api" else "unknown"
-            if cid == "quality-linter":
+            if cid == "env-deps-locked":
                 return "fail" if app == "apps/api" else "unknown"
-            return "na" if f["level"] == 1 else "pass"
+            return "pass"
         fill(fp, decide)
         run("score", "--findings", fp, "--out", work, "--unknown", "fail")
         result = json.loads((work / "results.json").read_text())
         step = result["path"][0]
         self.assertFalse(step["reachable"])
-        self.assertEqual(step["minimal_set"], ["quality-linter"])
-        self.assertEqual(set(step["to_verify"]), {"quality-linter", "tests-unit"})
+        self.assertEqual(step["minimal_set"], ["env-deps-locked"])
+        self.assertEqual(set(step["to_verify"]), {"env-deps-locked", "tests-unit"})
         self.assertEqual(result["actions"][0]["gain"], 1)
         self.assertTrue(result["level"]["provisional"])
 
@@ -332,11 +421,11 @@ class Monorepo(unittest.TestCase):
         fp = work / "findings.json"
         fp.write_bytes((self.out / "findings.json").read_bytes())
         for n in (4, 5):
-            ids = [c["id"] for c in CATALOGUE if c["level"] == 1][:n]
+            ids = ["ci-branch-protection", "ci-on-push", "sec-secret-scanning", "ci-small-prs", "ctx-adr"][:n]
             fill(fp, lambda cid, app, f: "unknown" if cid == ids[0] else
-                 "pass" if cid in ids or f["level"] != 1 else "na")
+                 "pass" if cid in ids or f["level"] != 3 else "na")
             run("score", "--findings", fp, "--out", work, "--unknown", "fail")
-            level = json.loads((work / "results.json").read_text())["levels"][0]
+            level = json.loads((work / "results.json").read_text())["levels"][2]
             self.assertEqual(level["provisional"], n == 4)
             self.assertEqual(level["reached"], n == 5)
 
@@ -345,15 +434,24 @@ class Monorepo(unittest.TestCase):
         work.mkdir()
         fp = work / "findings.json"
         fp.write_bytes((self.out / "findings.json").read_bytes())
-        partial = {"env-tool-versions", "env-deps-locked", "sec-gitignore", "ci-on-push"}
-        data = fill(fp, lambda cid, app, f: "partial" if cid in partial else "pass")
+        # No missing points: the only blocker is proof of the required integration check.
+        data = fill(fp, lambda cid, app, f: "partial" if cid == "ci-on-push" else "pass")
         for access in (["files"], ["files", "forge"]):
             data["access"] = access
             fp.write_text(json.dumps(data))
             run("score", "--findings", fp, "--out", work)
             result = json.loads((work / "results.json").read_text())
             self.assertEqual(result["path"][0]["check_ci_first"], "forge" not in access)
-            self.assertEqual(result["level"]["achieved"], 0)
+            self.assertEqual(result["level"]["achieved"], 2)
+
+        # Verifying integration cannot remove another blocking or unverified prerequisite.
+        for scan in ("fail", "unknown"):
+            data = fill(fp, lambda cid, app, f: {"ci-on-push": "partial", "sec-secret-scanning": scan}.get(cid, "pass"))
+            data["access"] = ["files"]
+            fp.write_text(json.dumps(data))
+            run("score", "--findings", fp, "--out", work)
+            result = json.loads((work / "results.json").read_text())
+            self.assertFalse(result["path"][0]["check_ci_first"], scan)
 
     def test_unknown_policy_and_level_zero(self):
         work = Path(self.tmp.name) / "zero"
@@ -694,7 +792,7 @@ class Discovery(unittest.TestCase):
 
 
 class GateRule(unittest.TestCase):
-    def test_level_one_accepts_a_local_gate(self):
+    def test_integration_accepts_a_local_gate(self):
         crits = {c["id"]: c for c in json.loads((ROOT / "skills/agent-readiness/criteria/atlas.json").read_text(encoding="utf-8"))["criteria"]}
         self.assertIn("local gate", crits["ci-on-push"]["pass"])
         self.assertIn("local gate", crits["quality-linter"]["pass"])
@@ -789,14 +887,14 @@ class History(unittest.TestCase):
         run("render", "--results", self.out / "results.json", "--out", self.out, "--formats", "md,html")
         md = (self.out / "report.md").read_text(encoding="utf-8")
         self.assertIn("### Assessment history", md)
-        self.assertIn("The level stays at 5.", md)
+        self.assertIn("The level goes from 5 to 0.", md)
         self.assertIn("`tests-unit`", md)
         self.assertIn('"history"', (self.out / "report.html").read_text(encoding="utf-8"))
         h = run("history", "--out", self.out)
         self.assertEqual(len(h.stdout.strip().splitlines()), 3)
         pf = Path(self.tmp.name) / "pf"
         run("portfolio", self.out / "results.json", "--out", pf)
-        self.assertRegex((pf / "portfolio.md").read_text(encoding="utf-8"), r"\| -\d+ points? \|")
+        self.assertRegex((pf / "portfolio.md").read_text(encoding="utf-8"), r"\| -\d+ points?, level was 5 \|")
 
     def test_other_profile_is_not_compared_and_no_history_writes_nothing(self):
         run("score", "--findings", self.fp, "--out", self.out)

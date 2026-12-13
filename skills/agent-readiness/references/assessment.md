@@ -2,6 +2,25 @@
 
 Read this before filling `findings.json`.
 
+## Atlas v2: what can the agent check?
+
+For each scored unit, follow the README and any linked contribution or test guide. A native
+build, import or run command counts. Accept compatible tool ranges and reproducible equivalents
+to a lockfile. If no dependencies are required, show why and pass that prerequisite.
+A guide need not duplicate commands documented in a linked versioned file.
+
+Inspect an actual assertion on a core behavior. A script output, an infrastructure plan or a
+rendering can be tested without a unit-test framework. A placeholder or a command that swallows
+failures does not qualify. At level 2 check selection and the diagnostic separately from speed.
+With authorized execution, distinguish discovery, a started check and the result (including
+failures). Record the command, outcome and scope. If infrastructure prevents a conclusion,
+use `unknown` for the unresolved property, not `fail`. Do not modify the project to test it.
+`proof` defaults to `files`; use `run` only for execution you observed and `ci` only for a
+matching forge result. A workflow definition alone cannot establish enforcement.
+
+Report tracked secrets or sensitive outputs at any level, without printing values. Stop actions
+that could disclose them. Missing ignore patterns alone do not prove an exposure.
+
 ## The five statuses
 
 | Status | Use it when | Needs |
@@ -20,7 +39,7 @@ Rules:
 - A criterion whose `needs` is `forge`, `external` or `team` is `unknown` when that access was not granted, unless the repository itself settles the answer. Two cases settle it: the proof is committed (a ruleset as code), or the prerequisite is absent (no CI definition at all means CI duration and flaky-test tracking are `fail`).
 - A criterion whose `needs` is `exec` can be judged from files, without running anything, when three facts are visible: the command is defined, it is wired into the documented check, and the code shows the property asked for (a test suite of real size, network and clock controlled by a fixture or a guard). That is a `pass`; say "not run" in the rationale. "Not run" alone is never a reason for `partial`. A recorded result counts too: a CI run, or a pull request that reports the check green.
 - A duration ("under 10 minutes", "a few seconds") cannot be read from files: `unknown` without a run or a record.
-- A repository with nothing to set up, to isolate or to keep secret (no dependency, no service, no credential) gets `na` on the matching criteria, with that reason.
+- For optional criteria, a repository with nothing to set up, to isolate or to keep secret (no dependency, no service, no credential) gets `na` on the matching criteria, with that reason.
 - A repository with no commit or no remote: judge files as they are on disk, say so in the rationale, and mark history and forge criteria `unknown`.
 - When in doubt between `pass` and `partial`, choose `partial` and say what is missing.
 - A criterion with several requirements, one known absent and another you cannot read (push
@@ -68,8 +87,8 @@ The collector matches file names and a few patterns. Before passing a criterion,
 
 - **Instruction files** (`ctx-agent-instructions`): pass needs exact commands and repository-specific pitfalls, in a short file. A generated tour of the directory tree, or a root file over about 300 lines that is not split into nested files, is `partial`. The `computed.instruction_files` entry gives line counts and tells you when a file only imports another or is a link to another (`symlink_to`): a link is one file, not a copy.
 - **Agent configuration** (`sec-agent-permissions`, `x-loop-agent-hooks`): a settings file without allow or deny rules is not a permission set. A hook that installs tools at session start is setup, not a check; a check runs after an edit or before the agent stops.
-- **The gate** (`ci-on-push`, `quality-linter` and every rule that says "the gate"): see the section below. A workflow file counts only if it triggers on push or pull request and actually runs the build, the tests, the linter. A step that cannot fail (`continue-on-error`, `|| true`, `allow_failure`, an exit code forced to zero, a report that never fails), or a tool that is skipped when it is not installed, does not block. A baseline or ratchet that fails on any new violation (a suppression budget, a list that can only shrink, "only new issues" with a failing exit) does block. The `non_blocking` signal points at lines to check.
-- **Tests** (`tests-unit`): count and read a sample. Two placeholder tests are `partial` at best.
+- **The gate** (`ci-on-push` and every rule that says "the gate"): see the section below. A workflow file counts only if it triggers on push or pull request and actually runs the applicable build and tests. A step that cannot fail (`continue-on-error`, `|| true`, `allow_failure`, an exit code forced to zero, a report that never fails), or a tool that is skipped when it is not installed, does not block. A baseline or ratchet that fails on any new violation (a suppression budget, a list that can only shrink, "only new issues" with a failing exit) does block. The `non_blocking` signal points at lines to check.
+- **Tests** (`tests-unit`): count and read a sample. Only placeholders means `fail`. For `quality-linter`, verify local enforcement, not the merge sample.
 - **Lockfile** (`env-deps-locked`): check it is committed and not ignored, and that the install command uses it (frozen or locked mode).
 - **Hooks** (`loop-pre-commit-hooks`): the config must run real checks and the setup must install the hooks.
 - **Coverage** (`tests-coverage-threshold`): the `coverage` signal shows a tool that measures; `coverage_threshold` shows a floor. Pass needs a floor that fails the gate at a real value.
@@ -168,7 +187,7 @@ Several criteria ask whether a check blocks a change. What matters is what the c
 whether every change goes through it, not where it runs. Two forms count:
 
 - **CI**: a pipeline that runs before a change lands (on the pull request, the merge request, the
-  merge queue or the push) and runs the build, the tests and the linter.
+  merge queue or the push) and runs the applicable build and tests.
 - **A local gate**: one documented command, deterministic (no network, same result on any
   machine with the pinned tools), that the instruction file requires before every change reaches
   the default branch, and whose result the changes report.
@@ -323,5 +342,5 @@ If Python 3 is not available and cannot be used:
 1. Read `criteria/atlas.json` (and `criteria/extensions.json` when the profile is `extended`) for the questions, the `pass` and `na` rules.
 2. Find the units yourself: workspace definitions, then directories that hold a package manifest.
 3. Judge each criterion with the rules above and keep a table: id, level, status, evidence, rationale.
-4. Compute by hand, level by level: points = 2 × pass + 1 × partial; maximum = 2 × (pass + partial + fail). A level is reached at 80 % of its maximum, if all lower levels are reached.
+4. Compute by hand, level by level: points = 2 × pass + 1 × partial; maximum = 2 × (pass + partial + fail). Require 80 % of the maximum at each applicable level, all lower applicable levels and every `minimum` in `criteria/atlas.json`. For `scope: app`, check that minimum in every scored app before averaging. For `scope: repo`, assess the shared evidence once and apply the result to all apps. An unverified minimum blocks promotion even when excluded from the points.
 5. Write the Markdown report with the same sections as [reports.md](reports.md) lists. State in the method section that the script did not run and the numbers were computed by hand.

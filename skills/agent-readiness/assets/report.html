@@ -369,20 +369,24 @@ var icon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect 
 h.push('<header id="overview"><div class="mast"><p class="kick">'+icon+e(t.title)+'</p><button type="button" class="btn" id="print" title="'+e(t.print_long)+'" aria-label="'+e(t.print_long)+'">'+e(t.print)+'</button></div>');
 h.push('<div class="identity"><h1>'+e(D.repo.name)+'</h1><details class="scope"'+(printing?' open':'')+'><summary>'+CHV+detailsLabel+'</summary><p class="meta">'+e(d.meta_line)+'</p><p class="meta">'+e(d.gap_line)+(d.next&&d.next.close?' '+e(d.next.close):'')+'</p></details></div></header><nav aria-label="'+e(t.on_page)+'"></nav>');
 nav.push('<a href="#overview" aria-current="true">'+overview+'</a>');
-h.push('<div class="verdict"><div class="scorecard"><div class="score"><span class="num" aria-hidden="true">'+L.achieved+'</span><div><p class="kick">'+e(t.level)+' '+L.achieved+' '+e(t.of5)+'</p><p class="lname">'+e(L.name)+'</p></div></div>');
+var shown=L.state==='unknown'?'?':L.achieved;
+h.push('<div class="verdict"><div class="scorecard"><div class="score"><span class="num" aria-hidden="true">'+shown+'</span><div><p class="kick">'+e(t.level)+' '+shown+' '+e(t.of5)+'</p><p class="lname">'+e(L.name)+'</p></div></div>');
 if(d.summary)h.push('<p class="summary">'+e(d.summary)+'</p>');
+if(d.proof)h.push('<p class="summary">'+e(d.proof)+'</p>');
 h.push('<p class="facts">'+e(d.rate_line)+'</p>');
 if(step&&step.rate!=null){
   var missing=String(step.missing_points).replace('.',FR?',':'.')+' '+(step.missing_points<=1?t.pts1:t.pts);
   h.push('<div class="goal"><div><p class="kick">'+e(t.pf_next)+'</p><b>'+step.level+' · '+e(step.name)+'</b></div><strong>'+pct(step.rate)+'</strong></div>'+bar(step.rate,true,true));
-  h.push('<div class="scale"><span>'+e(t.threshold)+e(C)+' '+pct(D.threshold)+'</span><b>'+e(FR?'Il manque '+missing:missing+' missing')+'</b></div>');
+  h.push('<div class="scale"><span>'+e(t.threshold)+e(C)+' '+pct(D.threshold)+'</span><b>'+e(step.missing_points?(FR?'Il manque '+missing:missing+' missing'):(FR?'Seuil atteint':'Threshold met'))+'</b></div>');
+  if(d.gate)h.push('<p class="note">'+e(d.gate)+'</p>');
   if(kind!=='summary')h.push(jump('level',step.level,(FR?'Voir les écarts du niveau ':'View gaps for level ')+step.level+' →'));
 }else h.push('<p class="summary">'+e(d.gap_line)+'</p>');
+if(d.risk)h.push('<p class="note">'+e(d.risk)+'</p>');
 if(d.provisional)h.push('<p class="note">'+e(d.provisional)+'</p>');
 h.push('</div><details class="breakdown"'+(printing||!compact.matches?' open':'')+'><summary>'+CHV+e(t.all_levels)+'</summary><ol class="ladder" aria-label="'+e(t.levels)+'">');
 D.levels.forEach(function(l){
   var s=l.reached?t.lv_reached:t.lv_not;if(l.provisional)s+=', '+t.lv_provisional;
-  h.push('<li'+(l.reached?' class="on"':step&&step.level===l.level?' class="current"':'')+'><span class="n">'+l.level+'</span><span><b>'+e(l.name)+'</b><small>'+e(s)+', '+e(fmt(t.n_criteria,{k:l.criteria}))+'</small></span>'+bar(l.rate,l.reached,true)+'<span class="v">'+pct(l.rate)+'</span></li>');
+  h.push('<li'+(l.reached?' class="on"':step&&step.level===l.level?' class="current"':'')+'><span class="n">'+l.level+'</span><span><b>'+e(l.name)+'</b><small>'+e(s)+', '+e(fmt(t.n_criteria,{k:l.criteria}))+(d.sources&&d.sources[l.level]?'<br>'+e(d.sources[l.level]):'')+'</small></span>'+bar(l.rate,l.reached,true)+'<span class="v">'+pct(l.rate)+'</span></li>');
 });
 h.push('</ol><p class="ladder-note">'+e(d.threshold_note)+'</p></details></div>');
 var nx=d.next;
@@ -426,7 +430,7 @@ if(sc||HI.length>1){
   }
   if(HI.length>1){
     h.push(trend(HI)+'<details class="vals"'+(printing?' open':'')+'><summary>'+CHV+e(t.values)+'</summary><div class="tw"><table><thead><tr><th>'+e(t.date)+'</th><th>'+e(t.commit)+'</th><th class="num">'+e(t.level)+'</th><th class="num">'+e(t.rate_short)+'</th><th class="num">'+e(t.version)+'</th></tr></thead><tbody>');
-    HI.slice(-10).forEach(function(x){h.push('<tr><td>'+e((x.generated||'').slice(0,10))+'</td><td>'+(x.commit?'<code>'+e(x.commit.slice(0,10))+'</code>':'')+'</td><td class="num">'+e(x.level)+'</td><td class="num">'+pct(x.rate)+'</td><td class="num">'+e(x.skill_version||'')+'</td></tr>');});
+    HI.slice(-10).forEach(function(x){h.push('<tr><td>'+e((x.generated||'').slice(0,10))+'</td><td>'+(x.commit?'<code>'+e(x.commit.slice(0,10))+'</code>':'')+'</td><td class="num">'+e(x.level==null?'?':x.level)+'</td><td class="num">'+pct(x.rate)+'</td><td class="num">'+e(x.skill_version||'')+'</td></tr>');});
     h.push('</tbody></table></div></details>');
   }
   h.push('</section>');
@@ -441,7 +445,7 @@ h.push('</tbody></table></div></section>');
 
 if(D.apps.length>1){
   h.push(sec('apps',t.apps)+'<div class="tw"><table><thead><tr><th>'+e(t.app)+'</th><th>'+e(t.kind)+'</th><th>'+e(t.stack)+'</th><th>'+e(t.level)+'</th><th class="num">'+e(t.rate_short)+'</th></tr></thead><tbody>');
-  D.apps.forEach(function(a){h.push('<tr><td><code>'+e(a.path)+'</code></td><td>'+e(a.kind||'')+'</td><td>'+e((a.frameworks||[]).concat(a.languages||[]).join(', '))+'</td><td>'+(a.level!=null?a.level+', '+e(a.level_name):'<span class="muted">'+e(t.not_scored)+'</span>')+'</td><td class="num">'+(a.level!=null?pct(a.rate):'')+'</td></tr>');});
+  D.apps.forEach(function(a){h.push('<tr><td><code>'+e(a.path)+'</code></td><td>'+e(a.kind||'')+'</td><td>'+e((a.frameworks||[]).concat(a.languages||[]).join(', '))+'</td><td>'+(a.level!=null?(a.state==='unknown'?'?':a.level)+', '+e(a.level_name):'<span class="muted">'+e(t.not_scored)+'</span>')+'</td><td class="num">'+(a.level!=null?pct(a.rate):'')+'</td></tr>');});
   h.push('</tbody></table></div></section>');
 }
 
@@ -452,7 +456,7 @@ if(kind!=='summary'&&d.rest.length){
 }
 
 if(kind!=='summary'){
-  var n={},gaps=0;D.criteria.forEach(function(c){n[c.status]=(n[c.status]||0)+1;if(c.status==='fail'||c.status==='partial'||c.status==='unknown')gaps++;});
+  var n={},gaps=0;D.criteria.forEach(function(c){n[c.status]=(n[c.status]||0)+1;if(c.pending||c.status==='fail'||c.status==='partial'||c.status==='unknown')gaps++;});
   h.push(sec('criteria',t.detail)+'<div class="filters"><div class="seg" role="group" aria-label="'+e(t.status)+'"><button type="button" data-s="">'+e(t.all)+'<small>'+D.criteria.length+'</small></button><button type="button" data-s="gaps">'+e(t.gaps)+'<small>'+gaps+'</small></button>');
   ['fail','partial','pass','unknown','na'].forEach(function(s){if(n[s])h.push('<button type="button" data-s="'+s+'">'+e(S[s])+'<small>'+n[s]+'</small></button>');});
   h.push('</div><div class="row"><span class="sel"><select class="ctl" id="fp" aria-label="'+e(t.pillar)+'"><option value="">'+e(t.all_pillars)+'</option>'+D.pillars.map(function(p){return '<option value="'+e(p.id)+'">'+e(p.name)+'</option>';}).join('')+'</select></span>');
@@ -464,15 +468,16 @@ if(kind!=='summary'){
     var share=c.denominator>1?fmt(t.apps_passing,{a:c.numerator,b:c.denominator}):'';
     var b='<p class="q">'+e(c.question)+'</p><dl>';
     if(c.rationale)b+='<dt>'+e(t.finding)+'</dt><dd>'+code(c.rationale)+(c.overridden?' <span class="muted">('+e(t.overridden)+')</span>':'')+'</dd>';
-    if(c.evidence)b+='<dt>'+e(t.evidence)+'</dt><dd>'+code(c.evidence)+'</dd>';
+    function proof(x){return x.evidence&&d.proof_labels&&d.proof_labels[x.proof]?' ('+e(d.proof_labels[x.proof])+')':'';}
+    if(c.evidence)b+='<dt>'+e(t.evidence)+'</dt><dd>'+code(c.evidence)+proof(c)+'</dd>';
     if(c.why)b+='<dt>'+e(t.why)+'</dt><dd>'+e(c.why)+'</dd>';
     var ap=Object.keys(c.apps||{});
-    if(ap.length)b+='<dt>'+e(t.per_app)+'</dt><dd>'+ap.map(function(p){var a=c.apps[p];return '<span class="app">'+stat(a.status)+' <code>'+e(p)+'</code> '+code(a.rationale||'')+(a.evidence?' '+e(t.evidence)+e(C)+' '+code(a.evidence):'')+'</span>';}).join('')+'</dd>';
+    if(ap.length)b+='<dt>'+e(t.per_app)+'</dt><dd>'+ap.map(function(p){var a=c.apps[p];return '<span class="app">'+stat(a.status)+' <code>'+e(p)+'</code> '+code(a.rationale||'')+(a.evidence?' '+e(t.evidence)+e(C)+' '+code(a.evidence)+proof(a):'')+'</span>';}).join('')+'</dd>';
     if(c.status==='fail'||c.status==='partial')b+='<dt>'+e(t.fix)+'</dt><dd>'+code(c.fix.hint)+'<span class="muted fx">'+e(cap(t['effort_'+c.fix.effort])+', '+t['mode_'+c.fix.mode]+'.')+'</span></dd>';
     if(c.status==='unknown')b+='<dt>'+e(t.needs)+'</dt><dd>'+e(t['access_'+(c.needs==='team'?'interview':c.needs)]||c.needs)+'</dd>';
     b+='</dl>';
     var line=c.rationale||ap.map(function(p){return p+' '+S[c.apps[p].status].toLowerCase();}).join(', ');
-    return '<details class="c" data-counted="'+c.counted+'" data-id="'+e(c.id)+'" data-s="'+c.status+'" data-p="'+e(c.pillar)+'" data-l="'+c.level+'" data-q="'+e(searchText([c.title,c.id,c.rationale,c.question,c.evidence,c.fix&&c.fix.hint,ap.map(function(p){return [p,c.apps[p].rationale,c.apps[p].evidence].join(' ');}).join(' ')].join(' ')))+'"'+(printing?' open':'')+'><summary>'+CHV+stat(c.status,share)+
+    return '<details class="c" data-pending="'+!!c.pending+'" data-counted="'+c.counted+'" data-id="'+e(c.id)+'" data-s="'+c.status+'" data-p="'+e(c.pillar)+'" data-l="'+c.level+'" data-q="'+e(searchText([c.title,c.id,c.rationale,c.question,c.evidence,c.fix&&c.fix.hint,ap.map(function(p){return [p,c.apps[p].rationale,c.apps[p].evidence].join(' ');}).join(' ')].join(' ')))+'"'+(printing?' open':'')+'><summary>'+CHV+stat(c.status,share)+
       '<span class="t">'+e(c.title)+'</span><span class="r">'+code(line)+'</span><span class="cm">'+e(t.level)+' '+c.level+'<code>'+e(c.id)+'</code></span></summary><div class="body">'+b+'</div></details>';
   }
   D.pillars.forEach(function(p){
@@ -523,7 +528,7 @@ window.addEventListener('resize',track);track();
   function show(i){
     var p=HI[i],c=pts[i],k=svg.getBoundingClientRect().width/640,cx=+c.getAttribute('cx');
     ch.setAttribute('x1',cx);ch.setAttribute('x2',cx);ch.classList.remove('hide');
-    tip.textContent='';var b=document.createElement('b');b.textContent=pct(p.rate)+', '+t.level.toLowerCase()+' '+p.level;tip.appendChild(b);
+    tip.textContent='';var b=document.createElement('b');b.textContent=pct(p.rate)+', '+t.level.toLowerCase()+' '+(p.level==null?'?':p.level);tip.appendChild(b);
     tip.appendChild(document.createTextNode([(p.generated||'').slice(0,10),p.commit?p.commit.slice(0,10):'',p.skill_version?t.version.toLowerCase()+' '+p.skill_version:''].filter(Boolean).join(', ')));
     tip.classList.remove('hide');
     var left=cx*k+12;if(left+tip.offsetWidth>wrap.clientWidth+wrap.scrollLeft)left=cx*k-12-tip.offsetWidth;
@@ -545,7 +550,7 @@ function apply(){
   var p=fp.value,l=fl.value,q=searchText(fq.value.trim()),k=0;
   document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.s===st?'true':'false');});
   document.querySelectorAll('details.c').forEach(function(el){
-    var s=el.dataset.s,ok=(st===''||s===st||(st==='gaps'&&(s==='fail'||s==='partial'||s==='unknown')))&&(!p||el.dataset.p===p)&&(!l||el.dataset.l===l)&&(!q||el.dataset.q.indexOf(q)>-1);
+    var s=el.dataset.s,ok=(st===''||s===st||(st==='gaps'&&(el.dataset.pending==='true'||s==='fail'||s==='partial'||s==='unknown')))&&(!p||el.dataset.p===p)&&(!l||el.dataset.l===l)&&(!q||el.dataset.q.indexOf(q)>-1);
     if(countedOnly&&el.dataset.counted!=='true')ok=false;
     el.classList.toggle('hide',!ok);if(ok)k++;
   });

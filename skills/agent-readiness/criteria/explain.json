@@ -294,62 +294,62 @@
   "levels": {
     "0": {
       "can": {
-        "en": "The agent can read the code but cannot run or check it.",
-        "fr": "L’agent lit le code sans pouvoir le lancer ni le vérifier."
+        "en": "The agent can read the code but has no local check for the expected behavior.",
+        "fr": "L’agent peut lire le code, mais ne dispose d’aucun contrôle local du comportement attendu."
       },
       "marks": {
-        "en": "Setup passed on by word of mouth, no runnable tests, no dependency lock file.",
-        "fr": "Installation transmise à l’oral, pas de tests exécutables, pas de fichier de verrouillage des dépendances."
+        "en": "There is no usable test, or the examples have no assertions. Missing evidence alone does not establish this.",
+        "fr": "Aucun test exploitable, ou seulement des exemples sans assertion. Une preuve manquante ne suffit pas à ce diagnostic."
       }
     },
     "1": {
       "can": {
-        "en": "The agent builds the project and runs the tests.",
-        "fr": "L’agent construit le projet et lance les tests."
+        "en": "The agent can build or run the project and check a core behavior.",
+        "fr": "L’agent construit ou lance le projet et vérifie un comportement essentiel."
       },
       "marks": {
-        "en": "Pinned tool versions, one-command install, single task entry point, README with commands, unit tests, linter, build and tests on every push. A complete .gitignore.",
-        "fr": "Versions des outils fixées, installation en une commande, point d’entrée unique pour les tâches, README avec les commandes, tests unitaires, linter, build et tests lancés à chaque envoi. .gitignore complet."
+        "en": "Compatible tools, reproducible dependencies, a build or run command, a local check and an accessible guide. A script can compare its output with an expected result.",
+        "fr": "Versions compatibles, dépendances reproductibles, commande de lancement, contrôle local et guide accessible. Pour un script, on peut comparer sa sortie à un résultat attendu."
       }
     },
     "2": {
       "can": {
-        "en": "The agent checks and fixes its own work locally, without help.",
-        "fr": "L’agent vérifie et corrige seul son travail, en local."
+        "en": "The agent isolates a test and checks its fix before sharing code.",
+        "fr": "L’agent isole un test et vérifie sa correction avant de partager le code."
       },
       "marks": {
-        "en": "Same commands locally and in CI, pre-commit hooks, strict typing, short instruction file, secret detection. Dev container, issue and PR templates.",
-        "fr": "Mêmes commandes en local et en CI, hooks avant le commit, typage strict, fichier d’instructions court, détection des secrets. Dev container, modèles de tickets et de PR."
+        "en": "It can rerun the affected scenario and invoke fast repository checks. Local rules flag mistakes and keep private files out of the change.",
+        "fr": "Il peut relancer le scénario concerné et lancer les contrôles rapides du dépôt. Les règles locales signalent les erreurs de code et écartent les fichiers à ne pas partager."
       }
     },
     "3": {
       "can": {
-        "en": "The agent ships mergeable PRs inside guardrails.",
-        "fr": "L’agent livre des PR fusionnables sous garde-fous."
+        "en": "The agent proposes changes the team can verify before merging.",
+        "fr": "L’agent propose un changement que l’équipe peut vérifier avant de l’intégrer."
       },
       "marks": {
-        "en": "Blocking CI under 10 minutes, daily trunk integration, protected branch, risk-based review policy, CODEOWNERS, SAST and dependency scanning, integration tests, ADRs, structured logs, AI usage policy. Ticket labels, logs free of secrets, error tracking and alerts.",
-        "fr": "CI de moins de 10 minutes et bloquante, intégration au tronc chaque jour, branche protégée, politique de revue selon le risque, CODEOWNERS, SAST et analyse des dépendances, tests d’intégration, ADR, journaux structurés, politique d’usage de l’IA. Étiquettes de tickets, journaux sans secrets, erreurs suivies et alertes."
+        "en": "Recent changes show that the required builds and tests ran. Secret scanning runs at least locally or on push. Check branch protection and review rules separately.",
+        "fr": "Les changements récents attestent que les compilations et les tests prévus ont été effectués. Un contrôle des secrets existe au minimum en local ou à l’envoi. La protection de la branche et les règles de revue se vérifient séparément."
       }
     },
     "4": {
       "can": {
-        "en": "The agent checks runtime behavior, across several tasks in parallel.",
-        "fr": "L’agent vérifie le comportement à l’exécution, sur plusieurs tâches en parallèle."
+        "en": "The team can identify tests that slow the agent down and diagnose failures.",
+        "fr": "L’équipe repère les tests qui ralentissent l’agent et peut diagnostiquer les échecs."
       },
       "marks": {
-        "en": "App you can start and drive locally, observability in development, flaky tests tracked, SBOM and provenance, architecture rules checked, staged releases with automatic rollback, DORA metrics tracked. Dead code and duplicates caught, automated releases, product usage instrumented.",
-        "fr": "Application démarrable et pilotable en local, observabilité en développement, tests instables suivis, SBOM et provenance, règles d’architecture vérifiées, livraison par étapes avec retour arrière automatique, métriques DORA suivies. Code mort et doublons détectés, publication automatisée, usage du produit instrumenté."
+        "en": "The team uses test timings to speed up slow tests. Other signals include flaky tests, feedback time and, for deployed applications, errors and alerts.",
+        "fr": "Les durées des tests servent à accélérer les plus lents. On suit aussi les échecs intermittents, le délai de vérification et, pour une application déployée, les erreurs et les alertes."
       }
     },
     "5": {
       "can": {
-        "en": "Agents correct drift continuously and follow their changes into production.",
-        "fr": "Des agents corrigent la dérive en continu et suivent leurs changements jusqu’en production."
+        "en": "Agents routinely propose maintenance changes the team can verify.",
+        "fr": "Des agents proposent régulièrement des correctifs de maintenance que l’équipe peut vérifier."
       },
       "marks": {
-        "en": "Maintenance agents (docs, dependencies), agents reading production logs and metrics, readiness measured in CI with an alert when it slips.",
-        "fr": "Agents de maintenance (documentation, dépendances), agents qui lisent les journaux et les métriques de production, préparation mesurée en CI avec alerte en cas de recul."
+        "en": "Agents open pull requests to fix stale documentation or remove unused code. Dependency bumps alone do not qualify. The team tracks regressions and user feedback where applicable.",
+        "fr": "Des PR traitent par exemple la documentation périmée ou le code inutilisé. Les seules mises à jour de dépendances ne suffisent pas. L’équipe suit les régressions et les retours des utilisateurs quand ils existent."
       }
     }
   }

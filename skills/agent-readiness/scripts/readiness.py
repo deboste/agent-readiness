@@ -24,7 +24,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.10.0"
+VERSION = "0.11.0"
+RUBRIC = "atlas-v2"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -93,14 +94,14 @@ def relocalize(res, lang):
     for l in res["levels"] + res.get("path", []):
         l["name"] = lname(l["level"])
     lv = res["level"]
-    lv["name"] = lname(lv["achieved"])
+    lv["name"] = verdict_name(lv.get("state"), lname(lv["achieved"]), lang)
     if lv.get("summary"):
         lv["summary"] = tr(LV[str(lv["achieved"])]["summary"], lang)
     for p in res["pillars"] + ((res.get("previous") or {}).get("pillars") or []):
         p["name"] = tr(PL.get(p["id"], p["name"]), lang)
     for a in res.get("apps", []):
         if a.get("level") is not None and "level_name" in a:
-            a["level_name"] = lname(a["level"])
+            a["level_name"] = verdict_name(a.get("state"), lname(a["level"]), lang)
     res["model"]["levels"] = [{"level": int(k), "name": tr(v["name"], lang), "summary": tr(v["summary"], lang)} for k, v in sorted(LV.items())]
     res["model"]["statuses"] = {k: tr(v, lang) for k, v in i["statuses"].items()}
     res["lang"] = lang
@@ -169,6 +170,8 @@ def load_config(repo, explicit=None):
 def load_catalogue(config=None):
     config = config or {}
     model = load_json(CRIT_DIR / "model.json")
+    if model["rubric"] != RUBRIC:
+        die("Incompatible rubric and engine")
     pillars = {p["id"] for p in model["pillars"]}
     crits = []
     for name in ("atlas.json", "extensions.json"):
@@ -187,6 +190,8 @@ def load_catalogue(config=None):
         c.setdefault("fix", {"effort": "M", "mode": "guided", "hint": ""})
         crits.append(c)
     disabled = set(config.get("disable", []))
+    if any(c.get("minimum") and c["id"] in disabled for c in crits):
+        die("Atlas prerequisites cannot be disabled. Assess each one, using unknown for missing proof.")
     crits = [c for c in crits if c["id"] not in disabled]
     seen = set()
     for c in crits:
@@ -836,8 +841,12 @@ def cmd_collect(args):
         entry = {"level": c["level"], "pillar": c["pillar"], "scope": c["scope"], "needs": c["needs"],
                  "origin": c["origin"], "question": tr(c.get("question") or c.get("title"), "en"),
                  "pass_when": c.get("pass", "")}
+        if c.get("minimum"):
+            entry["minimum"] = c["minimum"]
         if c.get("na"):
             entry["na_when"] = c["na"]
+        if c.get("minimum") and c["id"] in overrides:
+            die("Assess the prerequisite directly instead of overriding " + c["id"])
         if c["id"] in overrides:
             entry.update({"status": overrides[c["id"]].get("status"), "evidence": CONFIG_NAME,
                           "rationale": overrides[c["id"]].get("rationale") or overrides[c["id"]].get("reason", ""),
@@ -850,7 +859,7 @@ def cmd_collect(args):
             entry.update({"hints": hints_for(c, signals, computed), "status": None, "evidence": "", "rationale": "", "fix": ""})
         findings[c["id"]] = entry
     template = {
-        "schema": "agent-readiness/findings@1",
+        "schema": "agent-readiness/findings@1", "rubric": model["rubric"],
         "howto": "Set status to pass, partial, fail, na or unknown for every criterion (per app where an `apps` map is present). "
                  "pass/partial/fail need `evidence` (file:line, command and its result, or URL) and a one-sentence `rationale`. "
                  "na and unknown need a `rationale`. For fail and partial, fill `fix`: one sentence, in the report language, saying what to change "
@@ -913,6 +922,8 @@ def cmd_collect(args):
 
 def normalise_findings(data, crits, apps):
     """Return {criterion id: {'status','evidence','rationale'} or {'apps': {path: {...}}}} and a list of problems."""
+    if data.get("rubric") != RUBRIC:
+        die("Incompatible findings. Keep old results and run collect into a new directory for Atlas v2.")
     problems, out = [], {}
     raw = data.get("findings", {})
     scored = [a["path"] for a in apps if a.get("scored", True)]
@@ -920,30 +931,46 @@ def normalise_findings(data, crits, apps):
 
     def check(where, f):
         st = f.get("status")
+        proof = f.get("proof", "files")
+        if proof not in ("files", "run", "ci") or (proof == "run" and "exec" not in data.get("access", [])):
+            problems.append("%s: expected proof files, ci or run (requires exec access)" % where)
+        if proof == "ci" and "forge" not in data.get("access", []):
+            problems.append("%s: CI confirmation requires forge access" % where)
         if st not in STATUSES:
             problems.append("%s: status is %r, expected one of %s" % (where, st, ", ".join(STATUSES)))
             return
+        if proof in ("run", "ci") and not (f.get("evidence") or "").strip():
+            problems.append("%s: a run or CI claim needs a result" % where)
         if not (f.get("rationale") or "").strip():
             problems.append("%s: rationale is empty" % where)
         if st in ("pass", "partial", "fail") and not (f.get("evidence") or "").strip():
             problems.append("%s: %s needs evidence (file:line, command result or URL)" % (where, st))
 
+    def assessed(where, f):
+        start = len(problems)
+        check(where, f)
+        if len(problems) != start:
+            # Lenient mode can still report other checks, never credit an invalid claim.
+            return {"status": "unknown", "evidence": "", "rationale": problems[start], "proof": "files"}
+        return {k: f.get(k, "files" if k == "proof" else "") for k in ("status", "evidence", "rationale", "proof")}
+
     for c in crits:
         f = raw.get(c["id"])
         if f is None:
             continue
+        if c.get("minimum") and c["scope"] == "app" and multi and (not isinstance(f.get("apps"), dict) or f.get("status") is not None):
+            die("%s: prerequisites require an assessment for each app" % c["id"])
         if c["scope"] == "app" and multi and isinstance(f.get("apps"), dict) and f.get("status") is None:
             per = {}
             for p in scored:
                 if p not in f["apps"]:
                     problems.append("%s: no entry for app %s" % (c["id"], p))
+                    per[p] = {"status": "unknown", "rationale": problems[-1], "evidence": ""}
                     continue
-                check("%s[%s]" % (c["id"], p), f["apps"][p])
-                per[p] = {k: f["apps"][p].get(k, "") for k in ("status", "evidence", "rationale")}
+                per[p] = assessed("%s[%s]" % (c["id"], p), f["apps"][p])
             out[c["id"]] = {"apps": per, "fix": (f.get("fix") or "").strip(), "effort": f.get("effort"), "mode": f.get("mode")}
         else:
-            check(c["id"], f)
-            base = {k: f.get(k, "") for k in ("status", "evidence", "rationale")}
+            base = assessed(c["id"], f)
             base["fix"] = (f.get("fix") or "").strip()
             base["effort"], base["mode"] = f.get("effort"), f.get("mode")
             if f.get("overridden"):
@@ -1020,7 +1047,47 @@ def aggregate(c, f, scored_apps, points, unknown_fail):
                 unverified=0.0, per_app={})
 
 
-def level_table(rows, threshold):
+def prerequisites(criteria, findings, apps, points):
+    """Keep a failed check distinct from missing evidence, even in a mixed monorepo."""
+    gates = {lv: {"required": [], "pending": []} for lv in range(1, 6)}
+    for c in criteria:
+        if not c.get("minimum"):
+            continue
+        cid = c["id"]
+        f = findings.get(cid, {})
+        gate = gates[c["level"]]
+        if "apps" in f:
+            values = [f["apps"].get(p, {}) for p in apps]
+        else:
+            values = [f]
+        statuses = [v.get("status") for v in values]
+        if any(s in points and points[s] < c["minimum"] for s in statuses):
+            gate["required"].append(cid)
+        if not statuses or any(s not in points for s in statuses):
+            gate["pending"].append(cid)
+        if cid == "tests-unit" and "fail" in statuses:
+            gate["blocked"] = True
+    return gates
+
+
+def verdict_state(levels, achieved):
+    if achieved:
+        return "met"
+    first = levels[0]
+    if first.get("blocked"):
+        return "blocked"
+    return "unknown" if first["pending"] else "below"
+
+
+def verdict_name(state, label, lang):
+    if state == "unknown":
+        return "Indéterminé" if lang == "fr" else "Undetermined"
+    if state == "below":
+        return "Niveau 1 non validé" if lang == "fr" else "Level 1 not met"
+    return label
+
+
+def level_table(rows, threshold, gates):
     """rows: list of (level, points, max, unverified). Return per-level stats and achieved level."""
     levels, achieved, open_ = [], 0, any(r[2] or r[3] for r in rows)
     for lv in range(1, 6):
@@ -1029,14 +1096,17 @@ def level_table(rows, threshold):
         m = sum(r[2] for r in sel)
         u = sum(r[3] for r in sel)
         rate = (p / m) if m > 0 else None
-        reached = open_ and (u == 0 if rate is None else rate + 1e-9 >= threshold)
+        gate = gates[lv]
+        empty = not (m or u or gate["required"] or gate["pending"])
+        reached = (open_ and rate is not None and rate + 1e-9 >= threshold
+                   and not gate["required"] and not gate["pending"])
         possible = sum(max(r[2], r[3]) for r in sel)
-        provisional = u > 0.2 * possible
-        if open_ and reached:
+        provisional = bool(gate["pending"]) or u > 0.2 * possible
+        if reached:
             achieved = lv
-        else:
+        elif not empty:
             open_ = False
-        levels.append({"level": lv, "points": round(p, 2), "max": round(m, 2), "rate": None if rate is None else round(rate, 4),
+        levels.append({**gate, "empty": empty, "level": lv, "points": round(p, 2), "max": round(m, 2), "rate": None if rate is None else round(rate, 4),
                        "reached": bool(reached), "criteria": len(sel), "unverified_points": round(u, 2),
                        "provisional": bool(provisional)})
     return levels, achieved
@@ -1044,7 +1114,7 @@ def level_table(rows, threshold):
 
 def rules_fingerprint(crits, threshold, points):
     """Changes when a rule that can move a score changes: catalogue, team overrides, threshold, points."""
-    rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na")] for c in crits]
+    rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na", "minimum")] for c in crits]
     blob = json.dumps([rows, threshold, points], sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:12]
 
@@ -1064,12 +1134,21 @@ def read_history(path):
     return rows
 
 
+def established(level):
+    """The numeric floor in results is not an assessed level if proof is missing."""
+    return None if level.get("state") == "unknown" else level["achieved"]
+
+
+def display_level(n):
+    return "?" if n is None else n
+
+
 def history_entry(out):
-    return {"schema": "agent-readiness/history@1", "generated": out["generated"], "commit": out["repo"].get("commit"),
+    return {"schema": "agent-readiness/history@1", "rubric": out["rubric"], "generated": out["generated"], "commit": out["repo"].get("commit"),
             "branch": out["repo"].get("branch"), "dirty": bool(out["repo"].get("dirty")), "skill_version": out["skill_version"], "rules": out.get("rules"),
             "profile": out["profile"], "threshold": out["threshold"], "unknown_policy": out["unknown_policy"],
             "pillars_filter": out["pillars_filter"], "access": out["access"], "assessor": out.get("assessor"),
-            "level": out["level"]["achieved"], "rate": out["totals"]["rate"],
+            "level": established(out["level"]), "rate": out["totals"]["rate"],
             "levels": [l["rate"] for l in out["levels"]], "pillars": {q["id"]: q["rate"] for q in out["pillars"]},
             "counts": {k: out["totals"][k] for k in STATUSES},
             "criteria": {r["id"]: [r["status"], r["points"], r["max"]] for r in out["criteria"]}}
@@ -1077,7 +1156,7 @@ def history_entry(out):
 
 def comparable(a, b):
     """Two assessments compare only when they count the same things the same way."""
-    return all(a.get(k) == b.get(k) for k in ("profile", "pillars_filter", "unknown_policy"))
+    return all(a.get(k) == b.get(k) for k in ("profile", "pillars_filter", "unknown_policy", "rubric"))
 
 
 def same_state(a, b):
@@ -1172,7 +1251,7 @@ def cmd_score(args):
             "numerator": agg["numerator"], "denominator": agg["denominator"],
             "evidence": f.get("evidence", ""), "rationale": f.get("rationale") or "; ".join(pending),
             "overridden": bool(f.get("overridden")), "hint_custom": bool(f.get("fix")),
-            "apps": agg["per_app"],
+            "apps": agg["per_app"], "proof": f.get("proof"), "minimum": c.get("minimum"),
             "fix": {"effort": f.get("effort") if f.get("effort") in ("S", "M", "L") else fix.get("effort", "M"),
                     "mode": f.get("mode") if f.get("mode") in ("auto", "guided", "human") else fix.get("mode", "guided"),
                     "hint": f.get("fix") or tr(fix.get("hint", ""), lang) or "", "generic_hint": tr(fix.get("hint", ""), lang) or ""},
@@ -1181,8 +1260,13 @@ def cmd_score(args):
         die("no assessed criterion found in the findings")
     if not any(r[2] or r[3] for r in rows):
         die("no applicable criterion in this profile and scope; cannot calculate a level")
-    levels, achieved = level_table(rows, threshold)
-    _, core_level = level_table(core_rows, threshold)
+    assessed = {r["id"]: findings[r["id"]] for r in results}
+    gates = prerequisites(crits, assessed, scored_apps, points)
+    levels, achieved = level_table(rows, threshold, gates)
+    _, core_level = level_table(core_rows, threshold, gates)
+    state = verdict_state(levels, achieved)
+    for r in results:
+        r["pending"] = r["id"] in gates[r["level"]]["pending"]
     lvl_names = {l["level"]: l for l in model["levels"]}
     for l in levels:
         l["name"] = tr(lvl_names[l["level"]]["name"], lang)
@@ -1208,18 +1292,20 @@ def cmd_score(args):
     for a in apps:
         entry = {k: a.get(k) for k in ("path", "name", "kind", "scored", "languages", "frameworks")}
         if a.get("scored", True) and len(scored_apps) > 1:
-            alv, aach = level_table(app_rows[a["path"]], threshold)
+            app_gates = prerequisites(crits, assessed, [a["path"]], points)
+            alv, aach = level_table(app_rows[a["path"]], threshold, app_gates)
             m = sum(r[2] for r in app_rows[a["path"]])
             entry["level"] = aach
-            entry["level_name"] = tr(lvl_names[aach]["name"], lang)
+            entry["state"] = verdict_state(alv, aach)
+            entry["level_name"] = verdict_name(entry["state"], tr(lvl_names[aach]["name"], lang), lang)
             entry["rate"] = round(sum(r[1] for r in app_rows[a["path"]]) / m, 4) if m else None
         app_out.append(entry)
 
-    target = args.target or config.get("target_level") or min(achieved + 1, 5)
+    nxt = next((l["level"] for l in levels[achieved:] if not l["empty"]), None)
+    target = args.target or config.get("target_level") or nxt or achieved
     target = max(1, min(5, int(target)))
     gaps = [r for r in results if r["gain"] > 0]
-    gaps.sort(key=lambda r: (r["level"], 0 if r["counted"] else 1, EFFORT_ORDER.get(r["fix"]["effort"], 1), r["points"]))
-    nxt = min(achieved + 1, 5)
+    gaps.sort(key=lambda r: (r["level"], r["id"] not in gates[r["level"]]["required"], 0 if r["counted"] else 1, EFFORT_ORDER.get(r["fix"]["effort"], 1), r["points"]))
     actions = []
     for i, r in enumerate(gaps, 1):
         actions.append({"rank": i, "id": r["id"], "title": r["title"], "pillar": r["pillar"], "level": r["level"],
@@ -1230,50 +1316,72 @@ def cmd_score(args):
     path = []
     for lv in range(achieved + 1, target + 1):
         st = levels[lv - 1]
+        if st["empty"]:
+            continue
         need = max(0.0, threshold * st["max"] - sum(row[1] for row in rows if row[0] == lv))
         pool = [a for a in actions if a["level"] == lv and a["counted"]]
-        pool.sort(key=lambda a: (EFFORT_ORDER.get(a["effort"], 1), -a["gain"]))
-        best, minimum = 0.0, None
-        for k, gain in enumerate(sorted((a["gain"] for a in pool), reverse=True), 1):
-            best += gain
+        required = st["required"]
+        pending = st["pending"]
+        fixed = [a for a in pool if a["id"] in required]
+        optional = [a for a in pool if a["id"] not in required]
+        chosen = [a["id"] for a in fixed]
+        got = sum(a["gain"] for a in fixed)
+        best, minimum = got, len(chosen)
+        for gain in sorted((a["gain"] for a in optional), reverse=True):
             if best + 1e-7 >= need:
-                minimum = k
                 break
-        chosen, got = [], 0.0
-        for a in pool:
+            best += gain
+            minimum += 1
+        for a in sorted(optional, key=lambda a: (EFFORT_ORDER.get(a["effort"], 1), -a["gain"])):
             if got + 1e-7 >= need:
                 break
             chosen.append(a["id"])
             got += a["gain"]
+        reachable = (not pending and set(required).issubset(chosen) and st["rate"] is not None
+                     and got + 1e-7 >= need)
         path.append({"level": lv, "name": st["name"], "rate": st["rate"], "missing_points": round(need, 2),
-                     "reachable": st["rate"] is not None and got + 1e-7 >= need, "minimal_set": chosen,
-                     "min_changes": minimum if need > 1e-7 else None,
-                     "check_ci_first": "forge" not in data.get("access", []) and 0 < need <= 1 and any(
+                     "reachable": reachable, "minimal_set": chosen, "required": required, "pending": pending,
+                     "min_changes": minimum if reachable and minimum else None,
+                     "check_ci_first": "forge" not in data.get("access", []) and required == ["ci-on-push"]
+                     and not pending and need <= 1 and any(
                          a["id"] == "ci-on-push" and a["status"] == "partial" for a in pool),
-                     "to_verify": [r["id"] for r in counted_res if r["level"] == lv and r["unverified_points"]],
+                     "to_verify": pending + [r["id"] for r in counted_res if r["level"] == lv and r["unverified_points"] and r["id"] not in pending],
                      # the level can be reached with these still failing: the report names them
                      "still_failing": [r["id"] for r in counted_res if r["level"] == lv and r["status"] == "fail"
                                        and r["id"] not in chosen],
                      "partials": sum(1 for r in counted_res if r["level"] == lv and r["status"] == "partial"),
                      "fails": sum(1 for r in counted_res if r["level"] == lv and r["status"] == "fail")})
+    checks = {}
+    for key in ("tests-unit", "loop-single-test"):
+        f = assessed.get(key, {})
+        targets = list(f["apps"].values()) if "apps" in f else [f]
+        if not targets or any(v.get("status") != "pass" for v in targets):
+            checks[key] = "unconfirmed"
+        elif all(v.get("proof") == "run" for v in targets):
+            checks[key] = "run"
+        elif all(v.get("proof") in ("ci", "run") for v in targets):
+            checks[key] = "ci"
+        else:
+            checks[key] = "files"
     unknown = [{"id": r["id"], "title": r["title"], "level": r["level"], "pillar": r["pillar"], "needs": r["needs"],
                 "rationale": r["rationale"], "counted": r["counted"]} for r in results if r["unverified_points"]]
     out: dict = {
-        "schema": "agent-readiness/results@1", "skill_version": VERSION, "rules": rules_fingerprint(crits, threshold, points),
+        "schema": "agent-readiness/results@1", "rubric": model["rubric"], "skill_version": VERSION, "rules": rules_fingerprint(crits, threshold, points),
         "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "lang": lang, "profile": profile, "threshold": threshold,
         "unknown_policy": "fail" if unknown_fail else "exclude",
         "pillars_filter": sorted(wanted), "access": data.get("access", ["files"]),
         "assessor": {k: str(v).strip() for k, v in (data.get("assessor") or {}).items() if k in ("agent", "model") and str(v or "").strip()} or None,
         "repo": {k: repo_meta.get(k) for k in ("name", "remote", "commit", "branch", "dirty", "default_branch", "shallow")},
-        "level": {"achieved": achieved, "name": tr(lvl_names[achieved]["name"], lang),
-                  "summary": tr(lvl_names[achieved]["summary"], lang) if achieved or levels[0]["rate"] is None else "",
+        "level": {"achieved": achieved, "state": state,
+                  "name": verdict_name(state, tr(lvl_names[achieved]["name"], lang), lang),
+                  "summary": tr(lvl_names[achieved]["summary"], lang) if achieved else "",
                   "provisional": any(l["provisional"] for l in levels[:max(achieved, 1)]),
                   "atlas_core": core_level, "target": target},
         "totals": dict(counts_of(counted_res), criteria=len(counted_res), rate=rate_of(counted_res),
                        extra_criteria=len(results) - len(counted_res),
                        extra_rate=rate_of([r for r in results if not r["counted"]])),
-        "levels": levels, "pillars": pillars, "apps": app_out, "path": path, "actions": actions,
+        "checks": checks, "levels": levels, "pillars": pillars, "apps": app_out, "path": path, "actions": actions,
         "unknown": unknown, "criteria": results,
         # every translatable label in all its languages, so `render --lang` can switch language later
         "i18n": {"criteria": {c["id"]: {"title": c.get("title"), "question": c.get("question") or c.get("title"), "why": c.get("why") or "",
@@ -1288,10 +1396,12 @@ def cmd_score(args):
     target_file = dest if dest.suffix == ".json" else dest / "results.json"
     if args.previous and Path(args.previous).is_file():
         prev = load_json(args.previous)
+        if prev.get("rubric") != out["rubric"]:
+            die("Cannot compare different rubrics. Keep the previous report as a separate baseline.")
         out["previous"] = diff_previous(
             {r["id"]: (r.get("points", 0), r.get("max", 0)) for r in prev.get("criteria", [])},
             {"generated": prev.get("generated"), "commit": prev.get("repo", {}).get("commit"),
-             "level": prev.get("level", {}).get("achieved"), "rate": prev.get("totals", {}).get("rate"),
+             "level": established(prev["level"]), "rate": prev.get("totals", {}).get("rate"),
              "skill_version": prev.get("skill_version"), "rules": prev.get("rules"), "pillars": {q["id"]: q.get("rate") for q in prev.get("pillars", [])}}, out)
     if not args.no_history:
         hist_file = Path(args.history) if args.history else target_file.parent / HISTORY_NAME
@@ -1310,25 +1420,25 @@ def cmd_score(args):
         hist_file.write_text("".join(json.dumps(h, ensure_ascii=False, separators=(",", ":")) + "\n" for h in rows), encoding="utf-8")
     write_json(target_file, out)
     t = out["totals"]
-    print("level %d, %s%s   (%s profile, %s%% of points, %d criteria)" % (
-        achieved, out["level"]["name"], " (provisional)" if out["level"]["provisional"] else "", profile,
+    print("level %s, %s%s   (%s profile, %s%% of points, %d criteria)" % (
+        "?" if state == "unknown" else achieved, out["level"]["name"], " (provisional)" if out["level"]["provisional"] else "", profile,
         "n/a" if t["rate"] is None else round(t["rate"] * 100), t["criteria"]))
     for l in levels:
         print("  L%d %-22s %5s  %s%s" % (l["level"], l["name"], "n/a" if l["rate"] is None else "%d%%" % round(l["rate"] * 100),
-              "reached" if l["reached"] else "not reached", "  (provisional: many unverified)" if l["provisional"] else ""))
+              "reached" if l["reached"] else "not reached", "  (provisional: missing evidence)" if l["provisional"] else ""))
     if profile != "atlas":
-        print("atlas core level: %d" % core_level)
+        print("atlas core level: %s" % ("?" if state == "unknown" else core_level))
     print("pass %(pass)d  partial %(partial)d  fail %(fail)d  n/a %(na)d  not verified %(unknown)d" % t)
     print("wrote %s" % target_file)
     if out.get("previous"):
         pv = out["previous"]
-        print("since %s: level %s -> %d, rate %s -> %s, improved %d, regressed %d%s" % (
-            (pv.get("generated") or "?")[:10], pv.get("level"), achieved,
+        print("since %s: level %s -> %s, rate %s -> %s, improved %d, regressed %d%s" % (
+            (pv.get("generated") or "?")[:10], display_level(pv.get("level")), display_level(established(out["level"])),
             "n/a" if pv.get("rate") is None else "%d%%" % round(pv["rate"] * 100),
             "n/a" if t["rate"] is None else "%d%%" % round(t["rate"] * 100), len(pv["improved"]), len(pv["regressed"]),
             "  (the rules changed in between)" if pv.get("rules_changed") else ""))
     if args.fail_under is not None and achieved < args.fail_under:
-        print("level %d is under the required level %d" % (achieved, args.fail_under), file=sys.stderr)
+        print("level %s is under the required level %d" % (display_level(established(out["level"])), args.fail_under), file=sys.stderr)
         sys.exit(3)
     if out.get("previous", {}).get("regressed") and args.fail_on_regression:
         print("regressed: %s" % ", ".join(out["previous"]["regressed"]), file=sys.stderr)
@@ -1346,7 +1456,7 @@ T = {
         "gap_line": "Level {n} ({name}) needs {thr} of its points and has {rate}: {m} {pts} missing.",
         "gap_verify": "Level {n} ({name}) cannot be judged yet: too many of its criteria are not verified.",
         "top_line": "Level 5 is reached.",
-        "verify_ci": "Before changing code, check the last 20 changes on the forge. If missing evidence alone explains the partial CI result, confirming it could close the gap.",
+        "verify_ci": "Before changing code, check the last 20 changes on the forge. If the integration check is only missing evidence, confirming it could close the gap.",
         "shallow": "The clone has limited history. Check the sample before drawing conclusions about team practices.",
         "target_met": "The target of level {n} has been met.",
         "gap_steps": "That is at least {c} criteria to improve.", "gap_steps1": "That is at least 1 criterion to improve.",
@@ -1356,7 +1466,7 @@ T = {
         "meta_line": "Assessed on {date}{commit}, profile {profile}, access {access}{by}.",
         "meta_commit": " at commit {c}", "meta_dirty": " with local changes", "meta_by": ", by {who}",
         "meta_core": "Level on the Atlas criteria alone: {n}.",
-        "provisional": "Provisional: too many criteria of this level are not verified.",
+        "provisional": "Provisional: a prerequisite or more than 20% of the points remain unverified.",
         "next_title": "Next actions", "next_intro": "These {k} actions are enough to reach level {n}. The quickest are listed first.",
         "next_intro1": "This action is enough to reach level {n}.",
         "next_short": "These actions are not enough on their own. The criteria not verified at this level count too.",
@@ -1416,7 +1526,7 @@ T = {
         "gap_line": "Le niveau {n} ({name}) demande {thr} de ses points et en a {rate} : il manque {m} {pts}.",
         "gap_verify": "Le niveau {n} ({name}) ne peut pas encore être jugé : trop de ses critères ne sont pas vérifiés.",
         "top_line": "Le niveau 5 est atteint.",
-        "verify_ci": "Avant de modifier le dépôt, vérifiez les 20 dernières intégrations sur la forge. Si seule la preuve d’exécution manque à la CI, cette vérification peut suffire à franchir le palier.",
+        "verify_ci": "Avant de modifier le dépôt, vérifiez les 20 dernières intégrations sur la forge. Si seule la preuve du contrôle manque, cette vérification peut suffire à franchir le palier.",
         "shallow": "Historique du clone incomplet. Vérifiez la période couverte avant de conclure sur les pratiques de l’équipe.",
         "target_met": "L’objectif de niveau {n} est atteint.",
         "gap_steps": "Soit au moins {c} critères à améliorer.", "gap_steps1": "Soit au moins 1 critère à améliorer.",
@@ -1426,7 +1536,7 @@ T = {
         "meta_line": "Évalué le {date}{commit}, profil {profile}, accès {access}{by}.",
         "meta_commit": " au commit {c}", "meta_dirty": " avec des modifications locales", "meta_by": ", par {who}",
         "meta_core": "Niveau sur les seuls critères de l’Atlas : {n}.",
-        "provisional": "Provisoire : trop de critères de ce niveau ne sont pas vérifiés.",
+        "provisional": "Provisoire : il reste à vérifier un prérequis ou plus de 20 % des points.",
         "next_title": "Prochaines actions", "next_intro": "Ces {k} actions suffisent pour atteindre le niveau {n}. Les plus rapides sont en tête.",
         "next_intro1": "Cette action suffit pour atteindre le niveau {n}.",
         "next_short": "Ces actions ne suffisent pas à elles seules. Les critères non vérifiés de ce niveau comptent aussi.",
@@ -1522,6 +1632,32 @@ def digest(res):
          "verdict": t["verdict"].format(n=lv["achieved"], name=lv["name"]), "summary": lv["summary"],
          "rate_line": t["rate_line"].format(rate=pct(tot["rate"], lang), k=tot["pass"] + tot["partial"] + tot["fail"]
                                     + (tot["unknown"] if res.get("unknown_policy") == "fail" else 0))}
+    if lv.get("state") == "unknown":
+        d["verdict"] = lv["name"] + "."
+    if res.get("checks"):
+        labels = ({"files": "sur pièces", "run": "en local", "ci": "en CI", "unconfirmed": "sans confirmation"}
+                  if lang == "fr" else {"files": "from files", "run": "run locally", "ci": "from CI", "unconfirmed": "unconfirmed"})
+        d["proof_labels"] = labels
+        d["sources"] = {}
+        for row in res["levels"]:
+            sources = []
+            for item in res["criteria"]:
+                if item["level"] == row["level"] and item["counted"]:
+                    for unit in (item.get("apps") or {".": item}).values():
+                        if unit["status"] != "na":
+                            sources.append("unconfirmed" if unit["status"] == "unknown" else unit.get("proof", "files"))
+            d["sources"][str(row["level"])] = ", ".join("%d %s" % (sources.count(k), v) for k, v in labels.items() if k in sources)
+        local, focused = (res["checks"][key] for key in ("tests-unit", "loop-single-test"))
+        if local == focused == "run":
+            d["proof"] = ("Le contrôle du comportement et le test ciblé ont été exécutés en local."
+                          if lang == "fr" else "Both the behavior check and the focused test ran locally.")
+        else:
+            title = ("Contrôle du comportement : %s. Test ciblé : %s." if lang == "fr"
+                     else "Behavior check: %s. Focused test: %s.")
+            d["proof"] = title % (labels[local], labels[focused])
+        if any(c["pillar"] == "sec" and c["status"] in ("fail", "partial") for c in res["criteria"]):
+            d["risk"] = ("Avant de déléguer, vérifiez les écarts de sécurité signalés." if lang == "fr"
+                         else "Review the security findings before delegating.")
     step = res["path"][0] if res["path"] else None
     reached = next((l for l in res["levels"] if l["level"] == lv["achieved"]), None) if lv["achieved"] else None
     margin = reached["points"] - thr * reached["max"] if reached and reached.get("rate") is not None else None
@@ -1544,7 +1680,13 @@ def digest(res):
             acts.append(a)
         verify = [{"id": i, "title": crit[i]["title"], "needs": acc(crit[i]["needs"]),
                    "rationale": crit[i]["rationale"]} for i in step["to_verify"] if i in crit]
-        if step["rate"] is None:
+        gate_ids = list(dict.fromkeys(step.get("pending", []) + step.get("required", [])))
+        if gate_ids:
+            d["gate"] = ("Prérequis à satisfaire : " if lang == "fr" else "Prerequisites to meet: ") + ", ".join(
+                crit.get(i, {}).get("title", i) for i in gate_ids) + "."
+        if gate_ids and not step["missing_points"]:
+            d["gap_line"] = d["gate"]
+        elif step["rate"] is None:
             d["gap_line"] = t["gap_verify"].format(n=step["level"], name=step["name"])
         else:
             d["gap_line"] = t["gap_line"].format(n=step["level"], name=step["name"], thr=pct(thr, lang), rate=pct(step["rate"], lang),
@@ -1558,6 +1700,8 @@ def digest(res):
             if higher:
                 d["gap_line"] += " " + t["gap_profile"].format(n=step["level"], lv=t["list_sep"].join(
                     t["level_rate"].format(n=l["level"], r=pct(l["rate"], lang)) for l in higher))
+        if gate_ids and step["missing_points"]:
+            d["gap_line"] += " " + d["gate"]
         if step.get("check_ci_first"):
             d["gap_line"] += " " + t["verify_ci"]
         if not acts:
@@ -1589,7 +1733,7 @@ def digest(res):
         access=access[0] if len(access) == 1 else t["list_sep"].join(access[:-1]) + t["and"] + access[-1],
         by=t["meta_by"].format(who=who) if who else "")
     if res["profile"] != "atlas":
-        d["meta_line"] += " " + t["meta_core"].format(n=lv["atlas_core"])
+        d["meta_line"] += " " + t["meta_core"].format(n="?" if lv.get("state") == "unknown" else lv["atlas_core"])
     if repo.get("shallow"):
         d["meta_line"] += " " + t["shallow"]
     d["meta_who"] = who
@@ -1597,8 +1741,8 @@ def digest(res):
     p = res.get("previous")
     if p:
         when = (p.get("generated") or "")[:10]
-        lines = [(t["level_same"].format(n=lv["achieved"]) if p.get("level") == lv["achieved"]
-                  else t["level_moved"].format(a=p.get("level"), b=lv["achieved"])) + " " +
+        lines = [(t["level_same"].format(n=display_level(established(lv))) if p.get("level") == established(lv)
+                  else t["level_moved"].format(a=display_level(p.get("level")), b=display_level(established(lv)))) + " " +
                  (t["rate_same"].format(a=pct(tot["rate"], lang)) if pct(p.get("rate"), lang) == pct(tot["rate"], lang)
                   else t["rate_moved"].format(a=pct(p.get("rate"), lang), b=pct(tot["rate"], lang)))]
         d["since"] = {"title": t["since"].format(date=long_date(when, lang)) if when else t["since_nodate"], "line": lines[0],
@@ -1618,6 +1762,10 @@ def digest(res):
     policy = "strict" if res.get("unknown_policy") == "fail" else "exclude"
     d["method"] = t["method_text"].format(thr=pct(thr, lang), policy=t[policy])
     d["threshold_note"] = t["threshold_note"].format(thr=pct(thr, lang))
+    if res.get("rubric") == RUBRIC:
+        d["method"] += (" Grille Atlas v2 : les prérequis propres à une application valent pour chacune. Les autres valent pour tout le dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5."
+                        if lang == "fr" else " Atlas v2: app prerequisites apply to each app. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.")
+        d["meta_line"] += " Atlas v2."
     d["footer"] = t["footer"].format(v=res["skill_version"], source=tr(res["model"]["source"], lang))
     return d
 
@@ -1629,6 +1777,9 @@ def render_md(res, kind):
     titles = {r["id"]: r["title"] for r in res["criteria"]}
     code = lambda ids: t["list_sep"].join("%s (`%s`)" % (titles.get(i, i), i) for i in ids) or t["none_list"]
     L = ["# " + d["title"], "", ("**%s** %s" % (d["verdict"], d["summary"])).strip(), "", d["rate_line"] + " " + d["gap_line"], "", d["meta_line"]]
+    for key in ("proof", "risk"):
+        if d.get(key):
+            L += ["", d[key]]
     if d["provisional"]:
         L += ["", "> " + d["provisional"]]
 
@@ -1665,12 +1816,14 @@ def render_md(res, kind):
               "| %s | %s | %s | %s | %s |" % (t["date"], t["commit"], t["level"], t["rate_short"], t["version"]), "|---|---|---|---|---|"]
         for h in d["history"][-10:]:
             L.append("| %s | %s | %s | %s | %s |" % ((h.get("generated") or "")[:10], "`%s`" % h["commit"][:10] if h.get("commit") else "",
-                                                h.get("level"), pct(h.get("rate"), lang), h.get("skill_version") or ""))
+                                                display_level(h.get("level")), pct(h.get("rate"), lang), h.get("skill_version") or ""))
     L += ["", "## " + t["levels"], "", "| %s | %s | %s | %s | %s | %s |" % (t["level"], t["name"], t["rate_short"], t["threshold"], t["reached"], t["criteria"]),
           "|---|---|---|---|---|---|"]
     for l in res["levels"]:
         reached = t[("yes" if l["reached"] else "no") + ("_provisional" if l["provisional"] else "")]
-        L.append("| %d | %s | %s | %s | %s | %d |" % (l["level"], l["name"], pct(l["rate"], lang), pct(res["threshold"], lang), reached, l["criteria"]))
+        sources = d.get("sources", {}).get(str(l["level"]))
+        name = l["name"] + (" (%s)" % sources if sources else "")
+        L.append("| %d | %s | %s | %s | %s | %d |" % (l["level"], name, pct(l["rate"], lang), pct(res["threshold"], lang), reached, l["criteria"]))
     keys = [k for k in ("pass", "partial", "fail", "na", "unknown") if k != "na" or any(p["counts"].get("na") for p in res["pillars"])]
     L += ["", "## " + t["pillars"], "", "| %s | %s | %s |" % (t["pillar"], t["rate_short"], " | ".join(st[k] for k in keys)), "|---|---|" + "---|" * len(keys)]
     for p in res["pillars"]:
@@ -1680,7 +1833,7 @@ def render_md(res, kind):
         for a in res["apps"]:
             stack = ", ".join((a.get("frameworks") or []) + (a.get("languages") or []))
             L.append("| `%s` | %s | %s | %s | %s |" % (a["path"], a.get("kind") or "", stack,
-                     "%d, %s" % (a["level"], a["level_name"]) if a.get("level") is not None else t["not_scored"],
+                     "%s, %s" % ("?" if a.get("state") == "unknown" else a["level"], a["level_name"]) if a.get("level") is not None else t["not_scored"],
                      pct(a.get("rate"), lang) if a.get("level") is not None else ""))
     if kind != "summary":
         if d["rest"]:
@@ -1693,6 +1846,8 @@ def render_md(res, kind):
 
             def finding(x, over=False):
                 parts = [cell(x.get("rationale"))]
+                if x.get("evidence") and x.get("proof") in d.get("proof_labels", {}):
+                    parts.append("(%s)" % d["proof_labels"][x["proof"]])
                 if x.get("evidence"):
                     parts.append("%s%s %s" % (t["evidence"], t["colon"], cell(x["evidence"])))
                 if over:
@@ -1704,7 +1859,7 @@ def render_md(res, kind):
                 for path, a in (r.get("apps") or {}).items():
                     out.append("| `%s` |  | %s | %s |" % (path, st[a["status"]], finding(a)))
             return out
-        keep = (lambda r: r["status"] in ("fail", "partial", "unknown")) if kind == "gaps" else (lambda r: True)
+        keep = (lambda r: r.get("pending") or r["status"] in ("fail", "partial", "unknown")) if kind == "gaps" else (lambda r: True)
         L += ["", "## " + (t["gaps"] if kind == "gaps" else t["detail"])]
         for p in res["pillars"]:
             rows = [r for r in res["criteria"] if r["pillar"] == p["id"] and r["counted"] and keep(r)]
@@ -1928,6 +2083,9 @@ def cmd_portfolio(args):
     items = [load_json(p) for p in args.results]
     if not items:
         die("no results file given")
+    rubric = items[0].get("rubric")
+    if any(r.get("rubric") != rubric for r in items):
+        die("Cannot combine reports from different rubrics in one portfolio")
     lang = args.lang or items[0].get("lang", "en")
     for it in items:
         relocalize(it, lang)
@@ -1941,9 +2099,9 @@ def cmd_portfolio(args):
         except (ValueError, TypeError):
             age = None
         pv = r.get("previous") or {}
-        next_level = next((l for l in r["levels"] if l["level"] == r["level"]["achieved"] + 1), {})
-        rows.append({"next_level": next_level.get("level"), "next_rate": next_level.get("rate"),
-                     "repo": r["repo"].get("name"), "level": r["level"]["achieved"], "level_name": r["level"]["name"],
+        next_level = next((l for l in r["levels"] if l["level"] > r["level"]["achieved"] and not l.get("empty")), {})
+        rows.append({"state": r["level"].get("state"), "next_level": next_level.get("level"), "next_rate": next_level.get("rate"),
+                     "repo": r["repo"].get("name"), "level": established(r["level"]), "level_name": r["level"]["name"],
                      "rate": r["totals"]["rate"], "provisional": r["level"]["provisional"], "profile": r["profile"],
                      "apps": len([a for a in r["apps"] if a.get("scored")]) or 1,
                      "weakest_pillar": weakest["name"] if weakest else None,
@@ -1951,11 +2109,12 @@ def cmd_portfolio(args):
                      "generated": r["generated"], "age_days": age, "stale": age is not None and age > STALE_DAYS,
                      "previous": {k: pv.get(k) for k in ("generated", "level", "rate", "rules_changed")} if pv else None,
                      "regressed": pv.get("regressed", [])})
-    levels = [r["level"] for r in rows]
+    levels = [r["level"] for r in rows if r["level"] is not None]
     rates = [r["rate"] for r in rows if r["rate"] is not None]
-    summary = {"schema": "agent-readiness/portfolio@1", "generated": now.isoformat(timespec="seconds"), "repositories": len(rows),
-               "mean_level_floor": math.floor(sum(levels) / len(levels)), "mean_rate": round(sum(rates) / len(rates), 4) if rates else None,
-               "min_level": min(levels), "max_level": max(levels), "rows": rows}
+    summary = {"schema": "agent-readiness/portfolio@1", "rubric": rubric, "generated": now.isoformat(timespec="seconds"), "repositories": len(rows),
+               "undetermined": len(rows) - len(levels),
+               "mean_level_floor": math.floor(sum(levels) / len(levels)) if levels else None, "mean_rate": round(sum(rates) / len(rates), 4) if rates else None,
+               "min_level": min(levels, default=None), "max_level": max(levels, default=None), "rows": rows}
     titles = {a["id"]: a["title"] for r in items for a in r["actions"]}
     common = {}
     for r in rows:
@@ -1967,13 +2126,14 @@ def cmd_portfolio(args):
     hist = []
     if not args.no_history:
         hist = read_history(out / HISTORY_NAME)
-        entry = {"schema": "agent-readiness/portfolio-history@1", "generated": summary["generated"], "repositories": len(rows),
+        entry = {"schema": "agent-readiness/portfolio-history@1", "rubric": rubric, "generated": summary["generated"], "repositories": len(rows),
                  "level": summary["mean_level_floor"], "rate": summary["mean_rate"],
                  "repos": {r["repo"]: [r["level"], r["rate"]] for r in rows}}
-        if hist and (hist[-1].get("generated") or "")[:10] == entry["generated"][:10]:
+        if hist and hist[-1].get("rubric") == rubric and (hist[-1].get("generated") or "")[:10] == entry["generated"][:10]:
             hist.pop()
         hist.append(entry)
         (out / HISTORY_NAME).write_text("".join(json.dumps(h, ensure_ascii=False, separators=(",", ":")) + "\n" for h in hist), encoding="utf-8")
+        hist = [h for h in hist if h.get("rubric") == rubric]
         summary["history"] = [{k: h.get(k) for k in ("generated", "repositories", "level", "rate")} for h in hist][-HISTORY_SHOWN:]
     write_json(out / "portfolio.json", summary)
 
@@ -1990,13 +2150,16 @@ def cmd_portfolio(args):
         return ", ".join(parts)
 
     L = ["# " + (t["pf_title1"] if len(rows) == 1 else t["pf_title"].format(k=len(rows))), "",
-         t["pf_line"].format(level=summary["mean_level_floor"], min=summary["min_level"], max=summary["max_level"], rate=pct(summary["mean_rate"], lang)),
+         t["pf_line"].format(level=display_level(summary["mean_level_floor"]), min=display_level(summary["min_level"]),
+                             max=display_level(summary["max_level"]), rate=pct(summary["mean_rate"], lang))
+         + (((" Niveaux indéterminés hors moyenne : " if lang == "fr" else " Undetermined levels excluded: ")
+             + str(summary["undetermined"]) + ".") if summary["undetermined"] else ""),
          "", "| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (t["pf_repo"], t["level"], t["pf_next"], t["rate_short"], t["pf_trend"], t["apps"], t["pf_weakest"], t["pf_blockers"], t["date"]),
          "|---|---|---|---|---|---|---|---|---|"]
-    for r in sorted(rows, key=lambda r: (r["level"], r["rate"] or 0)):
+    for r in sorted(rows, key=lambda r: (r["level"] is None, r["level"], r["rate"] or 0)):
         progress = "%d: %s" % (r["next_level"], pct(r["next_rate"], lang)) if r["next_level"] else ""
-        L.append("| %s | %d, %s%s | %s | %s | %s | %d | %s | %d | %s%s |" % (
-            r["repo"], r["level"], r["level_name"], " (%s)" % t["lv_provisional"] if r["provisional"] else "", progress, pct(r["rate"], lang), moved(r), r["apps"],
+        L.append("| %s | %s, %s%s | %s | %s | %s | %d | %s | %d | %s%s |" % (
+            r["repo"], display_level(r["level"]), r["level_name"], " (%s)" % t["lv_provisional"] if r["provisional"] else "", progress, pct(r["rate"], lang), moved(r), r["apps"],
             r["weakest_pillar"] or "", len(r["blockers"]), (r["generated"] or "")[:10],
             " (%s)" % t["pf_stale"].format(n=STALE_DAYS) if r["stale"] else ""))
     if any((r["previous"] or {}).get("rules_changed") for r in rows):
@@ -2006,7 +2169,7 @@ def cmd_portfolio(args):
         L += ["| %s `%s` | %d |" % (cell(titles.get(k, "")), k, v) for k, v in summary["common_blockers"]]
     if len(hist) > 1:
         L += ["", "## " + t["pf_history"], "", "| %s | %s | %s | %s |" % (t["date"], t["pf_repos"], t["pf_mean_level"], t["pf_rate"]), "|---|---|---|---|"]
-        L += ["| %s | %d | %s | %s |" % ((h.get("generated") or "")[:10], h.get("repositories") or 0, h.get("level"), pct(h.get("rate"), lang)) for h in hist[-10:]]
+        L += ["| %s | %d | %s | %s |" % ((h.get("generated") or "")[:10], h.get("repositories") or 0, display_level(h.get("level")), pct(h.get("rate"), lang)) for h in hist[-10:]]
     (out / "portfolio.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("wrote %s and %s" % (out / "portfolio.md", out / "portfolio.json"))
 
@@ -2023,7 +2186,7 @@ def cmd_history(args):
     for h in rows[-args.last:]:
         c = h.get("counts") or {}
         print("%-10s  %-10s  %-5s  %-5s  %-8s  %-7s  %s" % (
-            (h.get("generated") or "")[:10], (h.get("commit") or "-")[:10], h.get("level"),
+            (h.get("generated") or "")[:10], (h.get("commit") or "-")[:10], display_level(h.get("level")),
             "n/a" if h.get("rate") is None else "%d%%" % round(h["rate"] * 100), h.get("profile") or h.get("repositories") or "",
             h.get("skill_version") or "", "/".join(str(c.get(k, "")) for k in ("pass", "partial", "fail")) if c else ""))
 
@@ -2054,7 +2217,7 @@ EXPLAIN = {
            "gain": "Fixing it gives {g} {pts} to level {lv}", "blocks": "It is one of the criteria that block level {lv}.",
            "outside": "It is outside the level calculation (extension or team criterion).",
            "sources": "Sources", "can": "What the agent can do", "marks": "Signs", "rule":
-           "A level is reached when its criteria get at least {thr} of their points and every lower level is reached.",
+           "Each level requires {thr} of the points, its prerequisites in every app and all lower applicable levels.",
            "criteria": "Criteria", "rate": "{r} of the points ({p} of {m}); {miss} points missing.",
            "result": "Why this level", "blocking": "What blocks level {lv}", "unverified": "Not verified yet",
            "none": "Nothing: the target level is reached.", "unknown_topic": "unknown topic {t!r}: give a criterion id, a pillar id or a level (0 to 5)",
@@ -2068,7 +2231,7 @@ EXPLAIN = {
            "gain": "Le corriger rapporte {g} {pts} au niveau {lv}", "blocks": "Il fait partie des critères qui bloquent le niveau {lv}.",
            "outside": "Il est hors du calcul des niveaux (critère d’extension ou d’équipe).",
            "sources": "Sources", "can": "Ce que l’agent peut faire", "marks": "Signes", "rule":
-           "Un niveau est atteint quand ses critères obtiennent au moins {thr} de leurs points et que tous les niveaux inférieurs sont atteints.",
+           "Chaque niveau exige {thr} des points, ses prérequis dans chaque application et les niveaux inférieurs applicables.",
            "criteria": "Critères", "rate": "{r} des points ({p} sur {m}) ; il manque {miss} points.",
            "result": "Pourquoi ce niveau", "blocking": "Ce qui bloque le niveau {lv}", "unverified": "Pas encore vérifié",
            "none": "Rien : le niveau visé est atteint.", "unknown_topic": "sujet inconnu {t!r} : donner l’id d’un critère, l’id d’un pilier ou un niveau (0 à 5)",
@@ -2083,6 +2246,8 @@ def cmd_explain(args):
     config = load_config(args.repo or ".", args.config)
     model, crits = load_catalogue(config)
     res = load_json(args.results) if args.results else None
+    if res and res.get("rubric") != RUBRIC:
+        die("Use render to read a previous rubric, or explain with its original skill version.")
     lang = args.lang or (res or {}).get("lang") or "en"
     if res:
         relocalize(res, lang)
@@ -2188,11 +2353,17 @@ def cmd_explain(args):
         level(int(topic[-1]))
     elif not topic and res:
         ach = res["level"]["achieved"]
-        level(ach)
-        nxt = min(ach + 1, 5)
+        if res["level"].get("state") in ("unknown", "below"):
+            out.append("## %s\n" % res["level"]["name"])
+        else:
+            level(ach)
+        step = next(iter(res.get("path", [])), {})
+        nxt = step.get("level", min(ach + 1, 5))
+        if step.get("pending"):
+            out.append(e["unverified"] + ": " + ", ".join(step["pending"]) + "\n")
         out.append("## %s\n" % e["blocking"].format(lv=nxt))
         blocking = [a for a in res.get("actions", []) if a.get("blocks_next_level")]
-        if not blocking or ach >= 5:
+        if (not blocking and not step.get("pending")) or ach >= 5:
             out.append(e["none"] + "\n")
         for a in blocking:
             c = by_id.get(a["id"])
