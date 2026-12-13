@@ -2,6 +2,16 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.13.0 - 2026-12-13
+
+### Added
+- Compare the shortest plan, work an agent can take on after approval and changes that help other tasks. Use `score --simulate` for a custom projection.
+- Export explicitly selected aggregates with `render --report share --include` into a separate directory.
+
+### Changed
+- Project priorities require an explicit impact. Reassess older findings to supply that context.
+- Reports distinguish evidence for setup, launch, behavior and focused tests.
+
 ## 0.12.1 - 2026-12-13
 
 ### Changed

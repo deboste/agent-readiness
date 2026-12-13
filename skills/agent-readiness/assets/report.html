@@ -372,7 +372,7 @@ nav.push('<a href="#overview" aria-current="true">'+overview+'</a>');
 var shown=L.state==='unknown'?'?':L.achieved;
 h.push('<div class="verdict"><div class="scorecard"><div class="score"><span class="num" aria-hidden="true">'+shown+'</span><div><p class="kick">'+e(t.level)+' '+shown+' '+e(t.of5)+'</p><p class="lname">'+e(L.name)+'</p></div></div>');
 if(d.summary)h.push('<p class="summary">'+e(d.summary)+'</p>');
-if(d.proof)h.push('<p class="summary">'+e(d.proof)+'</p>');
+if(d.proof)h.push('<p class="summary"><b>'+e(d.proof)+'</b></p><p class="facts">'+d.check_lines.map(e).join('<br>')+'</p>');
 h.push('<p class="facts">'+e(d.rate_line)+'</p>');
 if(step&&step.rate!=null){
   var missing=String(step.missing_points).replace('.',FR?',':'.')+' '+(step.missing_points<=1?t.pts1:t.pts);
@@ -404,11 +404,18 @@ if(nx){
   h.push('</section>');
 }
 
+if(d.choices.length){
+  h.push(sec('choices',t.choices),'<p class="lead">'+e(t.hypothesis)+'</p><ul class="acts plain">');
+  d.choices.forEach(function(a){
+    h.push('<li><div class="ab"><h3>'+e(a.name)+'</h3><p>'+code(a.items)+'</p></div><div class="aa">'+e(a.outcome)+'</div></li>');
+  });
+  h.push('</ul></section>');
+}
 if(d.priorities.length){
   h.push(sec('priorities',t.priorities),'<p class="lead">'+e(t.priorities_note)+'</p><ul class="acts plain">');
   d.priorities.forEach(function(a){
     var label=kind==='summary'?e(a.title):jump('criterion',a.id,a.title);
-    h.push('<li><div class="ab"><h3>'+label+'</h3><p>'+code(a.hint)+'</p></div><div class="aa"><b>'+e(t[a.reason])+'</b>'+e(t['mode_'+a.work])+'</div></li>');
+    h.push('<li><div class="ab"><h3>'+label+'</h3><p>'+code(a.impact)+'</p><p>'+code(a.hint)+'</p></div><div class="aa"><b>'+e(t[a.reason])+'</b>'+e(t['mode_'+a.work])+'</div></li>');
   });
   h.push('</ul><p class="verify">'+e(t.ask)+'</p></section>');
 }else if(nx||d.rest.length)h.push('<p class="verify">'+e(t.ask)+'</p>');

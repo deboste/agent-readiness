@@ -115,7 +115,8 @@ You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code pl
 
 - **A level per repository and application.** Atlas v2 requires 80% at each level. Each app must meet its own prerequisites. Repository checks apply to all apps. Missing evidence leaves the level unconfirmed. Keep earlier reports and collect fresh findings in a new directory.
 - **Evidence for every status.** A file and line, a command result or a URL, plus one sentence of rationale.
-- **Two ways to prioritize.** See which requirements are mandatory and which changes can supply the remaining points. Review security and autonomy separately, even if another change would raise the level faster.
+- **Compare options.** “What could the agent do alone after approval? What if we only fix the API tests?” Compare projected levels with the actual result. Each priority explains the consequence for your project.
+- **Share an excerpt.** “Prepare a copy with the level and verified checks, without the repository name.” The `share` mode writes only selected groups to a new directory. The `summary` report remains internal.
 - **Examples and checks.** Open a criterion to see why it matters, what partial and insufficient results look like, and how to verify the change. Ask “Which part can you do, and what needs an administrator?”
 - **Reports.** Markdown, self-contained HTML (light and dark, printable), JSON, PDF. In English or French. Jump from an action to its evidence, or see only the gaps that count towards the next level.
 - **History.** Each assessment is kept. The next report shows what improved, what regressed and the trend.
@@ -139,7 +140,7 @@ Say them in your request, in plain words or as `option=value`.
 | `profile` | `atlas`, `extended` | `atlas` |
 | `pillars` | `env,loop,tests,quality,sec,ci,ctx,obs,gov,tasks,product` | all |
 | `access` | `files`, `forge`, `exec`, `external`, `interview` | `files`, plus `forge` when its CLI is signed in |
-| `report` | `full`, `summary`, `gaps` | `full` |
+| `report` | `full`, `summary`, `gaps`, `share` | `full` |
 | `formats` | `md`, `html`, `json`, `pdf` | `md,html` |
 | `lang` | `en`, `fr` | your language |
 | `target` | 1 to 5 | next level |

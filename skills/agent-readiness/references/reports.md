@@ -16,8 +16,7 @@
 | `<out>/report.pdf` | `render` | Printed from the HTML page. |
 | `<out>/briefs/`, `briefs.md`, `tickets.json` | `briefs` | See [remediation.md](remediation.md). |
 
-Suggest adding `<out>/work/` to `.gitignore`, and committing `history.jsonl`, `results.json`
-and `report.md`: the history is what lets the next run show the trend.
+Keep results private by default. Review evidence, paths and internal names before committing or sharing anything.
 
 ## Report types
 
@@ -27,7 +26,14 @@ and `report.md`: the history is what lets the next run show the trend.
 - `summary`: internal overview without hidden findings or other actions, including in the embedded data and JSON. Visible next steps may name internal files.
 - `gaps`: same as `full`, but the criterion detail keeps only what fails, is partial or is unverified. For the people who will do the work.
 
-`--name` changes the file base name (`--name readiness-2026-Q1`). `--lang` switches every label to that language: levels, pillars, criterion titles and questions, generic fixes. Findings and rationales stay in the language they were written in.
+- `share`: only the selected groups, in a **new directory**, with no project text, names, paths,
+  history, links, evidence excerpts or metadata. Confirm the recipient and groups first:
+  `RD render --results <out>/results.json --out <new-directory> --report share --include level,checks --formats md,html,json`.
+  `level` includes provisional status, `coverage` includes status counts, `checks` includes sources for
+  setup, launch, behavior and focused testing. These may themselves disclose posture. Inspect the files
+  before sending. No PDF, custom names or automatic transmission. Never share the internal directory.
+
+For internal reports, `--name` changes the file base name (`--name readiness-2026-Q1`). `--lang` switches every label to that language: levels, pillars, criterion titles and questions, generic fixes. Findings and rationales stay in the language they were written in.
 The type applies to the Markdown, the HTML page and the PDF. In HTML, `gaps` only presets the status filter: the reader can still show every criterion.
 
 In the HTML report, open the assessment details for the commit, access and calculation.
@@ -51,7 +57,7 @@ install a browser for this.
   `blocked` indicates Opaque. `met` means one or more levels were achieved.
 - `level.provisional` flags a missing prerequisite or more than 20 % unverified points.
 - `levels[].required` and `pending`: known deficiencies and missing proof, respectively.
-  `checks` summarizes local and focused checks. Proof counts include one observation per scored
+  `checks` qualifies setup, launch, behavior and focused testing separately. Proof counts include one observation per scored
   application for app criteria and one per repository for shared criteria, not points.
 - `level.atlas_core`: the level on the 69 Atlas criteria alone, when the profile is `extended`.
 - `levels[]`: rate per level, with points, maximum and unverified share.
@@ -70,9 +76,9 @@ install a browser for this.
   for read-only evidence gathering. `briefs --modes`
   filters on `work`. Re-score existing v2 findings to generate the shortest plan and new fields;
   rendering a saved result preserves its original plan. Findings keep their original language.
-- `priorities[]`: up to two risk items and one autonomy item. Assessor priorities come first
-  within each group. Otherwise use evidenced protection and feedback gaps, favoring unmet
-  prerequisites and failures. This is a review order, not a severity score.
+- `priorities[]`: up to two risk items and one autonomy item with assessor-supplied project impact.
+  If an older assessment has none, review it rather than inferring urgency from its score.
+- `strategies`: optional projections, not history entries. See [remediation.md](remediation.md).
 - `previous`: the last comparable assessment, with `improved`, `regressed`, `added`, and the pillars that moved.
 - `history[]`: date, commit, level, rate and skill version of the last 24 comparable assessments, this one included.
 - `assessor`: the agent and model that judged, when the findings name them.

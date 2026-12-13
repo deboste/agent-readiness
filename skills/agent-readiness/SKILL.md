@@ -12,9 +12,9 @@ description: >-
   agents", "audit de préparation", "niveau de préparation du dépôt".
 license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
-argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
+argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.12.1"
+  version: "0.13.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -51,7 +51,7 @@ code or reads external tools was neither granted nor refused.
 | `profile` | `atlas` (69 criteria, comparable with sdlc.edebost.com) · `extended` (adds 25 extension criteria to the level) | `atlas`; extensions are still assessed and shown apart |
 | `pillars` | comma-separated pillar ids: `env,loop,tests,quality,sec,ci,ctx,obs,gov,tasks,product` | all |
 | `access` | `files` · `forge` (read-only forge CLI/API) · `exec` (run install, lint, tests) · `external` (tickets, observability, analytics through available MCP tools) · `interview` (ask the user the team-practice criteria) | `files`, plus `forge` when its CLI is installed and already authenticated |
-| `report` | `full` (every criterion) · `summary` (one page) · `gaps` (what fails, with the plan) | `full` |
+| `report` | `full` (every criterion) · `summary` (internal) · `gaps` (what fails, with the plan) · `share` (selected aggregates only) | `full` |
 | `formats` | any of `md`, `html`, `json`, `pdf` | `md,html` |
 | `lang` | `en`, `fr` | the language the user writes in |
 | `target` | level 1 to 5 the plan aims at | next level |
@@ -83,7 +83,10 @@ code or reads external tools was neither granted nor refused.
    Never estimate implementation time or assign effort sizes, even in prose, plans or tickets.
    Keep measured test and CI durations separate from recommendations.
    Set `investigate` when proof must come first, even if some access was granted. Mark the
-   most consequential gaps with `priority` (`risk` or `autonomy`) and justify them in `rationale`.
+   most consequential gaps with `priority` (`risk` or `autonomy`) and write `impact` in the user's
+   language. Link the requested task to the project's maturity, exposure and actual evidence.
+   Use `unlocks` for other gaps this change enables, never to award their points. Leave it empty
+   without a demonstrated link. Never rank a risk on its pillar alone.
    Set the `access` list at the top of the file to
    the access you actually used (`collect` writes `["files"]`), and name yourself in `assessor`
    (agent and model). Read [references/assessment.md](references/assessment.md)
@@ -96,7 +99,9 @@ code or reads external tools was neither granted nor refused.
    `RD score --findings <out>/work/findings.json --out <out> --lang <lang> [--profile …] [--target …]`
    `score` appends the assessment to `<out>/history.jsonl` and compares it with the previous one:
    the report shows what improved, what regressed and the trend. Keep `<out>` between runs.
-5. **Render.** `RD render --results <out>/results.json --out <out> --formats <formats> --report <report>`
+5. **Render.** For external sharing, confirm which aggregates the user wants, then follow
+   [references/reports.md](references/reports.md) to create a separate `share` export. Never send it yourself.
+   For internal use: `RD render --results <out>/results.json --out <out> --formats <formats> --report <report>`
    Details, PDF fallback and CI use: [references/reports.md](references/reports.md).
 6. **Tell the user**, in their language, in this order: the level and what it means; the two or
    three facts that explain it; what blocks the next level (from `path` in the results); what
@@ -112,8 +117,10 @@ code or reads external tools was neither granted nor refused.
    If evidence alone could change the decision, verify it before suggesting edits, within
    the granted access. Never promote a partial result on that possibility alone.
    Distinguish prerequisites (`required`), missing proof (`pending`), one choice to earn
-   the remaining points (`threshold`) and other improvements. Give a separate project priority
-   from `priorities`, using the evidence and affected workflow. A security gap may matter sooner than
+   the remaining points (`threshold`) and other improvements. Use `priorities` only when an impact is documented.
+   Compare `strategies` in natural language: fewest changes, agent alone after approval, or
+   changes that enable other work. For a time box, offer a first verifiable step and a stopping
+   point, not a promise. Simulate a user selection as described in [references/remediation.md](references/remediation.md). A security gap may matter sooner than
    the next level. Never infer an exposed secret or absent remote control from missing access.
 7. **Offer a next step** in plain language. For example: “I can explain why the API test
    matters, check recent integrations, or show you a small change on a branch. I can also

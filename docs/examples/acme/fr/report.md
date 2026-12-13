@@ -6,7 +6,12 @@
 
 Évalué le 13 décembre 2026 au commit 7c3e9a14b2, profil atlas, accès fichiers du dépôt, forge et exécution de commandes, par Claude Code (claude-opus-5-5). Atlas v2.
 
-Le contrôle du comportement et le test ciblé ont été exécutés en local.
+**État des vérifications**
+
+- Installation : validation manquante
+- Compilation ou lancement : sur pièces, sans exécution observée
+- Contrôle du comportement : exécution locale réussie
+- Test ciblé : exécution locale réussie
 
 Avant de déléguer, vérifiez les écarts de sécurité signalés.
 
@@ -24,13 +29,20 @@ Un plan possible pour le niveau 3 : 5 actions. Seuls les prérequis sont obligat
 
 Critères du niveau 3 pas encore vérifiés : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Politique d’usage de l’IA écrite (`gov-ai-policy`, entretien), Revue adaptée au risque (`gov-risk-based-review`, entretien), Les développeurs savent expliquer ce qu’ils fusionnent (`gov-engineers-explain`, entretien). Chacun peut faire bouger le calcul : s’il échoue, ces actions peuvent ne plus suffire.
 
+## Comparer les projections
+
+Chaque option part du bilan actuel. La simulation corrige les écarts connus des critères retenus, sans combler les lacunes de preuve. Seule une nouvelle évaluation confirme le niveau.
+
+- **Chemin direct vers le palier suivant** : Contrôles à l’intégration ; Tests de contrat ; Permissions de l’agent fixées dans la configuration ; Décisions d’architecture consignées (ADR) ; Vocabulaire du métier dans le dépôt. Du niveau 2 au niveau 3. N3 : de 50 % à 80 %.
+- **Agent seul après accord** : Ajouter `uv run ruff check` au script `lint` de la racine, que la CI et le hook lancent déjà. Niveau inchangé (2). N2 : de 80 % à 82 %.
+- **Débloquer d’autres travaux** : Installation en une commande. Après l’installation du web, l’API manque encore pour tester une commande de bout en bout. Travaux facilités : Environnement reproductible, Tests d’intégration ou de bout en bout. Niveau inchangé (2). N2 : de 80 % à 85 %.
+
 ## Priorités du projet
 
 Pour décider quoi déléguer, examinez d’abord ces risques et ces obstacles, quel que soit leur niveau.
 
-- **Réduire le risque** : Permissions de l’agent fixées dans la configuration `sec-agent-permissions`. Versionner `.claude/settings.json` : refuser la lecture de `.env*` et l’écriture dans `packages/ui/generated`, autoriser `pnpm` et `uv`.
-- **Réduire le risque** : SAST à chaque PR `sec-sast`. Ajouter un workflow CodeQL pour JavaScript et Python, déclenché sur `pull_request`.
-- **Gagner en autonomie** : Contrôles à l’intégration `ci-on-push`. Sur les 20 derniers changements intégrés, vérifier que les contrôles obligatoires ont réussi avant chaque intégration, en CI ou en local. La configuration seule ne justifie pas de modifier la CI.
+- **Réduire le risque** : Permissions de l’agent fixées dans la configuration `sec-agent-permissions`. L’agent peut modifier le code généré malgré l’interdiction dans AGENTS.md. Versionner `.claude/settings.json` : refuser la lecture de `.env*` et l’écriture dans `packages/ui/generated`, autoriser `pnpm` et `uv`.
+- **Gagner en autonomie** : Installation en une commande `env-one-command-setup`. Après l’installation du web, l’API manque encore pour tester une commande de bout en bout. Ajouter un script `setup` qui lance `pnpm install` puis `uv sync`, et un `.env.example` à la racine.
 
 Demandez à votre agent d’expliquer un point, de vérifier les preuves, de proposer une correction sur une branche ou de préparer des tickets. Choisissez le périmètre avant toute modification ou publication.
 
@@ -46,11 +58,11 @@ Le niveau reste à 2. Le taux de points passe de 52 % à 55 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33 % | 0.12.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 39 % | 0.12.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 47 % | 0.12.1 |
-| 2026-11-30 | `71d4e58000` | 2 | 52 % | 0.12.1 |
-| 2026-12-13 | `7c3e9a14b2` | 2 | 55 % | 0.12.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33 % | 0.13.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 39 % | 0.13.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 47 % | 0.13.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 52 % | 0.13.0 |
+| 2026-12-13 | `7c3e9a14b2` | 2 | 55 % | 0.13.0 |
 
 ## Niveaux
 
@@ -96,7 +108,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 |---|---|---|
 | Environnement reproductible `env-devcontainer` | Préciser les prérequis système manquants et la procédure sur un poste vierge. | agent après accord |
 | Installation en une commande `env-one-command-setup` | Ajouter un script `setup` qui lance `pnpm install` puis `uv sync`, et un `.env.example` à la racine. | agent avec votre aide |
-| Qualité du code en local `quality-linter` | Rendre les contrôles accessibles en local et signaler les violations par un code d’échec. | agent après accord |
+| Qualité du code en local `quality-linter` | Ajouter `uv run ruff check` au script `lint` de la racine, que la CI et le hook lancent déjà. | agent après accord |
 | Typage statique strict `quality-strict-types` | Activer le mode strict, mettre les erreurs existantes en baseline fichier par fichier, et bloquer les nouvelles dans la gate. | agent avec votre aide |
 
 ### Niveau 3 (6 actions)
@@ -114,7 +126,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 | Action | Quoi faire | Qui |
 |---|---|---|
-| Durée des tests suivie `tests-duration-tracked` | Activer le rapport des tests les plus lents et le publier comme artefact de CI. | agent après accord |
+| Durée des tests suivie `tests-duration-tracked` | Activer le rapport des tests les plus lents et le publier comme artefact de CI. | agent avec votre aide |
 | Tests instables suivis `tests-flaky-tracked` | Activer la détection des tests instables, ajouter un tag de quarantaine et ouvrir un ticket par test mis en quarantaine. | agent avec votre aide |
 | Seuil de couverture bloquant `tests-coverage-threshold` | Activer la couverture dans la commande de test et fixer le seuil juste sous la valeur actuelle. | agent après accord |
 | Règles d’architecture vérifiées `quality-arch-rules` | Écrire avec l’équipe les couches voulues, puis les vérifier avec l’outil de l’écosystème (dependency-cruiser, import-linter…) dans la gate. | agent avec votre aide |
@@ -395,4 +407,4 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet ou non vérifiés sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins 80 % de leurs points et que tous les niveaux inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut. Grille Atlas v2 : les prérequis propres à une application valent pour chacune. Les autres valent pour tout le dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5.
 
-agent-readiness 0.12.1. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+agent-readiness 0.13.0. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)

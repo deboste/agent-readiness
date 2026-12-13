@@ -6,14 +6,25 @@ report: the plan is in it. `RD` stands for `python3 <skill directory>/scripts/re
 Common rules:
 
 - Work level by level, lowest first. A level 4 fix does not raise a repository stuck at level 1.
-- Show two options: `path[0].minimal_set` (fewest criteria if each passes) and `priorities`
-  (immediate risk reduction or a faster, safer feedback loop, even outside the level). Explain
+- Compare `strategies` with `priorities` (documented project impact even outside the next level). Explain
   the trade-off. Do not mix other priorities into the approved batch. `required` cannot be
   substituted. `threshold` can: demonstrate the gain before recommending an alternative.
   If `reachable` is false, this is a partial plan, not a promise of promotion.
 - Use the tools the repository already has. Do not add a second linter, task runner or CI system.
 - Never weaken a check to pass a criterion. Never write a secret. Never invent owners, policies or decisions.
 - After any change, assess again into the same output directory: the report shows what improved. A fix counts when the new assessment passes the criterion.
+
+## Choosing a strategy
+
+- `direct`: the next level’s minimal set. `partial` replaces it when the known gaps alone cannot secure promotion.
+- `auto`: up to three concrete fixes explicitly marked `auto` by the assessor, with no pending investigation or unknown app. This is not authorization.
+- `structural`: up to three changes with explicit `impact`, ordered by how many other open criteria they help. Those criteria receive no extra points.
+- Omit unsupported strategies. To try a selection, repeat the original scoring options and add
+  `--simulate id1,id2 --no-history --out <new-directory>`. Read `strategies.custom` from the new
+  `results.json`. Each scenario assumes the known failures and partial results on its list pass.
+  Compare rates and levels, never count a projection as a result. An investigation may confirm a gap instead of closing it.
+
+“Can you do anything without my team?” Show `auto` and the checks to run after approval. If there are no candidates, explain the missing permission or evidence. « J’ai deux heures » : proposer un premier changement délimité, son contrôle et un point d’arrêt. Ne pas prédire ce qui tiendra dans le créneau.
 
 ## plan: prioritised plan (default)
 
@@ -31,7 +42,7 @@ before proposing a patch. An unknown criterion needs evidence, not a speculative
 For secret detection, separate the local check from an administrator’s confirmation of push
 protection or blocking CI. Do not claim either based on the other.
 
-Each editable or decision action has a mode:
+The catalogue sets the minimum supervision. A finding may require more help, not less. Hosted controls need separate authorization, even when the agent can inspect them.
 
 | Mode | Meaning | What you do |
 |---|---|---|

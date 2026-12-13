@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.12.1"
+VERSION = "0.13.0"
 RUBRIC = "atlas-v2"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
@@ -856,7 +856,7 @@ def cmd_collect(args):
             entry["fix"] = ""
         else:
             entry.update({"hints": hints_for(c, signals, computed), "status": None, "evidence": "", "rationale": "", "fix": ""})
-        entry.update({"mode": None, "investigate": False, "priority": None})
+        entry.update({"mode": None, "investigate": False, "priority": None, "impact": "", "unlocks": []})
         findings[c["id"]] = entry
     template = {
         "schema": "agent-readiness/findings@1", "rubric": model["rubric"],
@@ -978,7 +978,13 @@ def normalise_findings(data, crits, apps):
             out[c["id"]] = base
         if f.get("priority") not in (None, "risk", "autonomy") or not isinstance(f.get("investigate", False), bool):
             problems.append("%s: expected priority risk/autonomy or null, investigate true/false" % c["id"])
-        out[c["id"]].update(priority=f.get("priority"), investigate=f.get("investigate") is True)
+        impact, links = f.get("impact", ""), f.get("unlocks", [])
+        if not isinstance(impact, str) or not isinstance(links, list) or any(
+                not isinstance(i, str) or i not in raw or i == c["id"] for i in links):
+            problems.append("%s: expected text impact and a list of other criterion ids in unlocks" % c["id"])
+            impact, links = "", []
+        out[c["id"]].update(priority=f.get("priority"), investigate=f.get("investigate") is True,
+                            impact=impact.strip(), unlocks=list(dict.fromkeys(links)))
     known = {c["id"] for c in crits}
     for k in raw:
         if k not in known:
@@ -1212,7 +1218,7 @@ def diff_previous(before, meta, out):
             "improved": improved, "regressed": regressed, "added": [r["id"] for r in res if r["id"] not in before], "pillars": moved}
 
 
-def guidance(res):
+def guidance(res, catalogue=None):
     """Derive advice from recorded judgments, never the other way round. Also reads earlier v2 results."""
     # Older saved assessments may still contain catalogue time estimates.
     res.get("model", {}).pop("effort", None)
@@ -1227,6 +1233,7 @@ def guidance(res):
     step = next(iter(res.get("path", [])), {})
     required, chosen = set(step.get("required", [])), set(step.get("minimal_set", []))
     rows = {r["id"]: r for r in res["criteria"]}
+    modes = {c["id"]: c["fix"].get("mode", "guided") for c in (catalogue or load_catalogue()[1])}
     groups = {"risk": [], "autonomy": []}
     for a in res["actions"]:
         cid = a["id"]
@@ -1234,8 +1241,11 @@ def guidance(res):
         a["blocks_next_level"] = cid in required
         a["role"] = "required" if cid in required else "threshold" if cid in chosen else "extra"
         fix = r["fix"]
-        # A local edit does not confer rights to change a hosted setting.
-        if cid == "sec-secret-scanning" and a["mode"] == "auto":
+        # Findings can require more supervision, never waive a catalogue restriction.
+        minimum = modes.get(cid, fix.get("catalogue_mode", "guided"))
+        if "human" in (minimum, a["mode"]):
+            a["mode"] = fix["mode"] = "human"
+        elif minimum != "auto" or cid == "sec-secret-scanning" or r["needs"] in ("team", "external", "forge"):
             a["mode"] = fix["mode"] = "guided"
         investigate = (fix.get("investigate") or r.get("pending") or
                        (cid == "ci-on-push" and a["status"] == "partial" and "forge" not in res["access"]))
@@ -1245,22 +1255,68 @@ def guidance(res):
             a["mode"] = fix["mode"] = "guided"
         r["work"], r["role"] = a["work"], a["role"]
         category = fix.get("priority")
-        if not category:
-            if r["pillar"] == "sec" or cid in ("env-isolated-from-prod", "ci-branch-protection", "ci-rollback"):
-                category = "risk"
-            elif r.get("minimum") or r["pillar"] in ("env", "loop", "tests", "quality"):
-                category = "autonomy"
-        if a["counted"] and category in groups:
+        if a["counted"] and category in groups and fix.get("impact"):
             groups[category].append(a)
 
-    # Keep both perspectives visible. No assumption about the severity of a reported risk.
     priorities = []
     for category, candidates in groups.items():
-        candidates.sort(key=lambda a: (not rows[a["id"]]["fix"].get("priority"), not a["blocks_next_level"],
-                                       a["status"] != "fail", a["rank"]))
         for a in candidates[:2 if category == "risk" else 1]:
-            priorities.append({"id": a["id"], "reason": category})
+            priorities.append({"id": a["id"], "reason": category, "impact": rows[a["id"]]["fix"]["impact"]})
     res["priorities"] = priorities
+    plans = res.get("strategies", {})
+    if "auto" in plans and any(rows[i].get("work") != "auto" for i in plans["auto"]["ids"]):
+        del plans["auto"]
+    if "direct" in plans and not step.get("reachable"):
+        plans["partial"] = plans.pop("direct")
+
+
+CHECK_NAMES = {
+    "env-one-command-setup": ("Setup", "Installation"),
+    "loop-task-runner": ("Build or launch", "Compilation ou lancement"),
+    "tests-unit": ("Behavior check", "Contrôle du comportement"),
+    "loop-single-test": ("Focused test", "Test ciblé"),
+}
+
+
+def strategies(res, crits, assessed, apps, points, simulate):
+    """Change known gaps only. Reuse the scoring rules, including missing per-app proof."""
+    actions = {a["id"]: a for a in res["actions"] if a["counted"]}
+    selected = {c["id"]: c for c in res["criteria"] if c["counted"]}
+    direct = res["path"][0]["minimal_set"] if res["path"] else []
+    auto = [cid for cid, a in actions.items() if a["work"] == "auto" and a["custom"]
+            and assessed[cid].get("mode") == "auto" and not selected[cid]["unverified_points"]]
+    links = {cid: [i for i in assessed[cid]["unlocks"] if i in actions] for cid in actions
+             if assessed[cid]["impact"] and actions[cid]["work"] != "investigate"}
+    structural = sorted((i for i in links if links[i]), key=lambda i: -len(links[i]))
+    route = "direct" if res["path"] and res["path"][0]["reachable"] else "partial"
+    paths = {route: direct, "auto": auto[:3], "structural": structural[:3]}
+    if simulate is not None:
+        requested = list(dict.fromkeys(i.strip() for i in simulate.split(",")))
+        if any(i not in actions for i in requested):
+            die("--simulate requires counted criteria with known gaps")
+        paths["custom"] = requested
+    projections = {}
+    for name, ids in paths.items():
+        if not ids:
+            continue
+        updated = assessed.copy()
+        for cid in ids:
+            f = assessed[cid]
+            if "apps" in f:
+                updated[cid] = {"apps": {p: dict(v, status="pass") if v["status"] in ("partial", "fail") else v
+                                          for p, v in f["apps"].items()}}
+            else:
+                updated[cid] = dict(f, status="pass")
+        rows = []
+        for cid, c in selected.items():
+            agg = aggregate(c, updated[cid], apps, points, res["unknown_policy"] == "fail")
+            rows.append((c["level"], agg["points"], agg["max"], agg["unverified"]))
+        levels, n = level_table(rows, res["threshold"], prerequisites(crits, updated, apps, points))
+        projections[name] = {"ids": ids, "level": n, "state": verdict_state(levels, n),
+                             "rates": {str(l["level"]): l["rate"] for l in levels if any(selected[i]["level"] == l["level"] for i in ids)}}
+        if name == "structural":
+            projections[name]["unlocks"] = {i: links[i] for i in ids}
+    return projections
 
 
 def cmd_score(args):
@@ -1331,6 +1387,7 @@ def cmd_score(args):
             "overridden": bool(f.get("overridden")), "hint_custom": bool(f.get("fix")),
             "apps": agg["per_app"], "proof": f.get("proof"), "minimum": c.get("minimum"),
             "fix": {"priority": f.get("priority"), "investigate": f.get("investigate", False),
+                    "impact": f["impact"], "unlocks": f["unlocks"], "catalogue_mode": fix.get("mode", "guided"),
                     "mode": f.get("mode") if f.get("mode") in ("auto", "guided", "human") else fix.get("mode", "guided"),
                     "hint": f.get("fix") or tr(fix.get("hint", ""), lang) or "", "generic_hint": tr(fix.get("hint", ""), lang) or ""},
         })
@@ -1425,9 +1482,10 @@ def cmd_score(args):
                      "partials": sum(1 for r in counted_res if r["level"] == lv and r["status"] == "partial"),
                      "fails": sum(1 for r in counted_res if r["level"] == lv and r["status"] == "fail")})
     checks = {}
-    for key in ("tests-unit", "loop-single-test"):
+    for key in CHECK_NAMES:
         f = assessed.get(key, {})
         targets = list(f["apps"].values()) if "apps" in f else [f]
+        targets = [v for v in targets if v.get("status") != "na"]
         if not targets or any(v.get("status") != "pass" for v in targets):
             checks[key] = "unconfirmed"
         else:
@@ -1463,7 +1521,8 @@ def cmd_score(args):
                   "fix_modes": model["fix_modes"], "source": model["source"]},
     }
     out["scope_id"] = assessment_scope(repo_meta, scored_apps, results)
-    guidance(out)
+    guidance(out, crits)
+    out["strategies"] = strategies(out, crits, assessed, scored_apps, points, args.simulate)
     dest = Path(args.out)
     target_file = dest if dest.suffix == ".json" else dest / "results.json"
     if args.previous:
@@ -1556,6 +1615,8 @@ T = {
         "threshold": "One way to reach the threshold",
         "extra": "Outside this plan",
         "more_gaps": "Other improvements at this level",
+        "choices": "Compare projections",
+        "hypothesis": "Each option starts from the same assessment. Only the listed criteria are assumed to pass on known gaps. Missing evidence stays missing. Verify the result before claiming a new level.",
         "priorities": "Project priorities",
         "risk": "Reduce risk",
         "autonomy": "Help agents work independently",
@@ -1656,6 +1717,8 @@ T = {
         "threshold": "Option pour atteindre le seuil",
         "extra": "Hors de ce plan",
         "more_gaps": "Autres améliorations à ce niveau",
+        "choices": "Comparer les projections",
+        "hypothesis": "Chaque option part du bilan actuel. La simulation corrige les écarts connus des critères retenus, sans combler les lacunes de preuve. Seule une nouvelle évaluation confirme le niveau.",
         "priorities": "Priorités du projet",
         "risk": "Réduire le risque",
         "autonomy": "Gagner en autonomie",
@@ -1778,6 +1841,47 @@ def advice(a, t):
     return a["hint"]
 
 
+def decision_lines(res):
+    fr = res["lang"] == "fr"
+    names = {"direct": ("Shortest path to the next level", "Chemin direct vers le palier suivant"),
+             "partial": ("Partial plan: not enough to advance", "Plan partiel : insuffisant pour changer de niveau"),
+             "auto": ("Agent alone after approval", "Agent seul après accord"),
+             "structural": ("Unblock other work", "Débloquer d’autres travaux"),
+             "custom": ("Your selection", "Votre sélection")}
+    crit = {r["id"]: r for r in res["criteria"]}
+    levels = {str(l["level"]): l for l in res["levels"]}
+    current = "?" if res["level"]["state"] == "unknown" else res["level"]["achieved"]
+    choices = []
+    for key, path in res.get("strategies", {}).items():
+        target = "?" if path["state"] == "unknown" else path["level"]
+        changes = []
+        for n, rate in path["rates"].items():
+            changes.append(("N%s : de %s à %s" if fr else "L%s: %s to %s") % (n, pct(levels[n]["rate"], res["lang"]), pct(rate, res["lang"])))
+        outcome = ("Du niveau %s au niveau %s" if fr else "Level %s to %s") % (current, target)
+        if current == target:
+            outcome = ("Niveau inchangé (%s)" if fr else "Level unchanged (%s)") % current
+        if current == target == "?":
+            outcome = "Niveau toujours indéterminé" if fr else "Level still unknown"
+        details = []
+        for cid in path["ids"]:
+            row = crit[cid]
+            text = row["fix"]["hint"].rstrip(".") if key == "auto" else row["title"]
+            if key == "structural":
+                related = ", ".join(crit[i]["title"] for i in path["unlocks"][cid])
+                text += (". %s Travaux facilités : %s" if fr else ". %s Helps with: %s") % (row["fix"]["impact"], related)
+            details.append(text)
+        choices.append({"name": names[key][fr], "items": (" ; " if fr else "; ").join(details), "outcome": outcome + ". " + ", ".join(changes)})
+    return choices
+
+
+def decision_md(d):
+    if not d.get("choices"):
+        return []
+    t = T[d["lang"]]
+    return ["", "## " + t["choices"], "", t["hypothesis"], ""] + [
+        "- **%s**%s %s. %s." % (p["name"], t["colon"], p["items"], p["outcome"]) for p in d["choices"]]
+
+
 def digest(res):
     """Everything a report says in words, computed once for the Markdown and the HTML report."""
     lang = res.get("lang") if res.get("lang") in T else "en"
@@ -1790,6 +1894,7 @@ def digest(res):
          "verdict": t["verdict"].format(n=lv["achieved"], name=lv["name"]), "summary": lv["summary"],
          "rate_line": t["rate_line"].format(rate=pct(tot["rate"], lang), k=tot["pass"] + tot["partial"] + tot["fail"]
                                     + (tot["unknown"] if res.get("unknown_policy") == "fail" else 0))}
+    d["choices"] = decision_lines(res)
     d["priorities"] = []
     for item in res.get("priorities", []):
         a = by_id[item["id"]]
@@ -1810,15 +1915,17 @@ def digest(res):
                         if unit["status"] != "na":
                             sources.append("unconfirmed" if unit["status"] == "unknown" else unit.get("proof", "files"))
             d["sources"][str(row["level"])] = ", ".join("%d %s" % (sources.count(k), v) for k, v in labels.items() if k in sources)
-        local, focused = (res["checks"][key] for key in ("tests-unit", "loop-single-test"))
-        if local == focused == "run":
-            d["proof"] = ("Le contrôle du comportement et le test ciblé ont été exécutés en local."
-                          if lang == "fr" else "Both the behavior check and the focused test ran locally.")
-        else:
-            title = ("Contrôle du comportement : %s. Test ciblé : %s." if lang == "fr"
-                     else "Behavior check: %s. Focused test: %s.")
-            d["proof"] = title % (labels[local], labels[focused])
-        if any(c["pillar"] == "sec" and c["status"] in ("fail", "partial") for c in res["criteria"]):
+        checks = res["checks"]
+        fr = lang == "fr"
+        documented = not any(unit.get("proof") in ("ci", "run") for row in res["criteria"] if row["counted"]
+                             for unit in (row.get("apps") or {".": row}).values())
+        d["proof"] = (("Évaluation documentaire" if fr else "Documentary assessment") if documented else
+                      ("État des vérifications" if fr else "Verification status"))
+        d["check_lines"] = check_lines(checks, fr)
+        if documented:
+            d["check_lines"].append("Après accord, l’agent peut vérifier ces commandes en environnement isolé." if fr else
+                                    "With approval, the agent can verify these commands in isolation.")
+        if any(c["counted"] and c["pillar"] == "sec" and c["status"] in ("fail", "partial") for c in res["criteria"]):
             d["risk"] = ("Avant de déléguer, vérifiez les écarts de sécurité signalés." if lang == "fr"
                          else "Review the security findings before delegating.")
     step = res["path"][0] if res["path"] else None
@@ -1945,9 +2052,10 @@ def render_md(res, kind):
     titles = {r["id"]: r["title"] for r in res["criteria"]}
     code = lambda ids: t["list_sep"].join("%s (`%s`)" % (titles.get(i, i), i) for i in ids) or t["none_list"]
     L = ["# " + d["title"], "", ("**%s** %s" % (d["verdict"], d["summary"])).strip(), "", d["rate_line"] + " " + d["gap_line"], "", d["meta_line"]]
-    for key in ("proof", "risk"):
-        if d.get(key):
-            L += ["", d[key]]
+    if d.get("proof"):
+        L += ["", "**" + d["proof"] + "**", ""] + ["- " + line for line in d["check_lines"]]
+    if d.get("risk"):
+        L += ["", d["risk"]]
     if d["provisional"]:
         L += ["", "> " + d["provisional"]]
 
@@ -1972,10 +2080,11 @@ def render_md(res, kind):
         if nx["still"] and nx["actions"]:
             L += ["", "%s%s %s. %s" % (nx["still_title"], t["colon"], t["list_sep"].join("%s (`%s`)" % (v["title"], v["id"]) for v in nx["still"]),
                                       nx["still_note"])]
+    L += decision_md(d)
     if d["priorities"]:
         L += ["", "## " + t["priorities"], "", t["priorities_note"], ""]
         for p in d["priorities"]:
-            L.append("- **%s**%s %s `%s`. %s" % (t[p["reason"]], t["colon"], p["title"], p["id"], p["hint"]))
+            L.append("- **%s**%s %s `%s`. %s" % (t[p["reason"]], t["colon"], p["title"], p["id"], p["impact"] + " " + p["hint"]))
     if nx or d["rest"]:
         L += ["", t["ask"]]
     s = d["since"]
@@ -2119,8 +2228,72 @@ def render_pdf(html_path, pdf_path):
     return None
 
 
+def check_lines(checks, fr):
+    labels = ({"files": "sur pièces, sans exécution observée", "run": "exécution locale réussie", "ci": "validation en CI",
+               "mixed": "preuves différentes selon l’application", "unconfirmed": "validation manquante"} if fr else
+              {"files": "files only, no run observed", "run": "run locally", "ci": "confirmed in CI",
+               "mixed": "evidence varies by app", "unconfirmed": "not confirmed"})
+    return [names[fr] + (" : " if fr else ": ") + labels[checks[k]] for k, names in CHECK_NAMES.items() if k in checks]
+
+
+def render_share(res, args):
+    """Export only selected, typed aggregates. Never serialize the internal report or its translations."""
+    fields = {k.strip() for k in (args.include or "").split(",")}
+    if not fields <= {"level", "coverage", "checks"}:
+        die("Choose --include level,coverage,checks or a subset before sharing")
+    formats = {f.strip() for f in args.formats.split(",")}
+    if not formats <= {"md", "html", "json"} or args.name != "report":
+        die("Share supports md,html,json with the default file name")
+    fr = (args.lang or res.get("lang")) == "fr"
+    title = "Préparation aux agents" if fr else "Agent readiness"
+    lines, data = [], {}
+    if "level" in fields:
+        value = res["level"]
+        n, provisional = value["achieved"], value["provisional"]
+        if type(n) is not int or not 0 <= n <= 5 or type(provisional) is not bool or value["state"] not in ("met", "below", "blocked", "unknown"):
+            die("Invalid level")
+        unknown = value["state"] == "unknown"
+        data["level"] = {"achieved": None if unknown else n, "provisional": provisional}
+        label = ("Niveau indéterminé" if fr else "Level unknown") if unknown else ("Niveau %d/5" if fr else "Level %d/5") % n
+        if provisional and not unknown:
+            label += " (provisoire)" if fr else " (provisional)"
+        lines.append(label)
+    if "coverage" in fields:
+        totals = {k: res["totals"][k] for k in ("pass", "partial", "fail", "unknown", "na")}
+        if any(type(n) is not int or n < 0 for n in totals.values()):
+            die("Invalid coverage")
+        data["coverage"] = totals
+        lines.append(("%(pass)d validés, %(partial)d partiels, %(fail)d en échec, %(unknown)d non vérifiés, %(na)d hors périmètre"
+                      if fr else "%(pass)d passed, %(partial)d partial, %(fail)d failed, %(unknown)d unverified, %(na)d not applicable") % totals)
+    if "checks" in fields:
+        checks = {k: res.get("checks", {}).get(k, "unconfirmed") for k in CHECK_NAMES}
+        if any(v not in ("run", "ci", "files", "mixed", "unconfirmed") for v in checks.values()):
+            die("Invalid check source")
+        data["checks"] = checks
+        lines.extend(check_lines(checks, fr))
+    dest = Path(args.out)
+    if dest.exists() or dest.is_symlink():
+        die("Share requires a new output directory, separate from internal reports")
+    dest.mkdir(parents=True, mode=0o700)
+    if "json" in formats:
+        write_json(dest / "report.json", data)
+    if "md" in formats:
+        (dest / "report.md").write_text("# " + title + "\n\n- " + "\n- ".join(lines) + "\n", encoding="utf-8")
+    if "html" in formats:
+        css = (ASSETS / "report.html").read_text(encoding="utf-8").split("<style>", 1)[1].split("</style>", 1)[0]
+        html = ('<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+                '<title>%s</title><style>%s</style><main><header><h1>%s</h1></header><section class="scorecard">%s</section></main></html>')
+        body = "".join('<p class="summary">%s</p>' % s for s in lines)
+        (dest / "report.html").write_text(html % ("fr" if fr else "en", title, css, title, body), encoding="utf-8")
+    print("wrote selected aggregates to %s" % dest)
+
+
 def cmd_render(args):
     res = load_json(args.results)
+    if args.report == "share":
+        return render_share(res, args)
+    if args.include is not None:
+        die("--include is only for --report share")
     guidance(res)
     if args.lang and args.lang != res.get("lang"):
         if relocalize(res, args.lang):
@@ -2256,6 +2429,8 @@ def cmd_briefs(args):
         if group and list(groups.values()).count(group) > 1:
             rules.append(b["overlap"])
         state = ["- " + " ".join(x for x in (b["status"].format(s=st[r["status"]]), r["rationale"]) if x)]
+        if r["fix"].get("impact"):
+            state.append("- " + r["fix"]["impact"])
         if r["evidence"]:
             state.append("- " + b["evidence"].format(e=r["evidence"]))
         for path, pa in (r.get("apps") or {}).items():
@@ -2584,10 +2759,16 @@ def cmd_explain(args):
         level(int(topic[-1]))
     elif not topic and res:
         ach = res["level"]["achieved"]
+        overview = digest(res)
         if res["level"].get("state") in ("unknown", "below"):
             out.append("## %s\n" % res["level"]["name"])
         else:
             level(ach)
+        if overview.get("proof"):
+            out.extend([overview["proof"]] + ["- " + s for s in overview["check_lines"]])
+        out.extend(decision_md(overview))
+        for p in overview["priorities"]:
+            out.append("\n**%s: %s**. %s" % (t[p["reason"]], p["title"], p["impact"]))
         step = next(iter(res.get("path", [])), {})
         nxt = step.get("level", min(ach + 1, 5))
         out.append("## %s\n" % e["blocking"].format(lv=nxt))
@@ -2649,6 +2830,7 @@ def main(argv=None):
     p.add_argument("--pillars", default="")
     p.add_argument("--unknown", choices=["exclude", "fail"], default=None, help="how unverified criteria count (default: exclude)")
     p.add_argument("--target", type=int, default=None, help="target level for the action plan (default: next level)")
+    p.add_argument("--simulate", help="project full corrections to comma-separated criterion ids without changing the score")
     p.add_argument("--previous", default=None, help="results.json to compare with (default: the last comparable entry of the history)")
     p.add_argument("--lang", choices=["en", "fr"], default=None)
     p.add_argument("--lenient", action="store_true", help="score even if some findings are invalid")
@@ -2662,7 +2844,8 @@ def main(argv=None):
     p.add_argument("--results", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--formats", default="md", help="comma-separated: md,html,json,pdf")
-    p.add_argument("--report", choices=["full", "summary", "gaps"], default="full")
+    p.add_argument("--report", choices=["full", "summary", "gaps", "share"], default="full")
+    p.add_argument("--include", help="select share groups: level,coverage,checks")
     p.add_argument("--lang", choices=["en", "fr"], default=None)
     p.add_argument("--name", default="report")
     p.set_defaults(fn=cmd_render)
