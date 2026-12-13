@@ -24,8 +24,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.13.0"
-RUBRIC = "atlas-v2"
+VERSION = "0.14.0"
+RUBRIC = "atlas-v3"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -172,16 +172,16 @@ def load_catalogue(config=None):
     if model["rubric"] != RUBRIC:
         die("Incompatible rubric and engine")
     pillars = {p["id"] for p in model["pillars"]}
-    crits = []
-    for name in ("atlas.json", "extensions.json"):
-        data = load_json(CRIT_DIR / name)
-        for c in data["criteria"]:
-            c = dict(c)
-            c["origin"] = data["origin"]
-            crits.append(c)
+    if (config.get("profile", "atlas") != "atlas" or config.get("count_custom") or
+            config.get("threshold", model["threshold"]) != model["threshold"] or
+            config.get("unknown", "fail") != "fail" or config.get("pillars")):
+        die("Atlas v3 has one rubric. Remove profile, count_custom, threshold, unknown and pillars overrides.")
+    data = load_json(CRIT_DIR / "atlas.json")
+    crits = [dict(c, origin="atlas") for c in data["criteria"]]
     for c in config.get("criteria", []):
         c = dict(c)
-        c.setdefault("origin", "custom")
+        c["origin"] = "custom"
+        c.pop("minimum", None)
         c.setdefault("scope", "repo")
         c.setdefault("needs", "files")
         c.setdefault("signals", [])
@@ -189,8 +189,8 @@ def load_catalogue(config=None):
         c.setdefault("fix", {"mode": "guided", "hint": ""})
         crits.append(c)
     disabled = set(config.get("disable", []))
-    if any(c.get("minimum") and c["id"] in disabled for c in crits):
-        die("Atlas prerequisites cannot be disabled. Assess each one, using unknown for missing proof.")
+    if any(c["origin"] == "atlas" and c["id"] in disabled for c in crits):
+        die("Atlas criteria cannot be disabled. Use na with a reason when inapplicable or unknown for missing proof.")
     crits = [c for c in crits if c["id"] not in disabled]
     seen = set()
     for c in crits:
@@ -923,7 +923,7 @@ def cmd_collect(args):
 def normalise_findings(data, crits, apps):
     """Return {criterion id: {'status','evidence','rationale'} or {'apps': {path: {...}}}} and a list of problems."""
     if data.get("rubric") != RUBRIC:
-        die("Incompatible findings. Keep old results and run collect into a new directory for Atlas v2.")
+        die("Incompatible findings. Keep old results and run collect into a new directory for Atlas v3.")
     problems, out = [], {}
     raw = data.get("findings", {})
     scored = [a["path"] for a in apps if a.get("scored", True)]
@@ -955,9 +955,12 @@ def normalise_findings(data, crits, apps):
         return {k: f.get(k, "files" if k == "proof" else "") for k in ("status", "evidence", "rationale", "proof")}
 
     for c in crits:
-        f = raw.get(c["id"])
-        if f is None:
-            continue
+        f: dict = raw.get(c["id"]) or {}
+        if c["id"] not in raw:
+            if c["origin"] != "atlas":
+                continue
+            missing = {"status": "unknown", "rationale": "Not assessed"}
+            f = {"apps": {p: missing for p in scored}} if multi and c["scope"] == "app" else missing
         if c.get("minimum") and c["scope"] == "app" and multi and (not isinstance(f.get("apps"), dict) or f.get("status") is not None):
             die("%s: prerequisites require an assessment for each app" % c["id"])
         if c["scope"] == "app" and multi and isinstance(f.get("apps"), dict) and f.get("status") is None:
@@ -1000,7 +1003,7 @@ def cmd_validate(args):
     _, problems = normalise_findings(data, crits, data.get("apps", []))
     missing = [c["id"] for c in crits if c["id"] not in data.get("findings", {})]
     if missing:
-        print("note: %d criteria are absent from the findings and will be left out: %s" % (len(missing), ", ".join(missing[:12]) + (" …" if len(missing) > 12 else "")))
+        print("note: %d criteria are absent; missing Atlas evidence stays unverified: %s" % (len(missing), ", ".join(missing[:12]) + (" …" if len(missing) > 12 else "")))
     if problems:
         print("%d problem(s):" % len(problems))
         for p in problems:
@@ -1015,7 +1018,7 @@ def pts(status, points):
     return points.get(status)
 
 
-def aggregate(c, f, scored_apps, points, unknown_fail):
+def aggregate(c, f, scored_apps, points):
     """Return dict(status, points, max, numerator, denominator, unverified, per_app)."""
     if "apps" in f:
         per, total, n, npass, napp, unver = {}, 0.0, 0, 0, 0, 0
@@ -1030,8 +1033,7 @@ def aggregate(c, f, scored_apps, points, unknown_fail):
             napp += 1
             if st == "unknown":
                 unver += 1
-                if unknown_fail:
-                    n += 1
+                n += 1
                 continue
             total += points[st]
             n += 1
@@ -1040,7 +1042,7 @@ def aggregate(c, f, scored_apps, points, unknown_fail):
         if napp == 0:
             return dict(status="na", points=0.0, max=0.0, numerator=0, denominator=0, unverified=0.0, per_app=per)
         if unver == napp:
-            return dict(status="unknown", points=0.0, max=2.0 if unknown_fail else 0.0,
+            return dict(status="unknown", points=0.0, max=2.0,
                         numerator=0, denominator=napp, unverified=2.0, per_app=per)
         mean = total / n
         status = "pass" if mean >= 2 else "fail" if mean <= 0 else "partial"
@@ -1050,7 +1052,7 @@ def aggregate(c, f, scored_apps, points, unknown_fail):
     if st == "na":
         return dict(status="na", points=0.0, max=0.0, numerator=0, denominator=0, unverified=0.0, per_app={})
     if st == "unknown":
-        return dict(status="unknown", points=0.0, max=2.0 if unknown_fail else 0.0, numerator=0, denominator=1,
+        return dict(status="unknown", points=0.0, max=2.0, numerator=0, denominator=1,
                     unverified=2.0, per_app={})
     return dict(status=st, points=float(points[st]), max=2.0, numerator=1 if st == "pass" else 0, denominator=1,
                 unverified=0.0, per_app={})
@@ -1203,7 +1205,7 @@ def same_state(a, b):
 
 def diff_previous(before, meta, out):
     """before: {criterion id: (points, max)}; meta: level, rate, pillar rates of the earlier assessment."""
-    res = out["criteria"]
+    res = [r for r in out["criteria"] if r["counted"]]
     improved = [r["id"] for r in res if r["id"] in before and r["max"] > 0 and before[r["id"]][1] > 0 and r["points"] > before[r["id"]][0]]
     regressed = [r["id"] for r in res if r["id"] in before and r["max"] > 0 and before[r["id"]][1] > 0 and r["points"] < before[r["id"]][0]]
     moved = []
@@ -1309,7 +1311,7 @@ def strategies(res, crits, assessed, apps, points, simulate):
                 updated[cid] = dict(f, status="pass")
         rows = []
         for cid, c in selected.items():
-            agg = aggregate(c, updated[cid], apps, points, res["unknown_policy"] == "fail")
+            agg = aggregate(c, updated[cid], apps, points)
             rows.append((c["level"], agg["points"], agg["max"], agg["unverified"]))
         levels, n = level_table(rows, res["threshold"], prerequisites(crits, updated, apps, points))
         projections[name] = {"ids": ids, "level": n, "state": verdict_state(levels, n),
@@ -1325,15 +1327,8 @@ def cmd_score(args):
     repo = args.repo or repo_meta.get("path") or "."
     config = load_config(repo, args.config)
     model, crits = load_catalogue(config)
-    profile = args.profile or config.get("profile") or "atlas"
-    if profile not in model["profiles"]:
-        die("unknown profile %r (available: %s)" % (profile, ", ".join(model["profiles"])))
-    counted_origins = set(model["profiles"][profile]["counted"])
-    if config.get("count_custom"):
-        counted_origins.add("custom")
-    wanted = set((args.pillars or ",".join(config.get("pillars", []))).split(",")) - {""}
-    threshold = float(config.get("threshold", model["threshold"]))
-    unknown_fail = (args.unknown or config.get("unknown", "exclude")) == "fail"
+    profile = "atlas"
+    threshold = model["threshold"]
     lang = args.lang or config.get("lang") or "en"
     apps = data.get("apps", [])
     scored_apps = [a["path"] for a in apps if a.get("scored", True)]
@@ -1344,21 +1339,17 @@ def cmd_score(args):
             print("  - " + p, file=sys.stderr)
         sys.exit(1)
     points = model["points"]
-    rows, core_rows, results = [], [], []
+    rows, results = [], []
     app_rows = {p: [] for p in scored_apps}
     for c in crits:
-        if wanted and c["pillar"] not in wanted:
-            continue
         f = findings.get(c["id"])
         if not f or ("apps" not in f and f.get("status") not in STATUSES):
             continue
-        agg = aggregate(c, f, scored_apps, points, unknown_fail)
-        counted = c["origin"] in counted_origins
+        agg = aggregate(c, f, scored_apps, points)
+        counted = c["origin"] == "atlas"
         row = (c["level"], agg["points"], agg["max"], agg["unverified"])
         if counted:
             rows.append(row)
-        if c["origin"] == "atlas":
-            core_rows.append(row)
         if counted and len(scored_apps) > 1:
             for p in scored_apps:
                 if "apps" in f:
@@ -1366,14 +1357,14 @@ def cmd_score(args):
                     if not a or a["status"] == "na":
                         continue
                     if a["status"] == "unknown":
-                        app_rows[p].append((c["level"], 0.0, 2.0 if unknown_fail else 0.0, 2.0))
+                        app_rows[p].append((c["level"], 0.0, 2.0, 2.0))
                     else:
                         app_rows[p].append((c["level"], float(points[a["status"]]), 2.0, 0.0))
                 else:
                     app_rows[p].append(row)
         fix = c.get("fix", {})
         pending = ["%s: %s" % (p, a["rationale"]) for p, a in agg["per_app"].items() if a["status"] == "unknown"]
-        gain = agg["max"] - agg["points"] - (agg["unverified"] if unknown_fail else 0)
+        gain = agg["max"] - agg["points"] - agg["unverified"]
         results.append({
             "gain": round(max(0, gain), 8), "unverified_points": agg["unverified"],
             "id": c["id"], "pillar": c["pillar"], "level": c["level"], "origin": c["origin"], "scope": c["scope"],
@@ -1398,7 +1389,6 @@ def cmd_score(args):
     assessed = {r["id"]: findings[r["id"]] for r in results}
     gates = prerequisites(crits, assessed, scored_apps, points)
     levels, achieved = level_table(rows, threshold, gates)
-    _, core_level = level_table(core_rows, threshold, gates)
     state = verdict_state(levels, achieved)
     for r in results:
         r["pending"] = r["id"] in gates[r["level"]]["pending"]
@@ -1497,15 +1487,15 @@ def cmd_score(args):
         "schema": "agent-readiness/results@1", "rubric": model["rubric"], "skill_version": VERSION, "rules": rules_fingerprint(crits, threshold, points),
         "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "lang": lang, "profile": profile, "threshold": threshold,
-        "unknown_policy": "fail" if unknown_fail else "exclude",
-        "pillars_filter": sorted(wanted), "access": data.get("access", ["files"]),
+        "unknown_policy": "fail",
+        "pillars_filter": [], "access": data.get("access", ["files"]),
         "assessor": {k: str(v).strip() for k, v in (data.get("assessor") or {}).items() if k in ("agent", "model") and str(v or "").strip()} or None,
         "repo": {k: repo_meta.get(k) for k in ("name", "remote", "commit", "branch", "dirty", "default_branch", "shallow")},
         "level": {"achieved": achieved, "state": state,
                   "name": verdict_name(state, tr(lvl_names[achieved]["name"], lang), lang),
                   "summary": tr(lvl_names[achieved]["summary"], lang) if achieved else "",
                   "provisional": any(l["provisional"] for l in levels[:max(achieved, 1)]),
-                  "atlas_core": core_level, "target": target},
+                  "target": target},
         "totals": dict(counts_of(counted_res), criteria=len(counted_res), rate=rate_of(counted_res),
                        extra_criteria=len(results) - len(counted_res),
                        extra_rate=rate_of([r for r in results if not r["counted"]])),
@@ -1560,8 +1550,6 @@ def cmd_score(args):
     for l in levels:
         print("  L%d %-22s %5s  %s%s" % (l["level"], l["name"], "n/a" if l["rate"] is None else "%d%%" % round(l["rate"] * 100),
               "reached" if l["reached"] else "not reached", "  (provisional: missing evidence)" if l["provisional"] else ""))
-    if profile != "atlas":
-        print("atlas core level: %s" % ("?" if state == "unknown" else core_level))
     print("pass %(pass)d  partial %(partial)d  fail %(fail)d  n/a %(na)d  not verified %(unknown)d" % t)
     print("wrote %s" % target_file)
     if out.get("previous"):
@@ -1597,7 +1585,7 @@ T = {
         "gap_profile": "Higher levels score better ({lv}): what blocks is a few criteria of level {n}.",
         "level_rate": "level {n} at {r}", "pts": "points are", "pts1": "point is",
         "margin_line": "Level {n} is reached by less than one point: one more partial criterion would lose it.",
-        "meta_line": "Assessed on {date}{commit}, profile {profile}, access {access}{by}.",
+        "meta_line": "Assessed on {date}{commit}, {profile}, access {access}{by}.",
         "meta_commit": " at commit {c}", "meta_dirty": " with local changes", "meta_by": ", by {who}",
         "meta_core": "Level on the Atlas criteria alone: {n}.",
         "provisional": "Provisional: a prerequisite or more than 20% of the points remain unverified.",
@@ -1660,7 +1648,7 @@ T = {
         "n_actions": "{k} actions", "n_action1": "1 action", "outside": "Outside the level calculation",
         "detail": "Every criterion", "criterion": "Criterion", "status": "Status", "finding": "Finding", "why": "Why it matters", "evidence": "Evidence",
         "question": "Question", "fix": "To fix it", "per_app": "Per application", "apps_passing": "{a} of {b} applications",
-        "extensions": "Extension and team criteria, outside the level calculation",
+        "extensions": "Team criteria, outside the level calculation",
         "unknown": "Not verified", "needs": "Access needed", "overridden": "set by the repository configuration",
         "all": "All", "gaps": "Gaps", "all_pillars": "All pillars", "all_levels": "All levels", "search": "Search a criterion",
         "method": "Method",
@@ -1699,7 +1687,7 @@ T = {
         "gap_profile": "Les niveaux au-dessus ont de meilleurs scores ({lv}) : ce qui bloque, ce sont quelques critères du niveau {n}.",
         "level_rate": "niveau {n} à {r}", "pts": "points", "pts1": "point",
         "margin_line": "Le niveau {n} est atteint avec moins d’un point d’avance : un critère partiel de plus le ferait perdre.",
-        "meta_line": "Évalué le {date}{commit}, profil {profile}, accès {access}{by}.",
+        "meta_line": "Évalué le {date}{commit}, {profile}, accès {access}{by}.",
         "meta_commit": " au commit {c}", "meta_dirty": " avec des modifications locales", "meta_by": ", par {who}",
         "meta_core": "Niveau sur les seuls critères de l’Atlas : {n}.",
         "provisional": "Provisoire : il reste à vérifier un prérequis ou plus de 20 % des points.",
@@ -1762,7 +1750,7 @@ T = {
         "n_actions": "{k} actions", "n_action1": "1 action", "outside": "Hors calcul du niveau",
         "detail": "Tous les critères", "criterion": "Critère", "status": "Statut", "finding": "Constat", "why": "Pourquoi c’est important", "evidence": "Preuve",
         "question": "Question", "fix": "Pour corriger", "per_app": "Par application", "apps_passing": "{a} sur {b} applications",
-        "extensions": "Critères d’extension et d’équipe, hors calcul du niveau",
+        "extensions": "Critères d’équipe, hors calcul du niveau",
         "unknown": "Non vérifié", "needs": "Accès nécessaire", "overridden": "fixé par la configuration du dépôt",
         "all": "Tous", "gaps": "Écarts", "all_pillars": "Tous les piliers", "all_levels": "Tous les niveaux", "search": "Chercher un critère",
         "method": "Méthode",
@@ -2004,7 +1992,7 @@ def digest(res):
     order = ["files", "forge", "exec", "external", "interview"]
     access = [acc(k) for k in sorted(res.get("access") or ["files"], key=lambda k: order.index(k) if k in order else len(order))]
     d["meta_line"] = t["meta_line"].format(
-        date=long_date(res["generated"], lang), commit=commit, profile=res["profile"],
+        date=long_date(res["generated"], lang), commit=commit, profile="Atlas v3" if res.get("rubric") == RUBRIC else res["profile"],
         access=access[0] if len(access) == 1 else t["list_sep"].join(access[:-1]) + t["and"] + access[-1],
         by=t["meta_by"].format(who=who) if who else "")
     if res["profile"] != "atlas":
@@ -2038,9 +2026,8 @@ def digest(res):
     d["method"] = t["method_text"].format(thr=pct(thr, lang), policy=t[policy])
     d["threshold_note"] = t["threshold_note"].format(thr=pct(thr, lang))
     if res.get("rubric") == RUBRIC:
-        d["method"] += (" Grille Atlas v2 : les prérequis propres à une application valent pour chacune. Les autres valent pour tout le dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5."
-                        if lang == "fr" else " Atlas v2: app prerequisites apply to each app. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.")
-        d["meta_line"] += " Atlas v2."
+        d["method"] += (" Grille Atlas v3 : les prérequis propres à une application valent pour chacune. Les autres valent pour tout le dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5."
+                        if lang == "fr" else " Atlas v3: app prerequisites apply to each app. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.")
     d["footer"] = t["footer"].format(v=res["skill_version"], source=tr(res["model"]["source"], lang))
     return d
 
@@ -2826,9 +2813,8 @@ def main(argv=None):
     common(p)
     p.add_argument("--findings", required=True)
     p.add_argument("--out", required=True, help="output directory, or a .json file path")
-    p.add_argument("--profile", default=None, help="atlas (default) or extended")
-    p.add_argument("--pillars", default="")
-    p.add_argument("--unknown", choices=["exclude", "fail"], default=None, help="how unverified criteria count (default: exclude)")
+    p.add_argument("--profile", choices=["atlas"], help=argparse.SUPPRESS)
+    p.add_argument("--unknown", choices=["fail"], help=argparse.SUPPRESS)
     p.add_argument("--target", type=int, default=None, help="target level for the action plan (default: next level)")
     p.add_argument("--simulate", help="project full corrections to comma-separated criterion ids without changing the score")
     p.add_argument("--previous", default=None, help="results.json to compare with (default: the last comparable entry of the history)")

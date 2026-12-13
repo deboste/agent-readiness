@@ -113,7 +113,7 @@ You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code pl
 
 ## What you get
 
-- **A level per repository and application.** Atlas v2 requires 80% at each level. Each app must meet its own prerequisites. Repository checks apply to all apps. Missing evidence leaves the level unconfirmed. Keep earlier reports and collect fresh findings in a new directory.
+- **A level per repository and application.** Atlas v3 requires 80% at each level. Each app must meet its own prerequisites. Repository checks apply to all apps. Missing evidence leaves the level unconfirmed. Keep earlier reports and collect fresh findings in a new directory.
 - **Evidence for every status.** A file and line, a command result or a URL, plus one sentence of rationale.
 - **Compare options.** “What could the agent do alone after approval? What if we only fix the API tests?” Compare projected levels with the actual result. Each priority explains the consequence for your project.
 - **Share an excerpt.** “Prepare a copy with the level and verified checks, without the repository name.” The `share` mode writes only selected groups to a new directory. The `summary` report remains internal.
@@ -137,14 +137,11 @@ Say them in your request, in plain words or as `option=value`.
 
 | Option | Values | Default |
 |---|---|---|
-| `profile` | `atlas`, `extended` | `atlas` |
-| `pillars` | `env,loop,tests,quality,sec,ci,ctx,obs,gov,tasks,product` | all |
 | `access` | `files`, `forge`, `exec`, `external`, `interview` | `files`, plus `forge` when its CLI is signed in |
 | `report` | `full`, `summary`, `gaps`, `share` | `full` |
 | `formats` | `md`, `html`, `json`, `pdf` | `md,html` |
 | `lang` | `en`, `fr` | your language |
 | `target` | 1 to 5 | next level |
-| `unknown` | `exclude`, `fail` | `exclude` |
 | `fix` | `plan`, `apply`, `tickets`, `briefs` | `plan` |
 | `out` | output folder | `.agent-readiness/` |
 
@@ -158,9 +155,11 @@ Access levels:
 - `external`: reads tickets, observability and analytics through the tools of the session.
 - `interview`: asks you the questions no file can answer.
 
-`profile=extended` adds 25 criteria (agent harness, monorepo, CI hardening and more), counted in the level. With `atlas`, they are assessed and shown apart.
+Atlas v3 has 70 criteria: 5 at level 1, then 15, 20, 20 and 10. Applicability depends on the project. Database migrations, for example, do not apply without a database. Missing evidence stays unverified and earns no points. Only inapplicable criteria leave the denominator.
 
-Team defaults, disabled criteria, overrides and team criteria go in `.agent-readiness.json`: see [customization](skills/agent-readiness/references/customization.md).
+**Moving from v2.** Keep previous reports. Remove profile and scoring overrides and collect fresh evidence in a new directory. Do not compare results across rubrics. Team checks appear separately and never change the level.
+
+Team defaults, overrides and team criteria go in `.agent-readiness.json`: see [customization](skills/agent-readiness/references/customization.md).
 
 ## The scale
 
@@ -169,9 +168,9 @@ Team defaults, disabled criteria, overrides and team criteria go in `.agent-read
 | 0 | Opaque | read code but lack a local behavior check. |
 | 1 | Runnable | build or run the project and check core behavior. |
 | 2 | Locally verifiable | isolate a test and check a fix before sharing code. |
-| 3 | Guarded | propose changes checked before integration, with secret scanning at one or more stages. |
-| 4 | Fast and observable | use recorded test timings to identify slow tests and diagnose failures. |
-| 5 | Self-maintaining | routinely propose maintenance fixes beyond dependency bumps. |
+| 3 | Guarded | work with restricted permissions and propose changes checked before integration. |
+| 4 | Fast and observable | get full local feedback in under ten minutes and reproduce a failure. |
+| 5 | Self-maintaining | propose maintenance fixes regularly with automatically checked instructions. |
 
 Criteria describe outcomes, not tools. Tool names are examples, and a newer or renamed tool counts the same. A check counts if it runs in CI, or in a local gate that every change must pass and report. The scale is a proposal from the Atlas AI SDLC, not a standard or a certification. Read the [pillars and questions](https://sdlc.edebost.com/en/foundations/).
 

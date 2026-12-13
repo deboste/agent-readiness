@@ -113,7 +113,7 @@ Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (
 
 ## Ce que vous obtenez
 
-- **Un niveau par dépôt et par application.** La grille Atlas v2 exige 80 % des points à chaque palier. Chaque application doit satisfaire ses propres prérequis. Les contrôles partagés valent pour tout le dépôt. Un prérequis non vérifié laisse le palier à confirmer. Conservez les anciens rapports et relancez la collecte dans un nouveau dossier.
+- **Un niveau par dépôt et par application.** La grille Atlas v3 exige 80 % des points à chaque palier. Chaque application doit satisfaire ses propres prérequis. Les contrôles partagés valent pour tout le dépôt. Un prérequis non vérifié laisse le palier à confirmer. Conservez les anciens rapports et relancez la collecte dans un nouveau dossier.
 - **Une preuve pour chaque statut.** Un fichier et une ligne, un résultat de commande ou une URL, avec une phrase de justification.
 - **Comparer des options.** « Qu’est-ce que l’agent peut faire seul après mon accord ? Et si on corrige seulement les tests de l’API ? » Comparez les niveaux projetés au bilan réel. Chaque priorité indique la conséquence pour votre projet.
 - **Partager un extrait.** « Prépare une version avec le niveau et les contrôles vérifiés, sans le nom du dépôt. » Le mode `share` écrit uniquement les groupes choisis dans un nouveau dossier. La synthèse `summary` reste interne.
@@ -137,14 +137,11 @@ Donnez-les dans votre demande, en toutes lettres ou sous la forme `option=valeur
 
 | Option | Valeurs | Défaut |
 |---|---|---|
-| `profile` | `atlas`, `extended` | `atlas` |
-| `pillars` | `env,loop,tests,quality,sec,ci,ctx,obs,gov,tasks,product` | tous |
 | `access` | `files`, `forge`, `exec`, `external`, `interview` | `files`, plus `forge` si son CLI est connecté |
 | `report` | `full`, `summary`, `gaps`, `share` | `full` |
 | `formats` | `md`, `html`, `json`, `pdf` | `md,html` |
 | `lang` | `en`, `fr` | votre langue |
 | `target` | 1 à 5 | niveau suivant |
-| `unknown` | `exclude`, `fail` | `exclude` |
 | `fix` | `plan`, `apply`, `tickets`, `briefs` | `plan` |
 | `out` | dossier des rapports | `.agent-readiness/` |
 
@@ -158,9 +155,11 @@ Niveaux d’accès :
 - `external` : lit les tickets, l’observabilité et l’analytique avec les outils de la session.
 - `interview` : vous pose les questions qu’aucun fichier ne tranche.
 
-`profile=extended` ajoute 25 critères (harnais d’agent, monorepo, durcissement de la CI…), comptés dans le niveau. Avec `atlas`, ils sont évalués et affichés à part.
+La grille Atlas v3 compte 70 critères : 5 au niveau 1, puis 15, 20, 20 et 10. Les contrôles dépendent du projet. Sans base de données, par exemple, les migrations sont sans objet. Une preuve manquante reste à vérifier et ne rapporte aucun point. Seuls les critères sans objet sortent du calcul.
 
-Les réglages d’équipe vont dans `.agent-readiness.json` : options par défaut, critères désactivés, statuts imposés, critères maison. Voir le [guide de personnalisation](skills/agent-readiness/references/customization.md) (en anglais).
+**Depuis la v2.** Conservez les anciens rapports. Retirez les options de profil et de notation, puis relancez la collecte dans un nouveau dossier. Les résultats des deux grilles ne se comparent pas. Les critères maison restent visibles hors score.
+
+Les réglages d’équipe vont dans `.agent-readiness.json` : options par défaut, statuts imposés, critères maison. Voir le [guide de personnalisation](skills/agent-readiness/references/customization.md) (en anglais).
 
 ## L’échelle
 
@@ -169,9 +168,9 @@ Les réglages d’équipe vont dans `.agent-readiness.json` : options par défau
 | 0 | Opaque | lire le code, sans disposer de contrôle local du comportement. |
 | 1 | Exécutable | construire ou lancer le projet et vérifier un comportement essentiel. |
 | 2 | Vérifiable en local | isoler un test et vérifier sa correction avant de partager le code. |
-| 3 | Encadré | proposer un changement vérifié avant intégration, avec détection des secrets au moins à une étape. |
-| 4 | Rapide et observable | repérer les tests lents grâce aux mesures et diagnostiquer les échecs. |
-| 5 | Auto-entretenu | proposer régulièrement des corrections de maintenance au-delà des mises à jour de dépendances. |
+| 3 | Encadré | travailler avec des droits limités et proposer un changement contrôlé avant intégration. |
+| 4 | Rapide et observable | obtenir le résultat de la suite locale complète en moins de dix minutes et reproduire un échec. |
+| 5 | Auto-entretenu | proposer des corrections de maintenance régulières avec des consignes vérifiées automatiquement. |
 
 Les critères décrivent un résultat, pas un outil. Les noms d’outils sont des exemples, et un outil plus récent ou renommé compte de la même façon. Un contrôle compte s’il tourne en CI, ou en local avant chaque changement, de façon obligatoire, avec un résultat donné pour chaque changement. L’échelle est une proposition de l’Atlas AI SDLC. Ce n’est ni une norme ni une certification. Lire les [piliers et les questions](https://sdlc.edebost.com/fr/fondations/).
 

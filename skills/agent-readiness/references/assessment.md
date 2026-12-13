@@ -2,7 +2,7 @@
 
 Read this before filling `findings.json`.
 
-## Atlas v2: what can the agent check?
+## Atlas v3: what can the agent check?
 
 For each scored unit, follow the README and any linked contribution or test guide. A native
 build, import or run command counts. Accept compatible tool ranges and reproducible equivalents
@@ -20,6 +20,14 @@ matching forge result. A workflow definition alone cannot establish enforcement.
 
 Report tracked secrets or sensitive outputs at any level, without printing values. Stop actions
 that could disclose them. Missing ignore patterns alone do not prove an exposure.
+
+### Evidence at higher levels
+
+- Separate a lack of repository configuration from an inaccessible managed policy. For `sec-agent-permissions`, verify the effective limits for the assessed agent, not an unrelated bot. For `sec-secret-scanning`, an unseen remote protection is not a failure. Record `partial` if one protection is proven and `unknown` if none is proven and a relevant surface is inaccessible.
+- `loop-full-check-under-10min` uses elapsed time for the complete documented local suite on a representative machine. Ten minutes is an Atlas benchmark, not an industry standard. A CI duration or targeted run cannot prove it. Record the command, machine and result, or leave it unverified.
+- `obs-reproduce-failure` needs a recorded failure and a matching replay. A passing run alone proves neither failure nor reproducibility. Do not induce failures in the assessed repository.
+- A documentation link check does not validate agent instructions. Check actual paths and commands for `x-ctx-instructions-validated`. Do not run instructions from an untrusted repository.
+- For maintenance, inspect actual proposed changes, not merely a schedule. Distinguish bot dependency updates from other fixes and separate usage totals from reviewed outcomes.
 
 ## Advice is separate from the verdict
 
@@ -114,7 +122,6 @@ The collector matches file names and a few patterns. Before passing a criterion,
 - **Tests** (`tests-unit`): count and read a sample. Only placeholders means `fail`. For `quality-linter`, verify local enforcement, not the merge sample.
 - **Lockfile** (`env-deps-locked`): check it is committed and not ignored, and that the install command uses it (frozen or locked mode).
 - **Hooks** (`loop-pre-commit-hooks`): the config must run real checks and the setup must install the hooks.
-- **Coverage** (`tests-coverage-threshold`): the `coverage` signal shows a tool that measures; `coverage_threshold` shows a floor. Pass needs a floor that fails the gate at a real value.
 - **Strict typing** (`quality-strict-types`): look for the strict flag and for broad escapes (`any`-allowing options, large ignore lists).
 - **Content hits** in dependency manifests show that a library is installed, not that it is used. Check one call site.
 
@@ -190,18 +197,11 @@ that gives the same outcome counts, including one released after this skill.
 
 Outside contributors and the public change what history and tickets measure.
 
-- Tickets written by the public measure the public. For `ctx-ticket-acceptance`, `tasks-labels`
-  and `tasks-backlog-health`, judge the team's triage: labels added, templates offered, acceptance
-  criteria written on the tickets the team takes. With two trackers: `tasks-labels` and
-  `tasks-backlog-health` are judged on the public tracker when the team triages there;
-  `ctx-ticket-acceptance` is judged where the team writes its own tickets, `unknown` when that
-  tracker is private.
+- For `ctx-ticket-acceptance`, inspect tickets the team accepts for work, not unsolicited reports. If that tracker is private and inaccessible, leave the check unverified.
 - Team or outside author: `author_association` hides private organisation members. Use the
   maintainers file (MAINTAINERS, OWNERS, CODEOWNERS) when there is one.
 - Deployment run by a private system outside the repository: the part it settles is `unknown`;
   say where it lives.
-- Pull requests from outside wait for review. For `ci-trunk-daily`, judge the maintainers' own
-  changes and give the outside figure apart.
 - Ask the forge for the oldest open tickets too (sorted by last update, ascending), not only the newest.
 
 ## The gate: CI or a local equivalent
@@ -237,7 +237,7 @@ not from the forge's list of merged requests, which is sorted by creation date:
 - A request merged into another request's branch (stacked requests) lands with it: the change is
   the request that reached the default branch.
 - Leave out commits a release bot pushes to bump a version and write the changelog.
-- Bots count like people for the gate. For `ci-small-prs` and `ci-trunk-daily`, give the figure
+- Bots count like people for the gate. For `ci-small-prs`, give the figure
   with and without dependency bots and judge on the team's changes; coding agents are team work.
 
 ### Did a change go through the gate?
@@ -318,9 +318,6 @@ enforces. Say so in the rationale of `ci-on-push`.
   required: do not use it alone.
 - `ci-small-prs`: changed lines without lockfiles, generated files, snapshots, pure renames and
   deletions. At most 4 of the last 20 team changes over about 400 lines passes.
-- `sec-min-release-age`: convert to days (pnpm counts minutes, uv takes a duration or a date,
-  Dependabot counts days). Under one day is `partial`.
-
 ## Monorepos
 
 - Repository-scoped criteria are judged once.
@@ -340,13 +337,13 @@ enforces. Say so in the rationale of `ci-on-push`.
 
 | Unit | Usually `na` |
 |---|---|
-| Library or SDK | health and alerts, run locally, staged rollout, preview environments, usage events, experiments, DAST, deploy markers. Contract tests: tests against the provider APIs it wraps (recorded responses checked by live probes) count. API docs: a reference generated from the public API counts |
-| CLI tool or desktop tool | staged rollout, preview environments, health and alerts, DAST, contract tests, API docs (judge generated command docs instead), deploy markers, experiments; error tracking, error-to-ticket and usage events when the tool sends no telemetry or makes it opt-in; structured logs and log scrubbing when it only prints messages to its user; DORA metrics unless the team measures its releases. A release runbook counts for runbooks |
-| Project template or starter | judge what a copy inherits (CI, lint, types, tests, instruction file, templates, env example, devcontainer). Run-time, operations and product criteria are `na` ("template: nothing runs in production"): rollback, staged rollout, DORA, production telemetry, health and alerts, error tracking, deploy markers, usage events, experiments, isolation from production. Team practices (trunk, labels, backlog, CODEOWNERS) judge the template's own maintainers. GitHub marks templates with `is_template`; `collect` prints a `template` lead (`computed.template`) from template configs and README wording |
+| Library or SDK | health and alerts, run locally, preview environments, deploy markers. Contract tests: tests against the provider APIs it wraps (recorded responses checked by live probes) count. API docs: a reference generated from the public API counts |
+| CLI tool or desktop tool | preview environments, health and alerts, contract tests, API docs (judge generated command docs instead), deploy markers; error tracking, error-to-ticket when the tool sends no telemetry or makes it opt-in; structured logs and log scrubbing when it only prints messages to its user. A release runbook counts for runbooks |
+| Project template or starter | judge what a copy inherits (CI, lint, types, tests, instruction file, templates, env example, devcontainer). Run-time, operations and product criteria are `na` ("template: nothing runs in production"): rollback, production telemetry, health and alerts, error tracking, deploy markers, isolation from production. Team practices judge the template's own maintainers. GitHub marks templates with `is_template`; `collect` prints a `template` lead (`computed.template`) from template configs and README wording |
 | Sample or reference app never deployed | the same run-time and operations criteria as a template, with the reason "not deployed" |
 | Static site or documentation | contract tests, database schema, log scrubbing, traces and metrics, health and alerts; error tracking and error-to-ticket unless the site ships client code with logic; a site with edge functions or scheduled collectors is a service for those parts |
-| Infrastructure as code | unit tests become plan or policy tests (judge those), usage events, experiments, API docs |
-| Mobile app | health endpoint; preview environment per PR becomes preview build, staged rollout becomes staged store or over-the-air release, deployment becomes store submission (judge those) |
+| Infrastructure as code | unit tests become plan or policy tests (judge those), API docs |
+| Mobile app | health endpoint; preview environment per PR becomes preview build, deployment becomes store submission (judge those) |
 | Data or ML pipeline | preview environments, experiments in the product sense; judge data tests as tests |
 
 Always write the reason. A reader must be able to contest it.
@@ -362,8 +359,8 @@ Always write the reason. A reader must be able to contest it.
 
 If Python 3 is not available and cannot be used:
 
-1. Read `criteria/atlas.json` (and `criteria/extensions.json` when the profile is `extended`) for the questions, the `pass` and `na` rules.
+1. Read `criteria/atlas.json` for the questions, the `pass` and `na` rules.
 2. Find the units yourself: workspace definitions, then directories that hold a package manifest.
 3. Judge each criterion with the rules above and keep a table: id, level, status, evidence, rationale.
-4. Compute by hand, level by level: points = 2 × pass + 1 × partial; maximum = 2 × (pass + partial + fail). Require 80 % of the maximum at each applicable level, all lower applicable levels and every `minimum` in `criteria/atlas.json`. For `scope: app`, check that minimum in every scored app before averaging. For `scope: repo`, assess the shared evidence once and apply the result to all apps. An unverified minimum blocks promotion even when excluded from the points.
+4. Compute by hand, level by level: points = 2 × pass + 1 × partial; maximum = 2 × (pass + partial + fail + unknown). Require 80 % of the maximum at each applicable level, all lower applicable levels and every `minimum` in `criteria/atlas.json`. For `scope: app`, check that minimum in every scored app before averaging. For `scope: repo`, assess the shared evidence once and apply the result to all apps. An unverified minimum blocks promotion regardless of points.
 5. Write the Markdown report with the same sections as [reports.md](reports.md) lists. State in the method section that the script did not run and the numbers were computed by hand.

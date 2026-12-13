@@ -2,6 +2,12 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.14.0 - 2026-12-13
+
+### Changed
+- Atlas v3 uses one set of 70 criteria across the skill and the self-assessment. Missing evidence earns no points and remains distinct from failure. Team checks do not affect the level.
+- Breaking change: retire the extended profile, scoring overrides and v2 findings as scoring inputs. Keep old results for rendering and start a new assessment. See [migration](skills/agent-readiness/references/customization.md).
+
 ## 0.13.0 - 2026-12-13
 
 ### Added
