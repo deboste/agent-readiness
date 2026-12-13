@@ -115,7 +115,8 @@ Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (
 
 - **Un niveau par dépôt et par application.** La grille Atlas v2 exige 80 % des points à chaque palier. Chaque application doit satisfaire ses propres prérequis. Les contrôles partagés valent pour tout le dépôt. Un prérequis non vérifié laisse le palier à confirmer. Conservez les anciens rapports et relancez la collecte dans un nouveau dossier.
 - **Une preuve pour chaque statut.** Un fichier et une ligne, un résultat de commande ou une URL, avec une phrase de justification.
-- **Deux façons de choisir.** Repérez les prérequis obligatoires et les corrections qui apportent les points manquants. Examinez aussi ce qui réduit les risques ou rend l’agent plus autonome, même si le niveau ne change pas.
+- **Comparer des options.** « Qu’est-ce que l’agent peut faire seul après mon accord ? Et si on corrige seulement les tests de l’API ? » Comparez les niveaux projetés au bilan réel. Chaque priorité indique la conséquence pour votre projet.
+- **Partager un extrait.** « Prépare une version avec le niveau et les contrôles vérifiés, sans le nom du dépôt. » Le mode `share` écrit uniquement les groupes choisis dans un nouveau dossier. La synthèse `summary` reste interne.
 - **Exemples et vérification.** Ouvrez un critère pour comprendre son intérêt, comparer un résultat partiel à un contre-exemple et vérifier la correction. Demandez « Que peux-tu faire et qu’est-ce qui nécessite un administrateur ? »
 - **Des rapports.** Markdown, HTML autonome (clair et sombre, imprimable), JSON, PDF. En français ou en anglais. Accédez aux preuves depuis une action ou affichez uniquement les écarts qui comptent pour le prochain niveau.
 - **Un historique.** Chaque mesure est gardée. Le rapport suivant montre les progrès, les reculs et l’évolution.
@@ -139,7 +140,7 @@ Donnez-les dans votre demande, en toutes lettres ou sous la forme `option=valeur
 | `profile` | `atlas`, `extended` | `atlas` |
 | `pillars` | `env,loop,tests,quality,sec,ci,ctx,obs,gov,tasks,product` | tous |
 | `access` | `files`, `forge`, `exec`, `external`, `interview` | `files`, plus `forge` si son CLI est connecté |
-| `report` | `full`, `summary`, `gaps` | `full` |
+| `report` | `full`, `summary`, `gaps`, `share` | `full` |
 | `formats` | `md`, `html`, `json`, `pdf` | `md,html` |
 | `lang` | `en`, `fr` | votre langue |
 | `target` | 1 à 5 | niveau suivant |

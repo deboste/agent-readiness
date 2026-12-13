@@ -145,6 +145,72 @@ class Monorepo(unittest.TestCase):
         run("score", "--findings", fp, "--out", work, "--no-history")
         return json.loads((work / "results.json").read_text())
 
+    def test_strategies_use_explicit_judgments_without_awarding_points(self):
+        statuses = {"loop-single-test": "partial", "quality-linter": "fail", "sec-secret-scanning": "fail"}
+        r = self.score_v2(lambda cid, app, f: statuses.get(cid, "pass"))
+        self.assertEqual(r["priorities"], [])
+        work = Path(self.tmp.name) / "v2"
+        fp = work / "findings.json"
+        data = json.loads(fp.read_text())
+        data["findings"]["quality-linter"].update(mode="auto", fix="Enable the API rules", priority="autonomy",
+                                                  impact="API releases skip validation", unlocks=["loop-single-test"])
+        fp.write_text(json.dumps(data))
+        run("score", "--findings", fp, "--out", work, "--no-history", "--simulate", "loop-single-test")
+        result = json.loads((work / "results.json").read_text())
+        self.assertEqual(result["level"], r["level"])
+        self.assertEqual(result["level"]["achieved"], 1)
+        self.assertEqual(result["priorities"][0]["impact"], "API releases skip validation")
+        paths = result["strategies"]
+        self.assertEqual(paths["auto"]["ids"], ["quality-linter"])
+        self.assertEqual(paths["auto"]["level"], 1)
+        self.assertEqual(paths["structural"]["ids"], ["quality-linter"])
+        self.assertEqual(paths["direct"]["level"], 2)  # Secret scanning still blocks level 3.
+        self.assertEqual(paths["custom"]["level"], 2)
+        self.assertEqual(result["checks"]["loop-task-runner"], "files")
+        self.assertNotEqual(run("score", "--findings", fp, "--out", work, "--simulate", "tests-unit", check=False).returncode, 0)
+        for app in data["findings"]["loop-single-test"]["apps"].values():
+            app["status"] = "pass"
+        fp.write_text(json.dumps(data))
+        run("score", "--findings", fp, "--out", work, "--no-history")
+        self.assertEqual(json.loads((work / "results.json").read_text())["level"]["achieved"], paths["custom"]["level"])
+
+    def test_projection_preserves_missing_app_evidence(self):
+        def status(cid, app, f):
+            if cid == "loop-single-test":
+                return "fail" if app == "apps/api" else "unknown"
+            return "pass"
+
+        self.score_v2(status)
+        work = Path(self.tmp.name) / "v2"
+        for policy in ("exclude", "fail"):
+            run("score", "--findings", work / "findings.json", "--out", work, "--no-history",
+                "--unknown", policy, "--simulate", "loop-single-test")
+            r = json.loads((work / "results.json").read_text())
+            self.assertEqual(r["strategies"]["custom"]["level"], 1)
+            self.assertEqual(r["levels"][1]["pending"], ["loop-single-test"])
+
+    def test_shared_exports_are_opt_in_and_have_no_free_text(self):
+        r = self.score_v2(lambda cid, app, f: "partial" if cid == "loop-single-test" else "pass")
+        work = Path(self.tmp.name) / "v2"
+        marker = "PRIVATE-31"
+        for obj, key in [(r["repo"], "name"), (r["level"], "name"), (r["actions"][0], "hint"),
+                         (r["criteria"][0], "title"), (r["checks"], "tests-unit"), (r["totals"], "unknown")]:
+            obj[key] = marker
+        result = work / "results.json"
+        result.write_text(json.dumps(r))
+        dest = work / "external"
+        args = ("render", "--results", result, "--out", dest, "--report", "share", "--formats", "md,json,html")
+        for invalid in ([], ["--include", "repo"], ["--include", "checks"], ["--include", "coverage"]):
+            self.assertNotEqual(run(*args, *invalid, check=False).returncode, 0)
+        run(*args, "--include", "level")
+        self.assertEqual(set(json.loads((dest / "report.json").read_text())), {"level"})
+        for fmt in ("md", "json", "html"):
+            text = (dest / ("report." + fmt)).read_text()
+            self.assertNotIn(marker, text)
+            self.assertNotIn("loop-single-test", text)
+            self.assertNotIn("<script", text)
+        self.assertNotEqual(run(*args, "--include", "level", check=False).returncode, 0)
+
     def test_summary_does_not_embed_hidden_findings_or_actions(self):
         r = self.score_v2(lambda cid, app, f: "fail" if cid == "x-loop-agent-hooks" else "pass")
         self.assertFalse(r["priorities"])
@@ -180,7 +246,7 @@ class Monorepo(unittest.TestCase):
                     "ctx-agent-instructions": "partial", "quality-strict-types": "fail", "sec-secret-scanning": "fail"}
         r = self.score_v2(lambda cid, app, f: statuses.get(cid, "pass"))
         self.assertEqual(r["path"][0]["minimal_set"], ["quality-strict-types"])
-        self.assertEqual(r["priorities"][0]["id"], "sec-secret-scanning")
+        self.assertFalse(r["priorities"])  # No project impact supplied: do not infer urgency.
         a = {x["id"]: x for x in r["actions"]}
         self.assertEqual(a["quality-strict-types"]["role"], "threshold")
         self.assertFalse(any(x["blocks_next_level"] for x in r["actions"]))

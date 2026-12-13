@@ -6,7 +6,12 @@
 
 Assessed on 13 December 2026 at commit 7c3e9a14b2, profile atlas, access repository files, forge and command runs, by Claude Code (claude-opus-5-5). Atlas v2.
 
-Both the behavior check and the focused test ran locally.
+**Verification status**
+
+- Setup: not confirmed
+- Build or launch: files only, no run observed
+- Behavior check: run locally
+- Focused test: run locally
 
 Review the security findings before delegating.
 
@@ -24,13 +29,20 @@ One possible plan for level 3: 5 actions. Only prerequisites are mandatory. Othe
 
 Level 3 criteria not verified yet: Agent environment isolated from production (`env-isolated-from-prod`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Written AI usage policy (`gov-ai-policy`, interview), Risk-based review policy (`gov-risk-based-review`, interview), Engineers can explain what they merge (`gov-engineers-explain`, interview). Each one can move the result: if it fails, these actions may no longer be enough.
 
+## Compare projections
+
+Each option starts from the same assessment. Only the listed criteria are assumed to pass on known gaps. Missing evidence stays missing. Verify the result before claiming a new level.
+
+- **Shortest path to the next level**: Checks on merged changes; Contract tests; Agent permissions enforced by configuration; Architecture decision records; Domain vocabulary in the repository. Level 2 to 3. L3: 50% to 80%.
+- **Agent alone after approval**: Add `uv run ruff check` to the root `lint` script, which CI and the hook already run. Level unchanged (2). L2: 80% to 82%.
+- **Unblock other work**: One-command setup. Installing the web app alone leaves the API unavailable for end-to-end order tests. Helps with: Recreate the environment, Integration or end-to-end tests. Level unchanged (2). L2: 80% to 85%.
+
 ## Project priorities
 
 To decide what to delegate safely, review these risks and obstacles first, regardless of level.
 
-- **Reduce risk**: Agent permissions enforced by configuration `sec-agent-permissions`. Commit a `.claude/settings.json` that denies reading `.env*` and writing to `packages/ui/generated`, and allows `pnpm` and `uv`.
-- **Reduce risk**: SAST on every PR `sec-sast`. Add a CodeQL workflow for JavaScript and Python, triggered on `pull_request`.
-- **Help agents work independently**: Checks on merged changes `ci-on-push`. For the last 20 changes already merged, verify that required checks passed before each merge, in CI or locally. The configuration alone does not justify changing CI.
+- **Reduce risk**: Agent permissions enforced by configuration `sec-agent-permissions`. The agent can still edit generated code despite the rule in AGENTS.md. Commit a `.claude/settings.json` that denies reading `.env*` and writing to `packages/ui/generated`, and allows `pnpm` and `uv`.
+- **Help agents work independently**: One-command setup `env-one-command-setup`. Installing the web app alone leaves the API unavailable for end-to-end order tests. Add a `setup` script that runs `pnpm install` then `uv sync`, and a `.env.example` at the root.
 
 Ask your agent to explain a finding, check the evidence, propose a change on a branch or draft tickets. Choose the scope before any edits or publication.
 
@@ -46,11 +58,11 @@ The level stays at 2. The share of points goes from 52% to 55%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.12.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 39% | 0.12.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 47% | 0.12.1 |
-| 2026-11-30 | `71d4e58000` | 2 | 52% | 0.12.1 |
-| 2026-12-13 | `7c3e9a14b2` | 2 | 55% | 0.12.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.13.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 39% | 0.13.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 47% | 0.13.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 52% | 0.13.0 |
+| 2026-12-13 | `7c3e9a14b2` | 2 | 55% | 0.13.0 |
 
 ## Levels
 
@@ -96,7 +108,7 @@ Every other failed or partial criterion, grouped by level.
 |---|---|---|
 | Recreate the environment `env-devcontainer` | Document missing system prerequisites and a clean setup. | agent after approval |
 | One-command setup `env-one-command-setup` | Add a `setup` script that runs `pnpm install` then `uv sync`, and a `.env.example` at the root. | agent with your input |
-| Local quality checks `quality-linter` | Expose the relevant checks locally and return a failure on violations. | agent after approval |
+| Local quality checks `quality-linter` | Add `uv run ruff check` to the root `lint` script, which CI and the hook already run. | agent after approval |
 | Strict static typing `quality-strict-types` | Enable strict mode, baseline existing errors per file, and block new ones in the gate. | agent with your input |
 
 ### Level 3 (6 actions)
@@ -395,4 +407,4 @@ Every other failed or partial criterion, grouped by level.
 
 A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. Criteria that are not applicable or not verified leave the calculation. A level is reached when its criteria get at least 80% of their points and every lower level is reached. The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status. Atlas v2: app prerequisites apply to each app. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.
 
-agent-readiness 0.12.1. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)
+agent-readiness 0.13.0. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)

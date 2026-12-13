@@ -43,7 +43,15 @@ def build(lang, work):
         if cid == "ci-on-push":
             f.update(investigate=True)
         elif cid == "sec-agent-permissions":
-            f.update(priority="risk", mode="guided")
+            f.update(priority="risk", mode="guided", impact=(
+                "L’agent peut modifier le code généré malgré l’interdiction dans AGENTS.md." if lang == "fr" else
+                "The agent can still edit generated code despite the rule in AGENTS.md."))
+        elif cid == "env-one-command-setup":
+            f.update(priority="autonomy", mode="guided", unlocks=["env-devcontainer", "tests-integration-e2e"], impact=(
+                "Après l’installation du web, l’API manque encore pour tester une commande de bout en bout." if lang == "fr" else
+                "Installing the web app alone leaves the API unavailable for end-to-end order tests."))
+        elif cid == "quality-linter":
+            f.update(mode="auto", fix=v["api"][3])
         if "apps" in f:
             for path, e in f["apps"].items():
                 put(e, v[path.split("/")[-1]] if isinstance(v, dict) else v)
