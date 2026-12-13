@@ -113,7 +113,7 @@ Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (
 
 ## Ce que vous obtenez
 
-- **Un niveau par dépôt et par application.** La grille Atlas v3 exige 80 % des points à chaque palier. Chaque application doit satisfaire ses propres prérequis. Les contrôles partagés valent pour tout le dépôt. Un prérequis non vérifié laisse le palier à confirmer. Conservez les anciens rapports et relancez la collecte dans un nouveau dossier.
+- **Un niveau par dépôt et par application.** La grille Atlas exige 80 % des points à chaque palier. Chaque application doit satisfaire ses propres prérequis. Les contrôles partagés valent pour tout le dépôt. Un prérequis non vérifié laisse le palier à confirmer.
 - **Une preuve pour chaque statut.** Un fichier et une ligne, un résultat de commande ou une URL, avec une phrase de justification.
 - **Comparer des options.** « Qu’est-ce que l’agent peut faire seul après mon accord ? Et si on corrige seulement les tests de l’API ? » Comparez les niveaux projetés au bilan réel. Chaque priorité indique la conséquence pour votre projet.
 - **Partager un extrait.** « Prépare une version avec le niveau et les contrôles vérifiés, sans le nom du dépôt. » Le mode `share` écrit uniquement les groupes choisis dans un nouveau dossier. La synthèse `summary` reste interne.
@@ -155,9 +155,9 @@ Niveaux d’accès :
 - `external` : lit les tickets, l’observabilité et l’analytique avec les outils de la session.
 - `interview` : vous pose les questions qu’aucun fichier ne tranche.
 
-La grille Atlas v3 compte 70 critères : 5 au niveau 1, puis 15, 20, 20 et 10. Les contrôles dépendent du projet. Sans base de données, par exemple, les migrations sont sans objet. Une preuve manquante reste à vérifier et ne rapporte aucun point. Seuls les critères sans objet sortent du calcul.
+La grille Atlas compte 70 critères : 5 au niveau 1, puis 15, 20, 20 et 10. Les contrôles dépendent du projet. Sans base de données, par exemple, les migrations sont sans objet. Une preuve manquante reste à vérifier et ne rapporte aucun point. Seuls les critères sans objet sortent du calcul.
 
-**Depuis la v2.** Conservez les anciens rapports. Retirez les options de profil et de notation, puis relancez la collecte dans un nouveau dossier. Les résultats des deux grilles ne se comparent pas. Les critères maison restent visibles hors score.
+Les critères ajoutés par votre équipe apparaissent dans le rapport sans modifier le niveau.
 
 Les réglages d’équipe vont dans `.agent-readiness.json` : options par défaut, statuts imposés, critères maison. Voir le [guide de personnalisation](skills/agent-readiness/references/customization.md) (en anglais).
 

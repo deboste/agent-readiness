@@ -51,7 +51,7 @@ install a browser for this.
 
 ## Reading the results
 
-- `rubric`: `atlas-v3`. Keep earlier reports as separate baselines. `render` can still read them.
+- `rubric` identifies the scoring rules. Compare only assessments with the same rules.
 - `level.achieved` is the numeric floor. Read `level.state` first: `unknown` is not a measured zero
   and is omitted from portfolio level statistics. `below` means level 1 was not validated;
   `blocked` indicates Opaque. `met` means one or more levels were achieved.
@@ -73,8 +73,7 @@ install a browser for this.
   `blocks_next_level` now means a known unmet prerequisite, not every gap at the next level.
   Use `role` (`required`, `threshold`, `extra`) for the next plan. `work` includes `investigate`
   for read-only evidence gathering. `briefs --modes`
-  filters on `work`. Start a new v3 assessment for the current plan;
-  rendering a saved result preserves its original plan. Findings keep their original language.
+  filters on `work`. Rendering a saved result preserves its original plan. Findings keep their original language.
 - `priorities[]`: up to two risk items and one autonomy item with assessor-supplied project impact.
   If an older assessment has none, review it rather than inferring urgency from its score.
 - `strategies`: optional projections, not history entries. See [remediation.md](remediation.md).

@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.14.0"
+  version: "0.14.1"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -158,7 +158,7 @@ the same level, compare the next level’s rate and the missing evidence, not ju
 - Each criterion scores pass 2, partial 1, fail 0. `na` is excluded. `unknown` stays in the denominator
   and earns zero points. Ask for evidence rather than prescribing a fix.
 - An app-scoped criterion in a monorepo scores the mean of its apps and shows `passing apps / applicable apps`.
-- Atlas v3 requires 80 % at each applicable level and all prior levels. Enforce each `minimum`
+- Atlas requires 80 % at each applicable level and all prior levels. Enforce each `minimum`
   at its stated scope: once for the repository or separately for each scored app.
   1. Run: a local behavior check (`pass`), plus at least `partial` on compatible tools,
      reproducible dependencies, build or launch, and the guide.
@@ -173,8 +173,7 @@ the same level, compare the next level’s rate and the missing evidence, not ju
 - For each finding or app, record `proof`: `files` (default), `run` for an observed command
   with `exec`, `ci` for a verified CI result with `forge`. Report the command and outcome.
   Test discovery, execution and success are distinct. Never claim a green run from files.
-- Keep previous results. Collect fresh findings in a new directory when upgrading to Atlas v3.
-  Do not relabel old findings or compare across rubrics.
+- Compare assessments only when they use the same rubric and evidence scope.
 - A level is provisional if a prerequisite or more than 20 % of its points remain unverified. Say so; offer the access that would verify them.
 - This is the Atlas AI SDLC scale. It is a proposal, not a standard. Say that if someone treats the level as a certification.
 

@@ -4,7 +4,7 @@
 
 46 % des points sur 70 critères comptés. Le niveau 3 (Encadré) demande 80 % de ses points et en a 38 % : il manque 17 points. Soit au moins 12 critères à améliorer. Prérequis : Permissions de l’agent fixées dans la configuration, Contrôles à l’intégration. Le niveau 2 est atteint avec moins d’un point d’avance : un critère partiel de plus le ferait perdre.
 
-Évalué le 13 décembre 2026 au commit 7c3e9a14b2, Atlas v3, accès fichiers du dépôt, forge et exécution de commandes, par Claude Code (claude-opus-5-5).
+Évalué le 13 décembre 2026 au commit 7c3e9a14b2, Atlas, accès fichiers du dépôt, forge et exécution de commandes, par Claude Code (claude-opus-5-5).
 
 **État des vérifications**
 
@@ -65,11 +65,11 @@ Le niveau reste à 2. Le taux de points passe de 45 % à 46 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.14.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.14.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.14.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.14.0 |
-| 2026-12-13 | `7c3e9a14b2` | 2 | 46 % | 0.14.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.14.1 |
+| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.14.1 |
+| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.14.1 |
+| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.14.1 |
+| 2026-12-13 | `7c3e9a14b2` | 2 | 46 % | 0.14.1 |
 
 ## Niveaux
 
@@ -334,6 +334,6 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 ## Méthode
 
-Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point. Un niveau est atteint quand ses critères obtiennent au moins 80 % de leurs points et que tous les niveaux inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut. Grille Atlas v3 : les prérequis propres à une application valent pour chacune. Les autres valent pour tout le dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5.
+Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point. Un niveau est atteint quand ses critères obtiennent au moins 80 % de leurs points et que tous les niveaux inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut. Chaque application doit satisfaire ses propres prérequis. Les prérequis communs s’appliquent au dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5.
 
-agent-readiness 0.14.0. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+agent-readiness 0.14.1. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)

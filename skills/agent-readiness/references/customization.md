@@ -3,9 +3,9 @@
 A team changes the assessment with one file at the repository root: `.agent-readiness.json`.
 The skill's own files stay untouched, so updates of the skill keep working.
 
-## Migration to Atlas v3
+## Scoring rules
 
-Keep v2 results and their history. Use `render` for old results, or the original release to reproduce an old score. Start a new collection in a separate directory. Do not change the rubric tag on old findings. Remove `profile`, `count_custom`, `threshold`, `unknown`, `pillars` and any `disable` entries for Atlas checks. Review remaining override IDs against the catalogue. An omitted Atlas check stays unverified. Only a documented `na` excludes an optional check. Team checks appear outside the score and cannot set prerequisites.
+An omitted Atlas check stays unverified. Only a documented `na` excludes an optional check. Team checks appear outside the score and cannot set prerequisites.
 
 ## Example
 

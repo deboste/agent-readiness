@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.14.0"
+VERSION = "0.14.1"
 RUBRIC = "atlas-v3"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
@@ -175,7 +175,7 @@ def load_catalogue(config=None):
     if (config.get("profile", "atlas") != "atlas" or config.get("count_custom") or
             config.get("threshold", model["threshold"]) != model["threshold"] or
             config.get("unknown", "fail") != "fail" or config.get("pillars")):
-        die("Atlas v3 has one rubric. Remove profile, count_custom, threshold, unknown and pillars overrides.")
+        die("The scoring rules are fixed. Remove profile, count_custom, threshold, unknown and pillars overrides.")
     data = load_json(CRIT_DIR / "atlas.json")
     crits = [dict(c, origin="atlas") for c in data["criteria"]]
     for c in config.get("criteria", []):
@@ -923,7 +923,7 @@ def cmd_collect(args):
 def normalise_findings(data, crits, apps):
     """Return {criterion id: {'status','evidence','rationale'} or {'apps': {path: {...}}}} and a list of problems."""
     if data.get("rubric") != RUBRIC:
-        die("Incompatible findings. Keep old results and run collect into a new directory for Atlas v3.")
+        die("Incompatible findings. Run collect in a new directory.")
     problems, out = [], {}
     raw = data.get("findings", {})
     scored = [a["path"] for a in apps if a.get("scored", True)]
@@ -1221,7 +1221,7 @@ def diff_previous(before, meta, out):
 
 
 def guidance(res, catalogue=None):
-    """Derive advice from recorded judgments, never the other way round. Also reads earlier v2 results."""
+    """Derive advice from recorded judgments, never the other way round."""
     # Older saved assessments may still contain catalogue time estimates.
     res.get("model", {}).pop("effort", None)
     for row in res.get("criteria", []):
@@ -1992,7 +1992,7 @@ def digest(res):
     order = ["files", "forge", "exec", "external", "interview"]
     access = [acc(k) for k in sorted(res.get("access") or ["files"], key=lambda k: order.index(k) if k in order else len(order))]
     d["meta_line"] = t["meta_line"].format(
-        date=long_date(res["generated"], lang), commit=commit, profile="Atlas v3" if res.get("rubric") == RUBRIC else res["profile"],
+        date=long_date(res["generated"], lang), commit=commit, profile="Atlas" if res.get("rubric") == RUBRIC else res["profile"],
         access=access[0] if len(access) == 1 else t["list_sep"].join(access[:-1]) + t["and"] + access[-1],
         by=t["meta_by"].format(who=who) if who else "")
     if res["profile"] != "atlas":
@@ -2026,8 +2026,8 @@ def digest(res):
     d["method"] = t["method_text"].format(thr=pct(thr, lang), policy=t[policy])
     d["threshold_note"] = t["threshold_note"].format(thr=pct(thr, lang))
     if res.get("rubric") == RUBRIC:
-        d["method"] += (" Grille Atlas v3 : les prérequis propres à une application valent pour chacune. Les autres valent pour tout le dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5."
-                        if lang == "fr" else " Atlas v3: app prerequisites apply to each app. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.")
+        d["method"] += (" Chaque application doit satisfaire ses propres prérequis. Les prérequis communs s’appliquent au dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5."
+                        if lang == "fr" else " Each app must meet its own prerequisites. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.")
     d["footer"] = t["footer"].format(v=res["skill_version"], source=tr(res["model"]["source"], lang))
     return d
 
@@ -2169,6 +2169,7 @@ def render_html(res, kind):
         payload = dict(summary_data(res), t=t)
     else:
         payload = dict(res, t=t, report_kind=kind, d=digest(res))
+        payload.pop("rubric", None)
         payload["tips"] = {a["id"]: advice(a, t) for a in res["actions"]}
     if kind != "summary" and res.get("rubric") == RUBRIC:
         cards = study_cards(payload["d"]["lang"])
