@@ -2,6 +2,12 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.14.3 - 2026-12-14
+
+### Changed
+- A request for a short list of recommendations still includes the full assessment files. Without the scoring script, the agent gives observations only.
+- The focused check asks for the documented test command and its target.
+
 ## 0.14.2 - 2026-12-14
 
 ### Changed

@@ -11,10 +11,10 @@ description: >-
   "prepare this repository for agents", or in French "agent readiness", "préparation aux
   agents", "audit de préparation", "niveau de préparation du dépôt".
 license: MIT
-compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
+compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Without Python, give observations only, never a score. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.14.2"
+  version: "0.14.3"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -60,6 +60,13 @@ prefer the request, then `.agent-readiness.json`, then the default.
 
 ## Workflow
 
+For an assessment, finish through `render` even when the user asks for only a few
+recommendations. Limit the **reply**, not the assessment. `collect` alone is not a report.
+Use the bundled Python script directly, one command at a time, without shell variables,
+pipelines or chaining. Never bypass a denial. If blocked, explain the exact permission
+needed and give observations only: no estimated points, percentages or levels.
+Keep any helper files inside `<out>/work` after collection.
+
 1. **Collect.** `RD collect --repo <path> --out <out>/work`
    Let `collect` protect `.agent-readiness/` before writing any files. If protection fails,
    stop and offer a fresh directory outside Git. Never force-add reports. Without the script,
@@ -80,7 +87,11 @@ prefer the request, then `.agent-readiness.json`, then the default.
    its runtime use. A preview, a docs site or an example may belong to another unit.
    More than about 8 scored apps: ask which ones matter, or score a representative sample and say so.
 3. **Assess.** Fill `findings.json`, one pillar at a time: `status`, `evidence`, `rationale`,
-   and `fix` for every `fail` or `partial`. Name the affected unit, a concrete change using its
+   and `fix` for every `fail` or `partial`. Iterate `data["findings"].items()` (an object keyed by ID).
+   For `loop-single-test`, cite the documented command and its target before awarding `pass`.
+   A whole-suite command plus a selectable but undocumented test is `partial`, even if you
+   know the runner syntax. A single focused check can itself be the whole suite.
+   Name the affected unit, a concrete change using its
    tools and a check the user can repeat. Set `mode` to match actual permissions.
    Never estimate implementation time or assign effort sizes, even in prose, plans or tickets.
    Keep measured test and CI durations separate from recommendations.
@@ -105,6 +116,7 @@ prefer the request, then `.agent-readiness.json`, then the default.
    [references/reports.md](references/reports.md) to create a separate `share` export. Never send it yourself.
    For internal use: `RD render --results <out>/results.json --out <out> --formats <formats> --report <report>`
    Details, PDF fallback and CI use: [references/reports.md](references/reports.md).
+   Check that each requested file exists, is nonempty and belongs to this run before claiming success.
 6. **Tell the user**, in their language, in this order: the level and what it means; the two or
    three facts that explain it; what blocks the next level (from `path` in the results); what
    you could not verify and which access would settle it; where the files are. Keep it under 15 lines.
