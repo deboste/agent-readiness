@@ -1155,7 +1155,14 @@ def assessment_scope(repo, apps, criteria):
     source = repo.get("remote") or repo.get("path")
     if not source:
         return None
-    return identity([source, sorted(apps), sorted(c["id"] for c in criteria if c["counted"])])
+    coverage = []
+    for c in criteria:
+        if c["counted"]:
+            for path, unit in (c.get("apps") or {"": c}).items():
+                status = unit["status"]
+                coverage.append((c["id"], path, status if status in ("na", "unknown") else "assessed",
+                                 unit.get("proof") or "files"))
+    return identity([source, sorted(apps), sorted(coverage)])
 
 
 def series(row):
@@ -1423,12 +1430,9 @@ def cmd_score(args):
         targets = list(f["apps"].values()) if "apps" in f else [f]
         if not targets or any(v.get("status") != "pass" for v in targets):
             checks[key] = "unconfirmed"
-        elif all(v.get("proof") == "run" for v in targets):
-            checks[key] = "run"
-        elif all(v.get("proof") in ("ci", "run") for v in targets):
-            checks[key] = "ci"
         else:
-            checks[key] = "files"
+            proofs = {v.get("proof") or "files" for v in targets}
+            checks[key] = proofs.pop() if len(proofs) == 1 else "mixed"
     unknown = [{"id": r["id"], "title": r["title"], "level": r["level"], "pillar": r["pillar"], "needs": r["needs"],
                 "rationale": r["rationale"], "counted": r["counted"]} for r in results if r["unverified_points"]]
     out: dict = {
@@ -1795,6 +1799,7 @@ def digest(res):
     if res.get("checks"):
         labels = ({"files": "sur pièces", "run": "en local", "ci": "en CI", "unconfirmed": "sans confirmation"}
                   if lang == "fr" else {"files": "from files", "run": "run locally", "ci": "from CI", "unconfirmed": "unconfirmed"})
+        labels["mixed"] = "preuves différentes selon l’application" if lang == "fr" else "evidence varies by app"
         d["proof_labels"] = labels
         d["sources"] = {}
         for row in res["levels"]:
@@ -2047,6 +2052,8 @@ def summary_data(res):
     """Internal overview. Omit hidden findings rather than just hiding them with JS."""
     d = digest(res)
     d["rest"] = []
+    d.pop("meta_who", None)
+    d["history"] = [dict(h, commit=(h.get("commit") or "")[:10]) for h in d["history"]] if len(d["history"]) > 1 else []
     if d["next"]:
         d["next"]["verify"] = [{k: v[k] for k in ("title", "needs", "id")} for v in d["next"]["verify"]]
         d["next"]["actions"] = [{k: a.get(k) for k in ("id", "title", "tip", "role", "pillar", "work", "mode")}
@@ -2054,7 +2061,7 @@ def summary_data(res):
     return {"report_kind": "summary", "repo": {"name": res["repo"].get("name")}, "d": d,
             "model": {"statuses": res["model"]["statuses"]}, "criteria": [], "tips": {},
             "level": res["level"], "levels": res["levels"], "threshold": res["threshold"],
-            "pillars": res["pillars"], "apps": res["apps"],
+            "pillars": res["pillars"], "apps": res["apps"] if len(res["apps"]) > 1 else [],
             "path": [{k: s.get(k) for k in ("level", "name", "rate", "missing_points", "check_ci_first")}
                      for s in res["path"][:1]]}
 

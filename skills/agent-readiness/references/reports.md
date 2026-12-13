@@ -86,7 +86,7 @@ pillars that moved, a table of the last assessments and, in the HTML report, the
 share of points.
 
 - A repeated clean commit replaces only the last entry in its own series. Different access,
-  scope or rules start distinct series. A remote identifies a repository, otherwise its local
+  scope, rules, proof sources or per-criterion coverage start distinct series. A remote identifies a repository, otherwise its local
   path does. Older rows without scope remain in the file but are never inferred to match.
   Re-score archived findings before explicit comparison. Use separate output folders per scope;
   the shared history does not protect individual reports against overwriting.

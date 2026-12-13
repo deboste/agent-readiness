@@ -302,6 +302,26 @@ class Monorepo(unittest.TestCase):
         self.assertNotEqual(run("portfolio", prev, result, "--out", work, check=False).returncode, 0)
         self.assertNotEqual(run("score", "--findings", fp, "--out", work, "--previous", prev, check=False).returncode, 0)
 
+    def test_loss_of_app_evidence_is_not_an_improvement(self):
+        self.score_v2(lambda cid, app, f: "fail" if cid == "tests-unit" and app == "apps/api" else "pass")
+        work = Path(self.tmp.name) / "coverage"
+        work.mkdir()
+        fp = work / "findings.json"
+        data = json.loads((work.parent / "v2" / "findings.json").read_text())
+        data["access"] = ["files", "forge", "exec"]
+        apps = data["findings"]["tests-unit"]["apps"]
+        for status in ("fail", "unknown", "pass"):
+            apps["apps/api"]["status"] = status
+            if status == "pass":
+                apps["apps/api"]["proof"] = "ci"
+                apps["apps/web"]["proof"] = "run"
+            fp.write_text(json.dumps(data))
+            run("score", "--findings", fp, "--out", work)
+            result = json.loads((work / "results.json").read_text())
+            self.assertNotIn("previous", result)
+        self.assertEqual(len((work / "history.jsonl").read_text().splitlines()), 3)
+        self.assertEqual(result["checks"]["tests-unit"], "mixed")
+
     def test_lenient_never_turns_unsupported_claims_into_verified_work(self):
         self.score_v2(lambda cid, app, f: "pass")
         work = Path(self.tmp.name) / "v2"
