@@ -39,11 +39,11 @@ Le niveau passe de 1 à 2. Le taux de points passe de 53 % à 56 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 34 % | 0.9.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 40 % | 0.9.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 48 % | 0.9.0 |
-| 2026-11-30 | `71d4e58000` | 1 | 53 % | 0.9.0 |
-| 2026-12-13 | `7c3e9a14b2` | 2 | 56 % | 0.9.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 34 % | 0.10.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 40 % | 0.10.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 48 % | 0.10.0 |
+| 2026-11-30 | `71d4e58000` | 1 | 53 % | 0.10.0 |
+| 2026-12-13 | `7c3e9a14b2` | 2 | 56 % | 0.10.0 |
 
 ## Niveaux
 
@@ -381,4 +381,4 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet ou non vérifiés sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins 80 % de leurs points et que tous les niveaux inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut.
 
-agent-readiness 0.9.0. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+agent-readiness 0.10.0. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)

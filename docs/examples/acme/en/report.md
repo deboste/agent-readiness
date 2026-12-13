@@ -39,11 +39,11 @@ The level goes from 1 to 2. The share of points goes from 53% to 56%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 34% | 0.9.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 40% | 0.9.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 48% | 0.9.0 |
-| 2026-11-30 | `71d4e58000` | 1 | 53% | 0.9.0 |
-| 2026-12-13 | `7c3e9a14b2` | 2 | 56% | 0.9.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 34% | 0.10.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 40% | 0.10.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 48% | 0.10.0 |
+| 2026-11-30 | `71d4e58000` | 1 | 53% | 0.10.0 |
+| 2026-12-13 | `7c3e9a14b2` | 2 | 56% | 0.10.0 |
 
 ## Levels
 
@@ -381,4 +381,4 @@ Every other failed or partial criterion, grouped by level.
 
 A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. Criteria that are not applicable or not verified leave the calculation. A level is reached when its criteria get at least 80% of their points and every lower level is reached. The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status.
 
-agent-readiness 0.9.0. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)
+agent-readiness 0.10.0. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)

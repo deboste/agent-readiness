@@ -2,6 +2,12 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.10.0 - 2026-12-13
+
+### Added
+- The HTML report shows the current level, the next threshold and the points missing together. On phones, expand the level list or use the section menu to move through a long assessment.
+- Open a criterion from a recommended action, filter by pillar or focus on gaps that count towards the next level. Search includes evidence, fixes and app findings, with or without accents.
+
 ## 0.9.0 - 2026-12-13
 
 ### Added
