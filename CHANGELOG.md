@@ -5,7 +5,7 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 ## 0.11.0 - 2026-12-13
 
 ### Changed
-- Atlas v2 keeps the 69 questions and the cumulative 80% threshold. Level 1 checks local setup, launch and a meaningful behavior check. Level 2 requires a focused check. Integration evidence belongs at level 3.
+- Atlas v2 keeps the 69 questions and the cumulative 80% threshold. Level 1 checks local setup, launch and a meaningful behavior check. Level 2 requires a focused test and fast checks. Level 3 requires integration evidence and secret scanning. Levels 4 and 5 require action on test timings and recurring maintenance pull requests respectively.
 - Each scored application must satisfy the prerequisites. Reports distinguish missing evidence from a demonstrated gap and show whether evidence comes from files, a local run or CI.
 - Keep earlier reports and collect new findings in a separate directory. Previous rubrics remain readable but are not compared or combined with v2.
 

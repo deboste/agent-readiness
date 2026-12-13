@@ -1,8 +1,8 @@
 # acme : préparation aux agents
 
-**Niveau 2 sur 5, Vérifiable en local.** L’agent vérifie et corrige seul son travail, en local.
+**Niveau 2 sur 5, Vérifiable en local.** L’agent isole un test et vérifie sa correction avant de partager le code.
 
-55 % des points sur 59 critères comptés. Le niveau 3 (Encadré) demande 80 % de ses points et en a 52 % : il manque 15,2 points. Soit au moins 8 critères à améliorer. Le niveau 2 est atteint avec moins d’un point d’avance : un critère partiel de plus le ferait perdre.
+55 % des points sur 59 critères comptés. Le niveau 3 (Encadré) demande 80 % de ses points et en a 50 % : il manque 9 points. Soit au moins 5 critères à améliorer. Prérequis à satisfaire : Contrôles à l’intégration. Le niveau 2 est atteint avec moins d’un point d’avance : un critère partiel de plus le ferait perdre.
 
 Évalué le 13 décembre 2026 au commit 7c3e9a14b2, profil atlas, accès fichiers du dépôt, forge et exécution de commandes, par Claude Code (claude-opus-5-5). Atlas v2.
 
@@ -12,24 +12,20 @@ Avant de déléguer, vérifiez les écarts de sécurité signalés.
 
 ## Prochaines actions
 
-Ces 10 actions suffisent pour atteindre le niveau 3. Les plus rapides sont en tête. Échecs que ce plan ne corrige pas : Tests de contrat, Erreurs regroupées et suivies avec leur contexte.
+Ces 6 actions suffisent pour atteindre le niveau 3. Les plus rapides sont en tête. Échecs que ce plan ne corrige pas : Tests de contrat.
 
 | Action | Quoi faire | Effort | Qui |
 |---|---|---|---|
-| Seuil de couverture bloquant `tests-coverage-threshold` | Activer la couverture dans la commande de test et fixer le seuil juste sous la valeur actuelle. | moins d’1 h | agent seul |
-| SAST à chaque PR `sec-sast` | Ajouter un workflow CodeQL pour JavaScript et Python, déclenché sur `pull_request`. | moins d’1 h | agent seul |
-| Skills de l’équipe versionnées avec un responsable `ctx-team-skills` | Déplacer les skills partagées dans le dépôt et ajouter une ligne CODEOWNERS pour chacune. | moins d’1 h | agent, avec vos réponses |
-| Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | Ajouter `pnpm audit --prod` et `uv run pip-audit` au workflow de CI. | moins d’1 h | agent seul |
 | Contrôles à l’intégration `ci-on-push` | Vérifier les intégrations récentes avant de modifier la CI. | moins d’1 h | agent seul |
+| Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | Ajouter `pnpm audit --prod` et `uv run pip-audit` au workflow de CI. | moins d’1 h | agent seul |
 | PR d’agents identifiables, même politique de revue `gov-agent-prs-identified` | Écrire dans CONTRIBUTING.md que tout travail d’agent garde sa ligne `Co-Authored-By`, et ajouter l’étiquette `agent`. | moins d’1 h | agent, avec vos réponses |
-| Étiquettes de type, de priorité et de périmètre `tasks-labels` | Définir les trois familles d’étiquettes (type, priorité, périmètre) et ajouter une règle de tri automatique. | moins d’1 h | agent, avec vos réponses |
 | Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | Versionner `.claude/settings.json` : refuser la lecture de `.env*` et l’écriture dans `packages/ui/generated`, autoriser `pnpm` et `uv`. | 0,5 à 2 jours | agent, avec vos réponses |
 | Décisions d’architecture consignées (ADR) `ctx-adr` | Créer docs/adr/ avec un modèle. Écrire les premières fiches à partir des décisions que l’équipe énonce, sans inventer de justification. | 0,5 à 2 jours | agent, avec vos réponses |
 | Vocabulaire du métier dans le dépôt `ctx-domain-vocabulary` | Rédiger un glossaire à partir des noms utilisés dans le code et faire corriger chaque définition par l’équipe. | 0,5 à 2 jours | agent, avec vos réponses |
 
-Critères du niveau 3 pas encore vérifiés : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Politique d’usage de l’IA écrite (`gov-ai-policy`, entretien), Revue adaptée au risque (`gov-risk-based-review`, entretien), Les développeurs participent à l’exploitation et aux incidents (`gov-engineers-in-ops`, entretien), Les développeurs savent expliquer ce qu’ils fusionnent (`gov-engineers-explain`, entretien). Chacun peut faire bouger le calcul : s’il échoue, ces actions peuvent ne plus suffire.
+Critères du niveau 3 pas encore vérifiés : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Politique d’usage de l’IA écrite (`gov-ai-policy`, entretien), Revue adaptée au risque (`gov-risk-based-review`, entretien), Les développeurs savent expliquer ce qu’ils fusionnent (`gov-engineers-explain`, entretien). Chacun peut faire bouger le calcul : s’il échoue, ces actions peuvent ne plus suffire.
 
-Critères du niveau 3 qui échoueront encore après ces actions : Tests de contrat (`tests-contract`), Erreurs regroupées et suivies avec leur contexte (`obs-error-tracking`). Le niveau compte des points ; un agent a besoin de chacun de ces critères. Corrigez-les aussi.
+Critères du niveau 3 qui échoueront encore après ces actions : Tests de contrat (`tests-contract`). Le niveau compte des points ; un agent a besoin de chacun de ces critères. Corrigez-les aussi.
 
 ## Depuis l’évaluation du 30 novembre 2026
 
@@ -55,9 +51,9 @@ Le niveau reste à 2. Le taux de points passe de 52 % à 55 %.
 |---|---|---|---|---|---|
 | 1 | Exécutable (8 sur pièces, 2 en local) | 100 % | 80 % | oui | 5 |
 | 2 | Vérifiable en local (12 sur pièces, 2 en local) | 80 % | 80 % | oui | 10 |
-| 3 | Encadré (34 sur pièces, 6 sans confirmation) | 52 % | 80 % | non | 33 |
-| 4 | Rapide et observable (20 sur pièces, 3 sans confirmation) | 30 % | 80 % | non | 17 |
-| 5 | Auto-entretenu (3 sur pièces, 1 sans confirmation) | 33 % | 80 % | non, provisoire | 4 |
+| 3 | Encadré (18 sur pièces, 5 sans confirmation) | 50 % | 80 % | non, provisoire | 20 |
+| 4 | Rapide et observable (28 sur pièces, 1 sans confirmation) | 38 % | 80 % | non | 20 |
+| 5 | Auto-entretenu (11 sur pièces, 4 sans confirmation) | 45 % | 80 % | non, provisoire | 14 |
 
 ## Piliers
 
@@ -96,42 +92,46 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | Installation en une commande `env-one-command-setup` | Ajouter un script `setup` qui lance `pnpm install` puis `uv sync`, et un `.env.example` à la racine. | 0,5 à 2 jours | agent, avec vos réponses |
 | Typage statique strict `quality-strict-types` | Activer le mode strict, mettre les erreurs existantes en baseline fichier par fichier, et bloquer les nouvelles dans la gate. | 0,5 à 2 jours | agent, avec vos réponses |
 
-### Niveau 3 (8 actions)
+### Niveau 3 (5 actions)
 
 | Action | Quoi faire | Effort | Qui |
 |---|---|---|---|
-| Erreurs regroupées et suivies avec leur contexte `obs-error-tracking` | Ajouter le SDK d’un outil de suivi d’erreurs (Sentry ou équivalent), avec la version et le contexte de trace. | 0,5 à 2 jours | agent, avec vos réponses |
 | Journaux sans secrets ni données personnelles `sec-log-scrubbing` | Configurer dans le logger le masquage des tokens, des mots de passe et des champs personnels, avec un test. | 0,5 à 2 jours | agent, avec vos réponses |
-| Contrôle de santé et alertes `obs-health-alerts` | Ajouter une route /health et des règles d’alerte versionnées, envoyées à l’équipe responsable. | 0,5 à 2 jours | agent, avec vos réponses |
 | Services externes simulés en local `env-local-service-doubles` | Ajouter un émulateur ou des fixtures enregistrées pour chaque service externe, et les utiliser par défaut dans les tests. | 0,5 à 2 jours | agent, avec vos réponses |
 | Petites PR `ci-small-prs` | Écrire dans AGENTS.md et CONTRIBUTING.md une limite de 400 lignes par PR, et ajouter une étiquette de taille. | 0,5 à 2 jours | décision d’équipe |
-| Journaux structurés lisibles en local `obs-structured-logs` | Adopter un logger structuré, remplacer les print, et documenter comment lire les journaux en local. | 0,5 à 2 jours | agent, avec vos réponses |
 | Tests de contrat `tests-contract` | Ajouter des tests de contrat, côté consommateur ou sur le schéma, pour chaque interface entre services. | plus de 2 jours | agent, avec vos réponses |
 | Tests d’intégration ou de bout en bout `tests-integration-e2e` | Lister les parcours critiques avec l’équipe, écrire un test d’intégration ou de bout en bout par parcours et les lancer dans la gate. | plus de 2 jours | agent, avec vos réponses |
 
-### Niveau 4 (12 actions)
+### Niveau 4 (14 actions)
 
 | Action | Quoi faire | Effort | Qui |
 |---|---|---|---|
 | Durée des tests suivie `tests-duration-tracked` | Activer le rapport des tests les plus lents et le publier comme artefact de CI. | moins d’1 h | agent seul |
+| Seuil de couverture bloquant `tests-coverage-threshold` | Activer la couverture dans la commande de test et fixer le seuil juste sous la valeur actuelle. | moins d’1 h | agent seul |
 | Limite de taille ou de complexité `quality-size-complexity` | Activer les règles de complexité et de longueur du linter, avec un seuil juste au-dessus du pire cas actuel. | moins d’1 h | agent seul |
+| SAST à chaque PR `sec-sast` | Ajouter un workflow CodeQL pour JavaScript et Python, déclenché sur `pull_request`. | moins d’1 h | agent seul |
 | Code mort, doublons et dépendances inutilisées détectés `quality-dead-dup-unused` | Ajouter knip, jscpd, vulture, deptry ou leurs équivalents, et les lancer dans la gate. | moins d’1 h | agent seul |
 | Tests instables suivis `tests-flaky-tracked` | Activer la détection des tests instables, ajouter un tag de quarantaine et ouvrir un ticket par test mis en quarantaine. | 0,5 à 2 jours | agent, avec vos réponses |
 | Règles d’architecture vérifiées `quality-arch-rules` | Écrire avec l’équipe les couches voulues, puis les vérifier avec l’outil de l’écosystème (dependency-cruiser, import-linter…) dans la gate. | 0,5 à 2 jours | agent, avec vos réponses |
 | SBOM et provenance `sec-sbom-provenance` | Ajouter Syft pour le SBOM et l’action d’attestation de la forge au workflow de release. | 0,5 à 2 jours | agent seul |
 | Publication et notes de version automatisées `ci-release-automation` | Ajouter release-please ou Changesets et adopter une convention de commit que l’outil sait lire. | 0,5 à 2 jours | agent seul |
 | Traces et métriques en local `obs-traces-metrics-dev` | Ajouter l’instrumentation OpenTelemetry, avec un collecteur et une interface de consultation (Jaeger ou équivalent) dans le fichier compose de dev. | 0,5 à 2 jours | agent, avec vos réponses |
-| Backlog tenu à jour `tasks-backlog-health` | Faire un tri, fermer les tickets obsolètes et automatiser la fermeture des tickets inactifs. | 0,5 à 2 jours | décision d’équipe |
-| Expérimentations mesurées `product-experiments` | Ajouter un outil de feature flags avec déploiement progressif et le relier à la mesure d’usage. | 0,5 à 2 jours | agent, avec vos réponses |
+| Erreurs regroupées et suivies avec leur contexte `obs-error-tracking` | Ajouter le SDK d’un outil de suivi d’erreurs (Sentry ou équivalent), avec la version et le contexte de trace. | 0,5 à 2 jours | agent, avec vos réponses |
+| Contrôle de santé et alertes `obs-health-alerts` | Ajouter une route /health et des règles d’alerte versionnées, envoyées à l’équipe responsable. | 0,5 à 2 jours | agent, avec vos réponses |
+| Journaux structurés lisibles en local `obs-structured-logs` | Adopter un logger structuré, remplacer les print, et documenter comment lire les journaux en local. | 0,5 à 2 jours | agent, avec vos réponses |
 | Application démarrable et pilotable en local `obs-run-locally` | Ajouter une commande dev qui démarre l’application et ses services, et documenter comment un agent la pilote (navigateur, compte de test). | 0,5 à 2 jours | agent, avec vos réponses |
-| Déploiement progressif avec retour arrière automatique `ci-progressive-delivery` | Mettre en place des feature flags et un déploiement canary ou par étapes, avec un retour arrière déclenché par les contrôles de santé. | plus de 2 jours | décision d’équipe |
 
-### Niveau 5 (2 actions)
+### Niveau 5 (7 actions)
 
 | Action | Quoi faire | Effort | Qui |
 |---|---|---|---|
-| Documentation périmée détectée automatiquement `ctx-doc-freshness-check` | Ajouter un vérificateur de liens et de chemins (lychee ou équivalent) à la CI et à une tâche planifiée. | moins d’1 h | agent seul |
 | Agents de maintenance `gov-maintenance-agents` | Planifier un workflow d’agent qui ouvre de petites PR pour corriger la documentation obsolète et faire du nettoyage. | 0,5 à 2 jours | agent, avec vos réponses |
+| Documentation périmée détectée automatiquement `ctx-doc-freshness-check` | Ajouter un vérificateur de liens et de chemins (lychee ou équivalent) à la CI et à une tâche planifiée. | moins d’1 h | agent seul |
+| Skills de l’équipe versionnées avec un responsable `ctx-team-skills` | Déplacer les skills partagées dans le dépôt et ajouter une ligne CODEOWNERS pour chacune. | moins d’1 h | agent, avec vos réponses |
+| Étiquettes de type, de priorité et de périmètre `tasks-labels` | Définir les trois familles d’étiquettes (type, priorité, périmètre) et ajouter une règle de tri automatique. | moins d’1 h | agent, avec vos réponses |
+| Backlog tenu à jour `tasks-backlog-health` | Faire un tri, fermer les tickets obsolètes et automatiser la fermeture des tickets inactifs. | 0,5 à 2 jours | décision d’équipe |
+| Expérimentations mesurées `product-experiments` | Ajouter un outil de feature flags avec déploiement progressif et le relier à la mesure d’usage. | 0,5 à 2 jours | agent, avec vos réponses |
+| Déploiement progressif avec retour arrière automatique `ci-progressive-delivery` | Mettre en place des feature flags et un déploiement canary ou par étapes, avec un retour arrière déclenché par les contrôles de santé. | plus de 2 jours | décision d’équipe |
 
 ### Hors calcul du niveau (19 actions)
 
@@ -204,7 +204,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | `apps/api` |  | Échoué | Rien ne vérifie que l’API respecte le schéma que le web consomme. (sur pièces) Preuve : pas de test de schéma dans `apps/api/tests/` |
 | `apps/web` |  | Sans objet | Le web ne publie aucune interface consommée par un autre service. |
 | Tests instables suivis `tests-flaky-tracked` | 4 | Échoué | Vitest relance les tests en échec deux fois, sans rien enregistrer. (sur pièces) Preuve : `apps/web/vitest.config.ts:9` |
-| Seuil de couverture bloquant `tests-coverage-threshold` | 3 | Échoué (0 sur 2 applications) |  |
+| Seuil de couverture bloquant `tests-coverage-threshold` | 4 | Échoué (0 sur 2 applications) |  |
 | `apps/api` |  | Échoué | La couverture n’est pas mesurée. (sur pièces) Preuve : `apps/api/pyproject.toml` |
 | `apps/web` |  | Échoué | Vitest mesure la couverture mais aucun seuil ne fait échouer la CI. (sur pièces) Preuve : `apps/web/vitest.config.ts:6` |
 | Durée des tests suivie `tests-duration-tracked` | 4 | Échoué | Aucun rapport des tests les plus lents. (sur pièces) Preuve : `.github/workflows/ci.yml` |
@@ -236,13 +236,13 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| Détection des secrets avant le commit `sec-secret-scanning` | 2 | Réussi | gitleaks tourne dans le hook et dans la CI. (sur pièces) Preuve : `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
-| SAST à chaque PR `sec-sast` | 3 | Échoué | Aucune analyse statique de sécurité ne tourne sur les pull requests. (sur pièces) Preuve : `.github/workflows/` ne contient que `ci.yml` |
+| Détection des secrets avant le commit `sec-secret-scanning` | 3 | Réussi | gitleaks tourne dans le hook et dans la CI. (sur pièces) Preuve : `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
+| SAST à chaque PR `sec-sast` | 4 | Échoué | Aucune analyse statique de sécurité ne tourne sur les pull requests. (sur pièces) Preuve : `.github/workflows/` ne contient que `ci.yml` |
 | Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | 3 | Partiel | Renovate ouvre les mises à jour et les actions sont épinglées par SHA. Aucune analyse des vulnérabilités ne tourne. (sur pièces) Preuve : `renovate.json`, `.github/workflows/ci.yml:7` |
 | Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | 3 | Échoué | Les limites de l’agent sont écrites dans AGENTS.md. Aucune configuration ne les impose. (sur pièces) Preuve : pas de `.claude/settings.json` |
 | SBOM et provenance `sec-sbom-provenance` | 4 | Échoué | Les images sont publiées sans SBOM ni attestation. (sur pièces) Preuve : `.github/workflows/` |
-| Fichiers locaux exclus de Git `sec-gitignore` | 3 | Réussi | `.gitignore` couvre `node_modules`, `.env` et `dist`. Aucun fichier de ce type n’est suivi. (sur pièces) Preuve : `.gitignore`, `git ls-files \| grep -c '\.env$'` : 0 |
-| Délai avant d’installer une nouvelle version `sec-min-release-age` | 3 | Réussi | pnpm attend 3 jours avant d’installer une nouvelle version, et Renovate aussi. (sur pièces) Preuve : `pnpm-workspace.yaml:4`, `renovate.json:3` |
+| Fichiers locaux exclus de Git `sec-gitignore` | 2 | Réussi | `.gitignore` couvre `node_modules`, `.env` et `dist`. Aucun fichier de ce type n’est suivi. (sur pièces) Preuve : `.gitignore`, `git ls-files \| grep -c '\.env$'` : 0 |
+| Délai avant d’installer une nouvelle version `sec-min-release-age` | 4 | Réussi | pnpm attend 3 jours avant d’installer une nouvelle version, et Renovate aussi. (sur pièces) Preuve : `pnpm-workspace.yaml:4`, `renovate.json:3` |
 | Journaux sans secrets ni données personnelles `sec-log-scrubbing` | 3 | Partiel (0 sur 2 applications) |  |
 | `apps/api` |  | Partiel | structlog masque `password` et `token`. Les adresses e-mail sortent en clair. (sur pièces) Preuve : `apps/api/app/logging.py:9` |
 | `apps/web` |  | Échoué | Les erreurs sont envoyées à la console avec l’objet utilisateur complet. (sur pièces) Preuve : `apps/web/src/lib/log.ts:4` |
@@ -252,12 +252,12 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
 | Contrôles à l’intégration `ci-on-push` | 3 | Partiel | La configuration prévoit le build et les tests. Leur exécution avant intégration reste à vérifier. (sur pièces) Preuve : `.github/workflows/ci.yml:1` |
-| CI terminée en moins de 10 minutes `ci-under-10min` | 3 | Réussi | La CI rend son verdict en 6 min 40 en médiane sur les 20 dernières exécutions. (sur pièces) Preuve : `gh run list --workflow ci.yml --limit 20` |
+| CI terminée en moins de 10 minutes `ci-under-10min` | 4 | Réussi | La CI rend son verdict en 6 min 40 en médiane sur les 20 dernières exécutions. (sur pièces) Preuve : `gh run list --workflow ci.yml --limit 20` |
 | Branche principale protégée `ci-branch-protection` | 3 | Réussi | `main` refuse le push direct et exige le contrôle `test` et une revue. (sur pièces) Preuve : `gh api repos/acme/acme/rules/branches/main` |
 | Petites PR `ci-small-prs` | 3 | Partiel | La médiane est de 180 lignes, mais 6 des 30 dernières PR dépassent 800 lignes. Aucune règle écrite. (sur pièces) Preuve : `gh pr list --state merged --limit 30 --json additions,deletions` |
 | Retour arrière simple et pratiqué `ci-rollback` | 4 | Non vérifié | Aucune procédure d’exploitation ne décrit le retour arrière. Question à poser à l’équipe. |
-| Branches courtes, intégration quotidienne `ci-trunk-daily` | 3 | Réussi | Les 30 dernières PR ont été fusionnées en moins de 2 jours. Aucune branche n’a plus de 5 jours. (sur pièces) Preuve : `gh pr list --state merged --limit 30 --json createdAt,mergedAt` |
-| Déploiement progressif avec retour arrière automatique `ci-progressive-delivery` | 4 | Échoué (0 sur 2 applications) |  |
+| Branches courtes, intégration quotidienne `ci-trunk-daily` | 4 | Réussi | Les 30 dernières PR ont été fusionnées en moins de 2 jours. Aucune branche n’a plus de 5 jours. (sur pièces) Preuve : `gh pr list --state merged --limit 30 --json createdAt,mergedAt` |
+| Déploiement progressif avec retour arrière automatique `ci-progressive-delivery` | 5 | Échoué (0 sur 2 applications) |  |
 | `apps/api` |  | Échoué | Chaque déploiement remplace toutes les instances d’un coup. (sur pièces) Preuve : `apps/api/Dockerfile` |
 | `apps/web` |  | Échoué | Pas de feature flag ni de déploiement par étapes. (sur pièces) Preuve : `apps/web/package.json` |
 | Publication et notes de version automatisées `ci-release-automation` | 4 | Échoué | Les versions et les notes sont écrites à la main. (sur pièces) Preuve : pas de `release-please` ni de `.changeset/` |
@@ -274,8 +274,8 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | Décisions d’architecture consignées (ADR) `ctx-adr` | 3 | Échoué | Aucune décision d’architecture n’est consignée. (sur pièces) Preuve : pas de `docs/adr/` |
 | Documentation périmée détectée automatiquement `ctx-doc-freshness-check` | 5 | Échoué | Rien ne vérifie les liens ni les chemins cités dans la documentation. (sur pièces) Preuve : `.github/workflows/` |
 | Vocabulaire du métier dans le dépôt `ctx-domain-vocabulary` | 3 | Échoué | Le code emploie `order`, `basket` et `cart` pour la même chose. Aucun glossaire ne tranche. (sur pièces) Preuve : `apps/api/app/models.py`, `apps/web/src/cart/` |
-| Skills de l’équipe versionnées avec un responsable `ctx-team-skills` | 3 | Échoué | Aucune skill n’est versionnée dans le dépôt. (sur pièces) Preuve : pas de `.claude/skills/` |
-| Documentation de l’API générée à partir du code `ctx-api-docs-generated` | 3 | Réussi |  |
+| Skills de l’équipe versionnées avec un responsable `ctx-team-skills` | 5 | Échoué | Aucune skill n’est versionnée dans le dépôt. (sur pièces) Preuve : pas de `.claude/skills/` |
+| Documentation de l’API générée à partir du code `ctx-api-docs-generated` | 4 | Réussi |  |
 | `apps/api` |  | Réussi | FastAPI génère le schéma OpenAPI et la CI échoue si le fichier versionné en diffère. (sur pièces) Preuve : `apps/api/scripts/export_openapi.py`, `.github/workflows/ci.yml:9` |
 | `apps/web` |  | Sans objet | Le web n’expose pas d’API. |
 
@@ -283,7 +283,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| Journaux structurés lisibles en local `obs-structured-logs` | 3 | Partiel (1 sur 2 applications) |  |
+| Journaux structurés lisibles en local `obs-structured-logs` | 4 | Partiel (1 sur 2 applications) |  |
 | `apps/api` |  | Réussi | structlog écrit du JSON, lisible en local avec `pnpm --filter api dev`. (sur pièces) Preuve : `apps/api/app/main.py:1` |
 | `apps/web` |  | Partiel | Le serveur Next écrit du texte libre avec `console.log`. (sur pièces) Preuve : `apps/web/src/lib/log.ts` |
 | Traces et métriques en local `obs-traces-metrics-dev` | 4 | Échoué (0 sur 2 applications) |  |
@@ -292,12 +292,12 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | Application démarrable et pilotable en local `obs-run-locally` | 4 | Partiel (1 sur 2 applications) |  |
 | `apps/api` |  | Partiel | L’API démarre en local, mais il faut créer la base à la main avant. (sur pièces) Preuve : `pnpm --filter api dev` : échec sans base |
 | `apps/web` |  | Réussi | `pnpm --filter web dev` démarre l’application et AGENTS.md donne la commande. (sur pièces) Preuve : `AGENTS.md:5` |
-| Métriques DORA suivies `obs-dora-metrics` | 4 | Non vérifié | Aucun accès à la plateforme de déploiement. |
+| Métriques DORA suivies `obs-dora-metrics` | 5 | Non vérifié | Aucun accès à la plateforme de déploiement. |
 | Les agents lisent la télémétrie de production `obs-agents-read-prod` | 5 | Non vérifié | Question à poser à l’équipe. |
-| Erreurs regroupées et suivies avec leur contexte `obs-error-tracking` | 3 | Échoué (0 sur 2 applications) |  |
+| Erreurs regroupées et suivies avec leur contexte `obs-error-tracking` | 4 | Échoué (0 sur 2 applications) |  |
 | `apps/api` |  | Échoué | Aucun outil ne regroupe les erreurs. (sur pièces) Preuve : `apps/api/pyproject.toml:3` |
 | `apps/web` |  | Échoué | Aucun outil ne regroupe les erreurs. (sur pièces) Preuve : `apps/web/package.json` |
-| Contrôle de santé et alertes `obs-health-alerts` | 3 | Partiel (0 sur 2 applications) |  |
+| Contrôle de santé et alertes `obs-health-alerts` | 4 | Partiel (0 sur 2 applications) |  |
 | `apps/api` |  | Partiel | `/healthz` existe et le conteneur le sonde. Aucune alerte n’est versionnée. (sur pièces) Preuve : `apps/api/Dockerfile:2`, `apps/api/app/main.py:4` |
 | `apps/web` |  | Échoué | Ni point de santé ni alerte. (sur pièces) Preuve : `apps/web/src/` |
 
@@ -311,27 +311,27 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | Agents de maintenance `gov-maintenance-agents` | 5 | Échoué | Aucun workflow planifié ne lance un agent. (sur pièces) Preuve : `.github/workflows/` ne contient que `ci.yml` |
 | Préparation aux agents mesurée dans le temps `gov-readiness-tracked` | 5 | Réussi | L’historique de cette évaluation est versionné : 5 évaluations depuis septembre. (sur pièces) Preuve : `docs/readiness/history.jsonl` |
 | Revue adaptée au risque `gov-risk-based-review` | 3 | Non vérifié | Pratique d’équipe, non vérifiable dans les fichiers. |
-| Les développeurs participent à l’exploitation et aux incidents `gov-engineers-in-ops` | 3 | Non vérifié | Pratique d’équipe, non vérifiable dans les fichiers. |
+| Les développeurs participent à l’exploitation et aux incidents `gov-engineers-in-ops` | 5 | Non vérifié | Pratique d’équipe, non vérifiable dans les fichiers. |
 | Les développeurs savent expliquer ce qu’ils fusionnent `gov-engineers-explain` | 3 | Non vérifié | Pratique d’équipe, non vérifiable dans les fichiers. |
 
 ### Tickets et découverte des tâches (75 %)
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| Modèles de tickets `tasks-issue-templates` | 3 | Réussi | Deux modèles, bug et évolution, demandent le contexte, le résultat attendu et les étapes de reproduction. (sur pièces) Preuve : `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml` |
+| Modèles de tickets `tasks-issue-templates` | 5 | Réussi | Deux modèles, bug et évolution, demandent le contexte, le résultat attendu et les étapes de reproduction. (sur pièces) Preuve : `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml` |
 | Modèle de PR `tasks-pr-template` | 3 | Réussi | Le modèle de PR a les sections Ticket, Summary et Verification. (sur pièces) Preuve : `.github/pull_request_template.md` |
-| Étiquettes de type, de priorité et de périmètre `tasks-labels` | 3 | Partiel | Les étiquettes de type existent (`bug`, `feature`). Aucune étiquette de priorité ni de zone. (sur pièces) Preuve : `gh label list` |
-| Backlog tenu à jour `tasks-backlog-health` | 4 | Partiel | 64 tickets ouverts, dont 23 sans activité depuis plus de 90 jours. (sur pièces) Preuve : `gh issue list --state open --limit 200 --json updatedAt` |
+| Étiquettes de type, de priorité et de périmètre `tasks-labels` | 5 | Partiel | Les étiquettes de type existent (`bug`, `feature`). Aucune étiquette de priorité ni de zone. (sur pièces) Preuve : `gh label list` |
+| Backlog tenu à jour `tasks-backlog-health` | 5 | Partiel | 64 tickets ouverts, dont 23 sans activité depuis plus de 90 jours. (sur pièces) Preuve : `gh issue list --state open --limit 200 --json updatedAt` |
 
 ### Produit et expérimentation (75 %)
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| Usage du produit instrumenté `product-usage-events` | 4 | Réussi |  |
+| Usage du produit instrumenté `product-usage-events` | 5 | Réussi |  |
 | `apps/api` |  | Sans objet | L’usage est mesuré côté web. |
 | `apps/web` |  | Réussi | PostHog enregistre l’inscription, l’ajout au panier et le paiement. (sur pièces) Preuve : `apps/web/src/lib/analytics.ts` |
-| Une nouvelle erreur ouvre un ticket `product-error-to-ticket` | 4 | Non vérifié | Aucun outil de suivi des erreurs : sans objet tant que `obs-error-tracking` échoue, à revoir ensuite. |
-| Expérimentations mesurées `product-experiments` | 4 | Partiel |  |
+| Une nouvelle erreur ouvre un ticket `product-error-to-ticket` | 5 | Non vérifié | Aucun outil de suivi des erreurs : sans objet tant que `obs-error-tracking` échoue, à revoir ensuite. |
+| Expérimentations mesurées `product-experiments` | 5 | Partiel |  |
 | `apps/api` |  | Sans objet | Les expériences se font côté web. |
 | `apps/web` |  | Partiel | PostHog est installé, mais aucun flag ni aucune expérience n’est déclaré dans le code. (sur pièces) Preuve : `apps/web/src/lib/analytics.ts` |
 
@@ -385,6 +385,6 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 ## Méthode
 
-Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet ou non vérifiés sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins 80 % de leurs points et que tous les niveaux inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut. Grille Atlas v2 : chaque application doit satisfaire les prérequis. Le niveau 1 exige un contrôle local du comportement et au moins un résultat partiel sur ses quatre autres critères. Le niveau 2 exige un contrôle ciblé.
+Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. Les critères sans objet ou non vérifiés sortent du calcul. Un niveau est atteint quand ses critères obtiennent au moins 80 % de leurs points et que tous les niveaux inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut. Grille Atlas v2 : les prérequis propres à une application valent pour chacune. Les autres valent pour tout le dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5.
 
 agent-readiness 0.11.0. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)

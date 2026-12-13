@@ -134,9 +134,14 @@ the same level, compare the next level’s rate and the missing evidence, not ju
 - Each criterion scores pass 2, partial 1, fail 0. `na` is excluded. `unknown` is excluded
   by default; `unknown=fail` gives it zero points but still asks for evidence, not a fix.
 - An app-scoped criterion in a monorepo scores the mean of its apps and shows `passing apps / applicable apps`.
-- Atlas v2 requires 80 % at each applicable level and all prior levels. Check every `minimum`
-  **per scored app**. Level 1 needs a real local behavior check (`pass`) and at least `partial`
-  on versions, dependencies, build or launch, and the guide. Level 2 requires a focused check.
+- Atlas v2 requires 80 % at each applicable level and all prior levels. Enforce each `minimum`
+  at its stated scope: once for the repository or separately for each scored app.
+  1. Run: a local behavior check (`pass`), plus at least `partial` on compatible tools,
+     reproducible dependencies, build or launch, and the guide.
+  2. Verify locally: a focused test (`pass`) and fast checks before sharing (at least `partial`).
+  3. Integrate: verified checks on changes (`pass`) and secret scanning (at least `partial`).
+  4. Diagnose: test timings are used to address slow tests (`pass`).
+  5. Maintain: agents routinely propose maintenance PRs beyond dependency bumps (`pass`).
   A missing prerequisite cannot be skipped, even with `na`, a pillar filter or `unknown=exclude`.
 - Read `level.state` before the numeric floor: `unknown` is undetermined, `below` means level 1
   was not met, `blocked` means level 0 (Opaque) with a demonstrated lack of checks, `met` gives

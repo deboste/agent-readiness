@@ -17,13 +17,13 @@
     { "level": 1, "name": { "en": "Runnable", "fr": "Exécutable" },
       "summary": { "en": "The agent can build or run the project and check a core behavior.", "fr": "L’agent construit ou lance le projet et vérifie un comportement essentiel." } },
     { "level": 2, "name": { "en": "Locally verifiable", "fr": "Vérifiable en local" },
-      "summary": { "en": "The agent checks and fixes its own work locally, without help.", "fr": "L’agent vérifie et corrige seul son travail, en local." } },
+      "summary": { "en": "The agent isolates a test and checks its fix before sharing code.", "fr": "L’agent isole un test et vérifie sa correction avant de partager le code." } },
     { "level": 3, "name": { "en": "Guarded", "fr": "Encadré" },
-      "summary": { "en": "The agent ships mergeable PRs inside guardrails.", "fr": "L’agent livre des PR fusionnables sous garde-fous." } },
+      "summary": { "en": "The agent proposes changes the team can verify before merging.", "fr": "L’agent propose un changement que l’équipe peut vérifier avant de l’intégrer." } },
     { "level": 4, "name": { "en": "Fast and observable", "fr": "Rapide et observable" },
-      "summary": { "en": "The agent checks runtime behavior, across several tasks in parallel.", "fr": "L’agent vérifie le comportement à l’exécution, sur plusieurs tâches en parallèle." } },
+      "summary": { "en": "The team can identify tests that slow the agent down and diagnose failures.", "fr": "L’équipe repère les tests qui ralentissent l’agent et peut diagnostiquer les échecs." } },
     { "level": 5, "name": { "en": "Self-maintaining", "fr": "Auto-entretenu" },
-      "summary": { "en": "Agents correct drift continuously and follow their changes into production.", "fr": "Des agents corrigent la dérive en continu et suivent leurs changements jusqu’en production." } }
+      "summary": { "en": "Agents routinely propose maintenance changes the team can verify.", "fr": "Des agents proposent régulièrement des correctifs de maintenance que l’équipe peut vérifier." } }
   ],
   "pillars": [
     { "id": "env", "name": { "en": "Reproducible environment", "fr": "Environnement reproductible" }, "factory": "Development Environment" },

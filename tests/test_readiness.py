@@ -145,6 +145,21 @@ class Monorepo(unittest.TestCase):
         run("score", "--findings", fp, "--out", work, "--no-history")
         return json.loads((work / "results.json").read_text())
 
+    def test_shared_prerequisites_define_each_step_even_with_every_other_check_passing(self):
+        for key, floor, minimum in (("loop-pre-commit-hooks", 1, 1), ("sec-secret-scanning", 2, 1),
+                                    ("ci-on-push", 2, 2), ("tests-duration-tracked", 3, 2),
+                                    ("gov-maintenance-agents", 4, 2)):
+            with self.subTest(key=key):
+                for status in ("fail", "partial", "unknown", "na"):
+                    result = self.score_v2(lambda cid, app, f: status if cid == key else "pass")
+                    expected = 5 if minimum == 1 and status == "partial" else floor
+                    self.assertEqual(result["level"]["achieved"], expected)
+                    self.assertEqual({a["level"] for a in result["apps"] if a["scored"]}, {expected})
+                    if status in ("unknown", "na"):
+                        self.assertEqual(result["path"][0]["pending"], [key])
+                    elif expected != 5:
+                        self.assertEqual(result["path"][0]["required"], [key])
+
     def test_required_check_is_not_offset_by_points_or_other_apps(self):
         for key, floor in (("tests-unit", 0), ("loop-single-test", 1), ("env-deps-locked", 0)):
             r = self.score_v2(lambda cid, app, f: "fail" if cid == key and app == "apps/api" else "pass")
@@ -221,7 +236,7 @@ class Monorepo(unittest.TestCase):
                 return "na"
             if cid == "ci-on-push":
                 return "pass"
-            if cid == "ci-under-10min":
+            if cid == "ci-branch-protection":
                 return "unknown"
             if entry["level"] == 1:
                 return "pass"
@@ -264,7 +279,7 @@ class Monorepo(unittest.TestCase):
         self.assertEqual(res["totals"]["extra_criteria"], 25)
         self.assertEqual(res["path"][0]["level"], 3)
         self.assertTrue(res["path"][0]["minimal_set"])
-        self.assertIn("ci-under-10min", res["path"][0]["to_verify"])
+        self.assertIn("ci-branch-protection", res["path"][0]["to_verify"])
         by_app = {a["path"]: a for a in res["apps"]}
         self.assertEqual(by_app["apps/web"]["level"], 2)
         self.assertIsNone(by_app["packages/ui"].get("level"))
@@ -406,7 +421,7 @@ class Monorepo(unittest.TestCase):
         fp = work / "findings.json"
         fp.write_bytes((self.out / "findings.json").read_bytes())
         for n in (4, 5):
-            ids = [c["id"] for c in CATALOGUE if c["level"] == 3 and not c["id"].startswith("x-")][:n]
+            ids = ["ci-branch-protection", "ci-on-push", "sec-secret-scanning", "ci-small-prs", "ctx-adr"][:n]
             fill(fp, lambda cid, app, f: "unknown" if cid == ids[0] else
                  "pass" if cid in ids or f["level"] != 3 else "na")
             run("score", "--findings", fp, "--out", work, "--unknown", "fail")
@@ -419,10 +434,8 @@ class Monorepo(unittest.TestCase):
         work.mkdir()
         fp = work / "findings.json"
         fp.write_bytes((self.out / "findings.json").read_bytes())
-        group = [c["id"] for c in CATALOGUE if c["level"] == 3 and c["id"] != "ci-on-push"][:7]
-        partial = set(group[:3] + ["ci-on-push"])
-        data = fill(fp, lambda cid, app, f: "partial" if cid in partial else
-                    "pass" if f["level"] != 3 or cid in group else "na")
+        # No missing points: the only blocker is proof of the required integration check.
+        data = fill(fp, lambda cid, app, f: "partial" if cid == "ci-on-push" else "pass")
         for access in (["files"], ["files", "forge"]):
             data["access"] = access
             fp.write_text(json.dumps(data))

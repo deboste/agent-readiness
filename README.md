@@ -113,7 +113,7 @@ You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code pl
 
 ## What you get
 
-- **A level per repository and application.** Atlas v2 requires 80% at each level and checks prerequisites in every app. Level 1 needs a local behavior check. Level 2 needs a focused one. Missing evidence leaves the level unconfirmed. Keep earlier reports and collect fresh findings in a new directory.
+- **A level per repository and application.** Atlas v2 requires 80% at each level. Each app must meet its own prerequisites. Repository checks apply to all apps. Missing evidence leaves the level unconfirmed. Keep earlier reports and collect fresh findings in a new directory.
 - **Evidence for every status.** A file and line, a command result or a URL, plus one sentence of rationale.
 - **The next actions.** The shortest set of fixes to reach the next level, quickest first, with effort and who can do it.
 - **Explanations.** Why each criterion matters for an agent, and why it got its status. Ask the agent, or run `readiness.py explain`.
@@ -167,10 +167,10 @@ Team defaults, disabled criteria, overrides and team criteria go in `.agent-read
 |---|---|---|
 | 0 | Opaque | read code but lack a local behavior check. |
 | 1 | Runnable | build or run the project and check core behavior. |
-| 2 | Locally verifiable | verify and fix its own work locally. |
-| 3 | Guarded | ship mergeable pull requests under guardrails. |
-| 4 | Fast and observable | verify runtime behaviour, across several parallel tasks. |
-| 5 | Self-maintaining | fix drift continuously and follow its changes to production. |
+| 2 | Locally verifiable | isolate a test and check a fix before sharing code. |
+| 3 | Guarded | propose changes checked before integration, with secret scanning at one or more stages. |
+| 4 | Fast and observable | use recorded test timings to identify slow tests and diagnose failures. |
+| 5 | Self-maintaining | routinely propose maintenance fixes beyond dependency bumps. |
 
 Criteria describe outcomes, not tools. Tool names are examples, and a newer or renamed tool counts the same. A check counts if it runs in CI, or in a local gate that every change must pass and report. The scale is a proposal from the Atlas AI SDLC, not a standard or a certification. Read the [pillars and questions](https://sdlc.edebost.com/en/foundations/).
 

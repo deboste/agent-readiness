@@ -1,8 +1,8 @@
 # acme: agent readiness
 
-**Level 2 of 5, Locally verifiable.** The agent checks and fixes its own work locally, without help.
+**Level 2 of 5, Locally verifiable.** The agent isolates a test and checks its fix before sharing code.
 
-55% of the points across 59 counted criteria. Level 3 (Guarded) needs 80% of its points and has 52%: 15.2 points are missing. That is at least 8 criteria to improve. Level 2 is reached by less than one point: one more partial criterion would lose it.
+55% of the points across 59 counted criteria. Level 3 (Guarded) needs 80% of its points and has 50%: 9 points are missing. That is at least 5 criteria to improve. Prerequisites to meet: Checks on merged changes. Level 2 is reached by less than one point: one more partial criterion would lose it.
 
 Assessed on 13 December 2026 at commit 7c3e9a14b2, profile atlas, access repository files, forge and command runs, by Claude Code (claude-opus-5-5). Atlas v2.
 
@@ -12,24 +12,20 @@ Review the security findings before delegating.
 
 ## Next actions
 
-These 10 actions are enough to reach level 3. The quickest are listed first. Still failing after this plan: Contract tests, Errors grouped and tracked with context.
+These 6 actions are enough to reach level 3. The quickest are listed first. Still failing after this plan: Contract tests.
 
 | Action | What to do | Effort | Who |
 |---|---|---|---|
-| Coverage threshold enforced by the gate `tests-coverage-threshold` | Enable coverage in the test command and set the threshold just under the current value. | under 1 h | agent alone |
-| SAST on every PR `sec-sast` | Add a CodeQL workflow for JavaScript and Python, triggered on `pull_request`. | under 1 h | agent alone |
-| Team skills versioned with an owner `ctx-team-skills` | Move shared skills into the repository and add a CODEOWNERS entry for each. | under 1 h | agent, with your answers |
-| Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | Add `pnpm audit --prod` and `uv run pip-audit` to the CI workflow. | under 1 h | agent alone |
 | Checks on merged changes `ci-on-push` | Check recent integrations before changing the workflow. | under 1 h | agent alone |
+| Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | Add `pnpm audit --prod` and `uv run pip-audit` to the CI workflow. | under 1 h | agent alone |
 | Agent PRs identifiable, same review policy `gov-agent-prs-identified` | State in CONTRIBUTING.md that all agent work keeps its `Co-Authored-By` line, and add the `agent` label. | under 1 h | agent, with your answers |
-| Type, priority and area labels `tasks-labels` | Define the three label families and add a labeler or triage rule. | under 1 h | agent, with your answers |
 | Agent permissions enforced by configuration `sec-agent-permissions` | Commit a `.claude/settings.json` that denies reading `.env*` and writing to `packages/ui/generated`, and allows `pnpm` and `uv`. | 0.5 to 2 days | agent, with your answers |
 | Architecture decision records `ctx-adr` | Create docs/adr/ with a template. Write the first records from decisions the team states; never invent a rationale. | 0.5 to 2 days | agent, with your answers |
 | Domain vocabulary in the repository `ctx-domain-vocabulary` | Draft a glossary from the names used in the code and have the team correct each definition. | 0.5 to 2 days | agent, with your answers |
 
-Level 3 criteria not verified yet: Agent environment isolated from production (`env-isolated-from-prod`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Written AI usage policy (`gov-ai-policy`, interview), Risk-based review policy (`gov-risk-based-review`, interview), Engineers take part in diagnosis and operations (`gov-engineers-in-ops`, interview), Engineers can explain what they merge (`gov-engineers-explain`, interview). Each one can move the result: if it fails, these actions may no longer be enough.
+Level 3 criteria not verified yet: Agent environment isolated from production (`env-isolated-from-prod`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Written AI usage policy (`gov-ai-policy`, interview), Risk-based review policy (`gov-risk-based-review`, interview), Engineers can explain what they merge (`gov-engineers-explain`, interview). Each one can move the result: if it fails, these actions may no longer be enough.
 
-Level 3 criteria that will still fail after these actions: Contract tests (`tests-contract`), Errors grouped and tracked with context (`obs-error-tracking`). The level counts points; an agent needs each of these criteria. Fix them too.
+Level 3 criteria that will still fail after these actions: Contract tests (`tests-contract`). The level counts points; an agent needs each of these criteria. Fix them too.
 
 ## Since the assessment of 30 November 2026
 
@@ -55,9 +51,9 @@ The level stays at 2. The share of points goes from 52% to 55%.
 |---|---|---|---|---|---|
 | 1 | Runnable (8 from files, 2 run locally) | 100% | 80% | yes | 5 |
 | 2 | Locally verifiable (12 from files, 2 run locally) | 80% | 80% | yes | 10 |
-| 3 | Guarded (34 from files, 6 unconfirmed) | 52% | 80% | no | 33 |
-| 4 | Fast and observable (20 from files, 3 unconfirmed) | 30% | 80% | no | 17 |
-| 5 | Self-maintaining (3 from files, 1 unconfirmed) | 33% | 80% | no, provisional | 4 |
+| 3 | Guarded (18 from files, 5 unconfirmed) | 50% | 80% | no, provisional | 20 |
+| 4 | Fast and observable (28 from files, 1 unconfirmed) | 38% | 80% | no | 20 |
+| 5 | Self-maintaining (11 from files, 4 unconfirmed) | 45% | 80% | no, provisional | 14 |
 
 ## Pillars
 
@@ -96,42 +92,46 @@ Every other failed or partial criterion, grouped by level.
 | One-command setup `env-one-command-setup` | Add a `setup` script that runs `pnpm install` then `uv sync`, and a `.env.example` at the root. | 0.5 to 2 days | agent, with your answers |
 | Strict static typing `quality-strict-types` | Enable strict mode, baseline existing errors per file, and block new ones in the gate. | 0.5 to 2 days | agent, with your answers |
 
-### Level 3 (8 actions)
+### Level 3 (5 actions)
 
 | Action | What to do | Effort | Who |
 |---|---|---|---|
-| Errors grouped and tracked with context `obs-error-tracking` | Add an error tracker SDK with release and trace context. | 0.5 to 2 days | agent, with your answers |
 | Logs scrubbed of secrets and personal data `sec-log-scrubbing` | Configure the logger's redaction list for tokens, passwords and personal fields, with a test. | 0.5 to 2 days | agent, with your answers |
-| Health endpoint and alerts `obs-health-alerts` | Add a health endpoint and versioned alert rules routed to the owning team. | 0.5 to 2 days | agent, with your answers |
 | Local stand-ins for external services `env-local-service-doubles` | Add emulators or recorded fixtures for each external service and make tests use them by default. | 0.5 to 2 days | agent, with your answers |
 | Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | 0.5 to 2 days | team decision |
-| Structured logs readable locally `obs-structured-logs` | Adopt a structured logger, replace print-style logging, and document how to read logs locally. | 0.5 to 2 days | agent, with your answers |
 | Contract tests `tests-contract` | Add consumer or schema contract tests for each inter-service interface. | over 2 days | agent, with your answers |
 | Integration or end-to-end tests `tests-integration-e2e` | List the critical paths with the team, then add one integration or end-to-end test per path and run them in the gate. | over 2 days | agent, with your answers |
 
-### Level 4 (12 actions)
+### Level 4 (14 actions)
 
 | Action | What to do | Effort | Who |
 |---|---|---|---|
 | Test duration tracked `tests-duration-tracked` | Turn on the runner's slowest-tests report and publish it as a CI artifact. | under 1 h | agent alone |
+| Coverage threshold enforced by the gate `tests-coverage-threshold` | Enable coverage in the test command and set the threshold just under the current value. | under 1 h | agent alone |
 | File size or complexity limit `quality-size-complexity` | Enable the linter's complexity and max-lines rules with a threshold just above today's worst case. | under 1 h | agent alone |
+| SAST on every PR `sec-sast` | Add a CodeQL workflow for JavaScript and Python, triggered on `pull_request`. | under 1 h | agent alone |
 | Dead code, duplicates and unused dependencies detected `quality-dead-dup-unused` | Add knip, jscpd, vulture, deptry or the ecosystem's equivalents, and run them in the gate. | under 1 h | agent alone |
 | Flaky tests tracked `tests-flaky-tracked` | Enable flaky detection in the test runner or CI, add a quarantine tag and open a ticket per quarantined test. | 0.5 to 2 days | agent, with your answers |
 | Architecture rules enforced `quality-arch-rules` | Write the intended layering with the team, encode it in the ecosystem's boundary tool, and run it in the gate. | 0.5 to 2 days | agent, with your answers |
 | SBOM and provenance `sec-sbom-provenance` | Add Syft for the SBOM and the forge's attestation action to the release workflow. | 0.5 to 2 days | agent alone |
 | Automated release notes and publishing `ci-release-automation` | Add release-please or Changesets and adopt a commit convention it can read. | 0.5 to 2 days | agent alone |
 | Traces and metrics in development `obs-traces-metrics-dev` | Add OpenTelemetry instrumentation and a local collector and viewer in the dev compose file. | 0.5 to 2 days | agent, with your answers |
-| Backlog kept healthy `tasks-backlog-health` | Run a triage pass, close stale tickets and add a stale-ticket automation. | 0.5 to 2 days | team decision |
-| Controlled experiments `product-experiments` | Add a feature-flag tool with percentage rollout and connect it to analytics. | 0.5 to 2 days | agent, with your answers |
+| Errors grouped and tracked with context `obs-error-tracking` | Add an error tracker SDK with release and trace context. | 0.5 to 2 days | agent, with your answers |
+| Health endpoint and alerts `obs-health-alerts` | Add a health endpoint and versioned alert rules routed to the owning team. | 0.5 to 2 days | agent, with your answers |
+| Structured logs readable locally `obs-structured-logs` | Adopt a structured logger, replace print-style logging, and document how to read logs locally. | 0.5 to 2 days | agent, with your answers |
 | App runnable and drivable locally `obs-run-locally` | Add a dev command that starts the app and its services, and document how an agent drives it (browser tool, seeded account). | 0.5 to 2 days | agent, with your answers |
-| Staged rollout with automatic rollback `ci-progressive-delivery` | Introduce feature flags and a canary or staged deployment with health-based rollback. | over 2 days | team decision |
 
-### Level 5 (2 actions)
+### Level 5 (7 actions)
 
 | Action | What to do | Effort | Who |
 |---|---|---|---|
-| Stale documentation detected automatically `ctx-doc-freshness-check` | Add a link and path checker (lychee or equivalent) to CI and on a schedule. | under 1 h | agent alone |
 | Maintenance agents `gov-maintenance-agents` | Schedule an agent workflow that opens small PRs for documentation drift and clean-up. | 0.5 to 2 days | agent, with your answers |
+| Stale documentation detected automatically `ctx-doc-freshness-check` | Add a link and path checker (lychee or equivalent) to CI and on a schedule. | under 1 h | agent alone |
+| Team skills versioned with an owner `ctx-team-skills` | Move shared skills into the repository and add a CODEOWNERS entry for each. | under 1 h | agent, with your answers |
+| Type, priority and area labels `tasks-labels` | Define the three label families and add a labeler or triage rule. | under 1 h | agent, with your answers |
+| Backlog kept healthy `tasks-backlog-health` | Run a triage pass, close stale tickets and add a stale-ticket automation. | 0.5 to 2 days | team decision |
+| Controlled experiments `product-experiments` | Add a feature-flag tool with percentage rollout and connect it to analytics. | 0.5 to 2 days | agent, with your answers |
+| Staged rollout with automatic rollback `ci-progressive-delivery` | Introduce feature flags and a canary or staged deployment with health-based rollback. | over 2 days | team decision |
 
 ### Outside the level calculation (19 actions)
 
@@ -204,7 +204,7 @@ Every other failed or partial criterion, grouped by level.
 | `apps/api` |  | Fail | Nothing checks that the API matches the schema the web app uses. (from files) Evidence: no schema test in `apps/api/tests/` |
 | `apps/web` |  | Not applicable | The web app publishes no interface that another service uses. |
 | Flaky tests tracked `tests-flaky-tracked` | 4 | Fail | Vitest retries failed tests twice and records nothing. (from files) Evidence: `apps/web/vitest.config.ts:9` |
-| Coverage threshold enforced by the gate `tests-coverage-threshold` | 3 | Fail (0 of 2 applications) |  |
+| Coverage threshold enforced by the gate `tests-coverage-threshold` | 4 | Fail (0 of 2 applications) |  |
 | `apps/api` |  | Fail | Coverage is not measured. (from files) Evidence: `apps/api/pyproject.toml` |
 | `apps/web` |  | Fail | Vitest measures coverage, but no threshold fails CI. (from files) Evidence: `apps/web/vitest.config.ts:6` |
 | Test duration tracked `tests-duration-tracked` | 4 | Fail | No report of the slowest tests. (from files) Evidence: `.github/workflows/ci.yml` |
@@ -236,13 +236,13 @@ Every other failed or partial criterion, grouped by level.
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
-| Secrets detected before commit `sec-secret-scanning` | 2 | Pass | gitleaks runs in the hook and in CI. (from files) Evidence: `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
-| SAST on every PR `sec-sast` | 3 | Fail | No static security analysis runs on pull requests. (from files) Evidence: `.github/workflows/` contains only `ci.yml` |
+| Secrets detected before commit `sec-secret-scanning` | 3 | Pass | gitleaks runs in the hook and in CI. (from files) Evidence: `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
+| SAST on every PR `sec-sast` | 4 | Fail | No static security analysis runs on pull requests. (from files) Evidence: `.github/workflows/` contains only `ci.yml` |
 | Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | 3 | Partial | Renovate proposes updates and actions are pinned by SHA. No vulnerability scan runs. (from files) Evidence: `renovate.json`, `.github/workflows/ci.yml:7` |
 | Agent permissions enforced by configuration `sec-agent-permissions` | 3 | Fail | AGENTS.md states the agent's limits. No configuration enforces them. (from files) Evidence: no `.claude/settings.json` |
 | SBOM and provenance `sec-sbom-provenance` | 4 | Fail | Images are published with no SBOM or attestation. (from files) Evidence: `.github/workflows/` |
-| Local files kept out of Git `sec-gitignore` | 3 | Pass | `.gitignore` covers `node_modules`, `.env` and `dist`. No such file is tracked. (from files) Evidence: `.gitignore`, `git ls-files \| grep -c '\.env$'`: 0 |
-| Minimum release age for dependencies `sec-min-release-age` | 3 | Pass | pnpm waits 3 days before installing a new version, and so does Renovate. (from files) Evidence: `pnpm-workspace.yaml:4`, `renovate.json:3` |
+| Local files kept out of Git `sec-gitignore` | 2 | Pass | `.gitignore` covers `node_modules`, `.env` and `dist`. No such file is tracked. (from files) Evidence: `.gitignore`, `git ls-files \| grep -c '\.env$'`: 0 |
+| Minimum release age for dependencies `sec-min-release-age` | 4 | Pass | pnpm waits 3 days before installing a new version, and so does Renovate. (from files) Evidence: `pnpm-workspace.yaml:4`, `renovate.json:3` |
 | Logs scrubbed of secrets and personal data `sec-log-scrubbing` | 3 | Partial (0 of 2 applications) |  |
 | `apps/api` |  | Partial | structlog masks `password` and `token`. Email addresses are logged in plain text. (from files) Evidence: `apps/api/app/logging.py:9` |
 | `apps/web` |  | Fail | Errors go to the console with the full user object. (from files) Evidence: `apps/web/src/lib/log.ts:4` |
@@ -252,12 +252,12 @@ Every other failed or partial criterion, grouped by level.
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
 | Checks on merged changes `ci-on-push` | 3 | Partial | The workflow defines build and test jobs. Pre-merge runs still need verification. (from files) Evidence: `.github/workflows/ci.yml:1` |
-| CI verdict under 10 minutes `ci-under-10min` | 3 | Pass | CI returns a result in 6 min 40 s, median over the last 20 runs. (from files) Evidence: `gh run list --workflow ci.yml --limit 20` |
+| CI verdict under 10 minutes `ci-under-10min` | 4 | Pass | CI returns a result in 6 min 40 s, median over the last 20 runs. (from files) Evidence: `gh run list --workflow ci.yml --limit 20` |
 | Main branch protected `ci-branch-protection` | 3 | Pass | `main` rejects direct pushes and requires the `test` check and a review. (from files) Evidence: `gh api repos/acme/acme/rules/branches/main` |
 | Small PRs `ci-small-prs` | 3 | Partial | The median is 180 lines, but 6 of the last 30 PRs exceed 800 lines. No written rule. (from files) Evidence: `gh pr list --state merged --limit 30 --json additions,deletions` |
 | Rollback is simple and routine `ci-rollback` | 4 | Not verified | No operating procedure describes how to roll back. Ask the team. |
-| Short-lived branches, daily integration `ci-trunk-daily` | 3 | Pass | The last 30 PRs were merged in under 2 days. No branch is older than 5 days. (from files) Evidence: `gh pr list --state merged --limit 30 --json createdAt,mergedAt` |
-| Staged rollout with automatic rollback `ci-progressive-delivery` | 4 | Fail (0 of 2 applications) |  |
+| Short-lived branches, daily integration `ci-trunk-daily` | 4 | Pass | The last 30 PRs were merged in under 2 days. No branch is older than 5 days. (from files) Evidence: `gh pr list --state merged --limit 30 --json createdAt,mergedAt` |
+| Staged rollout with automatic rollback `ci-progressive-delivery` | 5 | Fail (0 of 2 applications) |  |
 | `apps/api` |  | Fail | Each deploy replaces all instances at once. (from files) Evidence: `apps/api/Dockerfile` |
 | `apps/web` |  | Fail | No feature flags and no staged rollout. (from files) Evidence: `apps/web/package.json` |
 | Automated release notes and publishing `ci-release-automation` | 4 | Fail | Versions and release notes are written by hand. (from files) Evidence: no `release-please` or `.changeset/` |
@@ -274,8 +274,8 @@ Every other failed or partial criterion, grouped by level.
 | Architecture decision records `ctx-adr` | 3 | Fail | No architecture decisions are recorded. (from files) Evidence: no `docs/adr/` |
 | Stale documentation detected automatically `ctx-doc-freshness-check` | 5 | Fail | Nothing checks the links or paths cited in the docs. (from files) Evidence: `.github/workflows/` |
 | Domain vocabulary in the repository `ctx-domain-vocabulary` | 3 | Fail | The code uses `order`, `basket` and `cart` for the same thing. No glossary settles it. (from files) Evidence: `apps/api/app/models.py`, `apps/web/src/cart/` |
-| Team skills versioned with an owner `ctx-team-skills` | 3 | Fail | No skills are committed to the repo. (from files) Evidence: no `.claude/skills/` |
-| API documentation generated from code `ctx-api-docs-generated` | 3 | Pass |  |
+| Team skills versioned with an owner `ctx-team-skills` | 5 | Fail | No skills are committed to the repo. (from files) Evidence: no `.claude/skills/` |
+| API documentation generated from code `ctx-api-docs-generated` | 4 | Pass |  |
 | `apps/api` |  | Pass | FastAPI generates the OpenAPI schema, and CI fails if the committed file differs from it. (from files) Evidence: `apps/api/scripts/export_openapi.py`, `.github/workflows/ci.yml:9` |
 | `apps/web` |  | Not applicable | The web app exposes no API. |
 
@@ -283,7 +283,7 @@ Every other failed or partial criterion, grouped by level.
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
-| Structured logs readable locally `obs-structured-logs` | 3 | Partial (1 of 2 applications) |  |
+| Structured logs readable locally `obs-structured-logs` | 4 | Partial (1 of 2 applications) |  |
 | `apps/api` |  | Pass | structlog writes JSON, readable locally with `pnpm --filter api dev`. (from files) Evidence: `apps/api/app/main.py:1` |
 | `apps/web` |  | Partial | The Next server writes free text with `console.log`. (from files) Evidence: `apps/web/src/lib/log.ts` |
 | Traces and metrics in development `obs-traces-metrics-dev` | 4 | Fail (0 of 2 applications) |  |
@@ -292,12 +292,12 @@ Every other failed or partial criterion, grouped by level.
 | App runnable and drivable locally `obs-run-locally` | 4 | Partial (1 of 2 applications) |  |
 | `apps/api` |  | Partial | The API starts locally, but you have to create the database by hand first. (from files) Evidence: `pnpm --filter api dev`: fails without a database |
 | `apps/web` |  | Pass | `pnpm --filter web dev` starts the app, and AGENTS.md gives the command. (from files) Evidence: `AGENTS.md:5` |
-| DORA metrics tracked `obs-dora-metrics` | 4 | Not verified | No access to the deployment platform. |
+| DORA metrics tracked `obs-dora-metrics` | 5 | Not verified | No access to the deployment platform. |
 | Agents read production telemetry `obs-agents-read-prod` | 5 | Not verified | Ask the team. |
-| Errors grouped and tracked with context `obs-error-tracking` | 3 | Fail (0 of 2 applications) |  |
+| Errors grouped and tracked with context `obs-error-tracking` | 4 | Fail (0 of 2 applications) |  |
 | `apps/api` |  | Fail | No tool groups errors. (from files) Evidence: `apps/api/pyproject.toml:3` |
 | `apps/web` |  | Fail | No tool groups errors. (from files) Evidence: `apps/web/package.json` |
-| Health endpoint and alerts `obs-health-alerts` | 3 | Partial (0 of 2 applications) |  |
+| Health endpoint and alerts `obs-health-alerts` | 4 | Partial (0 of 2 applications) |  |
 | `apps/api` |  | Partial | `/healthz` exists and the container probes it. No alerts are committed. (from files) Evidence: `apps/api/Dockerfile:2`, `apps/api/app/main.py:4` |
 | `apps/web` |  | Fail | No health endpoint and no alerts. (from files) Evidence: `apps/web/src/` |
 
@@ -311,27 +311,27 @@ Every other failed or partial criterion, grouped by level.
 | Maintenance agents `gov-maintenance-agents` | 5 | Fail | No scheduled workflow runs an agent. (from files) Evidence: `.github/workflows/` contains only `ci.yml` |
 | Readiness measured over time `gov-readiness-tracked` | 5 | Pass | The history of this assessment is committed: 5 assessments since September. (from files) Evidence: `docs/readiness/history.jsonl` |
 | Risk-based review policy `gov-risk-based-review` | 3 | Not verified | Team practice. The files cannot show it. |
-| Engineers take part in diagnosis and operations `gov-engineers-in-ops` | 3 | Not verified | Team practice. The files cannot show it. |
+| Engineers take part in diagnosis and operations `gov-engineers-in-ops` | 5 | Not verified | Team practice. The files cannot show it. |
 | Engineers can explain what they merge `gov-engineers-explain` | 3 | Not verified | Team practice. The files cannot show it. |
 
 ### Tickets and task discovery (75%)
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
-| Issue templates `tasks-issue-templates` | 3 | Pass | Two templates, bug and feature, ask for context, the expected result and steps to reproduce. (from files) Evidence: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml` |
+| Issue templates `tasks-issue-templates` | 5 | Pass | Two templates, bug and feature, ask for context, the expected result and steps to reproduce. (from files) Evidence: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml` |
 | PR template `tasks-pr-template` | 3 | Pass | The PR template has Ticket, Summary and Verification sections. (from files) Evidence: `.github/pull_request_template.md` |
-| Type, priority and area labels `tasks-labels` | 3 | Partial | Type labels exist (`bug`, `feature`). There are no priority or area labels. (from files) Evidence: `gh label list` |
-| Backlog kept healthy `tasks-backlog-health` | 4 | Partial | 64 open tickets, 23 of them with no activity for over 90 days. (from files) Evidence: `gh issue list --state open --limit 200 --json updatedAt` |
+| Type, priority and area labels `tasks-labels` | 5 | Partial | Type labels exist (`bug`, `feature`). There are no priority or area labels. (from files) Evidence: `gh label list` |
+| Backlog kept healthy `tasks-backlog-health` | 5 | Partial | 64 open tickets, 23 of them with no activity for over 90 days. (from files) Evidence: `gh issue list --state open --limit 200 --json updatedAt` |
 
 ### Product and experimentation (75%)
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
-| Product usage instrumented `product-usage-events` | 4 | Pass |  |
+| Product usage instrumented `product-usage-events` | 5 | Pass |  |
 | `apps/api` |  | Not applicable | Usage is measured on the web side. |
 | `apps/web` |  | Pass | PostHog records sign-up, add to cart and checkout. (from files) Evidence: `apps/web/src/lib/analytics.ts` |
-| New errors open a ticket `product-error-to-ticket` | 4 | Not verified | No error tracking tool. This does not apply while `obs-error-tracking` fails. Check it again after that. |
-| Controlled experiments `product-experiments` | 4 | Partial |  |
+| New errors open a ticket `product-error-to-ticket` | 5 | Not verified | No error tracking tool. This does not apply while `obs-error-tracking` fails. Check it again after that. |
+| Controlled experiments `product-experiments` | 5 | Partial |  |
 | `apps/api` |  | Not applicable | Experiments run on the web side. |
 | `apps/web` |  | Partial | PostHog is installed, but the code declares no flags and no experiments. (from files) Evidence: `apps/web/src/lib/analytics.ts` |
 
@@ -385,6 +385,6 @@ Every other failed or partial criterion, grouped by level.
 
 ## Method
 
-A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. Criteria that are not applicable or not verified leave the calculation. A level is reached when its criteria get at least 80% of their points and every lower level is reached. The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status. Atlas v2: each app must meet the prerequisites. Level 1 requires a passing behavior check and at least partial credit on its four other criteria. Level 2 requires a focused check.
+A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. Criteria that are not applicable or not verified leave the calculation. A level is reached when its criteria get at least 80% of their points and every lower level is reached. The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status. Atlas v2: app prerequisites apply to each app. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.
 
 agent-readiness 0.11.0. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)

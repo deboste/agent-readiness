@@ -958,7 +958,7 @@ def normalise_findings(data, crits, apps):
         f = raw.get(c["id"])
         if f is None:
             continue
-        if c.get("minimum") and multi and (not isinstance(f.get("apps"), dict) or f.get("status") is not None):
+        if c.get("minimum") and c["scope"] == "app" and multi and (not isinstance(f.get("apps"), dict) or f.get("status") is not None):
             die("%s: prerequisites require an assessment for each app" % c["id"])
         if c["scope"] == "app" and multi and isinstance(f.get("apps"), dict) and f.get("status") is None:
             per = {}
@@ -1342,7 +1342,7 @@ def cmd_score(args):
         path.append({"level": lv, "name": st["name"], "rate": st["rate"], "missing_points": round(need, 2),
                      "reachable": reachable, "minimal_set": chosen, "required": required, "pending": pending,
                      "min_changes": minimum if reachable and minimum else None,
-                     "check_ci_first": "forge" not in data.get("access", []) and 0 < need <= 1 and any(
+                     "check_ci_first": "forge" not in data.get("access", []) and ("ci-on-push" in required and need <= 1) and any(
                          a["id"] == "ci-on-push" and a["status"] == "partial" for a in pool),
                      "to_verify": pending + [r["id"] for r in counted_res if r["level"] == lv and r["unverified_points"] and r["id"] not in pending],
                      # the level can be reached with these still failing: the report names them
@@ -1455,7 +1455,7 @@ T = {
         "gap_line": "Level {n} ({name}) needs {thr} of its points and has {rate}: {m} {pts} missing.",
         "gap_verify": "Level {n} ({name}) cannot be judged yet: too many of its criteria are not verified.",
         "top_line": "Level 5 is reached.",
-        "verify_ci": "Before changing code, check the last 20 changes on the forge. If missing evidence alone explains the partial CI result, confirming it could close the gap.",
+        "verify_ci": "Before changing code, check the last 20 changes on the forge. If the integration check is only missing evidence, confirming it could close the gap.",
         "shallow": "The clone has limited history. Check the sample before drawing conclusions about team practices.",
         "target_met": "The target of level {n} has been met.",
         "gap_steps": "That is at least {c} criteria to improve.", "gap_steps1": "That is at least 1 criterion to improve.",
@@ -1525,7 +1525,7 @@ T = {
         "gap_line": "Le niveau {n} ({name}) demande {thr} de ses points et en a {rate} : il manque {m} {pts}.",
         "gap_verify": "Le niveau {n} ({name}) ne peut pas encore être jugé : trop de ses critères ne sont pas vérifiés.",
         "top_line": "Le niveau 5 est atteint.",
-        "verify_ci": "Avant de modifier le dépôt, vérifiez les 20 dernières intégrations sur la forge. Si seule la preuve d’exécution manque à la CI, cette vérification peut suffire à franchir le palier.",
+        "verify_ci": "Avant de modifier le dépôt, vérifiez les 20 dernières intégrations sur la forge. Si seule la preuve du contrôle manque, cette vérification peut suffire à franchir le palier.",
         "shallow": "Historique du clone incomplet. Vérifiez la période couverte avant de conclure sur les pratiques de l’équipe.",
         "target_met": "L’objectif de niveau {n} est atteint.",
         "gap_steps": "Soit au moins {c} critères à améliorer.", "gap_steps1": "Soit au moins 1 critère à améliorer.",
@@ -1762,8 +1762,8 @@ def digest(res):
     d["method"] = t["method_text"].format(thr=pct(thr, lang), policy=t[policy])
     d["threshold_note"] = t["threshold_note"].format(thr=pct(thr, lang))
     if res.get("rubric") == RUBRIC:
-        d["method"] += (" Grille Atlas v2 : chaque application doit satisfaire les prérequis. Le niveau 1 exige un contrôle local du comportement et au moins un résultat partiel sur ses quatre autres critères. Le niveau 2 exige un contrôle ciblé."
-                        if lang == "fr" else " Atlas v2: each app must meet the prerequisites. Level 1 requires a passing behavior check and at least partial credit on its four other criteria. Level 2 requires a focused check.")
+        d["method"] += (" Grille Atlas v2 : les prérequis propres à une application valent pour chacune. Les autres valent pour tout le dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5."
+                        if lang == "fr" else " Atlas v2: app prerequisites apply to each app. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.")
         d["meta_line"] += " Atlas v2."
     d["footer"] = t["footer"].format(v=res["skill_version"], source=tr(res["model"]["source"], lang))
     return d

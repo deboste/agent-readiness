@@ -314,42 +314,42 @@
     },
     "2": {
       "can": {
-        "en": "The agent checks and fixes its own work locally, without help.",
-        "fr": "L’agent vérifie et corrige seul son travail, en local."
+        "en": "The agent isolates a test and checks its fix before sharing code.",
+        "fr": "L’agent isole un test et vérifie sa correction avant de partager le code."
       },
       "marks": {
-        "en": "Focused tests, local quality checks, formatting, type checks, secret detection and commands consistent with CI.",
-        "fr": "Test ciblé, contrôles de qualité locaux, formatage, typage, détection des secrets et commandes cohérentes avec la CI."
+        "en": "It can rerun the affected scenario and invoke fast repository checks. Local rules flag mistakes and keep private files out of the change.",
+        "fr": "Il peut relancer le scénario concerné et lancer les contrôles rapides du dépôt. Les règles locales signalent les erreurs de code et écartent les fichiers à ne pas partager."
       }
     },
     "3": {
       "can": {
-        "en": "The agent ships mergeable PRs inside guardrails.",
-        "fr": "L’agent livre des PR fusionnables sous garde-fous."
+        "en": "The agent proposes changes the team can verify before merging.",
+        "fr": "L’agent propose un changement que l’équipe peut vérifier avant de l’intégrer."
       },
       "marks": {
-        "en": "Each merge goes through the required checks. Branch protections apply, local files stay out of Git, and issues and pull requests describe how to verify the change.",
-        "fr": "Chaque intégration passe les contrôles prévus. La branche est protégée, les fichiers locaux restent hors de Git et les tickets et PR indiquent comment vérifier le résultat."
+        "en": "Recent changes show that the required builds and tests ran. Secret scanning runs at least locally or on push. Check branch protection and review rules separately.",
+        "fr": "Les changements récents attestent que les compilations et les tests prévus ont été effectués. Un contrôle des secrets existe au minimum en local ou à l’envoi. La protection de la branche et les règles de revue se vérifient séparément."
       }
     },
     "4": {
       "can": {
-        "en": "The agent checks runtime behavior, across several tasks in parallel.",
-        "fr": "L’agent vérifie le comportement à l’exécution, sur plusieurs tâches en parallèle."
+        "en": "The team can identify tests that slow the agent down and diagnose failures.",
+        "fr": "L’équipe repère les tests qui ralentissent l’agent et peut diagnostiquer les échecs."
       },
       "marks": {
-        "en": "App you can start and drive locally, observability in development, flaky tests tracked, SBOM and provenance, architecture rules checked, staged releases with automatic rollback, DORA metrics tracked. Dead code and duplicates caught, automated releases, product usage instrumented.",
-        "fr": "Application démarrable et pilotable en local, observabilité en développement, tests instables suivis, SBOM et provenance, règles d’architecture vérifiées, livraison par étapes avec retour arrière automatique, métriques DORA suivies. Code mort et doublons détectés, publication automatisée, usage du produit instrumenté."
+        "en": "The team uses test timings to speed up slow tests. Other signals include flaky tests, feedback time and, for deployed applications, errors and alerts.",
+        "fr": "Les durées des tests servent à accélérer les plus lents. On suit aussi les échecs intermittents, le délai de vérification et, pour une application déployée, les erreurs et les alertes."
       }
     },
     "5": {
       "can": {
-        "en": "Agents correct drift continuously and follow their changes into production.",
-        "fr": "Des agents corrigent la dérive en continu et suivent leurs changements jusqu’en production."
+        "en": "Agents routinely propose maintenance changes the team can verify.",
+        "fr": "Des agents proposent régulièrement des correctifs de maintenance que l’équipe peut vérifier."
       },
       "marks": {
-        "en": "Maintenance agents (docs, dependencies), agents reading production logs and metrics, readiness measured in CI with an alert when it slips.",
-        "fr": "Agents de maintenance (documentation, dépendances), agents qui lisent les journaux et les métriques de production, préparation mesurée en CI avec alerte en cas de recul."
+        "en": "Agents open pull requests to fix stale documentation or remove unused code. Dependency bumps alone do not qualify. The team tracks regressions and user feedback where applicable.",
+        "fr": "Des PR traitent par exemple la documentation périmée ou le code inutilisé. Les seules mises à jour de dépendances ne suffisent pas. L’équipe suit les régressions et les retours des utilisateurs quand ils existent."
       }
     }
   }
