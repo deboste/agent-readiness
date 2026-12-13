@@ -126,7 +126,7 @@ Every other failed or partial criterion, grouped by level.
 
 | Action | What to do | Who |
 |---|---|---|
-| Test duration tracked `tests-duration-tracked` | Turn on the runner's slowest-tests report and publish it as a CI artifact. | agent after approval |
+| Test duration tracked `tests-duration-tracked` | Turn on the runner's slowest-tests report and publish it as a CI artifact. | agent with your input |
 | Flaky tests tracked `tests-flaky-tracked` | Enable flaky detection in the test runner or CI, add a quarantine tag and open a ticket per quarantined test. | agent with your input |
 | Coverage threshold enforced by the gate `tests-coverage-threshold` | Enable coverage in the test command and set the threshold just under the current value. | agent after approval |
 | Architecture rules enforced `quality-arch-rules` | Write the intended layering with the team, encode it in the ecosystem's boundary tool, and run it in the gate. | agent with your input |

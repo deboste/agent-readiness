@@ -1218,7 +1218,7 @@ def diff_previous(before, meta, out):
             "improved": improved, "regressed": regressed, "added": [r["id"] for r in res if r["id"] not in before], "pillars": moved}
 
 
-def guidance(res):
+def guidance(res, catalogue=None):
     """Derive advice from recorded judgments, never the other way round. Also reads earlier v2 results."""
     # Older saved assessments may still contain catalogue time estimates.
     res.get("model", {}).pop("effort", None)
@@ -1233,6 +1233,7 @@ def guidance(res):
     step = next(iter(res.get("path", [])), {})
     required, chosen = set(step.get("required", [])), set(step.get("minimal_set", []))
     rows = {r["id"]: r for r in res["criteria"]}
+    modes = {c["id"]: c["fix"].get("mode", "guided") for c in (catalogue or load_catalogue()[1])}
     groups = {"risk": [], "autonomy": []}
     for a in res["actions"]:
         cid = a["id"]
@@ -1240,8 +1241,11 @@ def guidance(res):
         a["blocks_next_level"] = cid in required
         a["role"] = "required" if cid in required else "threshold" if cid in chosen else "extra"
         fix = r["fix"]
-        # A local edit does not confer rights to change a hosted setting.
-        if cid == "sec-secret-scanning" and a["mode"] == "auto":
+        # Findings can require more supervision, never waive a catalogue restriction.
+        minimum = modes.get(cid, fix.get("catalogue_mode", "guided"))
+        if "human" in (minimum, a["mode"]):
+            a["mode"] = fix["mode"] = "human"
+        elif minimum != "auto" or cid == "sec-secret-scanning" or r["needs"] in ("team", "external", "forge"):
             a["mode"] = fix["mode"] = "guided"
         investigate = (fix.get("investigate") or r.get("pending") or
                        (cid == "ci-on-push" and a["status"] == "partial" and "forge" not in res["access"]))
@@ -1259,6 +1263,11 @@ def guidance(res):
         for a in candidates[:2 if category == "risk" else 1]:
             priorities.append({"id": a["id"], "reason": category, "impact": rows[a["id"]]["fix"]["impact"]})
     res["priorities"] = priorities
+    plans = res.get("strategies", {})
+    if "auto" in plans and any(rows[i].get("work") != "auto" for i in plans["auto"]["ids"]):
+        del plans["auto"]
+    if "direct" in plans and not step.get("reachable"):
+        plans["partial"] = plans.pop("direct")
 
 
 CHECK_NAMES = {
@@ -1279,7 +1288,8 @@ def strategies(res, crits, assessed, apps, points, simulate):
     links = {cid: [i for i in assessed[cid]["unlocks"] if i in actions] for cid in actions
              if assessed[cid]["impact"] and actions[cid]["work"] != "investigate"}
     structural = sorted((i for i in links if links[i]), key=lambda i: -len(links[i]))
-    paths = {"direct": direct, "auto": auto[:3], "structural": structural[:3]}
+    route = "direct" if res["path"] and res["path"][0]["reachable"] else "partial"
+    paths = {route: direct, "auto": auto[:3], "structural": structural[:3]}
     if simulate is not None:
         requested = list(dict.fromkeys(i.strip() for i in simulate.split(",")))
         if any(i not in actions for i in requested):
@@ -1377,7 +1387,7 @@ def cmd_score(args):
             "overridden": bool(f.get("overridden")), "hint_custom": bool(f.get("fix")),
             "apps": agg["per_app"], "proof": f.get("proof"), "minimum": c.get("minimum"),
             "fix": {"priority": f.get("priority"), "investigate": f.get("investigate", False),
-                    "impact": f["impact"], "unlocks": f["unlocks"],
+                    "impact": f["impact"], "unlocks": f["unlocks"], "catalogue_mode": fix.get("mode", "guided"),
                     "mode": f.get("mode") if f.get("mode") in ("auto", "guided", "human") else fix.get("mode", "guided"),
                     "hint": f.get("fix") or tr(fix.get("hint", ""), lang) or "", "generic_hint": tr(fix.get("hint", ""), lang) or ""},
         })
@@ -1511,7 +1521,7 @@ def cmd_score(args):
                   "fix_modes": model["fix_modes"], "source": model["source"]},
     }
     out["scope_id"] = assessment_scope(repo_meta, scored_apps, results)
-    guidance(out)
+    guidance(out, crits)
     out["strategies"] = strategies(out, crits, assessed, scored_apps, points, args.simulate)
     dest = Path(args.out)
     target_file = dest if dest.suffix == ".json" else dest / "results.json"
@@ -1834,6 +1844,7 @@ def advice(a, t):
 def decision_lines(res):
     fr = res["lang"] == "fr"
     names = {"direct": ("Shortest path to the next level", "Chemin direct vers le palier suivant"),
+             "partial": ("Partial plan: not enough to advance", "Plan partiel : insuffisant pour changer de niveau"),
              "auto": ("Agent alone after approval", "Agent seul après accord"),
              "structural": ("Unblock other work", "Débloquer d’autres travaux"),
              "custom": ("Your selection", "Votre sélection")}
@@ -1849,6 +1860,8 @@ def decision_lines(res):
         outcome = ("Du niveau %s au niveau %s" if fr else "Level %s to %s") % (current, target)
         if current == target:
             outcome = ("Niveau inchangé (%s)" if fr else "Level unchanged (%s)") % current
+        if current == target == "?":
+            outcome = "Niveau toujours indéterminé" if fr else "Level still unknown"
         details = []
         for cid in path["ids"]:
             row = crit[cid]

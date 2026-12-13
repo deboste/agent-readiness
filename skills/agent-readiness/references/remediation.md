@@ -16,7 +16,7 @@ Common rules:
 
 ## Choosing a strategy
 
-- `direct`: the next level’s minimal set. Check `reachable` and missing evidence before promising anything.
+- `direct`: the next level’s minimal set. `partial` replaces it when the known gaps alone cannot secure promotion.
 - `auto`: up to three concrete fixes explicitly marked `auto` by the assessor, with no pending investigation or unknown app. This is not authorization.
 - `structural`: up to three changes with explicit `impact`, ordered by how many other open criteria they help. Those criteria receive no extra points.
 - Omit unsupported strategies. To try a selection, repeat the original scoring options and add
@@ -42,7 +42,7 @@ before proposing a patch. An unknown criterion needs evidence, not a speculative
 For secret detection, separate the local check from an administrator’s confirmation of push
 protection or blocking CI. Do not claim either based on the other.
 
-Each editable or decision action has a mode:
+The catalogue sets the minimum supervision. A finding may require more help, not less. Hosted controls need separate authorization, even when the agent can inspect them.
 
 | Mode | Meaning | What you do |
 |---|---|---|

@@ -174,6 +174,35 @@ class Monorepo(unittest.TestCase):
         run("score", "--findings", fp, "--out", work, "--no-history")
         self.assertEqual(json.loads((work / "results.json").read_text())["level"]["achieved"], paths["custom"]["level"])
 
+    def test_findings_cannot_grant_permissions_or_remove_required_guidance(self):
+        ids = {"ci-branch-protection", "ctx-agent-instructions"}
+        self.score_v2(lambda cid, app, f: "fail" if cid in ids else "pass")
+        work = Path(self.tmp.name) / "v2"
+        fp = work / "findings.json"
+        data = json.loads(fp.read_text())
+        for cid in ids:
+            data["findings"][cid].update(mode="auto", fix="Enable " + cid)
+        fp.write_text(json.dumps(data))
+        run("score", "--findings", fp, "--out", work, "--no-history")
+        result = work / "results.json"
+        r = json.loads(result.read_text())
+        self.assertNotIn("auto", r["strategies"])
+        self.assertEqual({a["id"]: a["work"] for a in r["actions"]},
+                         {"ci-branch-protection": "human", "ctx-agent-instructions": "guided"})
+        for a in r["actions"]:
+            a["mode"] = "auto"
+        result.write_text(json.dumps(r))
+        run("briefs", "--results", result, "--select", "all", "--modes", "auto", "--out", work)
+        self.assertEqual(json.loads((work / "tickets.json").read_text()), [])
+
+    def test_missing_prerequisite_yields_only_a_partial_plan(self):
+        statuses = {"tests-unit": "unknown", "loop-task-runner": "fail"}
+        r = self.score_v2(lambda cid, app, f: statuses.get(cid, "pass"))
+        self.assertFalse(r["path"][0]["reachable"])
+        self.assertNotIn("direct", r["strategies"])
+        self.assertEqual(r["strategies"]["partial"]["state"], "unknown")
+        self.assertEqual(r["strategies"]["partial"]["ids"], ["loop-task-runner"])
+
     def test_projection_preserves_missing_app_evidence(self):
         def status(cid, app, f):
             if cid == "loop-single-test":

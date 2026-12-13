@@ -26,7 +26,7 @@ that could disclose them. Missing ignore patterns alone do not prove an exposure
 For each actionable finding, set `mode` alongside `fix`, at criterion scope even
 in a monorepo. Specify the affected apps, permissions and decisions. Do not predict delivery time.
 A shared documentation line may cover several apps; different test runners may need separate
-changes. Defaults are rough guides. Give a file or setting, a realistic next step, and an
+changes. Keep the catalogue’s `human` and `guided` restrictions. Read access is not permission to change a hosted setting. Give a file or setting, a realistic next step, and an
 observable outcome. Label any command you did not run. Do not invent a project command.
 
 - `investigate: true` means read-only verification first. Use it when the check might exist but
