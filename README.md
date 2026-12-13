@@ -117,7 +117,7 @@ You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code pl
 - **Evidence for every status.** A file and line, a command result or a URL, plus one sentence of rationale.
 - **The next actions.** The shortest set of fixes to reach the next level, quickest first, with effort and who can do it.
 - **Explanations.** Why each criterion matters for an agent, and why it got its status. Ask the agent, or run `readiness.py explain`.
-- **Reports.** Markdown, self-contained HTML (light and dark, printable), JSON, PDF. In English or French.
+- **Reports.** Markdown, self-contained HTML (light and dark, printable), JSON, PDF. In English or French. Jump from an action to its evidence, or see only the gaps that count towards the next level.
 - **History.** Each assessment is kept. The next report shows what improved, what regressed and the trend.
 - **Fixes.** On a branch, as tickets, or as briefs for other agents. Never without your go-ahead.
 

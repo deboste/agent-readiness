@@ -30,6 +30,11 @@ and `report.md`: the history is what lets the next run show the trend.
 `--name` changes the file base name (`--name readiness-2026-Q1`). `--lang` switches every label to that language: levels, pillars, criterion titles and questions, generic fixes. Findings and rationales stay in the language they were written in.
 The type applies to the Markdown, the HTML page and the PDF. In HTML, `gaps` only presets the status filter: the reader can still show every criterion.
 
+In the HTML report, open the assessment details for the commit, access and calculation.
+Select a pillar or the next level’s gaps to filter the scored criteria. Remove the scope
+filter to include extensions. The identifiers under each action open the corresponding
+findings. Search also matches evidence, fixes and per-app notes, ignoring accents.
+
 ## PDF
 
 `render` prints the HTML page with a Chromium-based browser found on the machine (Chrome,

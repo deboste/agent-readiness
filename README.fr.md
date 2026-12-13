@@ -117,7 +117,7 @@ Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (
 - **Une preuve pour chaque statut.** Un fichier et une ligne, un résultat de commande ou une URL, avec une phrase de justification.
 - **Les prochaines actions.** La liste de corrections la plus courte pour passer au niveau suivant, les plus rapides d’abord, avec l’effort et qui peut les faire.
 - **Des explications.** Pourquoi chaque critère compte pour un agent, et pourquoi il a son statut. Demandez à l’agent, ou lancez `readiness.py explain`.
-- **Des rapports.** Markdown, HTML autonome (clair et sombre, imprimable), JSON, PDF. En français ou en anglais.
+- **Des rapports.** Markdown, HTML autonome (clair et sombre, imprimable), JSON, PDF. En français ou en anglais. Accédez aux preuves depuis une action ou affichez uniquement les écarts qui comptent pour le prochain niveau.
 - **Un historique.** Chaque mesure est gardée. Le rapport suivant montre les progrès, les reculs et l’évolution.
 - **Des corrections.** Sur une branche, en tickets, ou en briefs pour d’autres agents. Jamais sans votre accord.
 
