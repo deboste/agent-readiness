@@ -45,11 +45,18 @@ install a browser for this.
 
 ## Reading the results
 
-- `level.achieved`, `level.name`, `level.provisional`: the level. Provisional means too much is unverified.
+- `rubric`: `atlas-v2`. Keep earlier reports as separate baselines. `render` can still read them.
+- `level.achieved` is the numeric floor. Read `level.state` first: `unknown` is not a measured zero
+  and is omitted from portfolio level statistics. `below` means level 1 was not validated;
+  `blocked` indicates Opaque. `met` means one or more levels were achieved.
+- `level.provisional` flags a missing prerequisite or more than 20 % unverified points.
+- `levels[].required` and `pending`: known deficiencies and missing proof, respectively.
+  `checks` summarizes local and focused checks. Proof counts include one observation per scored
+  application for app criteria and one per repository for shared criteria, not points.
 - `level.atlas_core`: the level on the 69 Atlas criteria alone, when the profile is `extended`.
 - `levels[]`: rate per level, with points, maximum and unverified share.
 - `pillars[]`: rate per pillar and counts per status.
-- `apps[]`: level per app in a monorepo. The repository level uses the mean of the apps on app-scoped criteria.
+- `apps[]`: level per app in a monorepo. The repository level uses mean points on app-scoped criteria, but every app must meet each prerequisite.
 - `path[]`: for the next level (and up to the target), the points missing, the `minimal_set` of criteria that closes the gap with the least effort, and `to_verify`.
   `min_changes` counts the fewest criteria that could cover the gap from their actual
   remaining points, before grouping related fixes. It can differ from the effort-first

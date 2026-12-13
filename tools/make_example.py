@@ -42,7 +42,9 @@ def build(lang, work):
         v = story.STORY[cid]
         if "apps" in f:
             for path, e in f["apps"].items():
-                put(e, v[path.split("/")[-1]])
+                put(e, v[path.split("/")[-1]] if isinstance(v, dict) else v)
+                if cid in ("tests-unit", "loop-single-test"):
+                    e["proof"] = "run"
         else:
             put(f, v)
     (r / "findings.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")

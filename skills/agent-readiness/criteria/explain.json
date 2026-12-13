@@ -294,22 +294,22 @@
   "levels": {
     "0": {
       "can": {
-        "en": "The agent can read the code but cannot run or check it.",
-        "fr": "L’agent lit le code sans pouvoir le lancer ni le vérifier."
+        "en": "The agent can read the code but has no local check for the expected behavior.",
+        "fr": "L’agent peut lire le code, mais ne dispose d’aucun contrôle local du comportement attendu."
       },
       "marks": {
-        "en": "Setup passed on by word of mouth, no runnable tests, no dependency lock file.",
-        "fr": "Installation transmise à l’oral, pas de tests exécutables, pas de fichier de verrouillage des dépendances."
+        "en": "There is no usable test, or the examples have no assertions. Missing evidence alone does not establish this.",
+        "fr": "Aucun test exploitable, ou seulement des exemples sans assertion. Une preuve manquante ne suffit pas à ce diagnostic."
       }
     },
     "1": {
       "can": {
-        "en": "The agent builds the project and runs the tests.",
-        "fr": "L’agent construit le projet et lance les tests."
+        "en": "The agent can build or run the project and check a core behavior.",
+        "fr": "L’agent construit ou lance le projet et vérifie un comportement essentiel."
       },
       "marks": {
-        "en": "Pinned tool versions, one-command install, single task entry point, README with commands, unit tests, linter, build and tests on every push. A complete .gitignore.",
-        "fr": "Versions des outils fixées, installation en une commande, point d’entrée unique pour les tâches, README avec les commandes, tests unitaires, linter, build et tests lancés à chaque envoi. .gitignore complet."
+        "en": "Compatible tools, reproducible dependencies, a build or run command, a local check and an accessible guide. A script can compare its output with an expected result.",
+        "fr": "Versions compatibles, dépendances reproductibles, commande de lancement, contrôle local et guide accessible. Pour un script, on peut comparer sa sortie à un résultat attendu."
       }
     },
     "2": {
@@ -318,8 +318,8 @@
         "fr": "L’agent vérifie et corrige seul son travail, en local."
       },
       "marks": {
-        "en": "Same commands locally and in CI, pre-commit hooks, strict typing, short instruction file, secret detection. Dev container, issue and PR templates.",
-        "fr": "Mêmes commandes en local et en CI, hooks avant le commit, typage strict, fichier d’instructions court, détection des secrets. Dev container, modèles de tickets et de PR."
+        "en": "Focused tests, local quality checks, formatting, type checks, secret detection and commands consistent with CI.",
+        "fr": "Test ciblé, contrôles de qualité locaux, formatage, typage, détection des secrets et commandes cohérentes avec la CI."
       }
     },
     "3": {
@@ -328,8 +328,8 @@
         "fr": "L’agent livre des PR fusionnables sous garde-fous."
       },
       "marks": {
-        "en": "Blocking CI under 10 minutes, daily trunk integration, protected branch, risk-based review policy, CODEOWNERS, SAST and dependency scanning, integration tests, ADRs, structured logs, AI usage policy. Ticket labels, logs free of secrets, error tracking and alerts.",
-        "fr": "CI de moins de 10 minutes et bloquante, intégration au tronc chaque jour, branche protégée, politique de revue selon le risque, CODEOWNERS, SAST et analyse des dépendances, tests d’intégration, ADR, journaux structurés, politique d’usage de l’IA. Étiquettes de tickets, journaux sans secrets, erreurs suivies et alertes."
+        "en": "Each merge goes through the required checks. Branch protections apply, local files stay out of Git, and issues and pull requests describe how to verify the change.",
+        "fr": "Chaque intégration passe les contrôles prévus. La branche est protégée, les fichiers locaux restent hors de Git et les tickets et PR indiquent comment vérifier le résultat."
       }
     },
     "4": {

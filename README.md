@@ -113,7 +113,7 @@ You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code pl
 
 ## What you get
 
-- **A level per repository, and per app in a monorepo.** Levels 0 to 5. A level is reached at 80% of its points, if every lower level is reached.
+- **A level per repository and application.** Atlas v2 requires 80% at each level and checks prerequisites in every app. Level 1 needs a local behavior check. Level 2 needs a focused one. Missing evidence leaves the level unconfirmed. Keep earlier reports and collect fresh findings in a new directory.
 - **Evidence for every status.** A file and line, a command result or a URL, plus one sentence of rationale.
 - **The next actions.** The shortest set of fixes to reach the next level, quickest first, with effort and who can do it.
 - **Explanations.** Why each criterion matters for an agent, and why it got its status. Ask the agent, or run `readiness.py explain`.
@@ -165,10 +165,10 @@ Team defaults, disabled criteria, overrides and team criteria go in `.agent-read
 
 | Level | Name | The agent can |
 |---|---|---|
-| 0 | Opaque | read the code, but not run or verify it. |
-| 1 | Runnable | build the project and run the tests. |
+| 0 | Opaque | read code but lack a local behavior check. |
+| 1 | Runnable | build or run the project and check core behavior. |
 | 2 | Locally verifiable | verify and fix its own work locally. |
-| 3 | Guardrailed | ship mergeable pull requests under guardrails. |
+| 3 | Guarded | ship mergeable pull requests under guardrails. |
 | 4 | Fast and observable | verify runtime behaviour, across several parallel tasks. |
 | 5 | Self-maintaining | fix drift continuously and follow its changes to production. |
 

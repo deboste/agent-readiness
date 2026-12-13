@@ -113,7 +113,7 @@ Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (
 
 ## Ce que vous obtenez
 
-- **Un niveau par dépôt, et par application dans un monorepo.** Niveaux 0 à 5. Un niveau est atteint à 80 % de ses points, si tous les niveaux inférieurs le sont.
+- **Un niveau par dépôt et par application.** La grille Atlas v2 exige 80 % des points à chaque palier et des prérequis par application. Au niveau 1, il faut un contrôle local du comportement. Au niveau 2, il faut pouvoir cibler ce contrôle. Un prérequis non vérifié laisse le palier à confirmer. Conservez les anciens rapports et relancez la collecte dans un nouveau dossier.
 - **Une preuve pour chaque statut.** Un fichier et une ligne, un résultat de commande ou une URL, avec une phrase de justification.
 - **Les prochaines actions.** La liste de corrections la plus courte pour passer au niveau suivant, les plus rapides d’abord, avec l’effort et qui peut les faire.
 - **Des explications.** Pourquoi chaque critère compte pour un agent, et pourquoi il a son statut. Demandez à l’agent, ou lancez `readiness.py explain`.
@@ -165,8 +165,8 @@ Les réglages d’équipe vont dans `.agent-readiness.json` : options par défau
 
 | Niveau | Nom | L’agent peut |
 |---|---|---|
-| 0 | Opaque | lire le code, sans pouvoir le lancer ni le vérifier. |
-| 1 | Exécutable | construire le projet et lancer les tests. |
+| 0 | Opaque | lire le code, sans disposer de contrôle local du comportement. |
+| 1 | Exécutable | construire ou lancer le projet et vérifier un comportement essentiel. |
 | 2 | Vérifiable en local | vérifier et corriger seul son travail, en local. |
 | 3 | Encadré | livrer des PR fusionnables sous garde-fous. |
 | 4 | Rapide et observable | vérifier le comportement à l’exécution, sur plusieurs tâches en parallèle. |
