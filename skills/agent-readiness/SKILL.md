@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.8.1"
+  version: "0.9.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -62,6 +62,9 @@ code or reads external tools was neither granted nor refused.
 ## Workflow
 
 1. **Collect.** `RD collect --repo <path> --out <out>/work`
+   Use the checkout root for Git evidence. For an app inside a larger checkout, collect
+   from the root with an external `--config` that declares the app. A directory without
+   its own Git root is treated as an export, even inside another repository.
    It lists the units (apps), the stack, and file signals, and writes `evidence.json` and a
    `findings.json` template that holds, for every criterion, the question, when it passes,
    when it is not applicable, and the hints found. No Python available: follow
@@ -71,6 +74,8 @@ code or reads external tools was neither granted nor refused.
    `.agent-readiness.json` and collect again. To leave the repository untouched, write that file
    elsewhere and pass `--config <file>` to `collect`, `validate` and `score`. Libraries are listed
    but not scored by default.
+   Check what actually ships: follow a start script to its output, and a dependency to
+   its runtime use. A preview, a docs site or an example may belong to another unit.
    More than about 8 scored apps: ask which ones matter, or score a representative sample and say so.
 3. **Assess.** Fill `findings.json`, one pillar at a time: `status`, `evidence`, `rationale`,
    and `fix` for every `fail` or `partial`. Set the `access` list at the top of the file to
@@ -97,6 +102,9 @@ code or reads external tools was neither granted nor refused.
    points and that the agent needs that criterion too. The summary line also says when higher
    levels score better than the blocking one, and when the reached level holds by less than one
    point: repeat both, since one level number hides the shape of the result.
+   When `check_ci_first` is true, distinguish a missing check from a missing run record.
+   If evidence alone could change the decision, verify it before suggesting edits, within
+   the granted access. Never promote a partial result on that possibility alone.
 7. **Close the gaps** according to `fix`: [references/remediation.md](references/remediation.md).
    After any change, run steps 1 to 5 again into the same `<out>`. The new assessment is the proof.
 
@@ -115,12 +123,16 @@ Without `--results` it explains the criterion in general. `--lang` picks the lan
 Then answer in your own words, in the user's language, and stay short: one reason, one example
 from their repository, one next step. The HTML report and the briefs carry the same "why".
 
-Several repositories: run steps 1 to 5 in each, then
+Several repositories: use the same profile, access and uncertainty policy. Give each
+repository its own output directory outside any disposable checkout. Save and validate
+its findings and reports before moving on. Record the full commit. For repositories at
+the same level, compare the next level’s rate and the missing evidence, not just totals. Run
 `RD portfolio <out1>/results.json <out2>/results.json … --out <dir>`.
 
 ## How the level is computed
 
-- Each criterion scores pass 2, partial 1, fail 0. `na` and `unknown` leave the calculation.
+- Each criterion scores pass 2, partial 1, fail 0. `na` is excluded. `unknown` is excluded
+  by default; `unknown=fail` gives it zero points but still asks for evidence, not a fix.
 - An app-scoped criterion in a monorepo scores the mean of its apps and shows `passing apps / applicable apps`.
 - A level is reached when its criteria get at least 80 % of their points **and** every lower level is reached. Level 0 means level 1 is not reached.
 - A level is flagged provisional when more than 20 % of its points are unverified. Say so; offer the access that would verify them.

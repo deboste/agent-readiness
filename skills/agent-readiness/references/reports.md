@@ -46,6 +46,12 @@ install a browser for this.
 - `pillars[]`: rate per pillar and counts per status.
 - `apps[]`: level per app in a monorepo. The repository level uses the mean of the apps on app-scoped criteria.
 - `path[]`: for the next level (and up to the target), the points missing, the `minimal_set` of criteria that closes the gap with the least effort, and `to_verify`.
+  `min_changes` counts the fewest criteria that could cover the gap from their actual
+  remaining points, before grouping related fixes. It can differ from the effort-first
+  plan. `null` means no positive gap or insufficient verified fixes. Unverified apps are
+  listed under `to_verify` even when another app passed the same criterion.
+  `check_ci_first` flags a partial CI result within one point of the threshold when
+  forge access was not used. It is a prompt to inspect the reason, not a score change.
 - `actions[]`: every failing or partial criterion, ranked by level then effort, with `fix.hint`, `fix.mode` (`auto`, `guided`, `human`) and `fix.effort` (`S`, `M`, `L`).
 - `previous`: the last comparable assessment, with `improved`, `regressed`, `added`, the pillars that moved, and `rules_changed` when the rules fingerprint differs.
 - `history[]`: date, commit, level, rate and skill version of the last 24 comparable assessments, this one included.
@@ -82,7 +88,7 @@ top of `findings.json`; the report and the history carry them.
 ## Several repositories
 
 `RD portfolio a/results.json b/results.json --out <dir>` writes `portfolio.md` and
-`portfolio.json`: level per repository, the floor of the mean level, the weakest pillar, and
+`portfolio.json`: level per repository, points at the next level (`next_level`, `next_rate`), the floor of the mean level, the weakest pillar, and
 the criteria that block the most repositories. Fix those first: one shared template or one
 platform change often closes them everywhere.
 
