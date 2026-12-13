@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.11.0"
+  version: "0.12.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -78,7 +78,11 @@ code or reads external tools was neither granted nor refused.
    its runtime use. A preview, a docs site or an example may belong to another unit.
    More than about 8 scored apps: ask which ones matter, or score a representative sample and say so.
 3. **Assess.** Fill `findings.json`, one pillar at a time: `status`, `evidence`, `rationale`,
-   and `fix` for every `fail` or `partial`. Set the `access` list at the top of the file to
+   and `fix` for every `fail` or `partial`. Name the affected unit, a concrete change using its
+   tools and a check the user can repeat. Calibrate `effort` and `mode` to this repository.
+   Set `investigate` when proof must come first, even if some access was granted. Mark the
+   most consequential gaps with `priority` (`risk` or `autonomy`) and justify them in `rationale`.
+   Set the `access` list at the top of the file to
    the access you actually used (`collect` writes `["files"]`), and name yourself in `assessor`
    (agent and model). Read [references/assessment.md](references/assessment.md)
    first: it defines the five statuses, the evidence format, monorepo inheritance and the
@@ -105,8 +109,19 @@ code or reads external tools was neither granted nor refused.
    When `check_ci_first` is true, distinguish a missing check from a missing run record.
    If evidence alone could change the decision, verify it before suggesting edits, within
    the granted access. Never promote a partial result on that possibility alone.
-7. **Close the gaps** according to `fix`: [references/remediation.md](references/remediation.md).
-   After any change, run steps 1 to 5 again into the same `<out>`. The new assessment is the proof.
+   Distinguish prerequisites (`required`), missing proof (`pending`), one choice to earn
+   the remaining points (`threshold`) and other improvements. Give a separate project priority
+   from `priorities`, using the actual evidence and cost. A security gap may matter sooner than
+   the next level. Never infer an exposed secret or absent remote control from missing access.
+7. **Offer a next step** in plain language. For example: “I can explain why the API test
+   matters, check recent integrations, or show you a small change on a branch. I can also
+   draft a ticket for the administrator.” Use the real findings, not this list verbatim.
+   If proof is missing, name the read-only check and access needed first. Never edit or publish
+   on the strength of an assessment request. If the user already picked a task, do not ask twice.
+   Follow [references/remediation.md](references/remediation.md) for the chosen scope.
+   After a change, repeat steps 1 to 5 in the same `<out>`. Compare status, evidence and level
+   before and after. Explain why the change works, how to check it again, what maintains it and
+   what remains open. If a check did not run, distinguish a documented change from observed success.
 
 ## Explaining
 
@@ -121,7 +136,10 @@ answer from the catalogue and the results, not from memory:
 
 Without `--results` it explains the criterion in general. `--lang` picks the language.
 Then answer in your own words, in the user's language, and stay short: one reason, one example
-from their repository, one next step. The HTML report and the briefs carry the same "why".
+from their repository, one next step. For someone learning, define the term and show a concrete
+counterexample. For an implementer, give the location, command and expected signal per app. For
+someone deciding, give the risk, scope, decision owner and alternative. Infer this from the request;
+do not require a persona or CLI syntax. Keep examples separate from observed evidence.
 
 Several repositories: use the same profile, access and uncertainty policy. Give each
 repository its own output directory outside any disposable checkout. Save and validate
@@ -164,5 +182,6 @@ To read the whole catalogue: `RD catalogue --lang fr`.
 
 - `criteria/atlas.json`: the 69 Atlas criteria. `criteria/extensions.json`: 25 extension criteria. `criteria/model.json`: levels, pillars, profiles. `criteria/signals.json`: file and content patterns.
 - `scripts/readiness.py`: collect, validate, score, render, briefs, portfolio, history, catalogue, explain.
+- `criteria/guide.json`: French rules, bilingual examples and verification steps for all built-in criteria.
 - `criteria/explain.json`: why each pillar matters, with sources, and what each level allows (from the Atlas site).
 - `assets/report.html`: template of the self-contained HTML report.

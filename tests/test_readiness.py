@@ -145,6 +145,97 @@ class Monorepo(unittest.TestCase):
         run("score", "--findings", fp, "--out", work, "--no-history")
         return json.loads((work / "results.json").read_text())
 
+    def test_only_required_is_a_blocker_even_if_the_level_has_other_gaps(self):
+        statuses = {"loop-single-test": "partial", "ctx-agent-instructions": "fail", "sec-gitignore": "partial"}
+        r = self.score_v2(lambda cid, app, f: statuses.get(cid, "pass"))
+        self.assertEqual(r["path"][0]["rate"], 0.8)
+        self.assertEqual([a["id"] for a in r["actions"] if a["blocks_next_level"]], ["loop-single-test"])
+        work = Path(self.tmp.name) / "v2"
+        result = work / "results.json"
+        # Old v2 reports marked every gap at the next level as blocking.
+        for a in r["actions"]:
+            a["blocks_next_level"] = True
+        result.write_text(json.dumps(r))
+        explanation = run("explain", "--results", result).stdout.split("What blocks level 2")[1]
+        self.assertIn("`loop-single-test`", explanation.split("## ")[0])
+        self.assertNotIn("`ctx-agent-instructions`", explanation.split("## ")[0])
+        run("portfolio", result, "--out", work)
+        self.assertEqual(json.loads((work / "portfolio.json").read_text())["rows"][0]["blockers"], ["loop-single-test"])
+
+    def test_shortest_plan_and_project_priorities_are_distinct(self):
+        # 14/20. One full two-point change beats two quick one-point changes.
+        statuses = {"quality-linter": "partial", "quality-formatter": "partial", "loop-ci-local-parity": "partial",
+                    "ctx-agent-instructions": "partial", "quality-strict-types": "fail", "sec-secret-scanning": "fail"}
+        r = self.score_v2(lambda cid, app, f: statuses.get(cid, "pass"))
+        self.assertEqual(r["path"][0]["minimal_set"], ["quality-strict-types"])
+        self.assertEqual(r["priorities"][0]["id"], "sec-secret-scanning")
+        a = {x["id"]: x for x in r["actions"]}
+        self.assertEqual(a["quality-strict-types"]["role"], "threshold")
+        self.assertFalse(any(x["blocks_next_level"] for x in r["actions"]))
+        self.assertNotEqual(a["sec-secret-scanning"]["mode"], "auto")
+        work = Path(self.tmp.name) / "v2"
+        result = work / "results.json"
+        self.assertIn("One way to reach the threshold", run("explain", "--results", result).stdout)
+        run("briefs", "--results", result, "--out", work, "--select", "all")
+        item = next(x for x in json.loads((work / "tickets.json").read_text()) if x["id"] == "sec-secret-scanning")
+        self.assertFalse(any(label.startswith("effort:") for label in item["labels"]))
+        self.assertIn("estimate with the team", item["body"])
+
+    def test_briefs_only_warn_about_selected_edits_in_the_same_group(self):
+        statuses = {"loop-single-test": "partial", "ctx-agent-instructions": "fail"}
+        self.score_v2(lambda cid, app, f: statuses.get(cid, "pass"))
+        work = Path(self.tmp.name) / "v2"
+        for selection, expected in (("next", 1), ("all", 2)):
+            run("briefs", "--results", work / "results.json", "--out", work, "--select", selection)
+            tickets = json.loads((work / "tickets.json").read_text())
+            self.assertEqual(len(tickets), expected)
+            for ticket in tickets:
+                self.assertEqual("same files" in ticket["body"], expected > 1)
+
+    def test_investigation_before_correction_and_human_handoff(self):
+        statuses = {"ci-on-push": "partial", "ci-branch-protection": "fail", "gov-ai-policy": "unknown"}
+        r = self.score_v2(lambda cid, app, f: statuses.get(cid, "pass"))
+        work = Path(self.tmp.name) / "v2"
+        result = work / "results.json"
+        a = {x["id"]: x for x in r["actions"]}
+        self.assertEqual(a["ci-on-push"]["work"], "investigate")
+        self.assertEqual(a["ci-branch-protection"]["work"], "human")
+        self.assertNotIn("gov-ai-policy", a)
+        self.assertNotIn("How to get there", run("explain", "gov-ai-policy", "--results", result).stdout)
+        run("briefs", "--results", result, "--out", work, "--select", "all")
+        for ticket in json.loads((work / "tickets.json").read_text()):
+            self.assertNotIn("Work on a branch", ticket["body"])
+            self.assertNotIn("Run the repository", ticket["body"])
+
+    def test_examples_are_localized_and_investigation_is_not_an_edit(self):
+        work = Path(self.tmp.name) / "teaching"
+        work.mkdir()
+        fp = work / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        d = fill(fp, lambda cid, app, f: "partial" if cid == "loop-single-test" and app == "apps/api" else "pass")
+        item = d["findings"]["loop-single-test"]
+        item.update(investigate=True, effort="M", priority="autonomy", fix="Propose a new test runner")
+        item["apps"]["apps/api"]["rationale"] = "Check selection in the API guide"
+        fp.write_text(json.dumps(d))
+        run("score", "--findings", fp, "--out", work, "--lang", "fr")
+        result = work / "results.json"
+        a = json.loads(result.read_text())["actions"][0]
+        self.assertEqual((a["work"], a["estimated"]), ("investigate", False))
+        run("briefs", "--results", result, "--out", work, "--modes", "investigate")
+        ticket, = json.loads((work / "tickets.json").read_text())
+        text = run("explain", "loop-single-test", "--results", result).stdout
+        card = json.loads((SCRIPT.parents[1] / "criteria/guide.json").read_text(encoding="utf-8"))["loop-single-test"]
+        for content in (text, ticket["body"]):
+            self.assertIn(card["fr"]["pass"], content)
+            self.assertIn(card["fr"]["verify"], content)
+            self.assertIn(item["apps"]["apps/api"]["rationale"], content)
+            self.assertNotIn(item["fix"], content)
+        self.assertIn(card["fr"]["fail"], text)
+        run("render", "--results", result, "--lang", "en", "--formats", "html", "--out", work)
+        html = (work / "report.html").read_text(encoding="utf-8")
+        self.assertIn(json.dumps(card["en"]["verify"], ensure_ascii=False), html)
+        self.assertNotIn(json.dumps(card["fr"]["verify"], ensure_ascii=False), html)
+
     def test_shared_prerequisites_define_each_step_even_with_every_other_check_passing(self):
         for key, floor, minimum in (("loop-pre-commit-hooks", 1, 1), ("sec-secret-scanning", 2, 1),
                                     ("ci-on-push", 2, 2), ("tests-duration-tracked", 3, 2),
@@ -940,6 +1031,21 @@ class HtmlTemplate(unittest.TestCase):
 
 
 class Catalogue(unittest.TestCase):
+    def test_guides_cover_the_exact_catalogue_without_redefining_english_rules(self):
+        guides = json.loads((SCRIPT.parents[1] / "criteria/guide.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(guides), {c["id"] for c in CATALOGUE})
+        for c in CATALOGUE:
+            guide = guides[c["id"]]
+            for lang in ("en", "fr"):
+                expected = {"partial", "fail", "verify"}
+                if lang == "fr":
+                    expected.add("pass")
+                    if c.get("na"):
+                        expected.add("na")
+                self.assertEqual(set(guide[lang]), expected, c["id"])
+                self.assertTrue(all(isinstance(x, str) and x.strip() for x in guide[lang].values()))
+                self.assertNotEqual(guide[lang]["partial"], guide[lang]["fail"])
+
     def test_catalogue_is_consistent(self):
         crit = ROOT / "skills" / "agent-readiness" / "criteria"
         signals = json.loads((crit / "signals.json").read_text(encoding="utf-8"))

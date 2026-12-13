@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 RUBRIC = "atlas-v2"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
@@ -857,6 +857,7 @@ def cmd_collect(args):
             entry["fix"] = ""
         else:
             entry.update({"hints": hints_for(c, signals, computed), "status": None, "evidence": "", "rationale": "", "fix": ""})
+        entry.update({"effort": None, "mode": None, "investigate": False, "priority": None})
         findings[c["id"]] = entry
     template = {
         "schema": "agent-readiness/findings@1", "rubric": model["rubric"],
@@ -976,6 +977,9 @@ def normalise_findings(data, crits, apps):
             if f.get("overridden"):
                 base["overridden"] = True
             out[c["id"]] = base
+        if f.get("priority") not in (None, "risk", "autonomy") or not isinstance(f.get("investigate", False), bool):
+            problems.append("%s: expected priority risk/autonomy or null, investigate true/false" % c["id"])
+        out[c["id"]].update(priority=f.get("priority"), investigate=f.get("investigate") is True)
     known = {c["id"] for c in crits}
     for k in raw:
         if k not in known:
@@ -1185,6 +1189,50 @@ def diff_previous(before, meta, out):
             "improved": improved, "regressed": regressed, "added": [r["id"] for r in res if r["id"] not in before], "pillars": moved}
 
 
+def guidance(res):
+    """Derive advice from recorded judgments, never the other way round. Also reads earlier v2 results."""
+    if res.get("rubric") != RUBRIC:
+        return
+    step = next(iter(res.get("path", [])), {})
+    required, chosen = set(step.get("required", [])), set(step.get("minimal_set", []))
+    rows = {r["id"]: r for r in res["criteria"]}
+    groups = {"risk": [], "autonomy": []}
+    for a in res["actions"]:
+        cid = a["id"]
+        r = rows[cid]
+        a["blocks_next_level"] = cid in required
+        a["role"] = "required" if cid in required else "threshold" if cid in chosen else "extra"
+        fix = r["fix"]
+        # A local edit does not confer rights to change a hosted setting.
+        if cid == "sec-secret-scanning" and a["mode"] == "auto":
+            a["mode"] = fix["mode"] = "guided"
+        investigate = (fix.get("investigate") or r.get("pending") or
+                       (cid == "ci-on-push" and a["status"] == "partial" and "forge" not in res["access"]))
+        a["work"] = "investigate" if investigate and a["mode"] != "human" else a["mode"]
+        a["custom"] = r.get("hint_custom", False)
+        a["estimated"] = not fix.get("effort_custom")
+        if a["work"] == "investigate" and a["mode"] == "auto":
+            a["mode"] = fix["mode"] = "guided"
+        r["work"], r["role"] = a["work"], a["role"]
+        category = fix.get("priority")
+        if not category:
+            if r["pillar"] == "sec" or cid in ("env-isolated-from-prod", "ci-branch-protection", "ci-rollback"):
+                category = "risk"
+            elif r.get("minimum") or r["pillar"] in ("env", "loop", "tests", "quality"):
+                category = "autonomy"
+        if category in groups:
+            groups[category].append(a)
+
+    # Keep both perspectives visible. No assumption about the severity of a reported risk.
+    priorities = []
+    for category, candidates in groups.items():
+        candidates.sort(key=lambda a: (not rows[a["id"]]["fix"].get("priority"), not a["blocks_next_level"],
+                                       a["status"] != "fail", EFFORT_ORDER[a["effort"]], a["rank"]))
+        for a in candidates[:2 if category == "risk" else 1]:
+            priorities.append({"id": a["id"], "reason": category})
+    res["priorities"] = priorities
+
+
 def cmd_score(args):
     data = load_json(args.findings)
     repo_meta = data.get("repo", {})
@@ -1252,7 +1300,9 @@ def cmd_score(args):
             "evidence": f.get("evidence", ""), "rationale": f.get("rationale") or "; ".join(pending),
             "overridden": bool(f.get("overridden")), "hint_custom": bool(f.get("fix")),
             "apps": agg["per_app"], "proof": f.get("proof"), "minimum": c.get("minimum"),
-            "fix": {"effort": f.get("effort") if f.get("effort") in ("S", "M", "L") else fix.get("effort", "M"),
+            "fix": {"priority": f.get("priority"), "investigate": f.get("investigate", False),
+                    "effort_custom": f.get("effort") in EFFORT_ORDER,
+                    "effort": f.get("effort") if f.get("effort") in ("S", "M", "L") else fix.get("effort", "M"),
                     "mode": f.get("mode") if f.get("mode") in ("auto", "guided", "human") else fix.get("mode", "guided"),
                     "hint": f.get("fix") or tr(fix.get("hint", ""), lang) or "", "generic_hint": tr(fix.get("hint", ""), lang) or ""},
         })
@@ -1311,7 +1361,6 @@ def cmd_score(args):
         actions.append({"rank": i, "id": r["id"], "title": r["title"], "pillar": r["pillar"], "level": r["level"],
                         "status": r["status"], "counted": r["counted"], "effort": r["fix"]["effort"],
                         "mode": r["fix"]["mode"], "hint": r["fix"]["hint"], "gain": r["gain"],
-                        "blocks_next_level": bool(r["counted"] and r["level"] == nxt and achieved < 5),
                         "within_target": r["level"] <= target})
     path = []
     for lv in range(achieved + 1, target + 1):
@@ -1326,17 +1375,13 @@ def cmd_score(args):
         optional = [a for a in pool if a["id"] not in required]
         chosen = [a["id"] for a in fixed]
         got = sum(a["gain"] for a in fixed)
-        best, minimum = got, len(chosen)
-        for gain in sorted((a["gain"] for a in optional), reverse=True):
-            if best + 1e-7 >= need:
-                break
-            best += gain
-            minimum += 1
-        for a in sorted(optional, key=lambda a: (EFFORT_ORDER.get(a["effort"], 1), -a["gain"])):
+        # Largest gains first minimize the number of criteria. Break ties by effort.
+        for a in sorted(optional, key=lambda a: (-a["gain"], EFFORT_ORDER[a["effort"]])):
             if got + 1e-7 >= need:
                 break
             chosen.append(a["id"])
             got += a["gain"]
+        minimum = len(chosen)
         reachable = (not pending and set(required).issubset(chosen) and st["rate"] is not None
                      and got + 1e-7 >= need)
         path.append({"level": lv, "name": st["name"], "rate": st["rate"], "missing_points": round(need, 2),
@@ -1392,6 +1437,7 @@ def cmd_score(args):
                   "statuses": {k: tr(v, lang) for k, v in model["statuses"].items()},
                   "effort": model["effort"], "fix_modes": model["fix_modes"], "source": model["source"]},
     }
+    guidance(out)
     dest = Path(args.out)
     target_file = dest if dest.suffix == ".json" else dest / "results.json"
     if args.previous and Path(args.previous).is_file():
@@ -1467,18 +1513,50 @@ T = {
         "meta_commit": " at commit {c}", "meta_dirty": " with local changes", "meta_by": ", by {who}",
         "meta_core": "Level on the Atlas criteria alone: {n}.",
         "provisional": "Provisional: a prerequisite or more than 20% of the points remain unverified.",
-        "next_title": "Next actions", "next_intro": "These {k} actions are enough to reach level {n}. The quickest are listed first.",
-        "next_intro1": "This action is enough to reach level {n}.",
+        "next_title": "Next actions", "next_intro": "One possible plan for level {n}: {k} actions.",
+        "next_intro1": "One possible plan for level {n}: one action.",
         "next_short": "These actions are not enough on their own. The criteria not verified at this level count too.",
         "next_none": "No action closes the gap yet. Settle the criteria not verified at this level first.",
         "next_verify": "Level {n} criteria not verified yet", "next_verify_note": "Each one can move the result: if it fails, these actions may no longer be enough.",
         "next_close": "No criterion fails at this level. Partially met criteria: {k}.",
         "next_risk": "Still failing after this plan: {items}.",
         "next_still": "Level {n} criteria that will still fail after these actions",
-        "next_still_note": "The level counts points; an agent needs each of these criteria. Fix them too.",
+        "next_still_note": "These gaps remain worth reviewing but do not prevent reaching this level.",
         "what": "What to do", "action": "Action", "effort": "Effort", "mode": "Who",
         "effort_S": "under 1 h", "effort_M": "0.5 to 2 days", "effort_L": "over 2 days",
-        "mode_auto": "agent alone", "mode_guided": "agent, with your answers", "mode_human": "team decision",
+        "required": "Required",
+        "threshold": "One way to reach the threshold",
+        "extra": "Outside this plan",
+        "more_gaps": "Other improvements at this level",
+        "priorities": "Project priorities",
+        "risk": "Reduce risk",
+        "autonomy": "Help agents work independently",
+        "priorities_note": "To decide what to delegate safely, review these risks and obstacles first, regardless of level.",
+        "ask": "Ask your agent to explain a finding, check the evidence, propose a change on a branch or draft tickets. Choose the scope before any edits or publication.",
+        "guide": "How to check this",
+        "pass_example": "Meets the criterion",
+        "partial_example": "Partial example",
+        "fail_example": "Counterexample",
+        "na_example": "Not applicable",
+        "verify_example": "How to verify",
+        "mode_investigate": "check evidence first",
+        "effort_default": "guide: {effort}", "unpriced": "estimate with the team",
+        "mode_auto": "agent after approval",
+        "mode_guided": "agent with your input",
+        "mode_human": "team or administrator",
+        "secret_split": "Check existing protections first. The agent can prepare a local check. Confirm whether the remote check blocks leaks and involve an administrator if permissions are missing.",
+        "investigate": "Read only. Collect the missing evidence and reassess before proposing any edits.",
+        "human": "Decision for the team or administrator. Record the decision and its evidence. Do not edit the repository or change settings.",
+        "guided": "Propose the change and confirm the missing decisions before editing.",
+        "auto": "Confirm the scope before editing.",
+        "after": "Compare the finding before and after. Explain why the change works, how to repeat the check and how to keep it working.",
+        "pending_gate": "Prerequisite to verify",
+        "min_1": "At least partial for this level",
+        "min_2": "Must pass for this level",
+        "read_first": "Evidence to collect",
+        "route_ci": "For the last 20 changes already merged, verify that required checks passed before each merge, in CI or locally. The configuration alone does not justify changing CI.",
+        "options": "Only prerequisites are mandatory. Other changes can replace the options if they earn enough points at this level.",
+        "plan_limit": "This plan assumes the selected criteria pass in full. Reassess after each change.",
         "since": "Since the assessment of {date}", "since_nodate": "Since the previous assessment",
         "level_same": "The level stays at {n}.", "level_moved": "The level goes from {a} to {b}.",
         "rate_moved": "The share of points goes from {a} to {b}.", "rate_same": "The share of points stays at {a}.",
@@ -1486,7 +1564,7 @@ T = {
         "none_list": "none", "trend": "Assessment history", "trend_title": "Share of points at each assessment",
         "rules_changed": "The rules changed between the two assessments. Part of the difference comes from the rules, not from the repository.",
         "date": "Date", "commit": "Commit", "version": "Rules", "rate": "Share of points", "rate_short": "Points",
-        "levels": "Levels", "name": "Name", "threshold": "Threshold", "reached": "Reached", "yes": "yes", "no": "no",
+        "levels": "Levels", "name": "Name", "threshold_label": "Threshold", "reached": "Reached", "yes": "yes", "no": "no",
         "yes_provisional": "yes, provisional", "no_provisional": "no, provisional", "criteria": "Criteria",
         "pillars": "Pillars", "pillar": "Pillar",
         "apps": "Applications", "app": "Application", "kind": "Kind", "stack": "Stack", "not_scored": "not scored",
@@ -1537,18 +1615,50 @@ T = {
         "meta_commit": " au commit {c}", "meta_dirty": " avec des modifications locales", "meta_by": ", par {who}",
         "meta_core": "Niveau sur les seuls critères de l’Atlas : {n}.",
         "provisional": "Provisoire : il reste à vérifier un prérequis ou plus de 20 % des points.",
-        "next_title": "Prochaines actions", "next_intro": "Ces {k} actions suffisent pour atteindre le niveau {n}. Les plus rapides sont en tête.",
-        "next_intro1": "Cette action suffit pour atteindre le niveau {n}.",
+        "next_title": "Prochaines actions", "next_intro": "Un plan possible pour le niveau {n} : {k} actions.",
+        "next_intro1": "Un plan possible pour le niveau {n} : une action.",
         "next_short": "Ces actions ne suffisent pas à elles seules. Les critères non vérifiés de ce niveau comptent aussi.",
         "next_none": "Aucune action ne comble encore l’écart. Il faut d’abord trancher les critères non vérifiés de ce niveau.",
         "next_verify": "Critères du niveau {n} pas encore vérifiés", "next_verify_note": "Chacun peut faire bouger le calcul : s’il échoue, ces actions peuvent ne plus suffire.",
         "next_close": "Aucun échec à ce niveau. Critères partiellement satisfaits : {k}.",
         "next_risk": "Échecs que ce plan ne corrige pas : {items}.",
         "next_still": "Critères du niveau {n} qui échoueront encore après ces actions",
-        "next_still_note": "Le niveau compte des points ; un agent a besoin de chacun de ces critères. Corrigez-les aussi.",
+        "next_still_note": "Ces écarts méritent un examen, mais n’empêchent pas d’atteindre ce niveau.",
         "what": "Quoi faire", "action": "Action", "effort": "Effort", "mode": "Qui",
         "effort_S": "moins d’1 h", "effort_M": "0,5 à 2 jours", "effort_L": "plus de 2 jours",
-        "mode_auto": "agent seul", "mode_guided": "agent, avec vos réponses", "mode_human": "décision d’équipe",
+        "required": "Prérequis",
+        "threshold": "Option pour atteindre le seuil",
+        "extra": "Hors de ce plan",
+        "more_gaps": "Autres améliorations à ce niveau",
+        "priorities": "Priorités du projet",
+        "risk": "Réduire le risque",
+        "autonomy": "Gagner en autonomie",
+        "priorities_note": "Pour décider quoi déléguer, examinez d’abord ces risques et ces obstacles, quel que soit leur niveau.",
+        "ask": "Demandez à votre agent d’expliquer un point, de vérifier les preuves, de proposer une correction sur une branche ou de préparer des tickets. Choisissez le périmètre avant toute modification ou publication.",
+        "guide": "Comment le vérifier",
+        "pass_example": "Critère satisfait",
+        "partial_example": "Exemple partiel",
+        "fail_example": "Contre-exemple",
+        "na_example": "Sans objet",
+        "verify_example": "Vérification",
+        "mode_investigate": "vérifier les preuves d’abord",
+        "effort_default": "repère : {effort}", "unpriced": "à estimer avec l’équipe",
+        "mode_auto": "agent après accord",
+        "mode_guided": "agent avec votre aide",
+        "mode_human": "équipe ou administrateur",
+        "secret_split": "Vérifier les protections existantes. L’agent peut préparer le contrôle local. Confirmer que le contrôle distant bloque les fuites et solliciter un administrateur si les droits manquent.",
+        "investigate": "Lecture seule. Recueillir les preuves manquantes et réévaluer avant de proposer une modification.",
+        "human": "Décision de l’équipe ou de l’administrateur. Consigner la décision et sa preuve, sans modifier le dépôt ni ses réglages.",
+        "guided": "Proposer la modification et faire trancher les choix en suspens avant de toucher au dépôt.",
+        "auto": "Valider le périmètre avant toute modification.",
+        "after": "Comparer le constat avant et après. Expliquer pourquoi le changement fonctionne, comment refaire le contrôle et comment le maintenir.",
+        "pending_gate": "Prérequis à vérifier",
+        "min_1": "Minimum pour le palier : partiel",
+        "min_2": "Minimum pour le palier : réussi",
+        "read_first": "Preuve à recueillir",
+        "route_ci": "Sur les 20 derniers changements intégrés, vérifier que les contrôles obligatoires ont réussi avant chaque intégration, en CI ou en local. La configuration seule ne justifie pas de modifier la CI.",
+        "options": "Seuls les prérequis sont obligatoires. Vous pouvez remplacer les options par d’autres corrections qui rapportent assez de points à ce niveau.",
+        "plan_limit": "Ce plan suppose la réussite complète des critères retenus. Réévaluez après chaque modification.",
         "since": "Depuis l’évaluation du {date}", "since_nodate": "Depuis l’évaluation précédente",
         "level_same": "Le niveau reste à {n}.", "level_moved": "Le niveau passe de {a} à {b}.",
         "rate_moved": "Le taux de points passe de {a} à {b}.", "rate_same": "Le taux de points reste à {a}.",
@@ -1556,7 +1666,7 @@ T = {
         "none_list": "aucun", "trend": "Historique des évaluations", "trend_title": "Taux de points à chaque évaluation",
         "rules_changed": "Les règles ont changé entre les deux évaluations. Une partie de l’écart vient des règles, pas du dépôt.",
         "date": "Date", "commit": "Commit", "version": "Règles", "rate": "Taux de points", "rate_short": "Points",
-        "levels": "Niveaux", "name": "Nom", "threshold": "Seuil", "reached": "Atteint", "yes": "oui", "no": "non",
+        "levels": "Niveaux", "name": "Nom", "threshold_label": "Seuil", "reached": "Atteint", "yes": "oui", "no": "non",
         "yes_provisional": "oui, provisoire", "no_provisional": "non, provisoire", "criteria": "Critères",
         "pillars": "Piliers", "pillar": "Pilier",
         "apps": "Applications", "app": "Application", "kind": "Type", "stack": "Stack", "not_scored": "non notée",
@@ -1620,6 +1730,41 @@ def cell(s):
     return (s or "").replace("|", "\\|").replace("\n", " ").strip()
 
 
+def study_cards(lang):
+    """Examples illustrate the rule. Only the original rule participates in scoring."""
+    guides = load_json(CRIT_DIR / "guide.json")
+    cards = {}
+    for c in load_catalogue()[1]:
+        card = dict(guides[c["id"]][lang])
+        if lang == "en":
+            card["pass"] = c["pass"]
+            if c.get("na"):
+                card["na"] = c["na"]
+        cards[c["id"]] = card
+    return cards
+
+
+def unpriced(a):
+    return a.get("estimated") and (a["id"] == "sec-secret-scanning" or
+                                   a.get("work", a["mode"]) in ("human", "investigate"))
+
+
+def effort_label(a, t):
+    if unpriced(a):
+        return t["unpriced"]
+    label = t["effort_" + a["effort"]]
+    return t["effort_default"].format(effort=label) if a.get("estimated") else label
+
+
+def advice(a, t):
+    work = a.get("work", a["mode"])
+    if work == "investigate":
+        return t["route_ci"] if a["id"] == "ci-on-push" else t["investigate"]
+    if a["id"] == "sec-secret-scanning":
+        return ((a["hint"] + " ") if a.get("custom") else "") + t["secret_split"]
+    return a["hint"]
+
+
 def digest(res):
     """Everything a report says in words, computed once for the Markdown and the HTML report."""
     lang = res.get("lang") if res.get("lang") in T else "en"
@@ -1632,6 +1777,10 @@ def digest(res):
          "verdict": t["verdict"].format(n=lv["achieved"], name=lv["name"]), "summary": lv["summary"],
          "rate_line": t["rate_line"].format(rate=pct(tot["rate"], lang), k=tot["pass"] + tot["partial"] + tot["fail"]
                                     + (tot["unknown"] if res.get("unknown_policy") == "fail" else 0))}
+    d["priorities"] = []
+    for item in res.get("priorities", []):
+        a = by_id[item["id"]]
+        d["priorities"].append(dict(item, title=a["title"], hint=advice(a, t), work=a["work"]))
     if lv.get("state") == "unknown":
         d["verdict"] = lv["name"] + "."
     if res.get("checks"):
@@ -1670,20 +1819,22 @@ def digest(res):
             if i not in by_id:
                 continue
             a = by_id[i]
-            key = (a.get("hint") or "").strip()
-            if key and key in same:  # one change that closes two criteria is one action
+            hint = advice(a, t)
+            key = (hint, a.get("role"), a.get("work"), a["effort"], a.get("estimated"))
+            if hint and key in same:  # one change that closes two criteria is one action
                 k = same[key]
                 k["title"], k["id"] = k["title"] + " + " + a["title"], k["id"] + ", " + a["id"]
                 continue
-            a = dict(a)
+            a = dict(a, tip=hint)
             same[key] = a
             acts.append(a)
         verify = [{"id": i, "title": crit[i]["title"], "needs": acc(crit[i]["needs"]),
                    "rationale": crit[i]["rationale"]} for i in step["to_verify"] if i in crit]
         gate_ids = list(dict.fromkeys(step.get("pending", []) + step.get("required", [])))
         if gate_ids:
-            d["gate"] = ("Prérequis à satisfaire : " if lang == "fr" else "Prerequisites to meet: ") + ", ".join(
-                crit.get(i, {}).get("title", i) for i in gate_ids) + "."
+            d["gate"] = " ".join(t[label] + t["colon"] + " " + ", ".join(
+                crit.get(i, {}).get("title", i) for i in step[key]) + "."
+                for key, label in (("required", "required"), ("pending", "pending_gate")) if step.get(key))
         if gate_ids and not step["missing_points"]:
             d["gap_line"] = d["gate"]
         elif step["rate"] is None:
@@ -1710,6 +1861,9 @@ def digest(res):
             intro = t["next_short"]
         else:
             intro = (t["next_intro1"] if len(acts) == 1 else t["next_intro"]).format(k=len(acts), n=step["level"])
+            if any(a.get("role") == "threshold" for a in acts):
+                intro += " " + t["options"]
+            intro += " " + t["plan_limit"]
         still = [{"id": i, "title": crit[i]["title"]} for i in step.get("still_failing", []) if i in crit]
         if still and step["reachable"]:
             intro += " " + t["next_risk"].format(items=t["list_sep"].join(v["title"] for v in still))
@@ -1752,7 +1906,7 @@ def digest(res):
     else:
         d["since"] = None
     d["history"] = [h for h in res.get("history") or [] if h.get("rate") is not None]
-    in_next = {a["id"] for a in (d["next"] or {}).get("actions", [])}
+    in_next = set(step["minimal_set"]) if step else set()
     rest = [a for a in res["actions"] if a["id"] not in in_next]
     d["rest"] = [{"title": "%s %d" % (t["level"], n), "actions": [a for a in rest if a["counted"] and a["level"] == n]} for n in range(1, 6)]
     d["rest"].append({"title": t["outside"], "actions": [a for a in rest if not a["counted"]]})
@@ -1786,7 +1940,9 @@ def render_md(res, kind):
     def action_table(acts):
         out = ["| %s | %s | %s | %s |" % (t["action"], t["what"], t["effort"], t["mode"]), "|---|---|---|---|"]
         for a in acts:
-            out.append("| %s `%s` | %s | %s | %s |" % (cell(a["title"]), a["id"], cell(a["hint"]), t["effort_" + a["effort"]], t["mode_" + a["mode"]]))
+            title = (t[a["role"]] + t["colon"] + " " if a.get("role") in ("required", "threshold") else "") + a["title"]
+            out.append("| %s `%s` | %s | %s | %s |" % (cell(title), a["id"], cell(a.get("tip") or advice(a, t)),
+                                                       effort_label(a, t), t["mode_" + a.get("work", a["mode"])]))
         return out
 
     nx = d["next"]
@@ -1802,6 +1958,12 @@ def render_md(res, kind):
         if nx["still"] and nx["actions"]:
             L += ["", "%s%s %s. %s" % (nx["still_title"], t["colon"], t["list_sep"].join("%s (`%s`)" % (v["title"], v["id"]) for v in nx["still"]),
                                       nx["still_note"])]
+    if d["priorities"]:
+        L += ["", "## " + t["priorities"], "", t["priorities_note"], ""]
+        for p in d["priorities"]:
+            L.append("- **%s**%s %s `%s`. %s" % (t[p["reason"]], t["colon"], p["title"], p["id"], p["hint"]))
+    if nx or d["rest"]:
+        L += ["", t["ask"]]
     s = d["since"]
     if s:
         L += ["", "## " + s["title"], "", s["line"], "",
@@ -1817,7 +1979,7 @@ def render_md(res, kind):
         for h in d["history"][-10:]:
             L.append("| %s | %s | %s | %s | %s |" % ((h.get("generated") or "")[:10], "`%s`" % h["commit"][:10] if h.get("commit") else "",
                                                 display_level(h.get("level")), pct(h.get("rate"), lang), h.get("skill_version") or ""))
-    L += ["", "## " + t["levels"], "", "| %s | %s | %s | %s | %s | %s |" % (t["level"], t["name"], t["rate_short"], t["threshold"], t["reached"], t["criteria"]),
+    L += ["", "## " + t["levels"], "", "| %s | %s | %s | %s | %s | %s |" % (t["level"], t["name"], t["rate_short"], t["threshold_label"], t["reached"], t["criteria"]),
           "|---|---|---|---|---|---|"]
     for l in res["levels"]:
         reached = t[("yes" if l["reached"] else "no") + ("_provisional" if l["provisional"] else "")]
@@ -1875,6 +2037,11 @@ def render_md(res, kind):
 def render_html(res, kind):
     tpl = (ASSETS / "report.html").read_text(encoding="utf-8")
     payload = dict(res, t=T.get(res.get("lang"), T["en"]), report_kind=kind, d=digest(res))
+    payload["efforts"] = {a["id"]: effort_label(a, payload["t"]) for a in res["actions"]}
+    payload["tips"] = {a["id"]: advice(a, payload["t"]) for a in res["actions"]}
+    if kind != "summary" and res.get("rubric") == RUBRIC:
+        cards = study_cards(payload["d"]["lang"])
+        payload["guides"] = {r["id"]: cards[r["id"]] for r in res["criteria"] if r["id"] in cards and r["origin"] in ("atlas", "extension", "extensions")}
     data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     title = payload["d"]["title"]
     return tpl.replace("__TITLE__", title.replace("<", "&lt;")).replace("__LANG__", res.get("lang", "en")).replace("/*__DATA__*/null", data)
@@ -1919,6 +2086,7 @@ def render_pdf(html_path, pdf_path):
 
 def cmd_render(args):
     res = load_json(args.results)
+    guidance(res)
     if args.lang and args.lang != res.get("lang"):
         if relocalize(res, args.lang):
             print("note: labels switched to %s; findings and rationales stay in the language they were written in" % args.lang)
@@ -1975,7 +2143,7 @@ BRIEF = {
         "meta": "Criterion `{id}`, level {level}, pillar {pillar}. Effort: {effort}. Who: {mode}.",
         "goal": "Goal", "why": "Why it matters", "state": "Current state", "repo": "Repository `{name}`{commit}.", "at": " at commit `{c}`",
         "status": "Status: {s}.", "evidence": "Evidence: {e}", "done": "Done when",
-        "done_default": "The question above can be answered yes, with evidence.", "rule": "{rule}",
+        "done_default": "The question above can be answered yes, with evidence.",
         "approach": "Suggested approach",
         "approach_default": "Read the criterion and the current state, then propose the smallest change that satisfies it.",
         "rules": "Rules", "rule_list": [
@@ -1983,14 +2151,14 @@ BRIEF = {
             "Follow the repository's own instruction files and conventions. Reuse the tools already in place before adding a new one.",
             "Never invent project facts (owners, decisions, policies, pitfalls). Ask the team, or leave a clearly marked placeholder and say so.",
             "Never write a secret into a file. Never weaken an existing check to make something pass.",
-            "Work on a branch. Commit, push or open a pull request only if the person who gave you this brief asked for it.",
-            "Other briefs edit the same files (conflict group: {group}). Run them one after another."],
+            "Work on a branch. Commit, push or open a pull request only if the person who gave you this brief asked for it."],
+        "overlap": "Another selected brief may affect the same files. Check the paths and run overlapping edits one at a time.",
         "verify": "Verify", "verify_list": [
             "Run the repository's own checks (lint, types, tests) and report their output.",
             "Show the evidence that now satisfies the criterion: file and line, or the command and its result.",
             "Report what you changed, what you could not do, and any question left for the team."],
-        "index": "Briefs", "index_intro": "One brief per action. Each one can be given to an agent as it is. "
-                                          "Briefs in the same conflict group edit the same files: run them one after another. The others can run in parallel.",
+        "index": "Briefs", "index_intro": "Check who can act before assigning a brief. "
+                                          "Groups suggest potential overlap. Check the actual files before working in parallel.",
         "cols": ["Brief", "Level", "Effort", "Who", "Conflict group"], "ticket": "Agent readiness: {title}",
     },
     "fr": {
@@ -1998,7 +2166,6 @@ BRIEF = {
         "goal": "Objectif", "why": "Pourquoi c’est important", "state": "État actuel", "repo": "Dépôt `{name}`{commit}.", "at": " au commit `{c}`",
         "status": "Statut : {s}.", "evidence": "Preuve : {e}", "done": "Terminé quand",
         "done_default": "La réponse à la question ci-dessus est oui, preuve à l’appui.",
-        "rule": "La réponse à la question ci-dessus est oui, preuve à l’appui.",
         "approach": "Approche proposée",
         "approach_default": "Lire le critère et l’état actuel, puis proposer le plus petit changement qui y répond.",
         "rules": "Règles", "rule_list": [
@@ -2006,14 +2173,14 @@ BRIEF = {
             "Suivre les fichiers d’instructions et les conventions du dépôt. Réutiliser les outils en place avant d’en ajouter un.",
             "Ne jamais inventer un fait du projet (responsables, décisions, politiques, pièges). Demander à l’équipe, ou laisser un emplacement clairement marqué et le signaler.",
             "Ne jamais écrire un secret dans un fichier. Ne jamais affaiblir un contrôle existant pour faire passer quelque chose.",
-            "Travailler sur une branche. Ne faire de commit, de push ou de pull request que si la personne qui a donné ce brief l’a demandé.",
-            "D’autres briefs modifient les mêmes fichiers (groupe de conflit : {group}). Les lancer l’un après l’autre."],
+            "Travailler sur une branche. Ne faire de commit, de push ou de pull request que si la personne qui a donné ce brief l’a demandé."],
+        "overlap": "Un autre brief sélectionné peut toucher les mêmes fichiers. Vérifier les chemins et effectuer les modifications communes l’une après l’autre.",
         "verify": "Vérification", "verify_list": [
             "Lancer les contrôles du dépôt (lint, types, tests) et rapporter leur sortie.",
             "Montrer la preuve qui répond maintenant au critère : fichier et ligne, ou commande et résultat.",
             "Dire ce qui a changé, ce qui n’a pas pu être fait et les questions qui restent pour l’équipe."],
-        "index": "Briefs", "index_intro": "Un brief par action. Chacun peut être donné tel quel à un agent. "
-                                          "Les briefs d’un même groupe de conflit modifient les mêmes fichiers : les lancer l’un après l’autre. Les autres peuvent tourner en parallèle.",
+        "index": "Briefs", "index_intro": "Vérifiez qui peut agir avant de confier un brief. "
+                                          "Les groupes signalent des conflits possibles. Vérifiez les fichiers concernés avant de travailler en parallèle.",
         "cols": ["Brief", "Niveau", "Effort", "Qui", "Groupe de conflit"], "ticket": "Préparation aux agents : {title}",
     },
 }
@@ -2021,6 +2188,7 @@ BRIEF = {
 
 def cmd_briefs(args):
     res = load_json(args.results)
+    guidance(res)
     config = load_config(args.repo or ".", args.config)
     _, crits = load_catalogue(config)
     by_id = {c["id"]: c for c in crits}
@@ -2038,40 +2206,56 @@ def cmd_briefs(args):
     elif args.select == "target":
         acts = [a for a in acts if a["within_target"] and a["counted"]]
     if args.max_effort:
-        acts = [a for a in acts if EFFORT_ORDER[a["effort"]] <= EFFORT_ORDER[args.max_effort]]
+        acts = [a for a in acts if not unpriced(a) and EFFORT_ORDER[a["effort"]] <= EFFORT_ORDER[args.max_effort]]
     if args.modes:
-        acts = [a for a in acts if a["mode"] in args.modes.split(",")]
+        acts = [a for a in acts if a.get("work", a["mode"]) in args.modes.split(",")]
     out = Path(args.out)
     (out / "briefs").mkdir(parents=True, exist_ok=True)
     repo = res["repo"]
+    cards = study_cards(lang) if res.get("rubric") == RUBRIC else {}
     index, tickets = [], []
+    groups = {a["id"]: conflict_group(by_id.get(a["id"], a)) for a in acts
+              if a.get("work", a["mode"]) in ("auto", "guided")}
     for n, a in enumerate(acts, 1):
-        r, c = rid[a["id"]], by_id.get(a["id"], {})
-        group = conflict_group(c) if c else "pillar " + a["pillar"]
+        r = rid[a["id"]]
+        group = groups.get(a["id"])
+        rules = list(b["rule_list"]) if group else []
+        if group and list(groups.values()).count(group) > 1:
+            rules.append(b["overlap"])
         state = ["- " + " ".join(x for x in (b["status"].format(s=st[r["status"]]), r["rationale"]) if x)]
         if r["evidence"]:
             state.append("- " + b["evidence"].format(e=r["evidence"]))
         for path, pa in (r.get("apps") or {}).items():
             state.append("- `%s`%s %s. %s%s" % (path, t["colon"], st[pa["status"]], pa.get("rationale", ""),
                                                " " + b["evidence"].format(e=pa["evidence"]) if pa.get("evidence") else ""))
+        card = cards.get(a["id"], {})
+        work = a.get("work", a["mode"])
+        editable = work in ("auto", "guided")
+        rule = card.get("pass") or tr(r["pass_when"], lang) or b["done_default"]
+        approach = advice(a, t) if work != "human" or a["id"] == "sec-secret-scanning" else r["question"]
+        checks = [card["verify"]] if card.get("verify") else []
+        checks.extend(b["verify_list"] if editable else b["verify_list"][1:])
+        if editable:
+            checks.append(t["after"])
         body = "\n".join([
             "# %s" % r["title"], "",
             b["meta"].format(id=r["id"], level=r["level"], pillar=pn.get(r["pillar"], r["pillar"]),
-                             effort=t["effort_" + a["effort"]], mode=t["mode_" + a["mode"]]),
+                             effort=effort_label(a, t), mode=t["mode_" + work]),
             "", "## " + b["goal"], "", r["question"], ""] + (["## " + b["why"], "", r["why"], ""] if r.get("why") else []) + ["## " + b["state"], "",
             b["repo"].format(name=repo.get("name"), commit=b["at"].format(c=repo["commit"][:10]) if repo.get("commit") else ""), ""] + state + [
-            "", "## " + b["done"], "", b["rule"].format(rule=r["pass_when"]) if r["pass_when"] else b["done_default"],
-            "", "## " + b["approach"], "", a["hint"] or b["approach_default"],
-            "", "## " + b["rules"], ""] + ["- " + x.format(group=group) for x in b["rule_list"]] + [
-            "", "## " + b["verify"], ""] + ["%d. %s" % (i, x) for i, x in enumerate(b["verify_list"], 1)] + [""])
+            "", "## " + b["done"], "", rule,
+            "", "## " + b["approach"], "", approach or b["approach_default"],
+            "", "## " + b["rules"], "", "- " + t[work]] + ["- " + x for x in rules] + [
+            "", "## " + b["verify"], ""] + ["%d. %s" % (i, x) for i, x in enumerate(checks, 1)] + [""])
         fname = "%02d-%s.md" % (n, a["id"])
         (out / "briefs" / fname).write_text(body, encoding="utf-8")
-        index.append((fname, a, group))
+        index.append((fname, a, group or "-"))
         tickets.append({"id": a["id"], "title": b["ticket"].format(title=r["title"]), "body": body,
-                        "labels": ["agent-readiness", "pillar:" + a["pillar"], "level:%d" % a["level"], "effort:" + a["effort"]]})
+                        "labels": ["agent-readiness", "pillar:" + a["pillar"], "level:%d" % a["level"]]
+                                  + ([] if unpriced(a) else ["effort:" + a["effort"]])})
     lines = ["# " + b["index"], "", b["index_intro"], "", "| %s |" % " | ".join(b["cols"]), "|---|---|---|---|---|"]
     for fname, a, group in index:
-        lines.append("| [%s](briefs/%s) | %d | %s | %s | %s |" % (cell(a["title"]), fname, a["level"], t["effort_" + a["effort"]], t["mode_" + a["mode"]], group))
+        lines.append("| [%s](briefs/%s) | %d | %s | %s | %s |" % (cell(a["title"]), fname, a["level"], effort_label(a, t), t["mode_" + a.get("work", a["mode"])], group))
     (out / "briefs.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     write_json(out / "tickets.json", tickets)
     print("wrote %d brief(s) to %s, plus briefs.md and tickets.json" % (len(index), out / "briefs"))
@@ -2089,6 +2273,7 @@ def cmd_portfolio(args):
     lang = args.lang or items[0].get("lang", "en")
     for it in items:
         relocalize(it, lang)
+        guidance(it)
     t = T.get(lang, T["en"])
     now = datetime.datetime.now().astimezone()
     rows: list[dict] = []
@@ -2221,7 +2406,6 @@ EXPLAIN = {
            "criteria": "Criteria", "rate": "{r} of the points ({p} of {m}); {miss} points missing.",
            "result": "Why this level", "blocking": "What blocks level {lv}", "unverified": "Not verified yet",
            "none": "Nothing: the target level is reached.", "unknown_topic": "unknown topic {t!r}: give a criterion id, a pillar id or a level (0 to 5)",
-           "ref_en": " (reference text, in English)",
            "close": "No criterion of this level fails: {k} are partial and {miss} points are missing. The level depends on judgment calls.",
            "not_counted": "not counted"},
     "fr": {"pillar": "Pilier", "level": "Niveau", "scope": "Portée", "scope_repo": "le dépôt", "scope_app": "chaque app",
@@ -2235,7 +2419,6 @@ EXPLAIN = {
            "criteria": "Critères", "rate": "{r} des points ({p} sur {m}) ; il manque {miss} points.",
            "result": "Pourquoi ce niveau", "blocking": "Ce qui bloque le niveau {lv}", "unverified": "Pas encore vérifié",
            "none": "Rien : le niveau visé est atteint.", "unknown_topic": "sujet inconnu {t!r} : donner l’id d’un critère, l’id d’un pilier ou un niveau (0 à 5)",
-           "ref_en": " (texte de référence, en anglais)",
            "close": "Aucun critère de ce niveau n’échoue : {k} sont partiels et il manque {miss} points. Le niveau dépend de cas limites.",
            "not_counted": "hors calcul"},
 }
@@ -2251,6 +2434,7 @@ def cmd_explain(args):
     lang = args.lang or (res or {}).get("lang") or "en"
     if res:
         relocalize(res, lang)
+        guidance(res)
     e, t = EXPLAIN.get(lang, EXPLAIN["en"]), T.get(lang, T["en"])
     ex = load_json(CRIT_DIR / "explain.json") if (CRIT_DIR / "explain.json").is_file() else {"pillars": {}, "levels": {}}
     by_id = {c["id"]: c for c in crits}
@@ -2278,35 +2462,49 @@ def cmd_explain(args):
         out.append("**%s.** %s\n" % (e["question"], tr(c.get("question") or c.get("title"), lang)))
         if c.get("why"):
             out.append("**%s.** %s\n" % (e["why"], tr(c["why"], lang)))
-        ref = e["ref_en"] if lang != "en" else ""
-        if c.get("pass"):
-            out.append("**%s%s.** %s\n" % (e["pass"], ref, tr(c["pass"], lang)))
-        if c.get("na"):
-            out.append("**%s%s.** %s\n" % (e["na"], ref, tr(c["na"], lang)))
-        fix = c.get("fix") or {}
-        if fix.get("hint") and (found.get(c["id"]) or {}).get("status") not in ("pass", "na"):
-            out.append("**%s.** %s (%s, %s)\n" % (e["fix"], tr(fix["hint"], lang), t.get("effort_" + fix.get("effort", "M"), ""),
-                                                  t.get("mode_" + fix.get("mode", "guided"), "")))
         r = found.get(c["id"])
+        card = study_cards(lang).get(c["id"], {})
         if r:
             out.append("### %s\n" % e["here"])
-            out.append("- %s : %s" % (e["status"], st_label[r["status"]]) if lang == "fr" else "- %s: %s" % (e["status"], st_label[r["status"]]))
-            for key, val in (("evidence", r.get("evidence")), ("rationale", r.get("rationale"))):
-                if val:
-                    out.append(("- %s : %s" if lang == "fr" else "- %s: %s") % (e[key], val))
+            out.append("- %s%s %s" % (e["status"], t["colon"], st_label[r["status"]]))
+            for key in ("evidence", "rationale"):
+                if r.get(key):
+                    out.append("- %s%s %s" % (e[key], t["colon"], r[key]))
             for path, a in sorted((r.get("apps") or {}).items()):
-                out.append(("  - %s : %s" if lang == "fr" else "  - %s: %s") % (path, st_label.get(a.get("status"), a.get("status"))))
+                out.append("  - `%s`%s %s. %s %s" % (path, t["colon"], st_label[a["status"]],
+                                                     a.get("rationale", ""), a.get("evidence", "")))
+            if r.get("pending"):
+                out.append("- " + t["pending_gate"])
             if r["status"] in ("fail", "partial"):
                 if r.get("counted"):
                     g = r.get("gain", r["max"] - r["points"])
                     out.append("- " + e["gain"].format(g=num(g, lang), pts="point" if g <= 1 else "points", lv=r["level"]) + ".")
-                    if any(a["id"] == r["id"] and a.get("blocks_next_level") for a in res.get("actions", [])):
+                    if r.get("role") == "required":
                         out.append("- " + e["blocks"].format(lv=r["level"]))
+                    elif r.get("role"):
+                        out.append("- " + t[r["role"]])
                 else:
                     out.append("- " + e["outside"])
-                if r["fix"].get("hint"):
-                    out.append(("- %s : %s" if lang == "fr" else "- %s: %s") % (e["fix"], r["fix"]["hint"]))
             out.append("")
+        if c.get("minimum"):
+            out.append("**%s.**\n" % t["min_%d" % c["minimum"]])
+        for key in ("pass", "partial", "fail", "na"):
+            text = card.get(key) or tr(c.get(key), lang)
+            if text:
+                out.append("**%s.** %s\n" % (e.get(key, t[key + "_example"]), text))
+        if not r or r["status"] in ("fail", "partial"):
+            a = next((x for x in (res or {}).get("actions", []) if x["id"] == c["id"]), None)
+            if not a:
+                fix = c.get("fix") or {}
+                a = dict(id=c["id"], mode="guided" if c["id"] == "sec-secret-scanning" else fix.get("mode", "guided"),
+                         effort=fix.get("effort", "M"),
+                         estimated=True, hint=tr(fix.get("hint"), lang))
+            work = a.get("work", a["mode"])
+            if advice(a, t):
+                out.append("**%s.** %s (%s, %s)\n" % (t["read_first"] if work == "investigate" else e["fix"],
+                           advice(a, t), effort_label(a, t), t["mode_" + work]))
+        if card.get("verify"):
+            out.append("**%s.** %s\n" % (t["verify_example"], card["verify"]))
 
     def pillar(pid):
         p = pillars[pid]
@@ -2359,22 +2557,28 @@ def cmd_explain(args):
             level(ach)
         step = next(iter(res.get("path", [])), {})
         nxt = step.get("level", min(ach + 1, 5))
-        if step.get("pending"):
-            out.append(e["unverified"] + ": " + ", ".join(step["pending"]) + "\n")
         out.append("## %s\n" % e["blocking"].format(lv=nxt))
-        blocking = [a for a in res.get("actions", []) if a.get("blocks_next_level")]
-        if (not blocking and not step.get("pending")) or ach >= 5:
-            out.append(e["none"] + "\n")
-        for a in blocking:
-            c = by_id.get(a["id"])
-            why = tr(c.get("why"), lang) if c and c.get("why") else ""
-            out.append("- **%s** `%s` (%s). %s" % (a["title"], a["id"], st_label[a["status"]], why))
-        todo = [u for u in res.get("unknown", []) if u["level"] == nxt and u.get("counted")]
-        if todo:
-            out.append("\n### %s\n" % e["unverified"])
-            for u in todo:
-                out.append("- %s `%s`" % (u["title"], u["id"]))
-        out.append("")
+        if not step:
+            out.append(e["none"])
+        else:
+            out.append(digest(res)["gap_line"] + "\n")
+            actions = {a["id"]: a for a in res["actions"]}
+            sections = [("required", step["required"]), ("pending_gate", step["pending"]),
+                        ("threshold", [i for i in step["minimal_set"] if i not in step["required"]]),
+                        ("more_gaps", [a["id"] for a in actions.values() if a["level"] == nxt and a["counted"] and a["role"] == "extra"]),
+                        ("read_first", [i for i in step["to_verify"] if i not in step["pending"]])]
+            for section, ids in sections:
+                if not ids:
+                    continue
+                if section != "required":
+                    out.append("\n## %s\n" % t[section])
+                for cid in ids:
+                    row = found.get(cid, {})
+                    line = row.get("rationale") or row.get("why") or ""
+                    if cid in actions and section in ("required", "threshold"):
+                        line += " " + advice(actions[cid], t)
+                    out.append("- **%s** `%s`%s. %s" % (row.get("title", cid), cid, status_of(cid), line.strip()))
+            out.append("\n" + t["ask"])
     else:
         die(e["unknown_topic"].format(t=topic))
     print("\n".join(out).rstrip() + "\n")
@@ -2437,7 +2641,7 @@ def main(argv=None):
     p.add_argument("--select", choices=["next", "target", "all"], default="next", help="next: shortest set to the next level")
     p.add_argument("--ids", default="")
     p.add_argument("--max-effort", choices=["S", "M", "L"], default=None)
-    p.add_argument("--modes", default="", help="comma-separated: auto,guided,human")
+    p.add_argument("--modes", default="", help="comma-separated: auto,guided,human,investigate")
     p.set_defaults(fn=cmd_briefs)
 
     p = sub.add_parser("portfolio", help="summarise several results.json files")

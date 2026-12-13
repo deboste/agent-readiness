@@ -57,14 +57,22 @@ install a browser for this.
 - `levels[]`: rate per level, with points, maximum and unverified share.
 - `pillars[]`: rate per pillar and counts per status.
 - `apps[]`: level per app in a monorepo. The repository level uses mean points on app-scoped criteria, but every app must meet each prerequisite.
-- `path[]`: for the next level (and up to the target), the points missing, the `minimal_set` of criteria that closes the gap with the least effort, and `to_verify`.
+- `path[]`: for the next level (and up to the target), the points missing, the `minimal_set` of criteria selected for the shortest plan, and `to_verify`.
   `min_changes` counts the fewest criteria that could cover the gap from their actual
-  remaining points, before grouping related fixes. It can differ from the effort-first
-  plan. `null` means no positive gap or insufficient verified fixes. Unverified apps are
+  remaining points, before grouping related fixes. Required criteria come first, then the
+  largest remaining gains, preferring lower effort on ties. `null` means no positive gap or insufficient verified fixes. Unverified apps are
   listed under `to_verify` even when another app passed the same criterion.
   `check_ci_first` flags a partial CI result within one point of the threshold when
   forge access was not used. It is a prompt to inspect the reason, not a score change.
 - `actions[]`: every failing or partial criterion, ranked by level then effort, with `fix.hint`, `fix.mode` (`auto`, `guided`, `human`) and `fix.effort` (`S`, `M`, `L`).
+  `blocks_next_level` now means a known unmet prerequisite, not every gap at the next level.
+  Use `role` (`required`, `threshold`, `extra`) for the next plan. `work` includes `investigate`
+  for read-only evidence gathering. `estimated` marks a catalogue fallback. `briefs --modes`
+  filters on `work`. Re-score existing v2 findings to generate the shortest plan and new fields;
+  rendering a saved result preserves its original plan. Findings keep their original language.
+- `priorities[]`: up to two risk items and one autonomy item. Assessor priorities come first
+  within each group. Otherwise use evidenced protection and feedback gaps, favoring unmet
+  prerequisites, failures and lower effort. This is a review order, not a severity score.
 - `previous`: the last comparable assessment, with `improved`, `regressed`, `added`, the pillars that moved, and `rules_changed` when the rules fingerprint differs.
 - `history[]`: date, commit, level, rate and skill version of the last 24 comparable assessments, this one included.
 - `assessor`: the agent and model that judged, when the findings name them.
