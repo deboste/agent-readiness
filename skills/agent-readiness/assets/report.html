@@ -357,13 +357,10 @@ function criterionLinks(ids){
     return kind==='summary'||!title[id]?'<code>'+e(id)+'</code>':jump('criterion',id,id);
   }).join(' ');
 }
-function effort(a){
-  return D.efforts[a.id.split(', ')[0]]||t['effort_'+a.effort]||a.effort;
-}
 function act(a){
   var role=a.role&&a.role!=='extra'?'<p class="muted">'+e(t[a.role])+'</p>':'';
   return '<li><div class="ab">'+role+'<h3>'+e(a.title)+'</h3><p>'+code(a.tip||D.tips[a.id]||a.hint)+'</p><p class="id">'+criterionLinks(a.id)+e(pn[a.pillar]||a.pillar)+'</p></div>'+
-         '<div class="aa"><b>'+e(cap(effort(a)))+'</b><span>'+e(t['mode_'+(a.work||a.mode)])+'</span></div></li>';
+         '<div class="aa"><b>'+e(cap(t['mode_'+(a.work||a.mode)]))+'</b></div></li>';
 }
 var step=D.path[0],compact=window.matchMedia('(max-width:760px)');
 var detailsLabel=FR?'Détails de l’évaluation':'Assessment details';
@@ -485,7 +482,7 @@ if(kind!=='summary'){
     if(ap.length)b+='<dt>'+e(t.per_app)+'</dt><dd>'+ap.map(function(p){var a=c.apps[p];return '<span class="app">'+stat(a.status)+' <code>'+e(p)+'</code> '+code(a.rationale||'')+(a.evidence?' '+e(t.evidence)+e(C)+' '+code(a.evidence)+proof(a):'')+'</span>';}).join('')+'</dd>';
     if(c.status==='fail'||c.status==='partial'){
       var label=c.work==='investigate'?t.read_first:t.fix;
-      b+='<dt>'+e(label)+'</dt><dd>'+code(D.tips[c.id]||c.fix.hint)+'<span class="muted fx">'+e(cap(effort({id:c.id,effort:c.fix.effort}))+', '+t['mode_'+(c.work||c.fix.mode)]+'.')+'</span></dd>';
+      b+='<dt>'+e(label)+'</dt><dd>'+code(D.tips[c.id]||c.fix.hint)+'<span class="muted fx">'+e(cap(t['mode_'+(c.work||c.fix.mode)])+'.')+'</span></dd>';
     }
     if(c.status==='unknown')b+='<dt>'+e(t.needs)+'</dt><dd>'+e(t['access_'+(c.needs==='team'?'interview':c.needs)]||c.needs)+'</dd>';
     if(c.minimum)b+='<dt>'+e(t.level)+' '+c.level+'</dt><dd>'+e(t['min_'+c.minimum])+'</dd>';

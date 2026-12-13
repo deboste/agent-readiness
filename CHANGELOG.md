@@ -2,6 +2,14 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.12.1 - 2026-12-13
+
+### Changed
+- Recommendations now identify who can act without predicting implementation time. The CLI no longer accepts `--max-effort`. Existing findings can be scored again.
+- Summary HTML and JSON omit hidden findings and other actions. The visible overview is still for internal use.
+- History separates repositories, app scopes, rules and access. Re-score old findings to establish a scoped baseline.
+- Project priorities stay within the selected profile.
+
 ## 0.12.0 - 2026-12-13
 
 ### Added

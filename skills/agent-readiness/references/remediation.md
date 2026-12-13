@@ -21,7 +21,7 @@ Offer a next step in plain language, then stop. Tailor the offer to the smallest
 change, investigation, explanation or handoff. No flags are needed in conversation.
 
 The report already gives the plan. When asked for more detail, give for each action of the
-minimal set: the change, the files, the effort, who must decide. Group what one pull request can carry.
+minimal set: the change, the files, who must decide. Group what one pull request can carry.
 
 ## apply: fix in the repository
 
@@ -62,15 +62,15 @@ Content rules for the files you write:
 
 ## tickets: create tickets
 
-1. `RD briefs --results <out>/results.json --out <out> --select next` writes `tickets.json`: title, body, labels (`agent-readiness`, `pillar:<id>`, `level:<n>`, `effort:<S|M|L>` when priced). Without a project estimate, investigations, team decisions and secret scanning have no effort label and are excluded by `--max-effort`.
-2. Show the list (title, level, effort). Ask which ones to create and in which tracker.
+1. `RD briefs --results <out>/results.json --out <out> --select next` writes `tickets.json`: title, body, labels (`agent-readiness`, `pillar:<id>`, `level:<n>`).
+2. Show the list (title, level, owner). Ask which ones to create and in which tracker.
 3. Before creating, search for an open ticket with the same title prefix `[agent-readiness]` and criterion id; update it instead of duplicating.
 4. Create with the forge CLI (`gh issue create --title … --body-file … --label …`) or the tracker tool available in the session. Create missing labels only if the user agrees.
 5. Report the ticket links. No tracker access: leave `tickets.json` and say how to import it.
 
 ## briefs: hand over to other agents
 
-`RD briefs --results <out>/results.json --out <out> [--select next|target|all] [--ids a,b] [--max-effort S|M|L] [--modes auto,guided]`
+`RD briefs --results <out>/results.json --out <out> [--select next|target|all] [--ids a,b] [--modes auto,guided]`
 
 Each `briefs/NN-<criterion>.md` stands alone: goal, current state with evidence, done-when,
 suggested approach, rules, how to verify. `briefs.md` lists them with a conflict group.

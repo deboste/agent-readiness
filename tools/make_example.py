@@ -41,9 +41,9 @@ def build(lang, work):
     for cid, f in d["findings"].items():
         v = story.STORY[cid]
         if cid == "ci-on-push":
-            f.update(investigate=True, effort="S")
+            f.update(investigate=True)
         elif cid == "sec-agent-permissions":
-            f.update(priority="risk", mode="guided", effort="M")
+            f.update(priority="risk", mode="guided")
         if "apps" in f:
             for path, e in f["apps"].items():
                 put(e, v[path.split("/")[-1]] if isinstance(v, dict) else v)

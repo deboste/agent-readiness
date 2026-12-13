@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.12.0"
+VERSION = "0.12.1"
 RUBRIC = "atlas-v2"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
@@ -35,7 +35,6 @@ MAX_FILES = 80000
 MAX_BYTES = 200_000
 GROUP_CAP = {"code": 3000}
 DEFAULT_GROUP_CAP = 500
-EFFORT_ORDER = {"S": 0, "M": 1, "L": 2}
 HISTORY_NAME = "history.jsonl"
 HISTORY_SHOWN = 24
 STALE_DAYS = 30
@@ -187,7 +186,7 @@ def load_catalogue(config=None):
         c.setdefault("needs", "files")
         c.setdefault("signals", [])
         c.setdefault("pass", "")
-        c.setdefault("fix", {"effort": "M", "mode": "guided", "hint": ""})
+        c.setdefault("fix", {"mode": "guided", "hint": ""})
         crits.append(c)
     disabled = set(config.get("disable", []))
     if any(c.get("minimum") and c["id"] in disabled for c in crits):
@@ -857,7 +856,7 @@ def cmd_collect(args):
             entry["fix"] = ""
         else:
             entry.update({"hints": hints_for(c, signals, computed), "status": None, "evidence": "", "rationale": "", "fix": ""})
-        entry.update({"effort": None, "mode": None, "investigate": False, "priority": None})
+        entry.update({"mode": None, "investigate": False, "priority": None})
         findings[c["id"]] = entry
     template = {
         "schema": "agent-readiness/findings@1", "rubric": model["rubric"],
@@ -969,11 +968,11 @@ def normalise_findings(data, crits, apps):
                     per[p] = {"status": "unknown", "rationale": problems[-1], "evidence": ""}
                     continue
                 per[p] = assessed("%s[%s]" % (c["id"], p), f["apps"][p])
-            out[c["id"]] = {"apps": per, "fix": (f.get("fix") or "").strip(), "effort": f.get("effort"), "mode": f.get("mode")}
+            out[c["id"]] = {"apps": per, "fix": (f.get("fix") or "").strip(), "mode": f.get("mode")}
         else:
             base = assessed(c["id"], f)
             base["fix"] = (f.get("fix") or "").strip()
-            base["effort"], base["mode"] = f.get("effort"), f.get("mode")
+            base["mode"] = f.get("mode")
             if f.get("overridden"):
                 base["overridden"] = True
             out[c["id"]] = base
@@ -1147,8 +1146,27 @@ def display_level(n):
     return "?" if n is None else n
 
 
+def identity(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def assessment_scope(repo, apps, criteria):
+    # Never persist an absolute path or a remote URL as a history key.
+    source = repo.get("remote") or repo.get("path")
+    if not source:
+        return None
+    return identity([source, sorted(apps), sorted(c["id"] for c in criteria if c["counted"])])
+
+
+def series(row):
+    if not row.get("scope_id"):
+        return None
+    return identity([row[k] for k in ("scope_id", "profile", "pillars_filter", "unknown_policy", "rubric", "rules")]
+                    + [sorted(set(row.get("access", [])))])
+
+
 def history_entry(out):
-    return {"schema": "agent-readiness/history@1", "rubric": out["rubric"], "generated": out["generated"], "commit": out["repo"].get("commit"),
+    return {"schema": "agent-readiness/history@1", "scope_id": out["scope_id"], "rubric": out["rubric"], "generated": out["generated"], "commit": out["repo"].get("commit"),
             "branch": out["repo"].get("branch"), "dirty": bool(out["repo"].get("dirty")), "skill_version": out["skill_version"], "rules": out.get("rules"),
             "profile": out["profile"], "threshold": out["threshold"], "unknown_policy": out["unknown_policy"],
             "pillars_filter": out["pillars_filter"], "access": out["access"], "assessor": out.get("assessor"),
@@ -1160,16 +1178,14 @@ def history_entry(out):
 
 def comparable(a, b):
     """Two assessments compare only when they count the same things the same way."""
-    return all(a.get(k) == b.get(k) for k in ("profile", "pillars_filter", "unknown_policy", "rubric"))
+    return bool(a.get("scope_id")) and series(a) == series(b)
 
 
 def same_state(a, b):
     """A second score of the same repository state corrects the entry instead of adding one."""
     if not comparable(a, b) or a.get("rules") != b.get("rules") or a.get("commit") != b.get("commit"):
         return False
-    if a.get("commit") and not a.get("dirty") and not b.get("dirty"):
-        return True
-    return (a.get("generated") or "")[:10] == (b.get("generated") or "")[:10]
+    return bool(a.get("commit")) and not a.get("dirty") and not b.get("dirty")
 
 
 def diff_previous(before, meta, out):
@@ -1191,6 +1207,14 @@ def diff_previous(before, meta, out):
 
 def guidance(res):
     """Derive advice from recorded judgments, never the other way round. Also reads earlier v2 results."""
+    # Older saved assessments may still contain catalogue time estimates.
+    res.get("model", {}).pop("effort", None)
+    for row in res.get("criteria", []):
+        for key in ("effort", "effort_custom"):
+            row.get("fix", {}).pop(key, None)
+    for action in res.get("actions", []):
+        for key in ("effort", "estimated"):
+            action.pop(key, None)
     if res.get("rubric") != RUBRIC:
         return
     step = next(iter(res.get("path", [])), {})
@@ -1210,7 +1234,6 @@ def guidance(res):
                        (cid == "ci-on-push" and a["status"] == "partial" and "forge" not in res["access"]))
         a["work"] = "investigate" if investigate and a["mode"] != "human" else a["mode"]
         a["custom"] = r.get("hint_custom", False)
-        a["estimated"] = not fix.get("effort_custom")
         if a["work"] == "investigate" and a["mode"] == "auto":
             a["mode"] = fix["mode"] = "guided"
         r["work"], r["role"] = a["work"], a["role"]
@@ -1220,14 +1243,14 @@ def guidance(res):
                 category = "risk"
             elif r.get("minimum") or r["pillar"] in ("env", "loop", "tests", "quality"):
                 category = "autonomy"
-        if category in groups:
+        if a["counted"] and category in groups:
             groups[category].append(a)
 
     # Keep both perspectives visible. No assumption about the severity of a reported risk.
     priorities = []
     for category, candidates in groups.items():
         candidates.sort(key=lambda a: (not rows[a["id"]]["fix"].get("priority"), not a["blocks_next_level"],
-                                       a["status"] != "fail", EFFORT_ORDER[a["effort"]], a["rank"]))
+                                       a["status"] != "fail", a["rank"]))
         for a in candidates[:2 if category == "risk" else 1]:
             priorities.append({"id": a["id"], "reason": category})
     res["priorities"] = priorities
@@ -1301,8 +1324,6 @@ def cmd_score(args):
             "overridden": bool(f.get("overridden")), "hint_custom": bool(f.get("fix")),
             "apps": agg["per_app"], "proof": f.get("proof"), "minimum": c.get("minimum"),
             "fix": {"priority": f.get("priority"), "investigate": f.get("investigate", False),
-                    "effort_custom": f.get("effort") in EFFORT_ORDER,
-                    "effort": f.get("effort") if f.get("effort") in ("S", "M", "L") else fix.get("effort", "M"),
                     "mode": f.get("mode") if f.get("mode") in ("auto", "guided", "human") else fix.get("mode", "guided"),
                     "hint": f.get("fix") or tr(fix.get("hint", ""), lang) or "", "generic_hint": tr(fix.get("hint", ""), lang) or ""},
         })
@@ -1355,11 +1376,11 @@ def cmd_score(args):
     target = args.target or config.get("target_level") or nxt or achieved
     target = max(1, min(5, int(target)))
     gaps = [r for r in results if r["gain"] > 0]
-    gaps.sort(key=lambda r: (r["level"], r["id"] not in gates[r["level"]]["required"], 0 if r["counted"] else 1, EFFORT_ORDER.get(r["fix"]["effort"], 1), r["points"]))
+    gaps.sort(key=lambda r: (r["level"], r["id"] not in gates[r["level"]]["required"], 0 if r["counted"] else 1, r["points"]))
     actions = []
     for i, r in enumerate(gaps, 1):
         actions.append({"rank": i, "id": r["id"], "title": r["title"], "pillar": r["pillar"], "level": r["level"],
-                        "status": r["status"], "counted": r["counted"], "effort": r["fix"]["effort"],
+                        "status": r["status"], "counted": r["counted"],
                         "mode": r["fix"]["mode"], "hint": r["fix"]["hint"], "gain": r["gain"],
                         "within_target": r["level"] <= target})
     path = []
@@ -1375,8 +1396,8 @@ def cmd_score(args):
         optional = [a for a in pool if a["id"] not in required]
         chosen = [a["id"] for a in fixed]
         got = sum(a["gain"] for a in fixed)
-        # Largest gains first minimize the number of criteria. Break ties by effort.
-        for a in sorted(optional, key=lambda a: (-a["gain"], EFFORT_ORDER[a["effort"]])):
+        # Largest gains first minimize the number of criteria.
+        for a in sorted(optional, key=lambda a: -a["gain"]):
             if got + 1e-7 >= need:
                 break
             chosen.append(a["id"])
@@ -1435,15 +1456,16 @@ def cmd_score(args):
                  "pillars": {p["id"]: p["name"] for p in model["pillars"]}, "statuses": model["statuses"]},
         "model": {"levels": [{"level": l["level"], "name": tr(l["name"], lang), "summary": tr(l["summary"], lang)} for l in model["levels"]],
                   "statuses": {k: tr(v, lang) for k, v in model["statuses"].items()},
-                  "effort": model["effort"], "fix_modes": model["fix_modes"], "source": model["source"]},
+                  "fix_modes": model["fix_modes"], "source": model["source"]},
     }
+    out["scope_id"] = assessment_scope(repo_meta, scored_apps, results)
     guidance(out)
     dest = Path(args.out)
     target_file = dest if dest.suffix == ".json" else dest / "results.json"
-    if args.previous and Path(args.previous).is_file():
+    if args.previous:
         prev = load_json(args.previous)
-        if prev.get("rubric") != out["rubric"]:
-            die("Cannot compare different rubrics. Keep the previous report as a separate baseline.")
+        if not comparable(prev, out):
+            die("Cannot compare different or unknown scopes, profiles, rules or access. Keep separate baselines.")
         out["previous"] = diff_previous(
             {r["id"]: (r.get("points", 0), r.get("max", 0)) for r in prev.get("criteria", [])},
             {"generated": prev.get("generated"), "commit": prev.get("repo", {}).get("commit"),
@@ -1453,8 +1475,11 @@ def cmd_score(args):
         hist_file = Path(args.history) if args.history else target_file.parent / HISTORY_NAME
         rows = read_history(hist_file)
         entry = history_entry(out)
-        if rows and same_state(rows[-1], entry):
-            rows.pop()
+        for idx in range(len(rows) - 1, -1, -1):
+            if comparable(rows[idx], entry):
+                if same_state(rows[idx], entry):
+                    rows.pop(idx)
+                break
         earlier = [h for h in rows if comparable(h, entry)]
         if earlier and "previous" not in out:
             last = earlier[-1]
@@ -1522,8 +1547,7 @@ T = {
         "next_risk": "Still failing after this plan: {items}.",
         "next_still": "Level {n} criteria that will still fail after these actions",
         "next_still_note": "These gaps remain worth reviewing but do not prevent reaching this level.",
-        "what": "What to do", "action": "Action", "effort": "Effort", "mode": "Who",
-        "effort_S": "under 1 h", "effort_M": "0.5 to 2 days", "effort_L": "over 2 days",
+        "what": "What to do", "action": "Action", "mode": "Who",
         "required": "Required",
         "threshold": "One way to reach the threshold",
         "extra": "Outside this plan",
@@ -1540,7 +1564,6 @@ T = {
         "na_example": "Not applicable",
         "verify_example": "How to verify",
         "mode_investigate": "check evidence first",
-        "effort_default": "guide: {effort}", "unpriced": "estimate with the team",
         "mode_auto": "agent after approval",
         "mode_guided": "agent with your input",
         "mode_human": "team or administrator",
@@ -1624,8 +1647,7 @@ T = {
         "next_risk": "Échecs que ce plan ne corrige pas : {items}.",
         "next_still": "Critères du niveau {n} qui échoueront encore après ces actions",
         "next_still_note": "Ces écarts méritent un examen, mais n’empêchent pas d’atteindre ce niveau.",
-        "what": "Quoi faire", "action": "Action", "effort": "Effort", "mode": "Qui",
-        "effort_S": "moins d’1 h", "effort_M": "0,5 à 2 jours", "effort_L": "plus de 2 jours",
+        "what": "Quoi faire", "action": "Action", "mode": "Qui",
         "required": "Prérequis",
         "threshold": "Option pour atteindre le seuil",
         "extra": "Hors de ce plan",
@@ -1642,7 +1664,6 @@ T = {
         "na_example": "Sans objet",
         "verify_example": "Vérification",
         "mode_investigate": "vérifier les preuves d’abord",
-        "effort_default": "repère : {effort}", "unpriced": "à estimer avec l’équipe",
         "mode_auto": "agent après accord",
         "mode_guided": "agent avec votre aide",
         "mode_human": "équipe ou administrateur",
@@ -1744,18 +1765,6 @@ def study_cards(lang):
     return cards
 
 
-def unpriced(a):
-    return a.get("estimated") and (a["id"] == "sec-secret-scanning" or
-                                   a.get("work", a["mode"]) in ("human", "investigate"))
-
-
-def effort_label(a, t):
-    if unpriced(a):
-        return t["unpriced"]
-    label = t["effort_" + a["effort"]]
-    return t["effort_default"].format(effort=label) if a.get("estimated") else label
-
-
 def advice(a, t):
     work = a.get("work", a["mode"])
     if work == "investigate":
@@ -1820,7 +1829,7 @@ def digest(res):
                 continue
             a = by_id[i]
             hint = advice(a, t)
-            key = (hint, a.get("role"), a.get("work"), a["effort"], a.get("estimated"))
+            key = (hint, a.get("role"), a.get("work"))
             if hint and key in same:  # one change that closes two criteria is one action
                 k = same[key]
                 k["title"], k["id"] = k["title"] + " + " + a["title"], k["id"] + ", " + a["id"]
@@ -1938,11 +1947,11 @@ def render_md(res, kind):
         L += ["", "> " + d["provisional"]]
 
     def action_table(acts):
-        out = ["| %s | %s | %s | %s |" % (t["action"], t["what"], t["effort"], t["mode"]), "|---|---|---|---|"]
+        out = ["| %s | %s | %s |" % (t["action"], t["what"], t["mode"]), "|---|---|---|"]
         for a in acts:
             title = (t[a["role"]] + t["colon"] + " " if a.get("role") in ("required", "threshold") else "") + a["title"]
-            out.append("| %s `%s` | %s | %s | %s |" % (cell(title), a["id"], cell(a.get("tip") or advice(a, t)),
-                                                       effort_label(a, t), t["mode_" + a.get("work", a["mode"])]))
+            out.append("| %s `%s` | %s | %s |" % (cell(title), a["id"], cell(a.get("tip") or advice(a, t)),
+                                                       t["mode_" + a.get("work", a["mode"])]))
         return out
 
     nx = d["next"]
@@ -2034,11 +2043,30 @@ def render_md(res, kind):
     return "\n".join(L)
 
 
+def summary_data(res):
+    """Internal overview. Omit hidden findings rather than just hiding them with JS."""
+    d = digest(res)
+    d["rest"] = []
+    if d["next"]:
+        d["next"]["verify"] = [{k: v[k] for k in ("title", "needs", "id")} for v in d["next"]["verify"]]
+        d["next"]["actions"] = [{k: a.get(k) for k in ("id", "title", "tip", "role", "pillar", "work", "mode")}
+                                 for a in d["next"]["actions"]]
+    return {"report_kind": "summary", "repo": {"name": res["repo"].get("name")}, "d": d,
+            "model": {"statuses": res["model"]["statuses"]}, "criteria": [], "tips": {},
+            "level": res["level"], "levels": res["levels"], "threshold": res["threshold"],
+            "pillars": res["pillars"], "apps": res["apps"],
+            "path": [{k: s.get(k) for k in ("level", "name", "rate", "missing_points", "check_ci_first")}
+                     for s in res["path"][:1]]}
+
+
 def render_html(res, kind):
     tpl = (ASSETS / "report.html").read_text(encoding="utf-8")
-    payload = dict(res, t=T.get(res.get("lang"), T["en"]), report_kind=kind, d=digest(res))
-    payload["efforts"] = {a["id"]: effort_label(a, payload["t"]) for a in res["actions"]}
-    payload["tips"] = {a["id"]: advice(a, payload["t"]) for a in res["actions"]}
+    t = T.get(res.get("lang"), T["en"])
+    if kind == "summary":
+        payload = dict(summary_data(res), t=t)
+    else:
+        payload = dict(res, t=t, report_kind=kind, d=digest(res))
+        payload["tips"] = {a["id"]: advice(a, t) for a in res["actions"]}
     if kind != "summary" and res.get("rubric") == RUBRIC:
         cards = study_cards(payload["d"]["lang"])
         payload["guides"] = {r["id"]: cards[r["id"]] for r in res["criteria"] if r["id"] in cards and r["origin"] in ("atlas", "extension", "extensions")}
@@ -2102,7 +2130,7 @@ def cmd_render(args):
         (out / (name + ".md")).write_text(render_md(res, args.report), encoding="utf-8")
         written.append(out / (name + ".md"))
     if "json" in formats:
-        write_json(out / (name + ".json"), res)
+        write_json(out / (name + ".json"), summary_data(res) if args.report == "summary" else res)
         written.append(out / (name + ".json"))
     html_path = out / (name + ".html")
     if "html" in formats or "pdf" in formats:
@@ -2138,9 +2166,9 @@ def conflict_group(c):
     return "pillar " + c["pillar"]
 
 
-BRIEF = {
+BRIEF: dict = {
     "en": {
-        "meta": "Criterion `{id}`, level {level}, pillar {pillar}. Effort: {effort}. Who: {mode}.",
+        "meta": "Criterion `{id}`, level {level}, pillar {pillar}. Who: {mode}.",
         "goal": "Goal", "why": "Why it matters", "state": "Current state", "repo": "Repository `{name}`{commit}.", "at": " at commit `{c}`",
         "status": "Status: {s}.", "evidence": "Evidence: {e}", "done": "Done when",
         "done_default": "The question above can be answered yes, with evidence.",
@@ -2159,10 +2187,10 @@ BRIEF = {
             "Report what you changed, what you could not do, and any question left for the team."],
         "index": "Briefs", "index_intro": "Check who can act before assigning a brief. "
                                           "Groups suggest potential overlap. Check the actual files before working in parallel.",
-        "cols": ["Brief", "Level", "Effort", "Who", "Conflict group"], "ticket": "Agent readiness: {title}",
+        "cols": ["Brief", "Level", "Who", "Conflict group"], "ticket": "Agent readiness: {title}",
     },
     "fr": {
-        "meta": "Critère `{id}`, niveau {level}, pilier {pillar}. Effort : {effort}. Qui : {mode}.",
+        "meta": "Critère `{id}`, niveau {level}, pilier {pillar}. Qui : {mode}.",
         "goal": "Objectif", "why": "Pourquoi c’est important", "state": "État actuel", "repo": "Dépôt `{name}`{commit}.", "at": " au commit `{c}`",
         "status": "Statut : {s}.", "evidence": "Preuve : {e}", "done": "Terminé quand",
         "done_default": "La réponse à la question ci-dessus est oui, preuve à l’appui.",
@@ -2181,7 +2209,7 @@ BRIEF = {
             "Dire ce qui a changé, ce qui n’a pas pu être fait et les questions qui restent pour l’équipe."],
         "index": "Briefs", "index_intro": "Vérifiez qui peut agir avant de confier un brief. "
                                           "Les groupes signalent des conflits possibles. Vérifiez les fichiers concernés avant de travailler en parallèle.",
-        "cols": ["Brief", "Niveau", "Effort", "Qui", "Groupe de conflit"], "ticket": "Préparation aux agents : {title}",
+        "cols": ["Brief", "Niveau", "Qui", "Groupe de conflit"], "ticket": "Préparation aux agents : {title}",
     },
 }
 
@@ -2205,8 +2233,6 @@ def cmd_briefs(args):
         acts = [a for a in acts if a["id"] in ids]
     elif args.select == "target":
         acts = [a for a in acts if a["within_target"] and a["counted"]]
-    if args.max_effort:
-        acts = [a for a in acts if not unpriced(a) and EFFORT_ORDER[a["effort"]] <= EFFORT_ORDER[args.max_effort]]
     if args.modes:
         acts = [a for a in acts if a.get("work", a["mode"]) in args.modes.split(",")]
     out = Path(args.out)
@@ -2240,7 +2266,7 @@ def cmd_briefs(args):
         body = "\n".join([
             "# %s" % r["title"], "",
             b["meta"].format(id=r["id"], level=r["level"], pillar=pn.get(r["pillar"], r["pillar"]),
-                             effort=effort_label(a, t), mode=t["mode_" + work]),
+                             mode=t["mode_" + work]),
             "", "## " + b["goal"], "", r["question"], ""] + (["## " + b["why"], "", r["why"], ""] if r.get("why") else []) + ["## " + b["state"], "",
             b["repo"].format(name=repo.get("name"), commit=b["at"].format(c=repo["commit"][:10]) if repo.get("commit") else ""), ""] + state + [
             "", "## " + b["done"], "", rule,
@@ -2251,11 +2277,10 @@ def cmd_briefs(args):
         (out / "briefs" / fname).write_text(body, encoding="utf-8")
         index.append((fname, a, group or "-"))
         tickets.append({"id": a["id"], "title": b["ticket"].format(title=r["title"]), "body": body,
-                        "labels": ["agent-readiness", "pillar:" + a["pillar"], "level:%d" % a["level"]]
-                                  + ([] if unpriced(a) else ["effort:" + a["effort"]])})
-    lines = ["# " + b["index"], "", b["index_intro"], "", "| %s |" % " | ".join(b["cols"]), "|---|---|---|---|---|"]
+                        "labels": ["agent-readiness", "pillar:" + a["pillar"], "level:%d" % a["level"]]})
+    lines = ["# " + b["index"], "", b["index_intro"], "", "| %s |" % " | ".join(b["cols"]), "|---|---|---|---|"]
     for fname, a, group in index:
-        lines.append("| [%s](briefs/%s) | %d | %s | %s | %s |" % (cell(a["title"]), fname, a["level"], effort_label(a, t), t["mode_" + a.get("work", a["mode"])], group))
+        lines.append("| [%s](briefs/%s) | %d | %s | %s |" % (cell(a["title"]), fname, a["level"], t["mode_" + a.get("work", a["mode"])], group))
     (out / "briefs.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     write_json(out / "tickets.json", tickets)
     print("wrote %d brief(s) to %s, plus briefs.md and tickets.json" % (len(index), out / "briefs"))
@@ -2311,14 +2336,16 @@ def cmd_portfolio(args):
     hist = []
     if not args.no_history:
         hist = read_history(out / HISTORY_NAME)
-        entry = {"schema": "agent-readiness/portfolio-history@1", "rubric": rubric, "generated": summary["generated"], "repositories": len(rows),
+        members = [series(item) for item in items]
+        cohort = identity(sorted(members)) if all(members) else None
+        entry = {"schema": "agent-readiness/portfolio-history@1", "cohort": cohort, "rubric": rubric, "generated": summary["generated"], "repositories": len(rows),
                  "level": summary["mean_level_floor"], "rate": summary["mean_rate"],
-                 "repos": {r["repo"]: [r["level"], r["rate"]] for r in rows}}
-        if hist and hist[-1].get("rubric") == rubric and (hist[-1].get("generated") or "")[:10] == entry["generated"][:10]:
+                 "members": [{k: r[k] for k in ("repo", "level", "rate", "profile")} for r in rows]}
+        if cohort and hist and hist[-1].get("cohort") == cohort and (hist[-1].get("generated") or "")[:10] == entry["generated"][:10]:
             hist.pop()
         hist.append(entry)
         (out / HISTORY_NAME).write_text("".join(json.dumps(h, ensure_ascii=False, separators=(",", ":")) + "\n" for h in hist), encoding="utf-8")
-        hist = [h for h in hist if h.get("rubric") == rubric]
+        hist = [h for h in hist if cohort and h.get("cohort") == cohort] if cohort else [entry]
         summary["history"] = [{k: h.get(k) for k in ("generated", "repositories", "level", "rate")} for h in hist][-HISTORY_SHOWN:]
     write_json(out / "portfolio.json", summary)
 
@@ -2497,12 +2524,11 @@ def cmd_explain(args):
             if not a:
                 fix = c.get("fix") or {}
                 a = dict(id=c["id"], mode="guided" if c["id"] == "sec-secret-scanning" else fix.get("mode", "guided"),
-                         effort=fix.get("effort", "M"),
-                         estimated=True, hint=tr(fix.get("hint"), lang))
+                         hint=tr(fix.get("hint"), lang))
             work = a.get("work", a["mode"])
             if advice(a, t):
-                out.append("**%s.** %s (%s, %s)\n" % (t["read_first"] if work == "investigate" else e["fix"],
-                           advice(a, t), effort_label(a, t), t["mode_" + work]))
+                out.append("**%s.** %s (%s)\n" % (t["read_first"] if work == "investigate" else e["fix"],
+                           advice(a, t), t["mode_" + work]))
         if card.get("verify"):
             out.append("**%s.** %s\n" % (t["verify_example"], card["verify"]))
 
@@ -2640,7 +2666,6 @@ def main(argv=None):
     p.add_argument("--out", required=True)
     p.add_argument("--select", choices=["next", "target", "all"], default="next", help="next: shortest set to the next level")
     p.add_argument("--ids", default="")
-    p.add_argument("--max-effort", choices=["S", "M", "L"], default=None)
     p.add_argument("--modes", default="", help="comma-separated: auto,guided,human,investigate")
     p.set_defaults(fn=cmd_briefs)
 

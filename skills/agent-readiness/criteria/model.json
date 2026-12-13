@@ -49,7 +49,6 @@
     "external": "Needs an external tool (tickets, observability, analytics), usually through MCP.",
     "team": "A team practice. Ask the user, or leave unverified."
   },
-  "effort": { "S": "under one hour", "M": "half a day to two days", "L": "more than two days, or an organisational change" },
   "fix_modes": {
     "auto": "The agent can do it alone from what the repository shows.",
     "guided": "The agent can do it once the user supplies project facts.",

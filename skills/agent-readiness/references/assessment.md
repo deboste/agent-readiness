@@ -23,8 +23,8 @@ that could disclose them. Missing ignore patterns alone do not prove an exposure
 
 ## Advice is separate from the verdict
 
-For each actionable finding, set `effort` and `mode` alongside `fix`, at criterion scope even
-in a monorepo. Estimate the actual work across affected apps, including rollout and coordination.
+For each actionable finding, set `mode` alongside `fix`, at criterion scope even
+in a monorepo. Specify the affected apps, permissions and decisions. Do not predict delivery time.
 A shared documentation line may cover several apps; different test runners may need separate
 changes. Defaults are rough guides. Give a file or setting, a realistic next step, and an
 observable outcome. Label any command you did not run. Do not invent a project command.
@@ -83,11 +83,11 @@ Good evidence lets a reader check the status in one minute.
 
 The rationale is one sentence that states the fact, not the method. The `fix` is one sentence
 that names the change in this repository: the file to add, the tool already in use to extend.
-Prefer the tools the repository already has. When the catalogue's default effort or mode is
-wrong for this repository, add `"effort": "S|M|L"` and `"mode": "auto|guided|human"` next to `fix`.
+Prefer the tools the repository already has. When the catalogue's default mode is
+wrong for this repository, add `"mode": "auto|guided|human"` next to `fix`.
 Set `"mode": "human"` when the fix changes a forge setting (a ruleset, push protection, a
-required check): an agent cannot do it. Set `"effort": "L"` when the criterion is judged on past
-work (tickets, pull requests): a template changes nothing until new work is written with it. Say
+required check): an agent cannot do it. For criteria judged on past work
+(tickets, pull requests), a template changes nothing until new work is written with it. Say
 so when the change belongs in another repository (organisation defaults).
 
 When a criterion lists several requirements and one cannot apply (pinned CI actions in a repository without CI), judge the others; the missing CI is already counted by `ci-on-push`.
