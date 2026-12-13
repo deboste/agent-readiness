@@ -444,6 +444,15 @@ class Monorepo(unittest.TestCase):
             self.assertEqual(result["path"][0]["check_ci_first"], "forge" not in access)
             self.assertEqual(result["level"]["achieved"], 2)
 
+        # Verifying integration cannot remove another blocking or unverified prerequisite.
+        for scan in ("fail", "unknown"):
+            data = fill(fp, lambda cid, app, f: {"ci-on-push": "partial", "sec-secret-scanning": scan}.get(cid, "pass"))
+            data["access"] = ["files"]
+            fp.write_text(json.dumps(data))
+            run("score", "--findings", fp, "--out", work)
+            result = json.loads((work / "results.json").read_text())
+            self.assertFalse(result["path"][0]["check_ci_first"], scan)
+
     def test_unknown_policy_and_level_zero(self):
         work = Path(self.tmp.name) / "zero"
         work.mkdir(exist_ok=True)

@@ -1342,7 +1342,8 @@ def cmd_score(args):
         path.append({"level": lv, "name": st["name"], "rate": st["rate"], "missing_points": round(need, 2),
                      "reachable": reachable, "minimal_set": chosen, "required": required, "pending": pending,
                      "min_changes": minimum if reachable and minimum else None,
-                     "check_ci_first": "forge" not in data.get("access", []) and ("ci-on-push" in required and need <= 1) and any(
+                     "check_ci_first": "forge" not in data.get("access", []) and required == ["ci-on-push"]
+                     and not pending and need <= 1 and any(
                          a["id"] == "ci-on-push" and a["status"] == "partial" for a in pool),
                      "to_verify": pending + [r["id"] for r in counted_res if r["level"] == lv and r["unverified_points"] and r["id"] not in pending],
                      # the level can be reached with these still failing: the report names them
