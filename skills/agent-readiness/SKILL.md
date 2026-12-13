@@ -2,7 +2,7 @@
 name: agent-readiness
 description: >-
   Measure how ready a repository is for AI coding agents, on the Atlas AI SDLC scale
-  (11 pillars, 6 levels, 69 criteria plus optional extensions), then help close the gaps.
+  (11 pillars, 6 levels, 70 criteria), then help close the gaps.
   Works on a single app, a monorepo with several apps, or a set of repositories, whatever
   the stack. Produces a report (Markdown, HTML, JSON, PDF) with evidence per criterion, a
   prioritised action plan, and on request fixes on a branch, tickets, or briefs for other
@@ -12,9 +12,9 @@ description: >-
   agents", "audit de préparation", "niveau de préparation du dépôt".
 license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Falls back to a manual assessment without Python. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
-argument-hint: "[path] [profile=atlas|extended] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
+argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.13.0"
+  version: "0.14.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -48,14 +48,11 @@ code or reads external tools was neither granted nor refused.
 | Option | Values | Default |
 |---|---|---|
 | scope | a path, several repository paths, or a subset of apps | current repository, all apps |
-| `profile` | `atlas` (69 criteria, comparable with sdlc.edebost.com) · `extended` (adds 25 extension criteria to the level) | `atlas`; extensions are still assessed and shown apart |
-| `pillars` | comma-separated pillar ids: `env,loop,tests,quality,sec,ci,ctx,obs,gov,tasks,product` | all |
 | `access` | `files` · `forge` (read-only forge CLI/API) · `exec` (run install, lint, tests) · `external` (tickets, observability, analytics through available MCP tools) · `interview` (ask the user the team-practice criteria) | `files`, plus `forge` when its CLI is installed and already authenticated |
 | `report` | `full` (every criterion) · `summary` (internal) · `gaps` (what fails, with the plan) · `share` (selected aggregates only) | `full` |
 | `formats` | any of `md`, `html`, `json`, `pdf` | `md,html` |
 | `lang` | `en`, `fr` | the language the user writes in |
 | `target` | level 1 to 5 the plan aims at | next level |
-| `unknown` | `exclude` (left out of the calculation) · `fail` (counted as failed) | `exclude` |
 | `out` | output directory | `.agent-readiness/` in the repository |
 | `fix` | `plan` · `apply` · `tickets` · `briefs` (several allowed) | `plan` (the plan is always in the report) |
 
@@ -96,7 +93,7 @@ code or reads external tools was neither granted nor refused.
    template entries of its pillar and the rules of this file; merge their findings yourself.
 4. **Validate and score.**
    `RD validate --findings <out>/work/findings.json` then
-   `RD score --findings <out>/work/findings.json --out <out> --lang <lang> [--profile …] [--target …]`
+   `RD score --findings <out>/work/findings.json --out <out> --lang <lang> [--target …]`
    `score` appends the assessment to `<out>/history.jsonl` and compares it with the previous one:
    the report shows what improved, what regressed and the trend. Keep `<out>` between runs.
 5. **Render.** For external sharing, confirm which aggregates the user wants, then follow
@@ -150,7 +147,7 @@ counterexample. For an implementer, give the location, command and expected sign
 someone deciding, give the risk, scope, decision owner and alternative. Infer this from the request;
 do not require a persona or CLI syntax. Keep examples separate from observed evidence.
 
-Several repositories: use the same profile, access and uncertainty policy. Give each
+Several repositories: use the same rubric and access. Give each
 repository its own output directory outside any disposable checkout. Save and validate
 its findings and reports before moving on. Record the full commit. For repositories at
 the same level, compare the next level’s rate and the missing evidence, not just totals. Run
@@ -158,25 +155,25 @@ the same level, compare the next level’s rate and the missing evidence, not ju
 
 ## How the level is computed
 
-- Each criterion scores pass 2, partial 1, fail 0. `na` is excluded. `unknown` is excluded
-  by default; `unknown=fail` gives it zero points but still asks for evidence, not a fix.
+- Each criterion scores pass 2, partial 1, fail 0. `na` is excluded. `unknown` stays in the denominator
+  and earns zero points. Ask for evidence rather than prescribing a fix.
 - An app-scoped criterion in a monorepo scores the mean of its apps and shows `passing apps / applicable apps`.
-- Atlas v2 requires 80 % at each applicable level and all prior levels. Enforce each `minimum`
+- Atlas v3 requires 80 % at each applicable level and all prior levels. Enforce each `minimum`
   at its stated scope: once for the repository or separately for each scored app.
   1. Run: a local behavior check (`pass`), plus at least `partial` on compatible tools,
      reproducible dependencies, build or launch, and the guide.
   2. Verify locally: a focused test (`pass`) and fast checks before sharing (at least `partial`).
-  3. Integrate: verified checks on changes (`pass`) and secret scanning (at least `partial`).
-  4. Diagnose: test timings are used to address slow tests (`pass`).
-  5. Maintain: agents routinely propose maintenance PRs beyond dependency bumps (`pass`).
-  A missing prerequisite cannot be skipped, even with `na`, a pillar filter or `unknown=exclude`.
+  3. Integrate: verified checks on changes (`pass`) plus secret scanning and enforced agent permissions (both at least `partial`).
+  4. Diagnose: the full local loop runs in under ten minutes and a failure can be reproduced (both `pass`).
+  5. Maintain: agents routinely propose maintenance PRs beyond dependency bumps (`pass`) and instructions are checked automatically (at least `partial`).
+  A missing prerequisite cannot be skipped, even with `na` or a partial collection.
 - Read `level.state` before the numeric floor: `unknown` is undetermined, `below` means level 1
   was not met, `blocked` means level 0 (Opaque) with a demonstrated lack of checks, `met` gives
   the achieved level. Never infer that code cannot run from a low score.
 - For each finding or app, record `proof`: `files` (default), `run` for an observed command
   with `exec`, `ci` for a verified CI result with `forge`. Report the command and outcome.
   Test discovery, execution and success are distinct. Never claim a green run from files.
-- Keep previous results. Collect fresh findings in a new directory when upgrading to Atlas v2.
+- Keep previous results. Collect fresh findings in a new directory when upgrading to Atlas v3.
   Do not relabel old findings or compare across rubrics.
 - A level is provisional if a prerequisite or more than 20 % of its points remain unverified. Say so; offer the access that would verify them.
 - This is the Atlas AI SDLC scale. It is a proposal, not a standard. Say that if someone treats the level as a certification.
@@ -189,7 +186,7 @@ To read the whole catalogue: `RD catalogue --lang fr`.
 
 ## Files
 
-- `criteria/atlas.json`: the 69 Atlas criteria. `criteria/extensions.json`: 25 extension criteria. `criteria/model.json`: levels, pillars, profiles. `criteria/signals.json`: file and content patterns.
+- `criteria/atlas.json`: the 70 Atlas criteria, including context-specific checks. `criteria/model.json`: levels and pillars. `criteria/signals.json`: file and content patterns.
 - `scripts/readiness.py`: collect, validate, score, render, briefs, portfolio, history, catalogue, explain.
 - `criteria/guide.json`: French rules, bilingual examples and verification steps for all built-in criteria.
 - `criteria/explain.json`: why each pillar matters, with sources, and what each level allows (from the Atlas site).

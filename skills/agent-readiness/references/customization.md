@@ -3,15 +3,16 @@
 A team changes the assessment with one file at the repository root: `.agent-readiness.json`.
 The skill's own files stay untouched, so updates of the skill keep working.
 
+## Migration to Atlas v3
+
+Keep v2 results and their history. Use `render` for old results, or the original release to reproduce an old score. Start a new collection in a separate directory. Do not change the rubric tag on old findings. Remove `profile`, `count_custom`, `threshold`, `unknown`, `pillars` and any `disable` entries for Atlas checks. Review remaining override IDs against the catalogue. An omitted Atlas check stays unverified. Only a documented `na` excludes an optional check. Team checks appear outside the score and cannot set prerequisites.
+
 ## Example
 
 ```json
 {
-  "profile": "atlas",
   "lang": "fr",
   "target_level": 3,
-  "unknown": "exclude",
-  "pillars": [],
   "apps": [
     {"path": "apps/web", "name": "web", "kind": "app"},
     {"path": "apps/api", "name": "api", "kind": "app"},
@@ -19,9 +20,8 @@ The skill's own files stay untouched, so updates of the skill keep working.
   ],
   "exclude": ["vendor/**", "**/generated/**"],
   "exclude_dirs": ["third_party"],
-  "disable": ["x-sec-dast"],
   "overrides": {
-    "product-experiments": {"status": "na", "reason": "Internal tool, no experiments by design."}
+    "x-env-db-schema": {"status": "na", "reason": "Static documentation with no database."}
   },
   "criteria": [
     {
@@ -39,8 +39,7 @@ The skill's own files stay untouched, so updates of the skill keep working.
   ],
   "signals": {
     "acme_header": {"content": [{"in": ["code"], "re": "SPDX-License-Identifier"}]}
-  },
-  "count_custom": false
+  }
 }
 ```
 
@@ -50,19 +49,13 @@ The skill's own files stay untouched, so updates of the skill keep working.
 
 | Key | Effect |
 |---|---|
-| `profile` | `atlas` (69 criteria count) or `extended` (the 25 extensions count too). |
 | `lang` | Report language, `en` or `fr`. |
 | `target_level` | Level the action plan aims at. |
-| `threshold` | Share of points that validates a level. Default 0.8. Changing it breaks comparison with other teams. |
-| `unknown` | `exclude` or `fail`: how unverified criteria count. |
-| `pillars` | Restrict the assessment to these pillar ids. Empty means all. |
 | `apps` | The units to assess. Replaces automatic discovery. `kind`: `app` or `lib`. `scored: false` lists a unit without scoring it. |
 | `exclude`, `exclude_dirs` | Paths or directory names the collector skips. |
-| `disable` | Criterion ids removed from the assessment. |
 | `overrides` | A fixed status for a criterion, with a `reason`. Shown as overridden in the report. Use it for a documented team decision, not to hide a gap. |
 | `criteria` | Team criteria. Required: `id`, `pillar`, `level`, `title`, `question`, `pass`. Optional: `scope` (`repo` or `app`), `needs`, `na`, `signals`, `fix`. Text fields accept a string or `{"en": …, "fr": …}`. |
 | `signals` | Extra file or content patterns, usable in `criteria[].signals`. |
-| `count_custom` | `true` makes team criteria count in the level. Default `false`: they are assessed and shown apart, so the level stays comparable. |
 
 Command-line options win over the file. Ids must be unique; prefix team criteria with the team or company name.
 
@@ -91,6 +84,6 @@ A signal is a lead for the assessor, never a verdict.
 
 ## Changing the model itself
 
-Forking is possible: `criteria/atlas.json`, `criteria/extensions.json` and `criteria/model.json`
+Forking is possible: `criteria/atlas.json` and `criteria/model.json`
 are plain JSON. A fork loses comparison with the Atlas scale and with the self-assessment
-on sdlc.edebost.com. Prefer `disable`, `overrides` and team criteria.
+on sdlc.edebost.com. Use team checks for local conventions.

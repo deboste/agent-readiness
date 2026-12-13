@@ -24,7 +24,7 @@ Rules the tests and reviews hold:
 
 - `scripts/readiness.py` uses the Python standard library only, runs on Python 3.9 and later, and never opens a network connection.
 - The script counts; it never judges. Statuses come from the agent.
-- `criteria/atlas.json` mirrors the questions of the [Atlas AI SDLC foundations](https://sdlc.edebost.com/en/foundations/). New criteria go in `criteria/extensions.json` with an `x-` id.
+- `criteria/atlas.json` mirrors the questions of the [Atlas AI SDLC foundations](https://sdlc.edebost.com/en/foundations/). Coordinate scoring changes with the site first. Existing `x-` identifiers are stable IDs, not a scoring category.
 - Every criterion has its title, question and reason in English and French, each written directly in its language.
 - A signal is a lead, not a verdict. Keep patterns narrow, and add a test for every pattern you fix.
 - `SKILL.md` stays under 500 lines. Detail goes in `references/`.

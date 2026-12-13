@@ -38,7 +38,7 @@ The type applies to the Markdown, the HTML page and the PDF. In HTML, `gaps` onl
 
 In the HTML report, open the assessment details for the commit, access and calculation.
 Select a pillar or the next level’s gaps to filter the scored criteria. Remove the scope
-filter to include extensions. The identifiers under each action open the corresponding
+filter to include team checks. The identifiers under each action open the corresponding
 findings. Search also matches evidence, fixes and per-app notes, ignoring accents.
 
 ## PDF
@@ -51,7 +51,7 @@ install a browser for this.
 
 ## Reading the results
 
-- `rubric`: `atlas-v2`. Keep earlier reports as separate baselines. `render` can still read them.
+- `rubric`: `atlas-v3`. Keep earlier reports as separate baselines. `render` can still read them.
 - `level.achieved` is the numeric floor. Read `level.state` first: `unknown` is not a measured zero
   and is omitted from portfolio level statistics. `below` means level 1 was not validated;
   `blocked` indicates Opaque. `met` means one or more levels were achieved.
@@ -59,7 +59,6 @@ install a browser for this.
 - `levels[].required` and `pending`: known deficiencies and missing proof, respectively.
   `checks` qualifies setup, launch, behavior and focused testing separately. Proof counts include one observation per scored
   application for app criteria and one per repository for shared criteria, not points.
-- `level.atlas_core`: the level on the 69 Atlas criteria alone, when the profile is `extended`.
 - `levels[]`: rate per level, with points, maximum and unverified share.
 - `pillars[]`: rate per pillar and counts per status.
 - `apps[]`: level per app in a monorepo. The repository level uses mean points on app-scoped criteria, but every app must meet each prerequisite.
@@ -74,7 +73,7 @@ install a browser for this.
   `blocks_next_level` now means a known unmet prerequisite, not every gap at the next level.
   Use `role` (`required`, `threshold`, `extra`) for the next plan. `work` includes `investigate`
   for read-only evidence gathering. `briefs --modes`
-  filters on `work`. Re-score existing v2 findings to generate the shortest plan and new fields;
+  filters on `work`. Start a new v3 assessment for the current plan;
   rendering a saved result preserves its original plan. Findings keep their original language.
 - `priorities[]`: up to two risk items and one autonomy item with assessor-supplied project impact.
   If an older assessment has none, review it rather than inferring urgency from its score.
@@ -108,7 +107,7 @@ RD score --findings <out>/work/findings.json --out <out> --fail-under 2 --fail-o
 Exit code 3 when the level is under `--fail-under` or when a criterion lost points since the
 previous assessment. The script only counts: a CI job needs a filled `findings.json`, so run
 the assessment with a headless agent in the job, or commit the findings and re-score them. A
-level that moves because the judgment changed is noise: keep the same profile, access and,
+level that moves because the judgment changed is noise: keep the same rubric, access and,
 when you can, the same model between runs. Name the agent and the model in `assessor` at the
 top of `findings.json`; the report and the history carry them.
 

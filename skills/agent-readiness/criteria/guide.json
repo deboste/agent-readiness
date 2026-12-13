@@ -43,7 +43,8 @@
       "pass": "Les identifiants de développement ne donnent accès ni aux systèmes de production ni aux données réelles des utilisateurs. Des mesures techniques (comptes distincts, jetons à portée limitée, bac à sable) imposent cette séparation ; une simple consigne ne suffit pas.",
       "partial": "Les droits excluent les systèmes de production, mais l’origine des données de test reste à confirmer.",
       "fail": "Le compte de développement peut lire la base de production malgré une consigne contraire.",
-      "verify": "Avec l’équipe, examiner les droits effectifs du compte de développement et la provenance des jeux de données accessibles, sans consulter de données personnelles."
+      "verify": "Avec l’équipe, examiner les droits effectifs du compte de développement et la provenance des jeux de données accessibles, sans consulter de données personnelles.",
+      "na": "Le projet n’a ni environnement de production ni accès à des données réelles."
     },
     "en": {
       "partial": "Permissions exclude production systems, but the source of the test data is still unconfirmed.",
@@ -76,6 +77,34 @@
       "partial": "Tests simulate payments but still call the live shipping service.",
       "fail": "Order tests call both providers directly and have no local substitutes.",
       "verify": "For each external client used in tests, locate its local substitute and check how the test configuration routes calls to it."
+    }
+  },
+  "x-env-local-services": {
+    "fr": {
+      "pass": "Un fichier Compose ou un dispositif équivalent démarre tous les services dont dépend l’application, et la commande est documentée.",
+      "partial": "La commande documentée démarre PostgreSQL, mais il faut lancer Redis à part.",
+      "fail": "Chaque développeur installe et démarre les services à la main.",
+      "verify": "Dans un environnement local vierge, lancer la commande indiquée et comparer les services prêts à répondre aux dépendances de l’application.",
+      "na": "L’application ne dépend d’aucun service auxiliaire."
+    },
+    "en": {
+      "partial": "The documented command starts PostgreSQL, but Redis needs a separate step.",
+      "fail": "Each developer installs and starts the services by hand.",
+      "verify": "Run the documented command in a clean local environment and check that every service the app depends on responds."
+    }
+  },
+  "x-env-db-schema": {
+    "fr": {
+      "pass": "Les migrations figurent dans le dépôt, une commande les applique à une base vierge et des données initiales sont disponibles pour le travail en local. Sans données initiales, le résultat est partiel.",
+      "partial": "Les migrations créent les tables sur une base vide, mais aucun jeu de données initiales n’est fourni.",
+      "fail": "La seule façon de recréer les tables est de copier la base d’un collègue.",
+      "verify": "Appliquer les migrations du dépôt à une base locale vierge, charger les données fournies et retrouver un enregistrement attendu dans la table correspondante.",
+      "na": "L’application n’utilise pas de base de données."
+    },
+    "en": {
+      "partial": "Migrations create the tables in an empty database, but no seed data is provided.",
+      "fail": "The only way to recreate the tables is to copy a teammate’s database.",
+      "verify": "Apply the repository migrations to a fresh local database, load the seed data and look up an expected row in the corresponding table."
     }
   },
   "loop-task-runner": {
@@ -144,6 +173,33 @@
       "verify": "If execution is allowed, time the entire local sequence from the first launch to the last check finishing on a typical workstation; otherwise, look for an equivalent recorded run."
     }
   },
+  "x-loop-monorepo-orchestration": {
+    "fr": {
+      "pass": "Les contrôles ciblent les composants modifiés et leurs dépendants ou réutilisent des résultats dont les entrées sont identiques.",
+      "partial": "Les paquets partagent un espace de travail, mais chaque build les recompile tous sans cache.",
+      "fail": "Chaque application se compile séparément, sans espace de travail ni cache.",
+      "verify": "Dans une copie locale, compiler deux fois puis modifier une seule application et recompiler. Repérer les résultats réutilisés et vérifier que les paquets indépendants ne sont pas recompilés.",
+      "na": "Le dépôt ne contient qu’une seule application."
+    },
+    "en": {
+      "partial": "Packages share a workspace, but every build recompiles them all without caching.",
+      "fail": "Each app builds separately with no workspace or cache.",
+      "verify": "Build twice in a local copy, then change one app and build again. Look for reused results and check that unrelated packages are not rebuilt."
+    }
+  },
+  "x-loop-agent-hooks": {
+    "fr": {
+      "pass": "Une configuration versionnée de l’agent déclenche des contrôles déterministes à chaque modification ou à l’arrêt, sans que l’agent puisse les omettre.",
+      "partial": "Le hook versionné propose le contrôle de lint, mais l’agent peut le décliner.",
+      "fail": "Seul un rappel dans le README invite à lancer le lint.",
+      "verify": "Repérer le déclencheur versionné, puis introduire une faute de lint dans une copie locale et vérifier que le hook la signale automatiquement à la modification ou à l’arrêt, sans confirmation."
+    },
+    "en": {
+      "partial": "The versioned hook offers to run lint, but the agent can decline.",
+      "fail": "A README reminder is the only prompt to run lint.",
+      "verify": "Locate the versioned trigger, then introduce a lint error in a local copy and check that the hook reports it on edit or stop without asking for confirmation."
+    }
+  },
   "tests-unit": {
     "fr": {
       "pass": "Une commande locale vérifie un comportement essentiel au moyen d’assertions reproductibles, sans service réel. Examiner les assertions, pas seulement la liste des tests détectés. Un contrôle de la sortie d’un script ou une assertion sur un plan peut suffire. Résultat partiel si la couverture est superficielle ou peu fiable. Échec en l’absence de contrôle ou si les tests sont vides ou vérifient des tautologies.",
@@ -197,30 +253,17 @@
       "verify": "Start with a failure followed by a pass on the same revision and trace the test to its flaky report, quarantine entry and tracking ticket."
     }
   },
-  "tests-coverage-threshold": {
+  "x-tests-isolation": {
     "fr": {
-      "pass": "La couverture est mesurée et un résultat inférieur au seuil annoncé fait échouer la validation en CI ou en local (voir assessment.md). Résultat partiel si la couverture est mesurée sans seuil bloquant, ou si la validation locale vérifie le seuil mais que les changements ne rendent pas compte de ce contrôle.",
-      "partial": "Le rapport affiche une couverture inférieure au seuil annoncé, mais la CI reste au vert.",
-      "fail": "La suite ne mesure pas la couverture et aucun seuil n’est défini.",
-      "verify": "Retrouver le seuil configuré et vérifier qu’un résultat inférieur fait échouer la validation ; en cas de validation locale, contrôler aussi les comptes rendus des changements."
+      "pass": "Les tests ne partagent aucun état mutable (une base par processus de test, ports aléatoires, répertoires temporaires) et réussissent en parallèle ou dans un ordre aléatoire.",
+      "partial": "Chaque processus a sa propre base, mais deux tests écrasent le même fichier temporaire.",
+      "fail": "La suite échoue dès que le test de lecture précède celui qui crée le compte partagé.",
+      "verify": "Lancer la suite en parallèle dans un environnement de test, comparer les bases, ports et répertoires attribués aux processus et vérifier que tous les tests passent."
     },
     "en": {
-      "partial": "The report shows coverage below the stated threshold, but CI still passes.",
-      "fail": "The suite does not measure coverage and no threshold is defined.",
-      "verify": "Locate the configured threshold and verify that a result below it fails the gate; for a local gate, also check that change reports record the outcome."
-    }
-  },
-  "tests-duration-tracked": {
-    "fr": {
-      "pass": "Les durées des tests figurent dans un rapport des tests les plus lents ou dans les statistiques de CI, par exemple, et quelqu’un prend des mesures en conséquence.",
-      "partial": "La CI classe les tests les plus lents, mais aucune intervention liée au rapport n’est visible.",
-      "fail": "La CI affiche seulement la durée totale du job, sans distinguer les tests.",
-      "verify": "Retrouver un test lent dans le rapport, puis le ticket ou la modification qui montre comment l’équipe a traité ce ralentissement."
-    },
-    "en": {
-      "partial": "CI ranks the slowest tests, but there is no record of anyone acting on the report.",
-      "fail": "CI shows only the total job duration, with no breakdown by test.",
-      "verify": "Pick a slow test from the report and locate the ticket or change showing how the team addressed the slowdown."
+      "partial": "Each worker has its own database, but two tests overwrite the same temporary file.",
+      "fail": "The suite fails whenever the read test runs before the test that creates the shared account.",
+      "verify": "Run the suite in parallel in a test environment, compare the databases, ports and directories assigned to each worker and check that all tests pass."
     }
   },
   "quality-linter": {
@@ -277,30 +320,18 @@
       "verify": "In an isolated working copy, add an import forbidden by an existing rule and confirm that the build fails and names that dependency."
     }
   },
-  "quality-dead-dup-unused": {
+  "x-quality-perf-guards": {
     "fr": {
-      "pass": "Des outils détectent les trois catégories (code mort, code dupliqué et dépendances inutilisées) et s’exécutent lors de la validation bloquante ou dans des hooks. Résultat partiel si seules une ou deux catégories sont couvertes.",
-      "partial": "Le hook repère les fonctions inutilisées et les blocs copiés, mais pas les paquets superflus.",
-      "fail": "La seule analyse automatique porte sur l’indentation et ne repère aucune des trois catégories.",
-      "verify": "Dans les tâches de validation ou les hooks, retrouver les analyses actives et leurs diagnostics pour une fonction morte, un bloc dupliqué et un paquet inutilisé."
+      "pass": "La CI exécute au moins un contrôle automatisé adapté au type d’application : détection des requêtes N+1, budget de taille du bundle ou comparaison de benchmarks.",
+      "partial": "La CI affiche la taille du bundle sans la comparer au budget prévu.",
+      "fail": "Aucun outil ne mesure la taille du bundle ni ne détecte d’autre régression de performance.",
+      "verify": "Dans un rapport de CI du front-end, retrouver la taille mesurée, le budget configuré et le verdict de la comparaison.",
+      "na": "L’application ne comporte aucun chemin d’exécution sensible aux performances."
     },
     "en": {
-      "partial": "The hook detects unused functions and copied blocks but misses unused packages.",
-      "fail": "The only automated check looks at indentation and detects none of the three categories.",
-      "verify": "Trace the active checks in the gate or hooks to their diagnostics for a dead function, a duplicated block and an unused package."
-    }
-  },
-  "quality-size-complexity": {
-    "fr": {
-      "pass": "Une règle de lint ou un outil impose une limite à la longueur des fichiers, à celle des fonctions ou à la complexité cyclomatique.",
-      "partial": "La configuration indique une longueur maximale de fonction, mais le rapport ne précise pas si la règle s’applique aux sources livrées.",
-      "fail": "Le guide recommande des fonctions courtes, sans aucune limite vérifiée automatiquement.",
-      "verify": "Repérer le seuil actif et comparer deux exemples dans le périmètre analysé, l’un à la limite et l’autre juste au-dessus : seul le second doit enfreindre la règle."
-    },
-    "en": {
-      "partial": "The configuration lists a function length limit, but the report does not show whether it applies to shipped code.",
-      "fail": "The guide recommends short functions without any automated limit.",
-      "verify": "Find the active threshold and compare two samples in scope, one at the limit and one just above it: only the latter should violate the rule."
+      "partial": "CI prints the bundle size but never compares it to the budget.",
+      "fail": "No tool measures bundle size or detects any other performance regression.",
+      "verify": "In a front-end CI report, locate the measured size, the configured budget and the comparison result."
     }
   },
   "sec-secret-scanning": {
@@ -344,15 +375,15 @@
   },
   "sec-agent-permissions": {
     "fr": {
-      "pass": "Une configuration versionnée de l’agent définit des règles d’autorisation et d’interdiction, une isolation en bac à sable ou des restrictions réseau. Les consignes d’un fichier Markdown ne comptent pas.",
-      "partial": "Le dépôt contient un profil réseau restrictif, mais la configuration de lancement ne précise pas quel profil est chargé.",
-      "fail": "Seul AGENTS.md interdit de lire les fichiers .env, sans restriction dans la configuration.",
-      "verify": "Suivre la configuration versionnée jusqu’au profil actif et relever les autorisations et interdictions, le mode d’isolation ou les restrictions réseau effectivement appliqués."
+      "pass": "Une règle versionnée ou une politique administrée vérifiable limite les fichiers, commandes ou accès réseau de l’agent pour la tâche. Une consigne seule ne suffit pas. Si les limites dépendent d’un environnement inaccessible, laisser non vérifié.",
+      "partial": "Les écritures sont limitées au dépôt mais un accès réseau inutile reste autorisé.",
+      "fail": "L’agent dispose de droits sans restriction malgré les limites écrites dans le guide.",
+      "verify": "Vérifier les restrictions effectives du profil actif dans le dépôt ou dans l’environnement administré."
     },
     "en": {
-      "partial": "The repository contains a restricted network profile, but the launch configuration does not identify which profile is loaded.",
-      "fail": "Only AGENTS.md forbids reading .env files; the configuration imposes no restrictions.",
-      "verify": "Trace the versioned settings to the active profile and identify the effective allow and deny rules, sandbox mode or network restrictions."
+      "partial": "Writes are restricted to the repository but unnecessary network access remains enabled.",
+      "fail": "The agent has unrestricted access despite limits in the guide.",
+      "verify": "Check the active profile’s enforced limits in the repository or managed environment."
     }
   },
   "sec-sbom-provenance": {
@@ -382,20 +413,6 @@
       "verify": "Compare local secret paths, generated outputs and editor or OS files against ignore rules and then the Git index, distinguishing documented templates. Report confirmed exposure by path without displaying values."
     }
   },
-  "sec-min-release-age": {
-    "fr": {
-      "pass": "Le gestionnaire de paquets ou le robot de mise à jour impose un âge minimal des versions ou un délai d’attente après publication.",
-      "partial": "Le robot n’attend que douze heures après la publication d’une version.",
-      "fail": "Le délai du gestionnaire vaut zéro et le robot n’impose aucune attente.",
-      "verify": "Lire le délai effectif et ses éventuelles dérogations dans les réglages du gestionnaire ou du robot, puis le convertir en jours selon l’unité de l’outil.",
-      "na": "Le dépôt n’a aucune dépendance tierce."
-    },
-    "en": {
-      "partial": "The bot waits only twelve hours after a version is released.",
-      "fail": "The package manager’s delay is zero and the bot imposes no wait.",
-      "verify": "Read the effective delay and any overrides in the package manager or bot settings, then convert it to days using the tool’s own units."
-    }
-  },
   "sec-log-scrubbing": {
     "fr": {
       "pass": "La configuration de journalisation masque les champs sensibles (liste de masquage, filtre ou outil de nettoyage), et un test ou une règle de lint veille au maintien de ce masquage.",
@@ -408,6 +425,48 @@
       "partial": "The filter masks sensitive fields, but no test or lint rule protects that behavior.",
       "fail": "The test log shows the dummy password sent to the service in plain text.",
       "verify": "For each applicable app, trace the filter to the active logger and verify that a test asserts dummy values are absent from output or that lint flags unfiltered logging."
+    }
+  },
+  "x-sec-secrets-management": {
+    "fr": {
+      "pass": "Aucun secret n’est versionné et la procédure documentée pour obtenir les secrets passe par un gestionnaire de secrets ou le coffre de la CI.",
+      "partial": "Le dépôt ne contient que des valeurs fictives, mais le guide ne dit pas où obtenir les secrets.",
+      "fail": "Un fichier de configuration versionné contient une véritable clé d’API.",
+      "verify": "Examiner le rapport masqué de détection des secrets sur le dépôt et suivre dans la documentation le parcours d’un identifiant jusqu’au coffre, sans en lire la valeur.",
+      "na": "Aucun secret n’est nécessaire au développement ni aux contrôles."
+    },
+    "en": {
+      "partial": "The repository contains only placeholders, but the guide never says where to get the secrets.",
+      "fail": "A tracked configuration file contains a live API key.",
+      "verify": "Review the repository’s redacted secret scan report and trace a credential name through the documented steps to the secret store without reading its value."
+    }
+  },
+  "x-sec-ci-hardening": {
+    "fr": {
+      "pass": "Les tâches de CI reçoivent des identifiants aux droits minimaux (permissions des jetons, listes d’autorisation des jetons de tâche, variables protégées) et évitent d’exécuter des entrées non fiables en présence de secrets. Un linter vérifie la configuration de la CI.",
+      "partial": "Les tests des PR externes tournent en lecture seule et sans secrets, mais aucun linter ne vérifie les workflows.",
+      "fail": "Les PR externes exécutent leur code avec les secrets de publication et un jeton en écriture.",
+      "verify": "Comparer les droits de chaque tâche à ses opérations, vérifier que les chemins exécutant du code non fiable excluent les secrets et retrouver le résultat du linter de CI.",
+      "na": "Le dépôt n’a pas de CI."
+    },
+    "en": {
+      "partial": "External PR tests run read-only without secrets, but no linter checks the workflows.",
+      "fail": "External PRs run their code with publishing secrets and a write token.",
+      "verify": "Compare each job’s permissions to its operations, confirm that paths running untrusted code exclude secrets and locate the CI configuration linter’s result."
+    }
+  },
+  "x-sec-personal-data": {
+    "fr": {
+      "pass": "Le dépôt décrit les champs contenant des données personnelles, leurs règles de traitement et leur durée de conservation à un endroit que l’agent consulte.",
+      "partial": "Le guide précise comment masquer les adresses e-mail, mais pas combien de temps les conserver.",
+      "fail": "Le schéma contient des numéros de téléphone sans aucune consigne de traitement dans le dépôt.",
+      "verify": "Depuis les instructions de l’agent, retrouver l’inventaire, le comparer aux champs du schéma et faire confirmer par l’équipe les règles de traitement et de conservation associées.",
+      "na": "L’application ne traite aucune donnée personnelle."
+    },
+    "en": {
+      "partial": "The guide explains how to mask email addresses but not how long to keep them.",
+      "fail": "The schema includes phone numbers, but the repository gives no handling instructions.",
+      "verify": "Start from the agent instructions, match the inventory to the schema fields and ask the team to confirm the corresponding handling and retention rules."
     }
   },
   "ci-on-push": {
@@ -428,7 +487,8 @@
       "pass": "La durée médiane des contrôles obligatoires sur les exécutions récentes est inférieure à 10 minutes. Résultat partiel entre 10 et 20 minutes. Sans CI, ce critère ne s’applique pas : `loop-full-check-under-10min` mesure déjà la durée du contrôle local.",
       "partial": "Sur les 20 derniers changements, le verdict médian arrive en 14 minutes.",
       "fail": "Même hors temps d’attente, la durée médiane des contrôles requis atteint 27 minutes.",
-      "verify": "Pour chacun des 20 derniers changements, mesurer du début du premier contrôle requis à la fin du dernier, hors attente en file et attente d’approbation. En cas de file de fusion, utiliser son exécution. Calculer la médiane des durées. Sans CI, marquer ce critère sans objet et mesurer le contrôle local séparément."
+      "verify": "Pour chacun des 20 derniers changements, mesurer du début du premier contrôle requis à la fin du dernier, hors attente en file et attente d’approbation. En cas de file de fusion, utiliser son exécution. Calculer la médiane des durées. Sans CI, marquer ce critère sans objet et mesurer le contrôle local séparément.",
+      "na": "Le dépôt n’utilise pas de CI."
     },
     "en": {
       "partial": "Across the last 20 changes, the median time to verdict is 14 minutes.",
@@ -476,33 +536,6 @@
       "verify": "Ask the team for a dated drill or rollback example and compare the documented steps with deployment records identifying the restored version."
     }
   },
-  "ci-trunk-daily": {
-    "fr": {
-      "pass": "Les PR récemment fusionnées montrent que les branches durent environ un jour ou moins et que des fusions ont lieu sur la branche par défaut la plupart des jours ouvrés. Résultat partiel si les branches durent quelques jours.",
-      "partial": "L’équipe fusionne presque tous les jours ouvrés, mais garde ses branches trois ou quatre jours.",
-      "fail": "Les branches restent ouvertes plusieurs semaines et l’équipe ne fusionne qu’en fin de mois.",
-      "verify": "Sur les PR récentes de l’équipe fusionnées dans la branche par défaut, comparer la création des branches à leur fusion et compter les jours ouvrés avec fusion. Inclure les agents de code, présenter les chiffres avec et sans robots de dépendances et isoler les contributions externes."
-    },
-    "en": {
-      "partial": "The team merges almost every working day but keeps branches for three or four days.",
-      "fail": "Branches stay open for weeks and the team merges only at month-end.",
-      "verify": "For recent team PRs merged into the default branch, compare branch creation and merge times and count working days with merges. Include coding agents, report figures with and without dependency bots and show outside contributions separately."
-    }
-  },
-  "ci-progressive-delivery": {
-    "fr": {
-      "pass": "Les déploiements sont progressifs (canari, pourcentage ou indicateurs de fonctionnalité) et un retour arrière automatique se déclenche si les indicateurs de santé signalent une défaillance. Résultat partiel si le déploiement se fait par étapes mais que le retour arrière est manuel.",
-      "partial": "La nouvelle version reçoit d’abord 5 % du trafic, mais une personne doit rétablir l’ancienne en cas d’alerte.",
-      "fail": "La nouvelle version reçoit tout le trafic d’un coup et une alerte ne déclenche aucun retour arrière.",
-      "verify": "Pour chaque service, comparer les paliers et seuils configurés aux traces d’une simulation hors production montrant le rétablissement automatique de la version stable après un contrôle de santé en échec.",
-      "na": "L’application n’est pas un service déployé (bibliothèque, outil en ligne de commande ou documentation statique)."
-    },
-    "en": {
-      "partial": "The new release gets 5% of traffic first, but a person must restore the old one after an alert.",
-      "fail": "The new release gets all traffic at once and alerts trigger no rollback.",
-      "verify": "For each service, compare configured stages and thresholds with a non-production simulation trace showing automatic restoration of the stable version after a failed health check."
-    }
-  },
   "ci-release-automation": {
     "fr": {
       "pass": "Un outil (release-please, Changesets, semantic-release ou équivalent) détermine les versions, génère le journal des modifications et assure la publication à partir de l’historique des commits.",
@@ -515,6 +548,20 @@
       "partial": "The tool calculates the version and writes the notes, but a person publishes the package manually.",
       "fail": "The team picks the version, writes the notes and publishes the package entirely by hand.",
       "verify": "For an existing release, trace the commits since the previous release to the generated version and notes, then locate the step that actually published that version in the workflow log."
+    }
+  },
+  "x-ci-preview-envs": {
+    "fr": {
+      "pass": "Les pull requests sont déployées dans un environnement éphémère ou de prévisualisation dont l’URL est publiée sur la PR.",
+      "partial": "La prévisualisation existe, mais son URL ne figure que dans les journaux de déploiement.",
+      "fail": "Aucune version de l’application n’est déployée avant la fusion.",
+      "verify": "Sur une PR ouverte, comparer l’URL publiée à celle du déploiement de prévisualisation et vérifier que le commit déployé correspond à celui de la PR.",
+      "na": "L’application n’est ni un service déployé ni un site déployé."
+    },
+    "en": {
+      "partial": "The preview exists, but its URL appears only in deployment logs.",
+      "fail": "No version of the app is deployed before merge.",
+      "verify": "On an open PR, match the posted URL to the preview deployment and check that the deployed commit belongs to that PR."
     }
   },
   "ctx-readme-commands": {
@@ -532,7 +579,7 @@
   },
   "ctx-agent-instructions": {
     "fr": {
-      "pass": "Un fichier d’instructions existe, reste court (environ 100 à 200 lignes) et indique les commandes exactes de vérification ainsi que les pièges propres au dépôt. Résultat partiel s’il est générique, très long ou dépourvu de ces commandes. Un fichier vide ou réduit à un modèle standard est un échec.",
+      "pass": "Les consignes propres au dépôt indiquent les commandes exactes et les pièges à éviter. Les détails restent faciles à retrouver. Un texte générique ou incomplet vaut Partiel, un modèle vide vaut Non.",
       "partial": "AGENTS.md signale que les tests doivent partir de la racine, mais ne donne pas la commande.",
       "fail": "AGENTS.md ne contient que les rubriques vides du modèle.",
       "verify": "Ouvrir le fichier réellement lu par l’agent, suivre les renvois et vérifier sa longueur. Comparer les commandes aux tâches de la CI et confirmer les pièges signalés dans le code ou auprès de l’équipe."
@@ -582,19 +629,6 @@
       "verify": "Inspect the trigger and scope of the check, then locate a broken link and a missing path in its reports and confirm each caused a failure or a ticket."
     }
   },
-  "ctx-domain-vocabulary": {
-    "fr": {
-      "pass": "Un glossaire ou un fichier de contexte définit les termes métier et le code reprend les mêmes noms.",
-      "partial": "Le glossaire définit « avoir », mais le code appelle ce même document « remboursement ».",
-      "fail": "Le dépôt ne définit ni « avoir » ni « remboursement » et le code emploie les deux termes indifféremment.",
-      "verify": "Pour chaque domaine, choisir des termes définis dans le dépôt, retrouver les types ou fonctions qui les emploient et comparer leur rôle à la définition."
-    },
-    "en": {
-      "partial": "The glossary defines “credit note,” but the code calls that same document a “refund.”",
-      "fail": "The repository defines neither “credit note” nor “refund,” and the code uses them interchangeably.",
-      "verify": "For each domain, select terms defined in the repository, locate the types or functions that use them and compare their roles with the definitions."
-    }
-  },
   "ctx-team-skills": {
     "fr": {
       "pass": "Les skills, commandes ou prompts utilisés par l’équipe sont conservés dans le dépôt et chacun désigne un responsable (entrée CODEOWNERS ou métadonnées). Résultat partiel s’ils sont versionnés sans responsable ou si seule une règle générale leur attribue un responsable par défaut.",
@@ -620,6 +654,60 @@
       "partial": "The check compares the OpenAPI schema with read routes but skips write routes.",
       "fail": "The README lists routes by hand, with no generated schema or consistency check.",
       "verify": "Rename a public field in a local copy and check that the regenerated schema reflects the change or the gate flags the mismatch. For a library, also check that the compatibility check catches the breaking change."
+    }
+  },
+  "x-ctx-multi-agent-instructions": {
+    "fr": {
+      "pass": "Un seul fichier de référence (généralement AGENTS.md) contient les instructions et les fichiers propres aux outils se limitent à l’importer ou à y renvoyer.",
+      "partial": "Un outil importe AGENTS.md, mais un autre recopie ses consignes de test.",
+      "fail": "Deux agents reçoivent des commandes de test contradictoires dans des fichiers indépendants.",
+      "verify": "Suivre les imports et les liens de chaque fichier propre à un outil jusqu’à la même source et vérifier qu’aucun ne reprend de consigne en parallèle.",
+      "na": "Un seul point d’entrée pour les consignes, ou aucun."
+    },
+    "en": {
+      "partial": "One tool imports AGENTS.md, but another copies its test instructions.",
+      "fail": "Two agents get conflicting test commands from independent files.",
+      "verify": "Follow each tool file’s imports and links to the same source and check that none of the files repeats instructions."
+    }
+  },
+  "x-ctx-nested-instructions": {
+    "fr": {
+      "pass": "Chaque application ou composant majeur ayant ses propres commandes ou conventions dispose d’un fichier d’instructions local, et le fichier racine reste un guide d’orientation.",
+      "partial": "L’API a son guide local, mais les commandes propres au mobile restent enfouies dans le fichier racine.",
+      "fail": "Toutes les consignes des applications sont regroupées à la racine, sans aucun fichier local.",
+      "verify": "Recenser les composants dont les scripts ou conventions diffèrent, puis partir du guide racine pour retrouver leurs particularités dans chaque fichier local.",
+      "na": "Le dépôt ne contient qu’une petite application."
+    },
+    "en": {
+      "partial": "The API has a local guide, but mobile-specific commands are buried in the root file.",
+      "fail": "All app instructions sit in the root file with no local guides.",
+      "verify": "Identify components with distinct scripts or conventions, then use the root guide to find those differences in each local file."
+    }
+  },
+  "x-ctx-architecture-doc": {
+    "fr": {
+      "pass": "Une vue d’ensemble de l’architecture nomme les applications et services, décrit leurs échanges et indique où se trouve le code de chacun. Elle correspond à l’état du dépôt.",
+      "partial": "Le schéma montre les échanges entre l’API et le worker, sans indiquer où trouver leur code.",
+      "fail": "Le seul schéma décrit un monolithe supprimé depuis la séparation des services.",
+      "verify": "Comparer les chemins indiqués à l’arborescence actuelle et suivre un échange décrit, par exemple de la publication d’un message dans l’API à sa lecture par le worker."
+    },
+    "en": {
+      "partial": "The diagram shows how the API and worker communicate but gives no code locations.",
+      "fail": "The only diagram shows a monolith removed when the services split.",
+      "verify": "Compare the documented paths to the current tree and trace a documented exchange, such as a message published by the API and read by the worker."
+    }
+  },
+  "x-ctx-instructions-validated": {
+    "fr": {
+      "pass": "Un contrôle automatique valide les chemins et les commandes des consignes destinées aux agents. Le contrôle des liens de la documentation générale ne suffit pas.",
+      "partial": "Un contrôle automatique vérifie les chemins, mais pas les commandes.",
+      "fail": "La CI vérifie seulement la mise en forme du Markdown.",
+      "verify": "Dans une copie de test, remplacer un chemin et un nom de tâche par des références inexistantes et vérifier que le contrôle de CI ou la tâche planifiée signale les deux."
+    },
+    "en": {
+      "partial": "An automated check validates paths but not commands.",
+      "fail": "CI checks only Markdown formatting.",
+      "verify": "In a test copy, replace a path and a task name with nonexistent references and confirm that the CI or scheduled check reports both."
     }
   },
   "obs-structured-logs": {
@@ -664,34 +752,6 @@
       "verify": "Run the documented development command, then have the agent open a test record through the local UI or API and compare its contents with the fixture."
     }
   },
-  "obs-dora-metrics": {
-    "fr": {
-      "pass": "L’équipe suit l’évolution des cinq métriques de livraison dans un tableau de bord ou un rapport. Le résultat est partiel si elle n’en suit qu’une partie.",
-      "partial": "Le rapport hebdomadaire indique seulement la fréquence des déploiements et le délai de livraison.",
-      "fail": "L’équipe compte les PR fusionnées sans suivre aucune métrique DORA.",
-      "verify": "Comparer deux périodes du rapport pour le délai de livraison, la fréquence des déploiements, le temps de rétablissement, le taux d’échec des changements et le taux de reprise des déploiements.",
-      "na": "Rien n’est déployé à partir de ce dépôt."
-    },
-    "en": {
-      "partial": "The weekly report shows only deployment frequency and lead time.",
-      "fail": "The team counts merged PRs without tracking any DORA metrics.",
-      "verify": "Compare two reporting periods for lead time, deployment frequency, recovery time, change fail rate and deployment rework rate."
-    }
-  },
-  "obs-agents-read-prod": {
-    "fr": {
-      "pass": "Les agents disposent d’un accès en lecture seule (serveur MCP, ligne de commande) aux journaux et aux métriques de production et l’utilisent après le déploiement de leurs changements.",
-      "partial": "Après livraison, les agents peuvent consulter les journaux en lecture seule, mais pas les métriques.",
-      "fail": "Seule l’équipe d’astreinte peut consulter la télémétrie de production.",
-      "verify": "Faire confirmer par l’équipe, à partir des droits exportés et d’un historique anonymisé, qu’un agent a consulté journaux et métriques en lecture seule après le déploiement de sa modification.",
-      "na": "Rien n’est déployé à partir de ce dépôt."
-    },
-    "en": {
-      "partial": "After release, agents have read-only access to logs but no access to metrics.",
-      "fail": "Only the on-call team can view production telemetry.",
-      "verify": "Ask the team to use exported permissions and anonymized audit records to confirm that an agent read both logs and metrics with read-only privileges after its change shipped."
-    }
-  },
   "obs-error-tracking": {
     "fr": {
       "pass": "Un outil de suivi des erreurs est intégré et les événements indiquent la version livrée ainsi que le contexte de la requête ou de la trace.",
@@ -720,30 +780,45 @@
       "verify": "Query the local health endpoint, then simulate a failed response in the alert rule test and check the intended recipient without sending a notification."
     }
   },
-  "gov-ai-policy": {
+  "x-obs-runbooks": {
     "fr": {
-      "pass": "Une politique écrite précise les outils et les données autorisés ainsi que les attentes envers les auteurs. Un lien dans le dépôt y donne accès.",
-      "partial": "Le dépôt renvoie à une liste d’assistants autorisés qui ne précise pas quelles données leur transmettre.",
-      "fail": "Les consignes d’usage de l’IA se transmettent uniquement à l’oral.",
-      "verify": "Suivre le lien du dépôt et relever dans le texte quel outil utiliser, quelles données lui fournir et ce que l’auteur doit vérifier avant de soumettre sa contribution."
+      "pass": "Les procédures relatives aux incidents et opérations courants figurent dans le dépôt ou dans une source accessible à l’agent via un lien.",
+      "partial": "Le dépôt décrit la sauvegarde habituelle, mais pas la marche à suivre quand la file se bloque régulièrement.",
+      "fail": "Seule la personne d’astreinte sait comment traiter les incidents récurrents.",
+      "verify": "Comparer les incidents et opérations récurrents à l’index des procédures, puis ouvrir les fiches avec les droits de l’agent sans exécuter les interventions.",
+      "na": "L’équipe n’exploite aucun système depuis ce dépôt."
     },
     "en": {
-      "partial": "The repository links to a list of approved assistants that says nothing about what data they may receive.",
-      "fail": "AI usage rules are passed on only by word of mouth.",
-      "verify": "Follow the repository link and identify which tool to use, what data it may receive and what the author must check before submitting a change."
+      "partial": "The repository covers routine backups but not the recurring queue stalls.",
+      "fail": "Only the on-call engineer knows how to handle recurring incidents.",
+      "verify": "Match recurring incidents and operations to the runbook index, then open the entries with the agent’s permissions without performing the procedures."
     }
   },
-  "gov-codeowners": {
+  "x-obs-deploy-markers": {
     "fr": {
-      "pass": "Un fichier que la forge utilise pour les revues (CODEOWNERS ou équivalent de la forge) désigne des responsables réels pour chaque application et chaque partie commune. Le résultat est partiel si le fichier contient uniquement une règle par défaut couvrant tout le dépôt.",
-      "partial": "Une seule règle envoie toutes les revues à l’équipe générale de développement.",
-      "fail": "La forge ne trouve aucun fichier de responsables pour attribuer les revues.",
-      "verify": "Pour chaque application et répertoire partagé, confronter le responsable obtenu sur un chemin représentatif aux équipes existantes et aux demandes de revue de la forge."
+      "pass": "Les journaux, les traces et les erreurs indiquent la version livrée ou le commit, et les déploiements sont signalés dans les tableaux de bord.",
+      "partial": "Le commit figure dans les journaux, mais pas dans les traces ni les erreurs.",
+      "fail": "Aucun signal ne porte de version et le tableau de bord ne signale aucun déploiement.",
+      "verify": "Pour une livraison passée, retrouver son marqueur sur le tableau de bord et comparer sa version ou son commit aux valeurs d’un journal, d’une trace et d’une erreur de cette livraison.",
+      "na": "L’application n’est pas déployée."
     },
     "en": {
-      "partial": "One catch-all rule sends every review to the general engineering team.",
-      "fail": "The forge has no ownership file to use for review assignments.",
-      "verify": "For a sample path in each app and shared directory, compare the matched owner with actual teams and review requests recorded by the forge."
+      "partial": "Logs include the commit, but traces and errors do not.",
+      "fail": "No signal carries a version and the dashboard shows no deployment markers.",
+      "verify": "Find a past release’s dashboard marker and compare its version or commit to a log entry, a trace and an error from that release."
+    }
+  },
+  "obs-reproduce-failure": {
+    "en": {
+      "partial": "The report identifies the failing test and command, but no replay was recorded.",
+      "fail": "The check fails without identifying the scenario, command or inputs.",
+      "verify": "Compare the original failure with a replay on the same revision. Without a trace or permission to run, leave this unverified."
+    },
+    "fr": {
+      "pass": "Un échec observé, local ou en CI, désigne le scénario et les entrées utiles sans exposer de secret. Une trace montre que le même échec a été reproduit avec la commande indiquée. Un test de régression exécuté avant et après correction convient.",
+      "partial": "Le rapport nomme le test en échec et la commande, sans trace de reproduction.",
+      "fail": "Le contrôle échoue sans identifier le scénario, la commande ni les entrées.",
+      "verify": "Comparer un échec et sa reproduction sur la même révision. Sans trace et sans autorisation d’exécution, laisser non vérifié."
     }
   },
   "gov-agent-prs-identified": {
@@ -798,30 +873,17 @@
       "verify": "Compare the written requirements for a documentation fix and a payment change with the approvals the forge enforces on the corresponding paths."
     }
   },
-  "gov-engineers-in-ops": {
+  "x-gov-agent-usage-measured": {
     "fr": {
-      "pass": "Les ingénieurs de tous niveaux participent au diagnostic des incidents, à l’astreinte ou à l’exploitation. Seule l’équipe peut répondre.",
-      "partial": "L’équipe indique que seuls les développeurs seniors participent aux diagnostics et aux astreintes, les juniors restant à l’écart de l’exploitation.",
-      "fail": "L’équipe confirme que le service d’exploitation traite seul tous les incidents, sans participation des développeurs aux opérations.",
-      "verify": "Demander à l’équipe de décrire, pour chaque niveau d’expérience, une contribution récente au diagnostic, à l’astreinte ou à l’exploitation."
+      "pass": "L’équipe examine des résultats attribuables aux interventions des agents, par exemple les changements acceptés ou repris. Des relevés agrégés suffisent.",
+      "partial": "L’équipe mesure le nombre de sessions mais pas leurs résultats.",
+      "fail": "Aucune revue des résultats des interventions n’a lieu.",
+      "verify": "Chercher un bilan des interventions et une décision prise à partir de ces résultats. Aucun contenu de session n’est nécessaire."
     },
     "en": {
-      "partial": "The team says only senior engineers diagnose incidents and take call, while juniors have no operational duties.",
-      "fail": "The team confirms that operations staff handle every incident and engineers have no operational role.",
-      "verify": "Ask the team to describe a recent contribution to incident diagnosis, on-call work or operations at each experience level."
-    }
-  },
-  "gov-engineers-explain": {
-    "fr": {
-      "pass": "Les auteurs savent expliquer les changements qu’ils ont fusionnés, qu’un agent les ait écrits ou non. Seule l’équipe peut répondre.",
-      "partial": "L’équipe confirme que les auteurs savent expliquer leurs correctifs manuels, mais pas les modifications de calcul proposées par un agent.",
-      "fail": "Interrogés par l’équipe, les auteurs ne savent pas dire pourquoi leurs correctifs fusionnés modifient le calcul des prix.",
-      "verify": "Choisir avec l’équipe des PR fusionnées avec et sans agent et demander aux auteurs d’expliquer, à partir des lignes modifiées, ce qui change et pourquoi."
-    },
-    "en": {
-      "partial": "The team confirms that authors can explain their manual fixes but not the calculation changes proposed by an agent.",
-      "fail": "When asked by the team, authors cannot explain why their merged fixes change the price calculation.",
-      "verify": "With the team, select merged PRs written with and without agents and ask authors to explain what changed and why, using the edited lines."
+      "partial": "The team counts sessions without reviewing their outcomes.",
+      "fail": "No one reviews the outcomes of agent interventions.",
+      "verify": "Look for a review of outcomes and a decision based on them. Session contents are not required."
     }
   },
   "tasks-issue-templates": {
@@ -850,400 +912,6 @@
       "verify": "Preview the PR template and locate the prompts to link the issue, summarize the change and provide evidence such as a test report."
     }
   },
-  "tasks-labels": {
-    "fr": {
-      "pass": "L’outil de suivi définit des étiquettes de type, de priorité et de périmètre, et la plupart des tickets récents portent les trois.",
-      "partial": "Les tickets récents portent souvent les étiquettes « bug » et « paiement », mais rarement une priorité.",
-      "fail": "L’outil ne propose que des statuts comme « ouvert » et « fermé », sans étiquettes de classement.",
-      "verify": "Consulter les trois familles d’étiquettes disponibles, puis compter parmi les tickets récents ceux qui portent à la fois un type, une priorité et un périmètre pour vérifier qu’ils sont majoritaires."
-    },
-    "en": {
-      "partial": "Recent issues often carry “bug” and “payments” labels but rarely have a priority.",
-      "fail": "The tracker offers only statuses such as “open” and “closed”, with no classification labels.",
-      "verify": "Inspect the three label families, then count recent issues carrying a type, a priority and an area together to confirm they form a majority."
-    }
-  },
-  "tasks-backlog-health": {
-    "fr": {
-      "pass": "Les tickets ouverts sont triés, peu sont sans étiquette ou restent des mois sans mise à jour, et les tickets obsolètes sont fermés.",
-      "partial": "Les nouveaux tickets sont triés, mais de nombreux tickets liés à un service retiré restent ouverts depuis des mois.",
-      "fail": "Les signalements s’accumulent sans tri ni étiquette, même pour des fonctions supprimées.",
-      "verify": "Filtrer les tickets ouverts sans étiquette, puis trier tous les tickets ouverts par dernière activité et examiner les motifs de clôture récents pour confirmer que les tickets obsolètes sont fermés."
-    },
-    "en": {
-      "partial": "New issues are triaged, but many issues for a retired service have stayed open for months.",
-      "fail": "Reports pile up without triage or labels, even for features that no longer exist.",
-      "verify": "Filter for unlabeled open issues, then sort all open issues by last activity and inspect recent closure reasons to confirm that obsolete issues are closed."
-    }
-  },
-  "product-usage-events": {
-    "fr": {
-      "pass": "L’application envoie à un outil d’analyse des événements d’usage nommés pour ses actions clés.",
-      "partial": "L’outil reçoit un événement à la création d’un rapport, mais aucun lors de son export, autre action clé.",
-      "fail": "L’outil ne reçoit que des pages vues, même lorsqu’un rapport est exporté.",
-      "verify": "Rejouer les actions clés avec des données fictives et comparer les noms des événements reçus dans l’environnement de test de l’outil d’analyse à la liste des actions.",
-      "na": "L’application n’a pas d’utilisateurs finaux (bibliothèque, outil interne sans objectif produit)."
-    },
-    "en": {
-      "partial": "The tool receives an event when a report is created but none when it is exported, another key action.",
-      "fail": "The tool receives only page views, even when a report is exported.",
-      "verify": "Perform the key actions with synthetic data and match the event names received in the analytics test environment to the list of actions."
-    }
-  },
-  "product-error-to-ticket": {
-    "fr": {
-      "pass": "L’outil de suivi des erreurs crée automatiquement des tickets pour les erreurs nouvelles ou dont la fréquence augmente et les attribue au service responsable.",
-      "partial": "Une nouvelle erreur de paiement ouvre automatiquement un ticket dans la file générale, sans attribution au service de paiement.",
-      "fail": "L’équipe recopie manuellement chaque nouvelle erreur dans un ticket.",
-      "verify": "Dans un projet de test, simuler une nouvelle erreur puis une hausse des occurrences d’une autre erreur et vérifier pour chacune la création automatique du ticket et le service attribué.",
-      "na": "Rien n’est déployé à partir de ce dépôt."
-    },
-    "en": {
-      "partial": "A new payment error automatically opens a ticket in the general queue without assigning it to the payment service.",
-      "fail": "The team manually copies each new error into a ticket.",
-      "verify": "In a test project, simulate a new error and a spike in a different error. For each, check that a ticket opens automatically and goes to the owning service."
-    }
-  },
-  "product-experiments": {
-    "fr": {
-      "pass": "Un outil de gestion des fonctionnalités ou d’expérimentation permet de déployer un changement auprès d’un pourcentage des utilisateurs et de comparer les résultats.",
-      "partial": "La nouvelle interface peut être activée pour 10 % des utilisateurs, mais les résultats des deux groupes sont agrégés.",
-      "fail": "Un interrupteur global active la nouvelle interface pour tout le monde, sans groupe de comparaison.",
-      "verify": "Dans un environnement de test, régler le pourcentage d’exposition, vérifier la variante attribuée aux comptes fictifs et comparer le même indicateur entre les deux groupes.",
-      "na": "L’application n’a pas d’utilisateurs finaux."
-    },
-    "en": {
-      "partial": "The new interface can be enabled for 10% of users, but results for both groups are pooled.",
-      "fail": "A global switch enables the new interface for everyone, with no comparison group.",
-      "verify": "In a test environment, set the rollout percentage, check which variant each test account receives and compare the same metric across both groups."
-    }
-  },
-  "x-env-local-services": {
-    "fr": {
-      "pass": "Un fichier Compose ou un dispositif équivalent démarre tous les services dont dépend l’application, et la commande est documentée.",
-      "partial": "La commande documentée démarre PostgreSQL, mais il faut lancer Redis à part.",
-      "fail": "Chaque développeur installe et démarre les services à la main.",
-      "verify": "Dans un environnement local vierge, lancer la commande indiquée et comparer les services prêts à répondre aux dépendances de l’application.",
-      "na": "L’application ne dépend d’aucun service auxiliaire."
-    },
-    "en": {
-      "partial": "The documented command starts PostgreSQL, but Redis needs a separate step.",
-      "fail": "Each developer installs and starts the services by hand.",
-      "verify": "Run the documented command in a clean local environment and check that every service the app depends on responds."
-    }
-  },
-  "x-env-db-schema": {
-    "fr": {
-      "pass": "Les migrations figurent dans le dépôt, une commande les applique à une base vierge et des données initiales sont disponibles pour le travail en local. Sans données initiales, le résultat est partiel.",
-      "partial": "Les migrations créent les tables sur une base vide, mais aucun jeu de données initiales n’est fourni.",
-      "fail": "La seule façon de recréer les tables est de copier la base d’un collègue.",
-      "verify": "Appliquer les migrations du dépôt à une base locale vierge, charger les données fournies et retrouver un enregistrement attendu dans la table correspondante.",
-      "na": "L’application n’utilise pas de base de données."
-    },
-    "en": {
-      "partial": "Migrations create the tables in an empty database, but no seed data is provided.",
-      "fail": "The only way to recreate the tables is to copy a teammate’s database.",
-      "verify": "Apply the repository migrations to a fresh local database, load the seed data and look up an expected row in the corresponding table."
-    }
-  },
-  "x-loop-monorepo-orchestration": {
-    "fr": {
-      "pass": "Un outil de gestion d’espace de travail (Turborepo, Nx, Bazel, Pants, moon ou espaces de travail Cargo ou Go avec filtres de chemins en CI) ignore les paquets inchangés (exécution limitée aux paquets concernés ou cache fondé sur le hachage du contenu) et met les résultats en cache. Le résultat est partiel si des espaces de travail existent sans aucun de ces deux mécanismes.",
-      "partial": "Les paquets partagent un espace de travail, mais chaque build les recompile tous sans cache.",
-      "fail": "Chaque application se compile séparément, sans espace de travail ni cache.",
-      "verify": "Dans une copie locale, compiler deux fois puis modifier une seule application et recompiler. Repérer les résultats réutilisés et vérifier que les paquets indépendants ne sont pas recompilés.",
-      "na": "Le dépôt ne contient qu’une seule application."
-    },
-    "en": {
-      "partial": "Packages share a workspace, but every build recompiles them all without caching.",
-      "fail": "Each app builds separately with no workspace or cache.",
-      "verify": "Build twice in a local copy, then change one app and build again. Look for reused results and check that unrelated packages are not rebuilt."
-    }
-  },
-  "x-loop-vcs-cli": {
-    "fr": {
-      "pass": "La CLI de la forge correspondant au dépôt distant est installée dans l’environnement de l’agent (conteneur de développement, script d’installation) et authentifiée avec un jeton aux droits délimités.",
-      "partial": "Le conteneur inclut la bonne CLI, mais celle-ci demande à l’agent de se connecter.",
-      "fail": "La CLI de la forge est absente de l’environnement de l’agent.",
-      "verify": "Comparer l’hôte distant à celui de la CLI installée dans l’environnement de l’agent, puis contrôler l’état de connexion et les droits du jeton sans en afficher la valeur."
-    },
-    "en": {
-      "partial": "The container includes the right CLI, but it prompts the agent to sign in.",
-      "fail": "The agent’s environment has no CLI for the forge.",
-      "verify": "Match the remote host to the installed CLI in the agent’s environment, then check sign-in status and token permissions without displaying the token."
-    }
-  },
-  "x-loop-agent-hooks": {
-    "fr": {
-      "pass": "Une configuration versionnée de l’agent déclenche des contrôles déterministes à chaque modification ou à l’arrêt, sans que l’agent puisse les omettre.",
-      "partial": "Le hook versionné propose le contrôle de lint, mais l’agent peut le décliner.",
-      "fail": "Seul un rappel dans le README invite à lancer le lint.",
-      "verify": "Repérer le déclencheur versionné, puis introduire une faute de lint dans une copie locale et vérifier que le hook la signale automatiquement à la modification ou à l’arrêt, sans confirmation."
-    },
-    "en": {
-      "partial": "The versioned hook offers to run lint, but the agent can decline.",
-      "fail": "A README reminder is the only prompt to run lint.",
-      "verify": "Locate the versioned trigger, then introduce a lint error in a local copy and check that the hook reports it on edit or stop without asking for confirmation."
-    }
-  },
-  "x-tests-isolation": {
-    "fr": {
-      "pass": "Les tests ne partagent aucun état mutable (une base par processus de test, ports aléatoires, répertoires temporaires) et réussissent en parallèle ou dans un ordre aléatoire.",
-      "partial": "Chaque processus a sa propre base, mais deux tests écrasent le même fichier temporaire.",
-      "fail": "La suite échoue dès que le test de lecture précède celui qui crée le compte partagé.",
-      "verify": "Lancer la suite en parallèle dans un environnement de test, comparer les bases, ports et répertoires attribués aux processus et vérifier que tous les tests passent."
-    },
-    "en": {
-      "partial": "Each worker has its own database, but two tests overwrite the same temporary file.",
-      "fail": "The suite fails whenever the read test runs before the test that creates the shared account.",
-      "verify": "Run the suite in parallel in a test environment, compare the databases, ports and directories assigned to each worker and check that all tests pass."
-    }
-  },
-  "x-quality-tech-debt-tracking": {
-    "fr": {
-      "pass": "Une règle de lint ou une convention impose une référence de ticket sur les marqueurs de dette, ou l’équipe tient à jour un registre de dette technique.",
-      "partial": "Le registre recense les anciens FIXME, mais personne ne le met à jour depuis la refonte.",
-      "fail": "Les TODO s’accumulent sans référence de ticket, sans règle et sans registre.",
-      "verify": "Retrouver la règle ou la convention et comparer un TODO avec et sans référence, ou rapprocher les dernières mises à jour du registre des corrections récentes."
-    },
-    "en": {
-      "partial": "The register lists old FIXMEs, but nobody has updated it since the rewrite.",
-      "fail": "TODOs pile up without ticket references, a tracking rule or a register.",
-      "verify": "Locate the rule or convention and compare TODOs with and without a reference, or match the latest register updates to recent fixes."
-    }
-  },
-  "x-quality-perf-guards": {
-    "fr": {
-      "pass": "La CI exécute au moins un contrôle automatisé adapté au type d’application : détection des requêtes N+1, budget de taille du bundle ou comparaison de benchmarks.",
-      "partial": "La CI affiche la taille du bundle sans la comparer au budget prévu.",
-      "fail": "Aucun outil ne mesure la taille du bundle ni ne détecte d’autre régression de performance.",
-      "verify": "Dans un rapport de CI du front-end, retrouver la taille mesurée, le budget configuré et le verdict de la comparaison.",
-      "na": "L’application ne comporte aucun chemin d’exécution sensible aux performances."
-    },
-    "en": {
-      "partial": "CI prints the bundle size but never compares it to the budget.",
-      "fail": "No tool measures bundle size or detects any other performance regression.",
-      "verify": "In a front-end CI report, locate the measured size, the configured budget and the comparison result."
-    }
-  },
-  "x-sec-secrets-management": {
-    "fr": {
-      "pass": "Aucun secret n’est versionné et la procédure documentée pour obtenir les secrets passe par un gestionnaire de secrets ou le coffre de la CI.",
-      "partial": "Le dépôt ne contient que des valeurs fictives, mais le guide ne dit pas où obtenir les secrets.",
-      "fail": "Un fichier de configuration versionné contient une véritable clé d’API.",
-      "verify": "Examiner le rapport masqué de détection des secrets sur le dépôt et suivre dans la documentation le parcours d’un identifiant jusqu’au coffre, sans en lire la valeur."
-    },
-    "en": {
-      "partial": "The repository contains only placeholders, but the guide never says where to get the secrets.",
-      "fail": "A tracked configuration file contains a live API key.",
-      "verify": "Review the repository’s redacted secret scan report and trace a credential name through the documented steps to the secret store without reading its value."
-    }
-  },
-  "x-sec-ci-hardening": {
-    "fr": {
-      "pass": "Les tâches de CI reçoivent des identifiants aux droits minimaux (permissions des jetons, listes d’autorisation des jetons de tâche, variables protégées) et évitent d’exécuter des entrées non fiables en présence de secrets. Un linter vérifie la configuration de la CI.",
-      "partial": "Les tests des PR externes tournent en lecture seule et sans secrets, mais aucun linter ne vérifie les workflows.",
-      "fail": "Les PR externes exécutent leur code avec les secrets de publication et un jeton en écriture.",
-      "verify": "Comparer les droits de chaque tâche à ses opérations, vérifier que les chemins exécutant du code non fiable excluent les secrets et retrouver le résultat du linter de CI.",
-      "na": "Le dépôt n’a pas de CI."
-    },
-    "en": {
-      "partial": "External PR tests run read-only without secrets, but no linter checks the workflows.",
-      "fail": "External PRs run their code with publishing secrets and a write token.",
-      "verify": "Compare each job’s permissions to its operations, confirm that paths running untrusted code exclude secrets and locate the CI configuration linter’s result."
-    }
-  },
-  "x-sec-dast": {
-    "fr": {
-      "pass": "Un outil DAST analyse une instance en cours d’exécution selon un calendrier défini ou à chaque livraison.",
-      "partial": "Un rapport atteste une analyse ponctuelle en recette, sans déclencheur récurrent.",
-      "fail": "Seul le code source est analysé, jamais l’application en marche.",
-      "verify": "Rapprocher le calendrier ou le déclencheur de livraison d’un rapport DAST daté qui identifie l’instance de recette et confirme qu’elle a répondu.",
-      "na": "L’application n’expose aucune interface réseau."
-    },
-    "en": {
-      "partial": "A report shows a one-off staging scan with no recurring trigger.",
-      "fail": "Only the source code is scanned, never the running app.",
-      "verify": "Match the schedule or release trigger to a dated DAST report that identifies the staging instance and confirms it responded."
-    }
-  },
-  "x-sec-personal-data": {
-    "fr": {
-      "pass": "Le dépôt décrit les champs contenant des données personnelles, leurs règles de traitement et leur durée de conservation à un endroit que l’agent consulte.",
-      "partial": "Le guide précise comment masquer les adresses e-mail, mais pas combien de temps les conserver.",
-      "fail": "Le schéma contient des numéros de téléphone sans aucune consigne de traitement dans le dépôt.",
-      "verify": "Depuis les instructions de l’agent, retrouver l’inventaire, le comparer aux champs du schéma et faire confirmer par l’équipe les règles de traitement et de conservation associées.",
-      "na": "L’application ne traite aucune donnée personnelle."
-    },
-    "en": {
-      "partial": "The guide explains how to mask email addresses but not how long to keep them.",
-      "fail": "The schema includes phone numbers, but the repository gives no handling instructions.",
-      "verify": "Start from the agent instructions, match the inventory to the schema fields and ask the team to confirm the corresponding handling and retention rules."
-    }
-  },
-  "x-ci-automated-pr-review": {
-    "fr": {
-      "pass": "Un agent de revue ou un outil de revue fondé sur des règles s’exécute sur les pull requests et son résultat est visible sur la PR.",
-      "partial": "Le robot analyse les PR, mais ses remarques restent dans un journal interne.",
-      "fail": "La revue ne commence que lorsqu’une personne lit les changements.",
-      "verify": "Sur une PR existante, relier l’exécution du workflow de revue au commentaire ou au rapport visible sur la PR pour le même commit."
-    },
-    "en": {
-      "partial": "The bot reviews PRs, but its findings stay in an internal log.",
-      "fail": "Review only starts when a person reads the changes.",
-      "verify": "On an existing PR, match the review workflow run to the comment or report visible on that PR for the same commit."
-    }
-  },
-  "x-ci-deploy-automated": {
-    "fr": {
-      "pass": "Un pipeline déploie l’application depuis la branche par défaut ou un tag, et sa définition est versionnée.",
-      "partial": "Le pipeline déploie depuis la branche par défaut, mais sa définition n’existe que dans la console de CI.",
-      "fail": "Une personne copie les fichiers depuis son poste à chaque livraison.",
-      "verify": "Comparer le déclencheur du pipeline versionné à la branche ou au tag d’une exécution passée et vérifier que l’étape de déploiement a abouti, au-delà du simple build.",
-      "na": "L’application n’est pas déployée (bibliothèque ou CLI distribuée sous forme de paquet : évaluer plutôt le pipeline de publication)."
-    },
-    "en": {
-      "partial": "The pipeline deploys from the default branch, but its definition exists only in the CI console.",
-      "fail": "Someone copies the files from their workstation for every release.",
-      "verify": "Match the versioned pipeline trigger to the branch or tag of a past run and confirm that deployment completed, not just the build."
-    }
-  },
-  "x-ci-preview-envs": {
-    "fr": {
-      "pass": "Les pull requests sont déployées dans un environnement éphémère ou de prévisualisation dont l’URL est publiée sur la PR.",
-      "partial": "La prévisualisation existe, mais son URL ne figure que dans les journaux de déploiement.",
-      "fail": "Aucune version de l’application n’est déployée avant la fusion.",
-      "verify": "Sur une PR ouverte, comparer l’URL publiée à celle du déploiement de prévisualisation et vérifier que le commit déployé correspond à celui de la PR.",
-      "na": "L’application n’est ni un service déployé ni un site déployé."
-    },
-    "en": {
-      "partial": "The preview exists, but its URL appears only in deployment logs.",
-      "fail": "No version of the app is deployed before merge.",
-      "verify": "On an open PR, match the posted URL to the preview deployment and check that the deployed commit belongs to that PR."
-    }
-  },
-  "x-ctx-multi-agent-instructions": {
-    "fr": {
-      "pass": "Un seul fichier de référence (généralement AGENTS.md) contient les instructions et les fichiers propres aux outils se limitent à l’importer ou à y renvoyer.",
-      "partial": "Un outil importe AGENTS.md, mais un autre recopie ses consignes de test.",
-      "fail": "Deux agents reçoivent des commandes de test contradictoires dans des fichiers indépendants.",
-      "verify": "Suivre les imports et les liens de chaque fichier propre à un outil jusqu’à la même source et vérifier qu’aucun ne reprend de consigne en parallèle.",
-      "na": "Aucun fichier d’instructions n’existe encore (le critère de base est déjà en échec)."
-    },
-    "en": {
-      "partial": "One tool imports AGENTS.md, but another copies its test instructions.",
-      "fail": "Two agents get conflicting test commands from independent files.",
-      "verify": "Follow each tool file’s imports and links to the same source and check that none of the files repeats instructions."
-    }
-  },
-  "x-ctx-nested-instructions": {
-    "fr": {
-      "pass": "Chaque application ou composant majeur ayant ses propres commandes ou conventions dispose d’un fichier d’instructions local, et le fichier racine reste un guide d’orientation.",
-      "partial": "L’API a son guide local, mais les commandes propres au mobile restent enfouies dans le fichier racine.",
-      "fail": "Toutes les consignes des applications sont regroupées à la racine, sans aucun fichier local.",
-      "verify": "Recenser les composants dont les scripts ou conventions diffèrent, puis partir du guide racine pour retrouver leurs particularités dans chaque fichier local.",
-      "na": "Le dépôt ne contient qu’une petite application."
-    },
-    "en": {
-      "partial": "The API has a local guide, but mobile-specific commands are buried in the root file.",
-      "fail": "All app instructions sit in the root file with no local guides.",
-      "verify": "Identify components with distinct scripts or conventions, then use the root guide to find those differences in each local file."
-    }
-  },
-  "x-ctx-mcp-config": {
-    "fr": {
-      "pass": "Une configuration MCP ou d’outils versionnée répertorie les serveurs dont dépend l’équipe (tickets, documentation, navigateur, observabilité) et récupère les secrets dans l’environnement.",
-      "partial": "Le serveur de tickets est déclaré dans le dépôt, mais celui de documentation reste configuré sur un seul poste.",
-      "fail": "Chaque personne configure à la main tous les serveurs dans son profil privé.",
-      "verify": "Comparer les serveurs utilisés par l’équipe à la configuration versionnée et vérifier que les champs secrets référencent des variables d’environnement sans valeur en clair.",
-      "na": "L’équipe n’a besoin d’aucun outil externe en dehors du shell et de la CLI de la forge."
-    },
-    "en": {
-      "partial": "The repository lists the ticket server, but only one workstation has the documentation server configured.",
-      "fail": "Everyone sets up all servers manually in a private profile.",
-      "verify": "Compare the servers the team uses to the versioned configuration and check that secret fields reference environment variables without literal values."
-    }
-  },
-  "x-ctx-architecture-doc": {
-    "fr": {
-      "pass": "Une vue d’ensemble de l’architecture nomme les applications et services, décrit leurs échanges et indique où se trouve le code de chacun. Elle correspond à l’état du dépôt.",
-      "partial": "Le schéma montre les échanges entre l’API et le worker, sans indiquer où trouver leur code.",
-      "fail": "Le seul schéma décrit un monolithe supprimé depuis la séparation des services.",
-      "verify": "Comparer les chemins indiqués à l’arborescence actuelle et suivre un échange décrit, par exemple de la publication d’un message dans l’API à sa lecture par le worker."
-    },
-    "en": {
-      "partial": "The diagram shows how the API and worker communicate but gives no code locations.",
-      "fail": "The only diagram shows a monolith removed when the services split.",
-      "verify": "Compare the documented paths to the current tree and trace a documented exchange, such as a message published by the API and read by the worker."
-    }
-  },
-  "x-ctx-instructions-validated": {
-    "fr": {
-      "pass": "La CI ou une tâche planifiée vérifie que les commandes et les chemins cités dans les fichiers d’instructions existent ou fonctionnent.",
-      "partial": "La CI vérifie les chemins cités dans AGENTS.md, mais ignore les noms de tâches.",
-      "fail": "La CI vérifie seulement la mise en forme du Markdown.",
-      "verify": "Dans une copie de test, remplacer un chemin et un nom de tâche par des références inexistantes et vérifier que le contrôle de CI ou la tâche planifiée signale les deux."
-    },
-    "en": {
-      "partial": "CI checks paths in AGENTS.md but ignores task names.",
-      "fail": "CI checks only Markdown formatting.",
-      "verify": "In a test copy, replace a path and a task name with nonexistent references and confirm that the CI or scheduled check reports both."
-    }
-  },
-  "x-obs-runbooks": {
-    "fr": {
-      "pass": "Les procédures relatives aux incidents et opérations courants figurent dans le dépôt ou dans une source accessible à l’agent via un lien.",
-      "partial": "Le dépôt décrit la sauvegarde habituelle, mais pas la marche à suivre quand la file se bloque régulièrement.",
-      "fail": "Seule la personne d’astreinte sait comment traiter les incidents récurrents.",
-      "verify": "Comparer les incidents et opérations récurrents à l’index des procédures, puis ouvrir les fiches avec les droits de l’agent sans exécuter les interventions.",
-      "na": "L’équipe n’exploite aucun système depuis ce dépôt."
-    },
-    "en": {
-      "partial": "The repository covers routine backups but not the recurring queue stalls.",
-      "fail": "Only the on-call engineer knows how to handle recurring incidents.",
-      "verify": "Match recurring incidents and operations to the runbook index, then open the entries with the agent’s permissions without performing the procedures."
-    }
-  },
-  "x-obs-deploy-markers": {
-    "fr": {
-      "pass": "Les journaux, les traces et les erreurs indiquent la version livrée ou le commit, et les déploiements sont signalés dans les tableaux de bord.",
-      "partial": "Le commit figure dans les journaux, mais pas dans les traces ni les erreurs.",
-      "fail": "Aucun signal ne porte de version et le tableau de bord ne signale aucun déploiement.",
-      "verify": "Pour une livraison passée, retrouver son marqueur sur le tableau de bord et comparer sa version ou son commit aux valeurs d’un journal, d’une trace et d’une erreur de cette livraison.",
-      "na": "L’application n’est pas déployée."
-    },
-    "en": {
-      "partial": "Logs include the commit, but traces and errors do not.",
-      "fail": "No signal carries a version and the dashboard shows no deployment markers.",
-      "verify": "Find a past release’s dashboard marker and compare its version or commit to a log entry, a trace and an error from that release."
-    }
-  },
-  "x-gov-community-files": {
-    "fr": {
-      "pass": "Les fichiers CONTRIBUTING, LICENSE et SECURITY existent, ou leurs équivalents internes pour un dépôt privé.",
-      "partial": "Le dépôt contient le guide de contribution et la licence, mais pas de politique de sécurité.",
-      "fail": "Le dépôt public ne contient que le code et une notice d’installation.",
-      "verify": "Ouvrir les trois fichiers ou leurs équivalents internes et y repérer la procédure de contribution, la licence et le canal de signalement des vulnérabilités."
-    },
-    "en": {
-      "partial": "The repository has a contributing guide and a license but no security policy.",
-      "fail": "The public repository contains only code and setup notes.",
-      "verify": "Open the three files or their internal equivalents and locate the contribution process, license and vulnerability reporting channel."
-    }
-  },
-  "x-gov-agent-usage-measured": {
-    "fr": {
-      "pass": "L’équipe collecte et examine la télémétrie des agents (sessions, nombre de jetons ou coût, fusion ou non du travail produit).",
-      "partial": "L’équipe suit le coût par session, mais ne sait pas quelles modifications ont été fusionnées.",
-      "fail": "L’équipe ne conserve aucune donnée sur les sessions des agents.",
-      "verify": "Comparer un export de sessions à un compte rendu de revue où l’équipe rapproche les jetons consommés ou le coût du statut de fusion des changements."
-    },
-    "en": {
-      "partial": "The team tracks cost per session but cannot tell which changes were merged.",
-      "fail": "The team keeps no records of agent sessions.",
-      "verify": "Compare a session export with review notes showing how the team matched token usage or cost to the merge status of the changes."
-    }
-  },
   "x-tasks-agent-dispatch": {
     "fr": {
       "pass": "Une étiquette, une assignation ou une mention lance un agent sur un ticket, et ce déclencheur est documenté.",
@@ -1255,6 +923,20 @@
       "partial": "A mention starts the agent, but the guide never says which mention to use.",
       "fail": "The label only sorts tickets and nobody can start the agent from the tracker.",
       "verify": "On a previously handled ticket, match the documented trigger to the recorded event and locate the agent run that started for that ticket number."
+    }
+  },
+  "product-error-to-ticket": {
+    "fr": {
+      "pass": "L’outil de suivi des erreurs crée automatiquement des tickets pour les erreurs nouvelles ou dont la fréquence augmente et les attribue au service responsable.",
+      "partial": "Une nouvelle erreur de paiement ouvre automatiquement un ticket dans la file générale, sans attribution au service de paiement.",
+      "fail": "L’équipe recopie manuellement chaque nouvelle erreur dans un ticket.",
+      "verify": "Dans un projet de test, simuler une nouvelle erreur puis une hausse des occurrences d’une autre erreur et vérifier pour chacune la création automatique du ticket et le service attribué.",
+      "na": "Le projet ne livre pas de service ni de client dont les erreurs sont collectées."
+    },
+    "en": {
+      "partial": "A new payment error automatically opens a ticket in the general queue without assigning it to the payment service.",
+      "fail": "The team manually copies each new error into a ticket.",
+      "verify": "In a test project, simulate a new error and a spike in a different error. For each, check that a ticket opens automatically and goes to the owning service."
     }
   }
 }
