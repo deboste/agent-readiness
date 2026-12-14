@@ -201,7 +201,7 @@ class Monorepo(unittest.TestCase):
         work = Path(self.tmp.name) / "atlas"
         fp = work / "findings.json"
         data = json.loads(fp.read_text())
-        data["findings"]["quality-linter"].update(mode="auto", fix="Enable the API rules", priority="autonomy",
+        data["findings"]["quality-linter"].update(mode="auto", fix="Enable the API rules; keep the web rules", priority="autonomy",
                                                   impact="API releases skip validation", unlocks=["loop-single-test"])
         fp.write_text(json.dumps(data))
         run("score", "--findings", fp, "--out", work, "--no-history", "--simulate", "loop-single-test")
@@ -215,6 +215,17 @@ class Monorepo(unittest.TestCase):
         self.assertEqual(paths["structural"]["ids"], ["quality-linter"])
         self.assertEqual(paths["direct"]["level"], 2)  # Secret scanning still blocks level 3.
         self.assertEqual(paths["custom"]["level"], 2)
+        run("render", "--results", work / "results.json", "--out", work, "--formats", "html,md")
+        html = (work / "report.html").read_text(encoding="utf-8")
+        report = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)[1])
+        choices = report["d"]["choices"]
+        self.assertEqual(len(choices), len(paths))
+        for choice, strategy in zip(choices, paths.values()):
+            self.assertEqual(len(choice["items"]), len(strategy["ids"]))
+            self.assertEqual(len(choice["changes"]), len(strategy["rates"]))
+        hint = data["findings"]["quality-linter"]["fix"]
+        self.assertIn([hint], [choice["items"] for choice in choices])
+        self.assertIn(hint, (work / "report.md").read_text(encoding="utf-8"))
         self.assertEqual(result["checks"]["loop-task-runner"], "files")
         self.assertNotEqual(run("score", "--findings", fp, "--out", work, "--simulate", "tests-unit", check=False).returncode, 0)
         for app in data["findings"]["loop-single-test"]["apps"].values():
@@ -299,6 +310,7 @@ class Monorepo(unittest.TestCase):
                     "--lang", lang, "--include", group, "--formats", "html")
                 html = (dest / "report.html").read_text(encoding="utf-8")
                 self.assertNotIn("<script", html)
+                self.assertIn('href="data:image/png;base64,', html)
                 for j, label in enumerate(labels):
                     self.assertEqual(label in html.split("<main>")[-1], i == j, (lang, group, label))
 
@@ -582,6 +594,7 @@ class Monorepo(unittest.TestCase):
         self.assertTrue(any(a["hint"] == fr_hint.get(a["id"]) for a in res["actions"]))  # generic hints follow the report language
         html = (work / "report.html").read_text(encoding="utf-8")
         self.assertNotIn("/*__DATA__*/null", html)
+        self.assertIn('href="data:image/png;base64,', html)
         self.assertIn('"schema": "agent-readiness/results@1"', html)
         run("render", "--results", work / "results.json", "--out", work, "--formats", "md", "--report", "gaps", "--name", "gaps")
         self.assertNotRegex((work / "gaps.md").read_text(encoding="utf-8").split("## Écarts")[1], r"\| \d \| Réussi")

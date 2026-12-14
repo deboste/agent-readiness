@@ -17,7 +17,7 @@ Review the security findings before delegating.
 
 ## Next actions
 
-One possible plan for level 3: 12 actions. Only prerequisites are mandatory. Other changes can replace the options if they earn enough points at this level. This plan assumes the selected criteria pass in full. Reassess after each change.
+One possible plan for level 3: 12 actions. Keep the prerequisites. You can substitute other changes if they earn enough points at this level. This estimate assumes every selected criterion passes. Reassess after each change.
 
 | Action | What to do | Who |
 |---|---|---|
@@ -34,15 +34,40 @@ One possible plan for level 3: 12 actions. Only prerequisites are mandatory. Oth
 | One way to reach the threshold: Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | team or administrator |
 | One way to reach the threshold: Integration or end-to-end tests `tests-integration-e2e` | List the critical paths with the team, then add one integration or end-to-end test per path and run them in the gate. | agent with your input |
 
-Level 3 criteria not verified yet: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review policy (`gov-risk-based-review`, interview). Each one can move the result: if it fails, these actions may no longer be enough.
+Level 3: checks still needed: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review policy (`gov-risk-based-review`, interview). If any of these checks fail, the plan may fall short.
 
-## Compare projections
+## Compare scenarios
 
-Each option starts from the same assessment. Only the listed criteria are assumed to pass on known gaps. Missing evidence stays missing. Verify the result before claiming a new level.
+Each scenario starts from the current assessment. It assumes the listed fixes work and leaves unverified criteria unchanged. Reassess to confirm the level.
 
-- **Shortest path to the next level**: Agent permissions enforced by configuration; Checks on merged changes; Contract tests; Architecture decision records; Component-level instructions; Architecture overview; Logs scrubbed of secrets and personal data; Local stand-ins for external services; Dependencies scanned, pinned and updated; CI workflows hardened; Small PRs; Integration or end-to-end tests. Level 2 to 3. L3: 38% to 80%.
-- **Agent alone after approval**: Add `uv run ruff check` to the root `lint` script, which CI and the hook already run. Level unchanged (2). L2: 82% to 83%.
-- **Unblock other work**: One-command setup. Installing the web app alone leaves the API unavailable for end-to-end order tests. Helps with: Integration or end-to-end tests. Level unchanged (2). L2: 82% to 85%.
+### Reach the next level
+
+Level 2 to 3. L3: 38% to 80%.
+
+- Agent permissions enforced by configuration
+- Checks on merged changes
+- Contract tests
+- Architecture decision records
+- Component-level instructions
+- Architecture overview
+- Logs scrubbed of secrets and personal data
+- Local stand-ins for external services
+- Dependencies scanned, pinned and updated
+- CI workflows hardened
+- Small PRs
+- Integration or end-to-end tests
+
+### Agent alone after approval
+
+Level unchanged (2). L2: 82% to 83%.
+
+- Add `uv run ruff check` to the root `lint` script, which CI and the hook already run
+
+### Unblock other work
+
+Level unchanged (2). L2: 82% to 85%.
+
+- One-command setup. Installing the web app alone leaves the API unavailable for end-to-end order tests. Helps with: Integration or end-to-end tests
 
 ## Project priorities
 
@@ -65,11 +90,11 @@ The level stays at 2. The share of points goes from 45% to 46%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.15.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.15.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.15.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.15.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.15.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.15.1 |
+| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.15.1 |
+| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.15.1 |
+| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.15.1 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.15.1 |
 
 ## Levels
 
@@ -334,6 +359,20 @@ Every other failed or partial criterion, grouped by level.
 
 ## Method
 
-A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. Inapplicable criteria are excluded; unverified criteria score zero. A level is reached when its criteria get at least 80% of their points and every lower level is reached. The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status. Each app must meet its own prerequisites. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.
+### Points
 
-agent-readiness 0.15.0. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)
+A pass earns 2 points, a partial result earns 1 and a failure earns 0. Inapplicable criteria are excluded; unverified criteria score zero.
+
+### Levels
+
+Each level requires at least 80% of its available points, all its prerequisites and every lower level.
+
+### Required
+
+Each application must meet its own prerequisites. Shared prerequisites apply once per repository.
+
+### Assessment
+
+A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.
+
+agent-readiness 0.15.1. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)
