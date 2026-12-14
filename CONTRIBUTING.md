@@ -31,6 +31,16 @@ Rules the tests and reviews hold:
 
 Add a test for every bug you fix. Keep one change per pull request.
 
+## HTML reports
+
+`skills/agent-readiness/assets/report.html` owns both the interactive reader and
+its print layout. Keep colors and sizing in `:root`, including theme overrides.
+The overview links to evidence in place. Criteria, actions and history use the
+same status labels and controls. Keep the report offline, including its typeface.
+`render_share` reuses only the styles; its content must come exclusively from
+the selected, validated aggregates. Never hide internal findings with CSS to
+implement a restricted export.
+
 ## Release
 
 1. Bump the version in `scripts/readiness.py`, `SKILL.md`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `package.json`.

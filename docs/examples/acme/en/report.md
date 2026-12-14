@@ -4,7 +4,7 @@
 
 46% of the points across 70 counted criteria. Level 3 (Guarded) needs 80% of its points and has 38%: 17 points are missing. That is at least 12 criteria to improve. Required: Agent permissions enforced by configuration, Checks on merged changes. Level 2 is reached by less than one point: one more partial criterion would lose it.
 
-Assessed on 13 December 2026 at commit 7c3e9a14b2, Atlas, access repository files, forge and command runs, by Claude Code (claude-opus-5-5).
+Assessed on 14 December 2026 at commit 7c3e9a14b2, Atlas, access repository files, forge and command runs, by Claude Code (claude-opus-5-5).
 
 **Verification status**
 
@@ -65,11 +65,11 @@ The level stays at 2. The share of points goes from 45% to 46%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.14.3 |
-| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.14.3 |
-| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.14.3 |
-| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.14.3 |
-| 2026-12-13 | `7c3e9a14b2` | 2 | 46% | 0.14.3 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.15.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.15.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.15.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.15.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.15.0 |
 
 ## Levels
 
@@ -336,4 +336,4 @@ Every other failed or partial criterion, grouped by level.
 
 A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. Inapplicable criteria are excluded; unverified criteria score zero. A level is reached when its criteria get at least 80% of their points and every lower level is reached. The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status. Each app must meet its own prerequisites. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.
 
-agent-readiness 0.14.3. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)
+agent-readiness 0.15.0. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)
