@@ -17,15 +17,13 @@
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="#use">Modes</a> ·
+  <a href="#use">Use</a> ·
   <a href="https://deboste.github.io/agent-readiness/examples/acme/en/report.html">Example report</a> ·
   <a href="https://sdlc.edebost.com/en/agent-readiness/">Website</a> ·
   <a href="README.fr.md">Français</a>
 </p>
 
-## Use
-
-After [installation](#install), open your coding agent in the repository. Ask for an audit, then use the findings to decide what to do next.
+## Modes
 
 | Mode | Example request |
 | --- | --- |
@@ -35,40 +33,12 @@ After [installation](#install), open your coding agent in the repository. Ask fo
 | [**Fix**](#fix) | On a branch, document how to run one API test. Run it and reassess the API. |
 | [**Compare**](#compare) | Compare these two repositories. What blocks each one from reaching the next level? |
 
-**By default, the agent reads files and writes a report and plan.** It needs your permission to run project commands, inspect CI results or change code.
-
-You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code plugin), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-en-dark.png">
     <img src="docs/assets/report-en-light.png" width="820" alt="HTML report of a fictional monorepo: level 2 of 5, Locally verifiable, with risks and prerequisites for the next level">
   </picture>
 </p>
-
-### Audit
-
-Start with the whole repository or name an application such as `apps/api`. The report in `.agent-readiness/` gives a level for the repository and each app. It cites files, command results or links and flags what remains unverified. A workflow file shows what CI is configured to run. To check whether it actually passed, grant `access=files,forge`.
-
-### Explain
-
-Ask about a criterion, a pillar or a level, even before your first audit. With a saved assessment, the agent can explain the result in your repository. For example, a test runner may support selecting one test, but if the project never documents the command, `loop-single-test` only gets partial credit.
-
-### Plan
-
-Every audit includes a plan (`fix=plan`). Set `target=3` to see the steps up to level 3. The plan lists missing evidence, mandatory fixes and the shortest set of changes to reach the points threshold. Ask “What if we only fix the API tests?” to see the projected level without changing the recorded score.
-
-### Fix
-
-Choose the findings you want to address and [how to handle them](skills/agent-readiness/references/remediation.md):
-
-- `fix=apply` makes the selected changes on a branch and reassesses the repository. Add `access=files,exec` to let the agent run local checks.
-- `fix=tickets` drafts issues in `tickets.json`. You choose which ones to publish and where.
-- `fix=briefs` writes a brief for each action, with evidence, acceptance criteria and verification steps.
-
-### Compare
-
-Keep `.agent-readiness/` between audits to see what improved or regressed. For several repositories, use the same criteria and access for each. The portfolio shows how close each repository is to its next level, even when their current levels match.
 
 ## Install
 
@@ -128,6 +98,38 @@ pi install git:github.com/deboste/agent-readiness
   rm -rf .agents/skills/agent-readiness
   unzip -q agent-readiness.zip -d .agents/skills
   ```
+
+## Use
+
+After [installation](#install), open your coding agent in the repository. Ask for an audit, then use the findings to decide what to do next.
+
+**By default, the agent reads files and writes a report and plan.** It needs your permission to run project commands, inspect CI results or change code.
+
+You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code plugin), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
+
+### Audit
+
+Start with the whole repository or name an application such as `apps/api`. The report in `.agent-readiness/` gives a level for the repository and each app. It cites files, command results or links and flags what remains unverified. A workflow file shows what CI is configured to run. To check whether it actually passed, grant `access=files,forge`.
+
+### Explain
+
+Ask about a criterion, a pillar or a level, even before your first audit. With a saved assessment, the agent can explain the result in your repository. For example, a test runner may support selecting one test, but if the project never documents the command, `loop-single-test` only gets partial credit.
+
+### Plan
+
+Every audit includes a plan (`fix=plan`). Set `target=3` to see the steps up to level 3. The plan lists missing evidence, mandatory fixes and the shortest set of changes to reach the points threshold. Ask “What if we only fix the API tests?” to see the projected level without changing the recorded score.
+
+### Fix
+
+Choose the findings you want to address and [how to handle them](skills/agent-readiness/references/remediation.md):
+
+- `fix=apply` makes the selected changes on a branch and reassesses the repository. Add `access=files,exec` to let the agent run local checks.
+- `fix=tickets` drafts issues in `tickets.json`. You choose which ones to publish and where.
+- `fix=briefs` writes a brief for each action, with evidence, acceptance criteria and verification steps.
+
+### Compare
+
+Keep `.agent-readiness/` between audits to see what improved or regressed. For several repositories, use the same criteria and access for each. The portfolio shows how close each repository is to its next level, even when their current levels match.
 
 ## What you get
 

@@ -17,15 +17,13 @@
 
 <p align="center">
   <a href="#installer">Installer</a> ·
-  <a href="#utiliser">Modes</a> ·
+  <a href="#utiliser">Utiliser</a> ·
   <a href="https://deboste.github.io/agent-readiness/examples/acme/fr/report.html">Exemple de rapport</a> ·
   <a href="https://sdlc.edebost.com/fr/agent-readiness/">Site</a> ·
   <a href="README.md">English</a>
 </p>
 
-## Utiliser
-
-Après [l’installation](#installer), ouvrez votre agent de code dans le dépôt. Demandez un audit, puis appuyez-vous sur les résultats pour choisir la suite.
+## Modes
 
 | Mode | Exemple de demande |
 | --- | --- |
@@ -35,40 +33,12 @@ Après [l’installation](#installer), ouvrez votre agent de code dans le dépô
 | [**Corriger**](#corriger) | Sur une branche, documente la commande pour lancer un seul test de l’API. Exécute-la et réévalue l’API. |
 | [**Comparer**](#comparer) | Compare ces deux dépôts. Qu’est-ce qui empêche chacun de passer au niveau suivant ? |
 
-**Par défaut, l’agent lit les fichiers et produit un rapport avec un plan d’action.** Il lui faut votre accord pour lancer les commandes du projet, consulter les résultats de CI ou modifier le code.
-
-Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (plugin Claude Code), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-fr-dark.png">
     <img src="docs/assets/report-fr-light.png" width="820" alt="Rapport HTML d’un monorepo fictif : niveau 2 sur 5, Vérifiable en local, avec les risques et les prérequis du niveau suivant">
   </picture>
 </p>
-
-### Auditer
-
-Évaluez tout le dépôt ou précisez une application, par exemple `apps/api`. Le rapport dans `.agent-readiness/` donne un niveau pour le dépôt et pour chaque application. Il cite les fichiers, résultats de commandes ou liens disponibles et signale les points à vérifier. Un fichier de configuration décrit ce que la CI doit lancer. Pour vérifier que les contrôles ont réussi, autorisez `access=files,forge`.
-
-### Expliquer
-
-Vous pouvez poser une question sur un critère, un pilier ou un niveau avant même le premier audit. Avec les résultats d’un audit, l’agent peut expliquer le statut obtenu dans votre dépôt. Par exemple, si l’outil permet d’isoler un test mais que le projet ne documente pas la commande, le critère `loop-single-test` reste partiel.
-
-### Planifier
-
-Chaque audit comprend un plan d’action (`fix=plan`). Indiquez `target=3` pour voir les étapes jusqu’au niveau 3. Le plan distingue les preuves manquantes, les corrections obligatoires et le minimum de changements pour atteindre le seuil de points. Demandez « Et si on corrigeait uniquement les tests de l’API ? » pour voir le niveau projeté sans modifier le score enregistré.
-
-### Corriger
-
-Choisissez les écarts à traiter et [la façon de les corriger](skills/agent-readiness/references/remediation.md) :
-
-- `fix=apply` applique les corrections choisies sur une branche, puis réévalue le dépôt. Ajoutez `access=files,exec` pour autoriser les contrôles locaux.
-- `fix=tickets` prépare les tickets dans `tickets.json`. Vous choisissez lesquels publier et dans quel outil.
-- `fix=briefs` rédige une fiche par action avec les preuves, les critères d’acceptation et les étapes de vérification.
-
-### Comparer
-
-Conservez `.agent-readiness/` entre deux audits pour repérer les progrès et les régressions. Pour comparer plusieurs dépôts, utilisez la même grille et les mêmes droits d’accès. Même si deux dépôts ont le même niveau, le bilan indique ce qui manque à chacun pour atteindre le suivant.
 
 ## Installer
 
@@ -128,6 +98,38 @@ pi install git:github.com/deboste/agent-readiness
   rm -rf .agents/skills/agent-readiness
   unzip -q agent-readiness.zip -d .agents/skills
   ```
+
+## Utiliser
+
+Après [l’installation](#installer), ouvrez votre agent de code dans le dépôt. Demandez un audit, puis appuyez-vous sur les résultats pour choisir la suite.
+
+**Par défaut, l’agent lit les fichiers et produit un rapport avec un plan d’action.** Il lui faut votre accord pour lancer les commandes du projet, consulter les résultats de CI ou modifier le code.
+
+Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (plugin Claude Code), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
+
+### Auditer
+
+Évaluez tout le dépôt ou précisez une application, par exemple `apps/api`. Le rapport dans `.agent-readiness/` donne un niveau pour le dépôt et pour chaque application. Il cite les fichiers, résultats de commandes ou liens disponibles et signale les points à vérifier. Un fichier de configuration décrit ce que la CI doit lancer. Pour vérifier que les contrôles ont réussi, autorisez `access=files,forge`.
+
+### Expliquer
+
+Vous pouvez poser une question sur un critère, un pilier ou un niveau avant même le premier audit. Avec les résultats d’un audit, l’agent peut expliquer le statut obtenu dans votre dépôt. Par exemple, si l’outil permet d’isoler un test mais que le projet ne documente pas la commande, le critère `loop-single-test` reste partiel.
+
+### Planifier
+
+Chaque audit comprend un plan d’action (`fix=plan`). Indiquez `target=3` pour voir les étapes jusqu’au niveau 3. Le plan distingue les preuves manquantes, les corrections obligatoires et le minimum de changements pour atteindre le seuil de points. Demandez « Et si on corrigeait uniquement les tests de l’API ? » pour voir le niveau projeté sans modifier le score enregistré.
+
+### Corriger
+
+Choisissez les écarts à traiter et [la façon de les corriger](skills/agent-readiness/references/remediation.md) :
+
+- `fix=apply` applique les corrections choisies sur une branche, puis réévalue le dépôt. Ajoutez `access=files,exec` pour autoriser les contrôles locaux.
+- `fix=tickets` prépare les tickets dans `tickets.json`. Vous choisissez lesquels publier et dans quel outil.
+- `fix=briefs` rédige une fiche par action avec les preuves, les critères d’acceptation et les étapes de vérification.
+
+### Comparer
+
+Conservez `.agent-readiness/` entre deux audits pour repérer les progrès et les régressions. Pour comparer plusieurs dépôts, utilisez la même grille et les mêmes droits d’accès. Même si deux dépôts ont le même niveau, le bilan indique ce qui manque à chacun pour atteindre le suivant.
 
 ## Ce que vous obtenez
 
