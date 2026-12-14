@@ -1484,6 +1484,17 @@ class History(unittest.TestCase):
         run("score", "--findings", self.fp, "--out", self.out)
         self.assertEqual(len(self.lines()), 1)
 
+    def test_assessor_shape_is_checked_before_scoring(self):
+        for value in ("agent", [], {"model": ["two"]}):
+            self.data["assessor"] = value
+            self.fp.write_text(json.dumps(self.data))
+            for args in (("validate",), ("score", "--out", self.out), ("score", "--out", self.out, "--lenient")):
+                with self.subTest(value=value, args=args):
+                    result = run(*args, "--findings", self.fp, check=False)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("assessor", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
     def test_changed_assessor_preserves_both_scores_and_warns(self):
         def score(agent, model, *args):
             data = json.loads(self.fp.read_text())

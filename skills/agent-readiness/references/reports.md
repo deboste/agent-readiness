@@ -121,7 +121,13 @@ since the previous assessment. Team checks are reported separately and never tri
 the assessment with a headless agent in the job, or commit the findings and re-score them. A
 level that moves because the judgment changed is noise: keep the same rubric, access and,
 when you can, the same model between runs. Name the agent and the model in `assessor` at the
-top of `findings.json`; the report and the history carry them.
+top of `findings.json`, e.g. `"assessor": {"agent": "name", "model": "version"}`.
+Omit unknown fields. The report and history carry this information.
+
+For an archive without Git metadata, `collect` cannot identify a commit. If you have
+verified the source revision independently, record its full SHA in `repo.commit` in
+`findings.json` before scoring. Keep the archive checksum with the private evidence.
+A separate `snapshot` field is not used in reports. Leave the commit unset if uncertain.
 
 ## Replaying a saved assessment
 

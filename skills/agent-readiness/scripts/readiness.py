@@ -1157,6 +1157,12 @@ def normalise_findings(data, crits, apps):
     schema = data.get("schema")
     if schema not in CASE_SETS:
         die("Unsupported findings schema. Run collect in a new directory.")
+    assessor = data.get("assessor")
+    if assessor is not None and (
+        not isinstance(assessor, dict)
+        or any(assessor.get(key) is not None and not isinstance(assessor[key], str) for key in ("agent", "model"))
+    ):
+        die('assessor must be an object with optional text fields, e.g. {"agent": "name", "model": "version"}')
     cases = CASE_SETS[schema]
     problems, out = [], {}
     raw = data.get("findings", {})

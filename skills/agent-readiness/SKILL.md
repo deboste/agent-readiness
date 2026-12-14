@@ -189,7 +189,7 @@ the same level, compare the next level’s rate and the missing evidence, not ju
 - Atlas requires 80 % at each applicable level and all prior levels. Enforce each `minimum`
   at its stated scope: once for the repository or separately for each scored app.
   1. Run: a local behavior check (`pass`), plus at least `partial` on compatible tools,
-     reproducible dependencies, build or launch, and the guide.
+     reproducible dependencies, build or launch, and the README commands (`ctx-readme-commands`).
   2. Verify locally: a focused test (`pass`) and fast checks before sharing (at least `partial`).
   3. Integrate: verified checks on changes (`pass`) plus secret scanning and enforced agent permissions (both at least `partial`).
   4. Diagnose: the full local loop runs in under ten minutes and a failure can be reproduced (both `pass`).
