@@ -34,6 +34,18 @@ change, investigation, explanation or handoff. No flags are needed in conversati
 The report already gives the plan. When asked for more detail, give for each action of the
 minimal set: the change, the files, who must decide. Group what one pull request can carry.
 
+Check each proposal against the repository before handing it over:
+
+1. Name the unit and the actual file, job or setting. Distinguish existing commands from
+   proposed ones. Do not invent a default branch, a lockfile or an installation step.
+2. State the smallest change and who can make it. For missing proof, request the specific
+   read-only evidence instead. A configured test job calls for a sample of its results before
+   integration, not a new job or a change to branch rules.
+3. Give the check and its observable success condition. For an agent guide, resolve each
+   referenced path, confirm the tasks exist and compare the documented behavior with a run
+   only if authorized. A package manager’s built-in install command need not be a project script.
+   For CI, identify the actual jobs and tally the changes they covered, not just today's green run.
+
 ## apply: fix in the repository
 
 Read `work` before `mode`. An `investigate` item is read-only. Check the missing evidence

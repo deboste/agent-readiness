@@ -20,6 +20,25 @@ sys.path.insert(0, str(ROOT / "tools" / "example"))
 import test_readiness as t  # noqa: E402
 
 
+CASES = {
+    "env-tool-versions": "runtime_and_required_tools_specified",
+    "env-deps-locked": "reproducible_install",
+    "loop-single-test": "documented_target_and_diagnostic",
+    "ctx-agent-instructions": "commands_and_project_pitfalls",
+    "sec-agent-permissions": "confirmed_unrestricted",
+    "sec-secret-scanning": "local_and_blocking_remote",
+    "ci-on-push": "configuration_only",
+    "ci-branch-protection": "all_required_rules_enforced",
+}
+EARLIER_CASES = {
+    "env-tool-versions": "toolchain_unspecified",
+    "loop-single-test": "selectable_but_undocumented",
+    "ctx-agent-instructions": "absent_or_empty",
+    "sec-secret-scanning": "neither_present",
+    "ci-branch-protection": "checks_confirmed_optional",
+}
+
+
 def build(lang, work, check):
     story = __import__("story_" + lang)
     out = work / lang
@@ -36,7 +55,9 @@ def build(lang, work, check):
     d["access"] = ["files", "exec", "forge"]
     d["assessor"] = {"agent": "Claude Code", "model": "claude-opus-5-5"}
 
-    def put(e, v):
+    def put(cid, e, v):
+        if cid in CASES:
+            e["basis"] = CASES[cid]
         e["status"], e["rationale"], e["evidence"] = v[0], v[1], v[2]
         if len(v) > 3:
             e["fix"] = v[3]
@@ -46,9 +67,10 @@ def build(lang, work, check):
     for cid, f in d["findings"].items():
         v = story.STORY[cid]
         if cid == "ci-on-push":
-            f.update(investigate=True)
+            f.update(investigate=True, verify=story.VERIFY[cid])
         elif cid == "sec-agent-permissions":
             f.update(
+                verify=story.VERIFY[cid],
                 priority="risk",
                 mode="guided",
                 impact=(
@@ -72,11 +94,11 @@ def build(lang, work, check):
             f.update(mode="auto", fix=v["api"][3])
         if "apps" in f:
             for path, e in f["apps"].items():
-                put(e, v[path.split("/")[-1]] if isinstance(v, dict) else v)
+                put(cid, e, v[path.split("/")[-1]] if isinstance(v, dict) else v)
                 if cid in ("tests-unit", "loop-single-test"):
                     e["proof"] = "run"
         else:
-            put(f, v)
+            put(cid, f, v)
     (r / "findings.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
     hist, tmp = r / "history.jsonl", out / "tmp"
     tmp.mkdir()
@@ -88,6 +110,9 @@ def build(lang, work, check):
             for e in f["apps"].values() if "apps" in f else [f]:
                 if e["status"] != "na":
                     e["status"] = st
+                    if cid in EARLIER_CASES:
+                        e["basis"] = EARLIER_CASES[cid]
+                        f["fix"], f["verify"] = story.EARLIER_ACTIONS[cid]
                     e["evidence"] = e["evidence"] or "x"
         (tmp / "findings.json").write_text(json.dumps(o), encoding="utf-8")
         t.run(

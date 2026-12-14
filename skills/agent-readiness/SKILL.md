@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Without Python, give observations only, never a score. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.16.0"
+  version: "0.17.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -75,7 +75,9 @@ Keep any helper files inside `<out>/work` after collection.
    Use the checkout root for Git evidence. For an app inside a larger checkout, collect
    from the root with an external `--config` that declares the app. A directory without
    its own Git root is treated as an export, even inside another repository.
-   It lists the units (apps), the stack, and file signals, and writes `evidence.json` and a
+   If `collect` keeps a filled file, copy its new `findings.template.json` to a fresh private
+   run directory. Fill that copy and pass its actual path to both `validate` and `score`.
+   `collect` lists the units (apps), the stack, and file signals, and writes `evidence.json` and a
    `findings.json` template that holds, for every criterion, the question, when it passes,
    when it is not applicable, and the hints found. No Python available: follow
    "Without the script" in [references/assessment.md](references/assessment.md).
@@ -88,12 +90,16 @@ Keep any helper files inside `<out>/work` after collection.
    its runtime use. A preview, a docs site or an example may belong to another unit.
    More than about 8 scored apps: ask which ones matter, or score a representative sample and say so.
 3. **Assess.** Fill `findings.json`, one pillar at a time: `status`, `evidence`, `rationale`,
-   and `fix` for every `fail` or `partial`. Iterate `data["findings"].items()` (an object keyed by ID).
-   For `loop-single-test`, cite the documented command and its target before awarding `pass`.
-   A whole-suite command plus a selectable but undocumented test is `partial`, even if you
-   know the runner syntax. A single focused check can itself be the whole suite.
-   Name the affected unit, a concrete change using its
-   tools and a check the user can repeat. Set `mode` to match actual permissions.
+   and `fix` for confirmed gaps. Iterate `data["findings"].items()` (an object keyed by ID).
+   Read [references/assessment.md](references/assessment.md) before assigning statuses. Work from
+   the same revision, units and access throughout. Record observations before looking at points.
+   For each entry with `basis_options`, choose the case that describes the facts, then use its
+   listed status. Put `basis` beside `status` in each scored app or on the single finding.
+   A combined lint/test command is not a focused invocation. A runtime matrix does not specify
+   the versions of independently installed tools. Inaccessible policies are not disabled policies.
+   For each gap, name the affected unit, file or setting and the smallest change. Include the
+   check and expected result in `verify` where present, otherwise in `fix`. If proof
+   is missing, give a read-only check, not an edit. Set `mode` to match actual permissions.
    Never estimate implementation time or assign effort sizes, even in prose, plans or tickets.
    Keep measured test and CI durations separate from recommendations.
    Set `investigate` when proof must come first, even if some access was granted. Mark the
@@ -104,14 +110,14 @@ Keep any helper files inside `<out>/work` after collection.
    Set the `access` list at the top of the file to
    the access you actually used (`collect` writes `["files"]`), and name yourself in `assessor`
    (agent and model, when known). If `previous.assessor_changed` is true, flag the change
-   and review the evidence before attributing a score difference to the repository. Read [references/assessment.md](references/assessment.md)
-   first: it defines the five statuses, the evidence format, monorepo inheritance and the
-   not-applicable rules. For access beyond files, follow [references/access.md](references/access.md).
+   and review the evidence before attributing a score difference to the repository.
+   For access beyond files, follow [references/access.md](references/access.md).
    On a large repository, delegate pillars to subagents when you have them, each with the
    template entries of its pillar and the rules of this file; merge their findings yourself.
 4. **Validate and score.**
    `RD validate --findings <out>/work/findings.json` then
    `RD score --findings <out>/work/findings.json --out <out> --lang <lang> [--target …]`
+   Resolve conflicts by rereading evidence, not by changing a status to reach a level.
    `score` appends the assessment to `<out>/history.jsonl` and compares it with the previous one:
    the report shows what improved, what regressed and the trend. Keep `<out>` between runs.
 5. **Render.** For external sharing, confirm which aggregates the user wants, then follow

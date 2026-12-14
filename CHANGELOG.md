@@ -2,6 +2,12 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.17.0 - 2026-12-14
+
+### Added
+- New audits record the evidence case behind eight judgments, including focused tests, compatible tools and remote protections. Both `validate` and `score` flag contradictory statuses and missing verification steps.
+- Saved `findings@1` files still work. New `findings@2` assessments start a separate history series. Run `collect` in a fresh directory to establish a new baseline.
+
 ## 0.16.0 - 2026-12-14
 
 ### Added

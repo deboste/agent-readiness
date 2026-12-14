@@ -110,13 +110,21 @@ class PrivateOutput(unittest.TestCase):
             self.assertFalse((repo / "work").exists())
 
 
+def set_status(finding, unit, status):
+    unit["status"] = status
+    if "basis_options" in finding:
+        unit["basis"] = next(k for k, v in finding["basis_options"].items() if v == status)
+        if status in ("partial", "fail"):
+            finding.update(fix="Correct the fixture.", verify="Run the fixture and expect exit 0.")
+
+
 def fill(findings_path, decide):
     data = json.loads(Path(findings_path).read_text(encoding="utf-8"))
     for cid, f in data["findings"].items():
         targets = list(f["apps"].items()) if "apps" in f else [(None, f)]
         for app, entry in targets:
             status = decide(cid, app, f)
-            entry["status"] = status
+            set_status(f, entry, status)
             entry["rationale"] = "test rationale for %s" % cid
             entry["evidence"] = "" if status in ("na", "unknown") else "file.txt:1"
     Path(findings_path).write_text(json.dumps(data), encoding="utf-8")
@@ -188,6 +196,66 @@ class Monorepo(unittest.TestCase):
         self.assertIn("status", f["ci-on-push"])
         self.assertNotIn("apps", f["ci-on-push"])
 
+    def test_decision_conflicts_are_not_scored(self):
+        fp = Path(self.tmp.name) / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        data = fill(fp, lambda cid, app, f: "pass")
+        checks = data["findings"]
+        target = checks["loop-single-test"]
+        api = target["apps"]["apps/api"]
+        api["basis"] = "selectable_but_undocumented"
+        target["basis_options"] = {"selectable_but_undocumented": "pass"}
+        checks["env-tool-versions"]["apps"]["apps/web"]["basis"] = "unbounded_required_tool"
+        checks["sec-agent-permissions"].update(basis="policy_unreadable", status="fail")
+        checks["sec-secret-scanning"].update(basis="neither_verified_remote_unreadable", status="fail")
+        checks["ci-on-push"]["basis"] = "configuration_only"
+        checks["env-deps-locked"]["apps"]["apps/api"]["basis"] = "floating_install"
+        checks["ci-branch-protection"]["basis"] = "policy_unreadable"
+        checks["ctx-agent-instructions"]["basis"] = None
+        fp.write_text(json.dumps(data))
+        bad = run("validate", "--findings", fp, check=False)
+        self.assertNotEqual(bad.returncode, 0)
+        for key in (
+            "loop-single-test[apps/api]",
+            "env-tool-versions[apps/web]",
+            "sec-agent-permissions",
+            "sec-secret-scanning",
+            "ci-on-push",
+            "env-deps-locked",
+            "ci-branch-protection",
+            "ctx-agent-instructions",
+        ):
+            self.assertIn(key, bad.stdout)
+        args = ("score", "--findings", fp, "--out", fp.parent, "--no-history")
+        self.assertNotEqual(run(*args, check=False).returncode, 0)
+        run(*args, "--lenient")
+        result = json.loads((fp.parent / "results.json").read_text())
+        rows = {r["id"]: r for r in result["criteria"]}
+        self.assertEqual(rows["loop-single-test"]["apps"]["apps/api"]["status"], "unknown")
+        self.assertEqual(rows["loop-single-test"]["apps"]["apps/web"]["status"], "pass")
+        self.assertEqual(rows["sec-agent-permissions"]["status"], "unknown")
+        self.assertNotIn("sec-agent-permissions", {a["id"] for a in result["actions"]})
+
+    def test_configuration_alone_needs_investigation_even_with_forge_access(self):
+        fp = Path(self.tmp.name) / "findings.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        data = fill(fp, lambda cid, app, f: "partial" if cid == "ci-on-push" else "pass")
+        data["access"] = ["files", "forge"]
+        gate = data["findings"]["ci-on-push"]
+        gate.update(basis="configuration_only", verify="   ", investigate=False)
+        fp.write_text(json.dumps(data))
+        self.assertIn("verify", run("validate", "--findings", fp, check=False).stdout)
+        gate["verify"] = "Count pre-merge test results in the last 20 changes."
+        fp.write_text(json.dumps(data))
+        run("score", "--findings", fp, "--out", fp.parent, "--no-history")
+        result = json.loads((fp.parent / "results.json").read_text())
+        self.assertEqual(result["actions"][0]["work"], "investigate")
+        run("briefs", "--results", fp.parent / "results.json", "--out", fp.parent, "--select", "all")
+        (ticket,) = json.loads((fp.parent / "tickets.json").read_text())
+        self.assertIn(gate["verify"], ticket["body"])
+        self.assertNotIn(gate["fix"], ticket["body"])
+        self.assertNotIn("auto", result["strategies"])
+
     def test_unfilled_template_is_invalid(self):
         r = run("validate", "--findings", self.out / "findings.json", "--repo", self.repo, check=False)
         self.assertEqual(r.returncode, 1)
@@ -237,7 +305,7 @@ class Monorepo(unittest.TestCase):
         self.assertEqual(result["checks"]["loop-task-runner"], "files")
         self.assertNotEqual(run("score", "--findings", fp, "--out", work, "--simulate", "tests-unit", check=False).returncode, 0)
         for app in data["findings"]["loop-single-test"]["apps"].values():
-            app["status"] = "pass"
+            set_status(data["findings"]["loop-single-test"], app, "pass")
         fp.write_text(json.dumps(data))
         run("score", "--findings", fp, "--out", work, "--no-history")
         self.assertEqual(json.loads((work / "results.json").read_text())["level"]["achieved"], paths["custom"]["level"])
@@ -1143,12 +1211,20 @@ class Discovery(unittest.TestCase):
             run("collect", "--repo", repo, "--out", out)
             fp = out / "findings.json"
             data = fill(fp, lambda cid, app, f: "fail")
-            data["findings"]["ci-on-push"].update({"fix": "Add ci.yml", "effort": "L", "mode": "human"})
+            data["findings"]["ci-on-push"].update(
+                basis="no_gate",
+                fix="Add ci.yml.",
+                verify="Check that a failed build blocks the job.",
+                effort="L",
+                mode="human",
+            )
             fp.write_text(json.dumps(data), encoding="utf-8")
             run("score", "--findings", fp, "--out", out)
             res = json.loads((out / "results.json").read_text(encoding="utf-8"))
             act = [a for a in res["actions"] if a["id"] == "ci-on-push"][0]
-            self.assertEqual((act["mode"], act["hint"]), ("human", "Add ci.yml"))
+            self.assertEqual(
+                (act["mode"], act["hint"]), ("human", "Add ci.yml. Check that a failed build blocks the job.")
+            )
             self.assertNotIn('"effort"', json.dumps(res))
             self.assertEqual(res["level"]["summary"], "")  # level 0 with a known rate: the numbers speak, not the Atlas label
             run("render", "--results", out / "results.json", "--out", out, "--formats", "md")
@@ -1221,9 +1297,34 @@ class History(unittest.TestCase):
         data = json.loads(self.fp.read_text(encoding="utf-8"))
         data["repo"]["commit"] = commit
         for cid, f in data["findings"].items():
-            f["status"] = status_of(cid)
+            set_status(f, f, status_of(cid))
             f["evidence"] = "file.txt:1"
         self.fp.write_text(json.dumps(data), encoding="utf-8")
+
+    def test_old_findings_replay_but_do_not_share_a_baseline_with_new_decisions(self):
+        def score():
+            run("score", "--findings", self.fp, "--out", self.out)
+            return json.loads((self.out / "results.json").read_text())
+
+        self.data["findings"]["loop-single-test"]["basis"] = "sole_focused_check_and_diagnostic"
+        self.fp.write_text(json.dumps(self.data))
+        current = score()
+        first = self.out / "new.json"
+        first.write_text(json.dumps(current))
+        self.data["schema"] = "agent-readiness/findings@1"
+        for f in self.data["findings"].values():
+            for k in ("basis", "basis_options", "verify"):
+                f.pop(k, None)
+        self.fp.write_text(json.dumps(self.data))
+        old = score()
+        self.assertEqual(old["level"], current["level"])
+        self.assertEqual(old["totals"], current["totals"])
+        self.assertNotEqual(old["rules"], current["rules"])
+        mixed = run("portfolio", first, self.out / "results.json", "--out", self.out, check=False)
+        self.assertNotEqual(mixed.returncode, 0)
+        self.assertIn("different assessment rules", mixed.stderr)
+        self.assertNotIn("previous", old)
+        self.assertEqual(len(self.lines()), 2)
 
     def test_history_separates_scope_repository_and_access(self):
         result = self.out / "results.json"
