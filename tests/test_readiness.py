@@ -128,21 +128,29 @@ CATALOGUE = [c for f in ("atlas.json",)
              for c in json.loads((ROOT / "skills" / "agent-readiness" / "criteria" / f).read_text(encoding="utf-8"))["criteria"]]
 
 
+def embedded(html, pattern):
+    match = re.search(pattern, html, re.S)
+    if match is None:
+        raise AssertionError(f"Missing HTML section: {pattern}")
+    return match[1]
+
+
 class Monorepo(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.repo = Path(cls.tmp.name) / "acme"
+        fixture = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(fixture.cleanup)
+        cls.repo = Path(fixture.name) / "acme"
         cls.repo.mkdir()
-        cls.out = Path(cls.tmp.name) / "out"
+        cls.out = Path(fixture.name) / "out"
         make_repo(cls.repo, MONOREPO)
         cls.collect = run("collect", "--repo", cls.repo, "--out", cls.out)
         cls.evidence = json.loads((cls.out / "evidence.json").read_text(encoding="utf-8"))
         cls.template = json.loads((cls.out / "findings.json").read_text(encoding="utf-8"))
 
-    @classmethod
-    def tearDownClass(cls):
-        cls.tmp.cleanup()
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
 
     def test_apps_discovered(self):
         apps = {a["path"]: a for a in self.evidence["apps"]}
@@ -217,7 +225,7 @@ class Monorepo(unittest.TestCase):
         self.assertEqual(paths["custom"]["level"], 2)
         run("render", "--results", work / "results.json", "--out", work, "--formats", "html,md")
         html = (work / "report.html").read_text(encoding="utf-8")
-        report = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)[1])
+        report = json.loads(embedded(html, r'<script id="data" type="application/json">(.*?)</script>'))
         choices = report["d"]["choices"]
         self.assertEqual(len(choices), len(paths))
         for choice, strategy in zip(choices, paths.values()):
@@ -685,7 +693,7 @@ class Monorepo(unittest.TestCase):
         work = Path(self.tmp.name) / "atlas"
         run("render", "--results", work / "results.json", "--out", work, "--formats", "html")
         html = (work / "report.html").read_text(encoding="utf-8")
-        data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)[1])
+        data = json.loads(embedded(html, r'<script id="data" type="application/json">(.*?)</script>'))
         changes = {r["id"]: r["fixed"] for r in data["simulation"] if "fixed" in r}
         self.assertEqual(changes, {"tests-unit": 1})
         self.assertIn("tests-unit", data["levels"][0]["pending"])
@@ -1328,8 +1336,8 @@ class HtmlTemplate(unittest.TestCase):
 
     def setUp(self):
         self.html = (ROOT / "skills" / "agent-readiness" / "assets" / "report.html").read_text(encoding="utf-8")
-        self.css = re.search(r"<style>(.*?)</style>", self.html, re.S).group(1)
-        self.js = re.search(r"<script>(.*?)</script>", self.html, re.S).group(1)
+        self.css = embedded(self.html, r"<style>(.*?)</style>")
+        self.js = embedded(self.html, r"<script>(.*?)</script>")
 
     def test_rules_use_tokens_only(self):
         css = re.sub(r"/\*.*?\*/", "", self.css, flags=re.S)

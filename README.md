@@ -220,6 +220,8 @@ If the agent got something wrong in your repository, [tell us what it missed](CO
 python3 -m unittest discover -s tests
 ```
 
+For the complete local checks, see [Contributing](CONTRIBUTING.md#change-the-code).
+
 ## Credits and licence
 
 Code under the [MIT license](LICENSE). The Atlas criteria come from [sdlc.edebost.com](https://sdlc.edebost.com) under CC BY 4.0 (see [NOTICE](NOTICE)).

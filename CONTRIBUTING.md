@@ -15,10 +15,44 @@ A signal that fires on the wrong file (a false hit) is worth a report too: it co
 
 ## Change the code
 
+The skill needs Python 3.9+ and Git. The tests use Git 2.28+ (`git init -b`). Run
+`python3 -m unittest discover -s tests` without installing any Python packages. To run
+one scenario, use `python3 -m unittest tests.test_readiness.Monorepo.test_apps_discovered`.
+
+For the full local check, use a full Git clone with `main` or `origin/main`, Node.js
+22+ with npm, and [uv](https://docs.astral.sh/uv/) 0.13.x. From the repository root:
+
 ```bash
-python3 -m unittest discover -s tests
-claude plugin validate . --strict   # if you have Claude Code
+npm run setup   # install locked tools in .venv; uv can fetch Python 3.13
+npm run quick   # check working files without updating them
+npm run check   # quick checks and the complete Python suite
 ```
+
+The standard checks need no `.env`, credentials, extra services or npm dependencies.
+For these three commands, only setup needs a download on a fresh machine. Run it again after `uv.lock` changes.
+Keep tool updates separate: change the exact pin in `pyproject.toml`, run `uv lock --python 3.13`,
+review the lock diff and rerun setup and checks. The resolver excludes releases newer than seven days.
+
+`quick` checks for new secret candidates offline, runs Ruff and ty on Python, checks the
+reader’s JavaScript syntax with Node, and runs zizmor offline on GitHub Actions (medium
+or higher blocks). Ruff formatting applies to new Python files and changed ranges since
+the common ancestor with main. See `pyproject.toml` for the lint selection. Type warnings
+fail the check; unannotated code is not guaranteed to be type-safe.
+
+Run `npm run check` in a clean checkout of the exact revision before sharing it. This is
+a local command, not an installed hook or a branch rule. The offline scanner checks the
+working files, staged blobs and file revisions in commits not in `origin/main` (or `main`
+when no remote reference is available). Refresh `origin/main` before sharing. Checks do
+not cover commit messages, unrelated refs or previous history on the base branch.
+Review each secret alert locally. Never paste the value into a ticket or regenerate the
+baseline blindly. The reviewed exceptions are the fictional Acme commit and two pieces of
+help text. If you see a real credential, follow the [security policy](SECURITY.md).
+
+GitHub runs the same test suite on Python 3.9, 3.12 and 3.13. To repeat a matrix job use
+`uv run --no-project --python 3.9 python -m unittest discover -s tests -v`, changing the
+version as needed. CI also scans the skill separately. For packaging changes run
+`claude plugin validate . --strict` with Claude Code, and check the ZIP in a fresh directory.
+See [architecture](maintainers/architecture.md) and [failure replay and recovery](maintainers/operations.md).
 
 Rules the tests and reviews hold:
 
@@ -29,7 +63,11 @@ Rules the tests and reviews hold:
 - A signal is a lead, not a verdict. Keep patterns narrow, and add a test for every pattern you fix.
 - `SKILL.md` stays under 500 lines. Detail goes in `references/`.
 
-Add a test for every bug you fix. Keep one change per pull request.
+Add a regression test for each fix. Keep one change per pull request and record the
+revision, checks, outcome and any agent involvement. A maintainer can self-review routine
+changes. For changes to scoring, access, export privacy or release permissions, request
+an independent review of the affected boundary. Agent assistance never waives a check.
+These are contributor guidelines, not automated merge restrictions.
 
 ## HTML reports
 
@@ -40,6 +78,15 @@ same status labels and controls. Keep the report offline, including its typeface
 `render_share` reuses only the styles and embedded icon; its content must come exclusively from
 the selected, validated aggregates. Never hide internal findings with CSS to
 implement a restricted export.
+
+Rebuild both languages with `python3 tools/make_example.py`. The suite regenerates them
+in temporary directories, compares all four files and limits each standalone HTML example
+to 512 KiB. For reader changes, install Chromium once after setup with
+`.venv/bin/python -m playwright install --only-shell chromium` on a machine with the
+[required system libraries](https://playwright.dev/python/docs/browsers#install-system-dependencies).
+Run `npm run reports` for the separate offline browser suite. It checks both languages on
+mobile and desktop, focus, filters, movement on click, simulations, printing and privacy
+in the source of each export. Inspect the changed views as well.
 
 ## Skill security
 
@@ -53,4 +100,5 @@ with `LICENSE` and `NOTICE` included. The scanner is not a runtime dependency.
 1. Bump the version in `scripts/readiness.py`, `SKILL.md`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `package.json`.
 2. Add a section to `CHANGELOG.md`.
 3. Rebuild the example: `python3 tools/make_example.py`.
-4. Tag `vX.Y.Z` and push the tag. The release workflow checks the versions, runs the tests and publishes `agent-readiness.zip`.
+4. Run `npm run check` and verify the release contents.
+5. Tag `vX.Y.Z` and push the tag. The release workflow checks the versions, runs the tests and publishes `agent-readiness.zip`.

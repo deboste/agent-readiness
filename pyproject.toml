@@ -1,0 +1,31 @@
+[project]
+name = "agent-readiness-dev"
+version = "0"
+requires-python = ">=3.9"
+
+[tool.uv.dependency-groups]
+dev = {requires-python = ">=3.13"}
+
+[dependency-groups]
+dev = [
+    "detect-secrets==1.5.0",
+    "playwright==1.65.2",
+    "ruff==0.17.6",
+    "ty==1.2.0",
+    "zizmor==1.33.1",
+]
+
+[tool.uv]
+package = false
+exclude-newer = "7 days"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E9", "F", "B006", "B007", "B011", "B019", "B904", "S105", "S106", "S107", "S506"]
+
+[tool.ty.environment]
+python-version = "3.9"
+extra-paths = ["tests", "tools/example"]

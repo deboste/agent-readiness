@@ -1,7 +1,13 @@
-## What and why
+## Change
 
-## Checks
+Issue or standalone context, expected behavior, and what changed:
 
-- [ ] `python3 -m unittest discover -s tests` passes
-- [ ] A test covers the change
-- [ ] English and French texts updated together, if any
+## Evidence
+
+- `npm run check` on this revision (result, elapsed time, failures or omissions):
+- Focused reproduction before and after the change:
+- If relevant: English and French examples, browser checks, or package verification:
+
+## Review
+
+Agent involvement (name and role, or none), risk and independent review if required:

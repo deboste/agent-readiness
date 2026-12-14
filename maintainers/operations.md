@@ -1,0 +1,68 @@
+# Verify, diagnose and recover
+
+## A check failed
+
+Keep the first failure. Record the commit, OS, Python version, exact command and the
+smallest **synthetic** input in a [bug report](../.github/ISSUE_TEMPLATE/bug.yml).
+Run the named test alone and in the suite. If results disagree, vary the order and inspect
+shared files, clocks and Git settings. Link the issue, first failure and successful replay;
+a retry is not a fix. Keep a failing regression test until the cause is understood.
+
+For example, the brief and ticket used to disagree on multiline input. To reproduce it
+from a clone with release tags, use a fresh temporary directory for each run:
+
+```bash
+case=tests.test_readiness.Monorepo.test_briefs_and_tickets_keep_evidence_out_of_instructions
+for tag in v0.15.3 v0.15.4; do
+  dir=$(mktemp -d) || exit 1
+  git archive v0.15.4 tests | tar -x -C "$dir"
+  git archive "$tag" skills | tar -x -C "$dir"
+  (cd "$dir" && python3 -m unittest "$case")
+done
+```
+
+Replayed on 2026-12-14 with Python 3.14: the ticket body equality assertion failed on
+v0.15.3 and passed on v0.15.4. The test comes from the fixed tag in both runs.
+
+For stale examples, run `python3 tools/make_example.py --check` first. Review the input
+stories, rebuild with `python3 tools/make_example.py`, then inspect exactly which criteria,
+levels and actions changed. A rebuild alone is not evidence that a score is correct.
+
+## Check a release or recover a previous installation
+
+Before tagging, follow [the release checklist](../CONTRIBUTING.md#release). If publication
+stops, inspect the run for that tag and the existing assets before retrying. Do not move a
+tag or overwrite an archive. If a published version is defective, revert the offending
+change on a branch, run the checks and publish a new patch version. GitHub Pages follows
+`main`, not the tag. Verify the English and French readers separately.
+
+To restore the CLI locally, download the ZIP and checksum from the same known-good
+[release](https://github.com/deboste/agent-readiness/releases) into a fresh directory.
+Never extract over a live installation or an audit directory. On Linux:
+
+```bash
+sha256sum -c agent-readiness.zip.sha256 && unzip -q agent-readiness.zip || exit 1
+python3 -I -S agent-readiness/scripts/readiness.py --version
+python3 -I -S agent-readiness/scripts/readiness.py explain loop-single-test --lang fr
+```
+
+Stop on an error or version mismatch. On macOS use `shasum -a 256 -c` instead.
+Point the agent at the verified copy, restart it and try a disposable checkout with a new
+output directory. Retain the previous copy until the check succeeds. A checksum proves
+integrity against the downloaded list, not publisher identity. The v0.15.4 ZIP passed this
+local recovery drill on 2026-12-14; no public release was rolled back.
+
+## Compare two audits of this repository
+
+When changing the assessment rules, collect again on a clean revision, review all findings
+and compare with a private baseline made with the same scope, access and rubric. Use the same
+assessor when possible. Keep each run outside the checkout. With `before` and `after` set
+to the two private output directories:
+
+```bash
+python3 skills/agent-readiness/scripts/readiness.py validate --findings "$after/work/findings.json"
+python3 skills/agent-readiness/scripts/readiness.py score --findings "$after/work/findings.json" --previous "$before/results.json" --out "$after" --fail-on-regression
+```
+
+Exit 3 means a counted criterion lost points. Inspect the old and new evidence before
+attributing the change to code. Never use Acme or the previous findings as a fresh audit.

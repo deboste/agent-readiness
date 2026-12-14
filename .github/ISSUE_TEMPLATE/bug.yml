@@ -6,7 +6,7 @@ body:
     id: what
     attributes:
       label: What happened
-      description: Command, error message, and what you expected instead.
+      description: Give the smallest safe input, exact command, error and expected result. Remove secrets and private paths. Do not attach full reports.
     validations:
       required: true
   - type: input

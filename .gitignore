@@ -1,4 +1,14 @@
 __pycache__/
 *.pyc
 .DS_Store
-.agent-readiness/work/
+.agent-readiness/
+.venv/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+/agent-readiness.zip
+/agent-readiness.zip.sha256
+/notes.md
+/skills/agent-readiness/LICENSE
+/skills/agent-readiness/NOTICE
