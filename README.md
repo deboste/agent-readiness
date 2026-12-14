@@ -130,7 +130,7 @@ Pick the findings you want to address and [tell the agent how to proceed](skills
 
 ### Compare
 
-Keep `.agent-readiness/` between audits to track improvements and regressions. When comparing repositories, use the same criteria and grant the same permissions for each. The side-by-side report shows how close each repo is to the next level, even when several share the same rating.
+Keep `.agent-readiness/` between audits to track improvements and regressions. If the recorded agent or model changes, the history keeps both audits and the report flags the difference. When comparing repositories, use the same criteria and grant the same permissions for each. The side-by-side report shows how close each repo is to the next level, even when several share the same rating.
 
 ## What you get
 

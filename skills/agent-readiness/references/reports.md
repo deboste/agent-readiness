@@ -9,7 +9,7 @@
 | `<out>/work/evidence.json` | `collect` | Units, stack, signals, git facts. Input for the assessment. |
 | `<out>/work/findings.json` | `collect`, then you | One entry per criterion with status, evidence, rationale, fix. |
 | `<out>/results.json` | `score` | Level, rates, per-app levels, path to the next level, ranked actions. Source of every report. |
-| `<out>/history.jsonl` | `score` | One line per assessed state of the repository: date, commit, level, rates per level and per pillar, status of every criterion. |
+| `<out>/history.jsonl` | `score` | One line per recorded assessment: date, commit, level, rates per level and per pillar, status of every criterion. |
 | `<out>/report.md` | `render` | Markdown report. Reads well in a pull request or a wiki. |
 | `<out>/report.html` | `render` | An offline reader with an overview, evidence, actions, searchable criteria and history when available. Choose light or dark mode, or print the report. |
 | `<out>/report.json` | `render` | Results for tools, reduced to the overview in summary mode. |
@@ -79,7 +79,7 @@ install a browser for this.
   If an older assessment has none, review it rather than inferring urgency from its score.
 - `strategies`: optional projections, not history entries. See [remediation.md](remediation.md).
 - `previous`: the last comparable assessment, with `improved`, `regressed`, `added`, and the pillars that moved.
-- `history[]`: date, commit, level, rate and skill version of the last 24 comparable assessments, this one included.
+- `history[]`: date, commit, level, rate, assessor and skill version of the last 24 comparable assessments, this one included.
 - `assessor`: the agent and model that judged, when the findings name them.
 
 ## Comparing over time and gating CI
@@ -90,7 +90,12 @@ unverified criteria). The reports then show what changed since the previous asse
 pillars that moved, a table of the last assessments and, in the HTML report, the curve of the
 share of points.
 
-- A repeated clean commit replaces only the last entry in its own series. Different access,
+- Re-scoring a clean commit replaces the last comparable entry only if it has the same
+  commit and recorded agent and model. A change in either field (including a missing
+  value on one side) keeps both entries. The CLI and reports flag the comparison:
+  `previous.assessor_changed` is true even with `--previous`. Review the evidence;
+  the regression gate still checks for lost points. Two unnamed assessors cannot be
+  distinguished. Different access,
   scope, rules, proof sources or per-criterion coverage start distinct series. A remote identifies a repository, otherwise its local
   path does. Older rows without scope remain in the file but are never inferred to match.
   Re-score archived findings before explicit comparison. Use separate output folders per scope;

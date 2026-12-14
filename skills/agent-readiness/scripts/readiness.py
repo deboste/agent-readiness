@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.15.3"
+VERSION = "0.15.4"
 RUBRIC = "atlas-v3"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.edebost.com/en/foundations/", "fr": "https://sdlc.edebost.com/fr/fondations/"}
@@ -1234,7 +1234,8 @@ def same_state(a, b):
     """A second score of the same repository state corrects the entry instead of adding one."""
     if not comparable(a, b) or a.get("rules") != b.get("rules") or a.get("commit") != b.get("commit"):
         return False
-    return bool(a.get("commit")) and not a.get("dirty") and not b.get("dirty")
+    return (bool(a.get("commit")) and not a.get("dirty") and not b.get("dirty")
+            and a.get("assessor") == b.get("assessor"))
 
 
 def diff_previous(before, meta, out):
@@ -1248,7 +1249,8 @@ def diff_previous(before, meta, out):
         if b is not None and q["rate"] is not None and abs(q["rate"] - b) >= 0.005:
             moved.append({"id": q["id"], "name": q["name"], "before": b, "after": q["rate"]})
     return {"generated": meta.get("generated"), "commit": meta.get("commit"), "level": meta.get("level"), "rate": meta.get("rate"),
-            "skill_version": meta.get("skill_version"),
+            "skill_version": meta.get("skill_version"), "assessor": meta.get("assessor"),
+            "assessor_changed": meta.get("assessor") != out.get("assessor"),
             "rules_changed": (meta["rules"] != out["rules"]) if meta.get("rules") else
                              bool(meta.get("skill_version")) and meta.get("skill_version") != out["skill_version"],
             "improved": improved, "regressed": regressed, "added": [r["id"] for r in res if r["id"] not in before], "pillars": moved}
@@ -1557,7 +1559,8 @@ def cmd_score(args):
             {r["id"]: (r.get("points", 0), r.get("max", 0)) for r in prev.get("criteria", [])},
             {"generated": prev.get("generated"), "commit": prev.get("repo", {}).get("commit"),
              "level": established(prev["level"]), "rate": prev.get("totals", {}).get("rate"),
-             "skill_version": prev.get("skill_version"), "rules": prev.get("rules"), "pillars": {q["id"]: q.get("rate") for q in prev.get("pillars", [])}}, out)
+             "assessor": prev.get("assessor"), "skill_version": prev.get("skill_version"),
+             "rules": prev.get("rules"), "pillars": {q["id"]: q.get("rate") for q in prev.get("pillars", [])}}, out)
     if not args.no_history:
         hist_file = Path(args.history) if args.history else target_file.parent / HISTORY_NAME
         rows = read_history(hist_file)
@@ -1572,7 +1575,7 @@ def cmd_score(args):
             last = earlier[-1]
             out["previous"] = diff_previous({k: (v[1], v[2]) for k, v in (last.get("criteria") or {}).items()}, last, out)
         rows.append(entry)
-        out["history"] = [{k: h.get(k) for k in ("generated", "commit", "level", "rate", "skill_version")}
+        out["history"] = [{k: h.get(k) for k in ("generated", "commit", "level", "rate", "skill_version", "assessor")}
                           for h in earlier + [entry]][-HISTORY_SHOWN:]
         hist_file.parent.mkdir(parents=True, exist_ok=True)
         hist_file.write_text("".join(json.dumps(h, ensure_ascii=False, separators=(",", ":")) + "\n" for h in rows), encoding="utf-8")
@@ -1588,6 +1591,8 @@ def cmd_score(args):
     print("wrote %s" % target_file)
     if out.get("previous"):
         pv = out["previous"]
+        if pv["assessor_changed"]:
+            print("WARNING: assessor metadata differs. Check the evidence before attributing changes to the repository.", file=sys.stderr)
         print("since %s: level %s -> %s, rate %s -> %s, improved %d, regressed %d%s" % (
             (pv.get("generated") or "?")[:10], display_level(pv.get("level")), display_level(established(out["level"])),
             "n/a" if pv.get("rate") is None else "%d%%" % round(pv["rate"] * 100),
@@ -1672,6 +1677,8 @@ T = {
         "rate_moved": "Your score changed from {a} to {b}.", "rate_same": "Your score is unchanged at {a}.",
         "improved": "Improved", "regressed": "Regressed", "pillar_moves": "Changes by pillar", "from_to": "{name}, from {a} to {b}",
         "none_list": "none", "trend": "Assessment history", "trend_title": "Score over time",
+        "assessor_changed": "The recorded agent or model differs between audits. Check the evidence before attributing the difference to a code change.",
+        "pf_assessor": "different assessor details",
         "rules_changed": "The rules changed between the two assessments. Part of the difference comes from the rules, not from the repository.",
         "date": "Date", "commit": "Commit", "version": "Rules", "rate": "Share of points", "rate_short": "Points",
         "levels": "Levels", "name": "Name", "threshold_label": "Threshold", "reached": "Reached", "yes": "yes", "no": "no",
@@ -1774,6 +1781,8 @@ T = {
         "rate_moved": "Le score passe de {a} à {b}.", "rate_same": "Le score reste à {a}.",
         "improved": "En progrès", "regressed": "En recul", "pillar_moves": "Évolution par pilier", "from_to": "{name}, de {a} à {b}",
         "none_list": "aucun", "trend": "Historique des évaluations", "trend_title": "Évolution du score",
+        "assessor_changed": "L’agent ou le modèle indiqué diffère d’un audit à l’autre. Vérifiez les preuves avant d’attribuer l’écart à une modification du code.",
+        "pf_assessor": "évaluateur différent ou non renseigné",
         "rules_changed": "Les règles ont changé entre les deux évaluations. Une partie de l’écart vient des règles, pas du dépôt.",
         "date": "Date", "commit": "Commit", "version": "Règles", "rate": "Score", "rate_short": "Points",
         "levels": "Niveaux", "name": "Nom", "threshold_label": "Seuil", "reached": "Atteint", "yes": "oui", "no": "non",
@@ -1907,6 +1916,12 @@ def decision_md(d):
     return lines
 
 
+def assessor_name(row):
+    who = row.get("assessor") or {}
+    agent, model = who.get("agent"), who.get("model")
+    return "%s (%s)" % (agent, model) if agent and model else agent or model or ""
+
+
 def digest(res):
     """Everything a report says in words, computed once for the Markdown and the HTML report."""
     lang = res.get("lang") if res.get("lang") in T else "en"
@@ -2027,8 +2042,7 @@ def digest(res):
     commit = ""
     if repo.get("commit"):
         commit = t["meta_commit"].format(c=repo["commit"][:10]) + (t["meta_dirty"] if repo.get("dirty") else "")
-    who = res.get("assessor") or {}
-    who = who.get("agent", "") + (" (%s)" % who["model"] if who.get("model") and who.get("agent") else who.get("model", ""))
+    who = assessor_name(res)
     order = ["files", "forge", "exec", "external", "interview"]
     access = [acc(k) for k in sorted(res.get("access") or ["files"], key=lambda k: order.index(k) if k in order else len(order))]
     date = long_date(res["generated"], lang)
@@ -2058,10 +2072,13 @@ def digest(res):
         d["since"] = {"title": t["since"].format(date=long_date(when, lang)) if when else t["since_nodate"], "line": lines[0],
                       "improved": p.get("improved", []), "regressed": p.get("regressed", []),
                       "pillars": [t["from_to"].format(name=m["name"], a=pct(m["before"], lang), b=pct(m["after"], lang)) for m in p.get("pillars") or []],
-                      "rules_changed": t["rules_changed"] if p.get("rules_changed") else ""}
+                      "rules_changed": t["rules_changed"] if p.get("rules_changed") else "",
+                      "assessor_changed": t["assessor_changed"] if p.get("assessor_changed") else ""}
     else:
         d["since"] = None
-    d["history"] = [h for h in res.get("history") or [] if h.get("rate") is not None]
+    history = [h for h in res.get("history") or [] if h.get("rate") is not None]
+    mixed = any(h.get("assessor") != res.get("assessor") for h in history)
+    d["history"] = [dict(h, who=assessor_name(h) if mixed else "") for h in history]
     in_next = set(step["minimal_set"]) if step else set()
     rest = [a for a in res["actions"] if a["id"] not in in_next]
     d["rest"] = [{"title": "%s %d" % (t["level"], n), "actions": [a for a in rest if a["counted"] and a["level"] == n]} for n in range(1, 6)]
@@ -2131,14 +2148,16 @@ def render_md(res, kind):
               "- %s%s %s" % (t["regressed"], t["colon"], code(s["regressed"]))]
         if s["pillars"]:
             L.append("- %s%s %s" % (t["pillar_moves"], t["colon"], " ; ".join(s["pillars"]) if lang == "fr" else "; ".join(s["pillars"])))
-        if s["rules_changed"]:
-            L += ["", s["rules_changed"]]
+        for warning in (s["rules_changed"], s["assessor_changed"]):
+            if warning:
+                L += ["", warning]
     if len(d["history"]) > 1:
         L += ["", "### " + t["trend"] if s else "## " + t["trend"], "",
               "| %s | %s | %s | %s | %s |" % (t["date"], t["commit"], t["level"], t["rate_short"], t["version"]), "|---|---|---|---|---|"]
         for h in d["history"][-10:]:
             L.append("| %s | %s | %s | %s | %s |" % ((h.get("generated") or "")[:10], "`%s`" % h["commit"][:10] if h.get("commit") else "",
-                                                display_level(h.get("level")), pct(h.get("rate"), lang), h.get("skill_version") or ""))
+                                                display_level(h.get("level")), pct(h.get("rate"), lang),
+                                                cell(" ".join(filter(None, [h.get("skill_version"), h["who"]])))))
     L += ["", "## " + t["levels"], "", "| %s | %s | %s | %s | %s | %s |" % (t["level"], t["name"], t["rate_short"], t["threshold_label"], t["reached"], t["criteria"]),
           "|---|---|---|---|---|---|"]
     for l in res["levels"]:
@@ -2565,7 +2584,7 @@ def cmd_portfolio(args):
                      "weakest_pillar": weakest["name"] if weakest else None,
                      "blockers": [a["id"] for a in r["actions"] if a["blocks_next_level"]],
                      "generated": r["generated"], "age_days": age, "stale": age is not None and age > STALE_DAYS,
-                     "previous": {k: pv.get(k) for k in ("generated", "level", "rate", "rules_changed")} if pv else None,
+                     "previous": {k: pv.get(k) for k in ("generated", "level", "rate", "rules_changed", "assessor_changed")} if pv else None,
                      "regressed": pv.get("regressed", [])})
     levels = [r["level"] for r in rows if r["level"] is not None]
     rates = [r["rate"] for r in rows if r["rate"] is not None]
@@ -2607,6 +2626,8 @@ def cmd_portfolio(args):
             parts.append(t["pf_level_was"].format(n=pv["level"]))
         if pv.get("rules_changed"):
             parts.append(t["pf_rules"])
+        if pv.get("assessor_changed"):
+            parts.append(t["pf_assessor"])
         return ", ".join(parts)
 
     L = ["# " + (t["pf_title1"] if len(rows) == 1 else t["pf_title"].format(k=len(rows))), "",
@@ -2642,13 +2663,13 @@ def cmd_history(args):
     if args.json:
         print(json.dumps(rows[-args.last:], ensure_ascii=False, indent=1))
         return
-    print("%-10s  %-10s  %-5s  %-5s  %-8s  %-7s  %s" % ("date", "commit", "level", "rate", "profile", "rules", "pass/partial/fail"))
+    print("%-10s  %-10s  %-5s  %-5s  %-8s  %-7s  %s" % ("date", "commit", "level", "rate", "profile", "rules", "pass/partial/fail  assessor"))
     for h in rows[-args.last:]:
         c = h.get("counts") or {}
         print("%-10s  %-10s  %-5s  %-5s  %-8s  %-7s  %s" % (
             (h.get("generated") or "")[:10], (h.get("commit") or "-")[:10], display_level(h.get("level")),
             "n/a" if h.get("rate") is None else "%d%%" % round(h["rate"] * 100), h.get("profile") or h.get("repositories") or "",
-            h.get("skill_version") or "", "/".join(str(c.get(k, "")) for k in ("pass", "partial", "fail")) if c else ""))
+            h.get("skill_version") or "", "/".join(str(c.get(k, "")) for k in ("pass", "partial", "fail")) + "  " + assessor_name(h) if c else ""))
 
 
 def cmd_catalogue(args):

@@ -130,7 +130,7 @@ Indiquez les problèmes à résoudre et [ce que vous attendez de l’agent](skil
 
 ### Comparer
 
-Conservez le dossier `.agent-readiness/` pour suivre les progrès et repérer les régressions d’un audit à l’autre. Pour comparer plusieurs dépôts, utilisez la même grille et accordez les mêmes accès à l’agent. Deux dépôts de même niveau peuvent être très différents : le bilan indique ce qui manque à chacun pour franchir le palier suivant.
+Conservez le dossier `.agent-readiness/` pour suivre les progrès et repérer les régressions d’un audit à l’autre. Si l’agent ou le modèle change, l’historique conserve les deux audits et le rapport vous le signale. Pour comparer plusieurs dépôts, utilisez la même grille et accordez les mêmes accès à l’agent. Deux dépôts de même niveau peuvent être très différents : le bilan indique ce qui manque à chacun pour franchir le palier suivant.
 
 ## Ce que vous obtenez
 

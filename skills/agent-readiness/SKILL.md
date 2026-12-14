@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Without Python, give observations only, never a score. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.15.3"
+  version: "0.15.4"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -103,7 +103,8 @@ Keep any helper files inside `<out>/work` after collection.
    without a demonstrated link. Never rank a risk on its pillar alone.
    Set the `access` list at the top of the file to
    the access you actually used (`collect` writes `["files"]`), and name yourself in `assessor`
-   (agent and model). Read [references/assessment.md](references/assessment.md)
+   (agent and model, when known). If `previous.assessor_changed` is true, flag the change
+   and review the evidence before attributing a score difference to the repository. Read [references/assessment.md](references/assessment.md)
    first: it defines the five statuses, the evidence format, monorepo inheritance and the
    not-applicable rules. For access beyond files, follow [references/access.md](references/access.md).
    On a large repository, delegate pillars to subagents when you have them, each with the

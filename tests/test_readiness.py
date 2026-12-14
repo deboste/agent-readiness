@@ -1205,6 +1205,38 @@ class History(unittest.TestCase):
         run("score", "--findings", self.fp, "--out", self.out)
         self.assertEqual(len(self.lines()), 1)
 
+    def test_changed_assessor_preserves_both_scores_and_warns(self):
+        def score(agent, model, *args):
+            data = json.loads(self.fp.read_text())
+            data["assessor"] = {"agent": agent, "model": model}
+            self.fp.write_text(json.dumps(data))
+            return run("score", "--findings", self.fp, "--out", self.out, *args, check=False)
+
+        result = self.out / "results.json"
+        self.assertEqual(score("A", "one").returncode, 0)
+        first = self.out / "first.json"
+        first.write_bytes(result.read_bytes())
+        self.later(self.data["repo"]["commit"], lambda cid: "fail" if cid == "tests-unit" else "pass")
+        changed = score("A", "two", "--fail-on-regression")
+        self.assertEqual(len(self.lines()), 2)
+        self.assertEqual(changed.returncode, 3)
+        self.assertIn("assessor", changed.stderr)
+        res = json.loads(result.read_text())
+        self.assertTrue(res["previous"]["assessor_changed"])
+        self.assertEqual([x["assessor"]["model"] for x in res["history"]], ["one", "two"])
+        for lang, phrase in (("en", "agent or model"), ("fr", "agent ou le modèle")):
+            run("render", "--results", result, "--out", self.out, "--formats", "md,html", "--lang", lang)
+            self.assertIn(phrase, (self.out / "report.md").read_text())
+        self.assertEqual(score("A", "two").returncode, 0)
+        self.assertEqual(len(self.lines()), 2)
+        self.assertEqual(score("B", "two").returncode, 0)
+        self.assertEqual(len(self.lines()), 3)
+        explicit = score("B", "one", "--previous", first, "--no-history")
+        self.assertEqual(explicit.returncode, 0)
+        self.assertIn("assessor", explicit.stderr)
+        self.assertTrue(json.loads(result.read_text())["previous"]["assessor_changed"])
+        self.assertEqual(len(self.lines()), 3)
+
     def test_trend_and_regression(self):
         run("score", "--findings", self.fp, "--out", self.out)
         self.later("b" * 40, lambda cid: "fail" if cid == "tests-unit" else "pass")
