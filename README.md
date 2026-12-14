@@ -118,7 +118,7 @@ You can ask how a criterion, pillar or level works before running an audit. Once
 
 ### Plan
 
-Every audit includes a plan for the next level (`fix=plan`). To aim for level 3 instead, set `target=3`. The plan shows what to verify, which fixes are required and how to earn the remaining points with the fewest changes. Ask “What if we only fix the API tests?” to see how that would affect your level without changing the audit results.
+Every audit includes a plan for the next level (`fix=plan`). To aim for level 3 instead, set `target=3`. The plan shows what to verify, which fixes are required and how to earn the remaining points with the fewest changes. In a full HTML report, open **Action plan → Simulate fixes**. Select the checks you expect to pass to see your projected level and the prerequisites you still need to meet. The simulation runs offline and leaves your audit unchanged.
 
 ### Fix
 

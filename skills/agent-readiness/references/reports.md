@@ -42,6 +42,13 @@ filter to include team checks. Open an action’s details to see the finding, ev
 application and suggested fix. Expand the verification guide for examples and the criterion
 ID. Search also matches evidence, fixes and per-app notes, ignoring accents.
 
+In `full` and `gaps` HTML reports, use **Action plan → Simulate fixes** when there are
+scored gaps. Start with the suggested plan or choose individual criteria. As with
+`score --simulate`, a selection assumes the known failures and partial results pass
+in all affected apps. Missing evidence still blocks prerequisites. Team checks are
+not selectable. The selection lasts until you reload the page; it never changes the
+audit, history, PDF or shared output.
+
 ## PDF
 
 `render` prints the HTML page with a Chromium-based browser found on the machine (Chrome,
