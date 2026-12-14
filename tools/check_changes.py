@@ -15,13 +15,26 @@ def git(*args: str) -> bytes:
 
 
 def check_secrets(files: list[str]) -> None:
+    baseline = json.loads(Path(".secrets.baseline").read_text(encoding="utf-8"))
+    if set(baseline) != {"results"} or not set(baseline["results"]).issubset(files):
+        sys.exit("Only reviewed fingerprints of current files belong in .secrets.baseline.")
+    for records in baseline["results"].values():
+        for item in records:
+            if (
+                set(item) != {"hashed_secret", "type", "line_number", "is_verified"}
+                or not re.fullmatch("[0-9a-f]{40}", item["hashed_secret"])
+                or item["type"] not in {"Hex High Entropy String", "Secret Keyword"}
+                or item["is_verified"] is not False
+                or not isinstance(item["line_number"], int)
+            ):
+                sys.exit("Review the format and scope of .secrets.baseline.")
     scan = subprocess.run(["detect-secrets-hook", "--no-verify", "--json", "--", *files], stdout=subprocess.PIPE)
     if scan.returncode == 0:
         return
     if scan.returncode != 1 or not scan.stdout:
         scan.check_returncode()
     found = SecretsCollection.load_from_baseline(json.loads(scan.stdout))
-    reviewed = SecretsCollection.load_from_baseline(json.loads(Path(".secrets.baseline").read_text(encoding="utf-8")))
+    reviewed = SecretsCollection.load_from_baseline(baseline)
     new = found - reviewed
     if new:
         for path, issue in new:
@@ -30,22 +43,35 @@ def check_secrets(files: list[str]) -> None:
 
 
 def main() -> None:
-    files = [
-        os.fsdecode(name)
-        for name in git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split(b"\0")
-        if name and not os.path.islink(name) and os.path.isfile(name)
-    ]
+    files = []
+    for name in git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split(b"\0"):
+        if not name:
+            continue
+        path = Path(os.fsdecode(name))
+        if path.resolve() != path.absolute():
+            sys.exit(f"Cannot check a symlink: {path}")
+        if path.is_file():
+            files.append(str(path))
     if not files:
         sys.exit("No files found. Run from the repository root.")
-    staged = set(git("diff", "--cached", "--name-only", "-z").split(b"\0"))
-    if (staged & set(git("diff", "--name-only", "-z").split(b"\0"))) - {b""}:
+    staged = set(git("diff", "--cached", "--no-renames", "--name-only", "-z").split(b"\0"))
+    if (staged & set(git("diff", "--no-renames", "--name-only", "-z").split(b"\0"))) - {b""}:
         sys.exit("Partially staged files: verify the exact snapshot in a clean worktree before sharing.")
     check_secrets([name for name in files if name != ".secrets.baseline"])
     subprocess.run(["ruff", "check"], check=True)
     subprocess.run(["ty", "check", "--error-on-warning"], check=True)
     subprocess.run(["zizmor", "--offline", "--min-severity", "medium", ".github/workflows"], check=True)
-    base = git("merge-base", "main", "HEAD").decode().strip()
-    subprocess.run(["git", "diff", "--check", base], check=True)
+    reader = Path("skills/agent-readiness/assets/report.html").read_bytes()
+    scripts = re.findall(rb"<script>(.*?)</script>", reader, re.S)
+    if not scripts:
+        sys.exit("No inline JavaScript found in the report template.")
+    for script in scripts:
+        subprocess.run(["node", "--check"], input=script, check=True)
+    refs = git("for-each-ref", "--format=%(refname)", "refs/heads/main", "refs/remotes/origin/main").splitlines()
+    if not refs:
+        sys.exit("Fetch origin/main before checking the branch diff.")
+    base = git("merge-base", refs[-1].decode(), "HEAD").decode().strip()
+    subprocess.run(["git", "diff", "--check", "--no-ext-diff", "--no-textconv", base], check=True)
     existing = set(git("ls-tree", "-r", "--name-only", "-z", base).split(b"\0"))
     for path in files:
         if Path(path).suffix != ".py":
