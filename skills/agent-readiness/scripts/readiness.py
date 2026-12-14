@@ -736,8 +736,17 @@ def instruction_files(repo, files, apps, sigdefs=None):
             continue
         full = Path(repo) / f
         if full.is_symlink():
-            out.append(LinkedInstruction(path=f, lines=0, root=is_root_instr(f), app=app_of(f, app_paths),
-                                         imports_only=True, empty=False, symlink_to=os.readlink(str(full))))
+            out.append(
+                LinkedInstruction(
+                    path=f,
+                    lines=0,
+                    root=is_root_instr(f),
+                    app=app_of(f, app_paths),
+                    imports_only=True,
+                    empty=False,
+                    symlink_to=os.readlink(str(full)),
+                )
+            )
             continue
         text = read_text(repo, f)
         lines = text.count("\n") + (1 if text and not text.endswith("\n") else 0)
