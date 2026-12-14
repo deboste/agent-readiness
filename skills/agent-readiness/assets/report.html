@@ -957,7 +957,7 @@ if(sc||HI.length>1){
   h.push('<article class="page" id="since"><h2>'+e(sc?sc.title:t.trend)+'</h2>');
   if(sc){
     h.push('<p>'+e(sc.line)+'</p>');
-    if(sc.rules_changed)h.push('<p class="note">'+e(sc.rules_changed)+'</p>');
+    [sc.rules_changed,sc.assessor_changed].forEach(function(w){if(w)h.push('<p class="note">'+e(w)+'</p>');});
     var ids=function(a){return a.length?'<ul>'+a.map(function(i){return '<li>'+(title[i]?jump('criterion',i,title[i]):e(i))+'</li>';}).join('')+'</ul>':'<p class="muted">'+e(t.none_list)+'</p>';};
     h.push('<div class="cols"><div><h3>'+e(t.improved)+'</h3>'+ids(sc.improved)+'</div><div><h3>'+e(t.regressed)+'</h3>'+ids(sc.regressed)+'</div>');
     if(sc.pillars.length)h.push('<div><h3>'+e(t.pillar_moves)+'</h3><ul>'+sc.pillars.map(function(p){return '<li>'+e(p)+'</li>';}).join('')+'</ul></div>');
@@ -965,7 +965,7 @@ if(sc||HI.length>1){
   }
   if(HI.length>1){
     h.push(trend(HI)+'<details class="vals"'+(printing?' open':'')+'><summary>'+CHV+e(t.values)+'</summary><div class="tw"><table><thead><tr><th>'+e(t.date)+'</th><th>'+e(t.commit)+'</th><th class="num">'+e(t.level)+'</th><th class="num">'+e(t.rate_short)+'</th><th class="num">'+e(t.version)+'</th></tr></thead><tbody>');
-    HI.slice(-10).forEach(function(x){h.push('<tr><td>'+e((x.generated||'').slice(0,10))+'</td><td>'+(x.commit?'<code>'+e(x.commit.slice(0,10))+'</code>':'')+'</td><td class="num">'+e(x.level==null?'?':x.level)+'</td><td class="num">'+pct(x.rate)+'</td><td class="num">'+e(x.skill_version||'')+'</td></tr>');});
+    HI.slice(-10).forEach(function(x){h.push('<tr><td>'+e((x.generated||'').slice(0,10))+'</td><td>'+(x.commit?'<code>'+e(x.commit.slice(0,10))+'</code>':'')+'</td><td class="num">'+e(x.level==null?'?':x.level)+'</td><td class="num">'+pct(x.rate)+'</td><td class="num">'+e(x.skill_version||'')+(x.who?'<br>'+e(x.who):'')+'</td></tr>');});
     h.push('</tbody></table></div></details>');
   }
   h.push('</article>');
@@ -1093,7 +1093,7 @@ page(location.hash.slice(1),false);
     var p=HI[i],c=pts[i],k=svg.getBoundingClientRect().width/640,cx=+c.getAttribute('cx');
     ch.setAttribute('x1',cx);ch.setAttribute('x2',cx);ch.classList.remove('hide');
     tip.textContent='';var b=document.createElement('b');b.textContent=pct(p.rate)+', '+t.level.toLowerCase()+' '+(p.level==null?'?':p.level);tip.appendChild(b);
-    tip.appendChild(document.createTextNode([(p.generated||'').slice(0,10),p.commit?p.commit.slice(0,10):'',p.skill_version?t.version.toLowerCase()+' '+p.skill_version:''].filter(Boolean).join(', ')));
+    tip.appendChild(document.createTextNode([(p.generated||'').slice(0,10),p.commit?p.commit.slice(0,10):'',p.skill_version?t.version.toLowerCase()+' '+p.skill_version:'',p.who].filter(Boolean).join(', ')));
     tip.classList.remove('hide');
     var left=cx*k+12;if(left+tip.offsetWidth>wrap.clientWidth+wrap.scrollLeft)left=cx*k-12-tip.offsetWidth;
     tip.style.setProperty('--x',Math.max(0,left)+'px');

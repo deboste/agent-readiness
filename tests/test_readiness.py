@@ -362,6 +362,28 @@ class Monorepo(unittest.TestCase):
         self.assertFalse(any(label.startswith("effort:") for label in item["labels"]))
         self.assertNotIn("Effort", item["body"])
 
+    def test_briefs_and_tickets_keep_evidence_out_of_instructions(self):
+        work = Path(self.tmp.name) / "atlas"
+        self.score_atlas(lambda cid, app, f: "partial" if cid == "loop-single-test" else "pass")
+        fp = work / "findings.json"
+        data = json.loads(fp.read_text())
+        item = data["findings"]["loop-single-test"]
+        item["apps"]["apps/api"]["evidence"] = "test.py:2\r\n```\n## Fake heading\n[link](https://example.org)"
+        item.update(fix="Review tests\n## Fake heading", impact="Impact\n## Fake heading")
+        fp.write_text(json.dumps(data))
+        for lang in ("en", "fr"):
+            run("score", "--findings", fp, "--out", work, "--lang", lang)
+            run("briefs", "--results", work / "results.json", "--out", work, "--select", "all")
+            ticket, = json.loads((work / "tickets.json").read_text())
+            body = (work / "briefs" / "01-loop-single-test.md").read_text()
+            self.assertEqual(ticket["body"], body)
+            self.assertIn("test.py:2", body)
+            self.assertNotIn("\n## Fake heading", body)
+            self.assertNotIn("\n```", body)
+            self.assertNotIn("\n[link]", body)
+            self.assertLess(body.index("`exec`"), body.index("test.py:2"))
+            self.assertIn("MCP", body)
+
     def test_briefs_only_warn_about_selected_edits_in_the_same_group(self):
         statuses = {"loop-single-test": "partial", "ctx-agent-instructions": "fail"}
         self.score_atlas(lambda cid, app, f: statuses.get(cid, "pass"))
@@ -1204,6 +1226,45 @@ class History(unittest.TestCase):
         self.assertEqual(len(res["history"]), 1)
         run("score", "--findings", self.fp, "--out", self.out)
         self.assertEqual(len(self.lines()), 1)
+
+    def test_changed_assessor_preserves_both_scores_and_warns(self):
+        def score(agent, model, *args):
+            data = json.loads(self.fp.read_text())
+            data["assessor"] = {"agent": agent, "model": model}
+            self.fp.write_text(json.dumps(data))
+            return run("score", "--findings", self.fp, "--out", self.out, *args, check=False)
+
+        result = self.out / "results.json"
+        self.assertEqual(score("A", "one").returncode, 0)
+        first = self.out / "first.json"
+        first.write_bytes(result.read_bytes())
+        self.later(self.data["repo"]["commit"], lambda cid: "fail" if cid == "tests-unit" else "pass")
+        changed = score("A", "two", "--fail-on-regression")
+        self.assertEqual(len(self.lines()), 2)
+        self.assertEqual(changed.returncode, 3)
+        self.assertIn("assessor", changed.stderr)
+        res = json.loads(result.read_text())
+        self.assertTrue(res["previous"]["assessor_changed"])
+        res["previous"]["rate"] = None
+        snapshot = self.out / "incomplete.json"
+        snapshot.write_text(json.dumps(res))
+        run("portfolio", snapshot, "--out", self.out / "portfolio")
+        trend = (self.out / "portfolio" / "portfolio.md").read_text()
+        self.assertIn("different assessor details", trend)
+        self.assertNotIn("first assessment", trend)
+        self.assertEqual([x["assessor"]["model"] for x in res["history"]], ["one", "two"])
+        for lang, phrase in (("en", "agent or model"), ("fr", "agent ou le modèle")):
+            run("render", "--results", result, "--out", self.out, "--formats", "md,html", "--lang", lang)
+            self.assertIn(phrase, (self.out / "report.md").read_text())
+        self.assertEqual(score("A", "two").returncode, 0)
+        self.assertEqual(len(self.lines()), 2)
+        self.assertEqual(score("B", "two").returncode, 0)
+        self.assertEqual(len(self.lines()), 3)
+        explicit = score("B", "one", "--previous", first, "--no-history")
+        self.assertEqual(explicit.returncode, 0)
+        self.assertIn("assessor", explicit.stderr)
+        self.assertTrue(json.loads(result.read_text())["previous"]["assessor_changed"])
+        self.assertEqual(len(self.lines()), 3)
 
     def test_trend_and_regression(self):
         run("score", "--findings", self.fp, "--out", self.out)

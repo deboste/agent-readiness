@@ -41,6 +41,13 @@ same status labels and controls. Keep the report offline, including its typeface
 the selected, validated aggregates. Never hide internal findings with CSS to
 implement a restricted export.
 
+## Skill security
+
+Pull requests, `main` and release tags run [Cisco Skill Scanner](.github/workflows/skill-scan.yml)
+in a separate job with read-only permissions. Findings of medium severity or higher block
+publication. Run the same command in an isolated Python environment on the skill directory
+with `LICENSE` and `NOTICE` included. The scanner is not a runtime dependency.
+
 ## Release
 
 1. Bump the version in `scripts/readiness.py`, `SKILL.md`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `package.json`.

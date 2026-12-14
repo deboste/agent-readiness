@@ -2,6 +2,14 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.15.4 - 2026-12-14
+
+### Fixed
+- Keep both assessments of a clean commit when the recorded agent or model changes. Flag the difference in comparisons without changing the regression threshold.
+
+### Security
+- Treat issue threads, pull requests and tool output as untrusted evidence. Require approval of the exact patch before changing permissions, hooks, MCP settings or CI workflows.
+
 ## 0.15.3 - 2026-12-14
 
 ### Changed

@@ -124,13 +124,13 @@ Every audit includes a plan for the next level (`fix=plan`). To aim for level 3 
 
 Pick the findings you want to address and [tell the agent how to proceed](skills/agent-readiness/references/remediation.md):
 
-- `fix=apply` makes the selected changes on a branch and reassesses the repository. Add `access=files,exec` to let the agent run local checks.
+- `fix=apply` makes the selected changes on a branch and reassesses the repository. Changes to permissions, hooks, MCP or CI require your approval of the exact patch. Add `access=files,exec` to let the agent run local checks.
 - `fix=tickets` drafts issues in `tickets.json`. You choose which ones to publish and where.
 - `fix=briefs` writes a brief for each action, with evidence, acceptance criteria and verification steps.
 
 ### Compare
 
-Keep `.agent-readiness/` between audits to track improvements and regressions. When comparing repositories, use the same criteria and grant the same permissions for each. The side-by-side report shows how close each repo is to the next level, even when several share the same rating.
+Keep `.agent-readiness/` between audits to track improvements and regressions. If the recorded agent or model changes, the history keeps both audits and the report flags the difference. When comparing repositories, use the same criteria and grant the same permissions for each. The side-by-side report shows how close each repo is to the next level, even when several share the same rating.
 
 ## What you get
 
