@@ -131,18 +131,19 @@ CATALOGUE = [c for f in ("atlas.json",)
 class Monorepo(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.repo = Path(cls.tmp.name) / "acme"
+        fixture = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(fixture.cleanup)
+        cls.repo = Path(fixture.name) / "acme"
         cls.repo.mkdir()
-        cls.out = Path(cls.tmp.name) / "out"
+        cls.out = Path(fixture.name) / "out"
         make_repo(cls.repo, MONOREPO)
         cls.collect = run("collect", "--repo", cls.repo, "--out", cls.out)
         cls.evidence = json.loads((cls.out / "evidence.json").read_text(encoding="utf-8"))
         cls.template = json.loads((cls.out / "findings.json").read_text(encoding="utf-8"))
 
-    @classmethod
-    def tearDownClass(cls):
-        cls.tmp.cleanup()
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
 
     def test_apps_discovered(self):
         apps = {a["path"]: a for a in self.evidence["apps"]}
