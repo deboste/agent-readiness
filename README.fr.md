@@ -210,9 +210,9 @@ python3 skills/agent-readiness/scripts/readiness.py explain loop-single-test --l
 
 Pour inclure les constats d’un audit, ajoutez `--results` suivi du chemin vers son fichier `.agent-readiness/results.json`.
 
-Pour huit critères, l’agent précise quel cas correspond aux preuves. Par exemple, si un outil permet de tester un seul fichier mais que la seule commande documentée lance aussi le linter, le critère du test ciblé n’est que partiellement satisfait. Le script [vérifie la cohérence du statut](skills/agent-readiness/references/assessment.md) avant de calculer le niveau. Deux agents peuvent encore interpréter les preuves différemment.
+Pour treize critères, l’agent précise quel cas correspond aux preuves. Par exemple, si un outil permet de tester un seul fichier mais que la seule commande documentée lance aussi le linter, le critère du test ciblé n’est que partiellement satisfait. Le script [vérifie la cohérence du statut](skills/agent-readiness/references/assessment.md) avant de calculer le niveau. Deux agents peuvent encore interpréter les preuves différemment.
 
-Vous pouvez [recalculer un ancien audit](skills/agent-readiness/references/reports.md#replaying-a-saved-assessment) à partir des constats enregistrés. Pour les audits réalisés à partir de la version 0.17, établissez une nouvelle référence.
+Vous pouvez [recalculer un ancien audit](skills/agent-readiness/references/reports.md#replaying-a-saved-assessment) à partir des constats enregistrés. Pour les audits réalisés à partir de la version 0.18, établissez une nouvelle référence.
 
 ## Contribuer
 

@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 from typing import TypedDict
 
-VERSION = "0.17.0"
+VERSION = "0.18.0"
 RUBRIC = "atlas-v3"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.edebost.com/en/foundations/", "fr": "https://sdlc.edebost.com/fr/fondations/"}
@@ -43,11 +43,12 @@ HISTORY_SHOWN = 24
 STALE_DAYS = 30
 
 
-FINDINGS = "agent-readiness/findings@2"
+FINDINGS = "agent-readiness/findings@3"
+PREVIOUS_FINDINGS = "agent-readiness/findings@2"
 LEGACY_FINDINGS = "agent-readiness/findings@1"
 
 # Assessors choose a case from the evidence. Never infer one from a file or signal.
-CASES = {
+PREVIOUS_CASES = {
     "loop-single-test": {
         "documented_target_and_diagnostic": "pass",
         "sole_focused_check_and_diagnostic": "pass",
@@ -100,13 +101,61 @@ CASES = {
         "absent_or_empty": "fail",
     },
 }
-READ_ONLY_CASES = ("configuration_only", "local_verified_remote_unreadable")
+CASES = {
+    **PREVIOUS_CASES,
+    "x-obs-runbooks": {
+        "operations_and_recovery": "pass",
+        "operations_without_recovery": "partial",
+        "incomplete_procedures": "partial",
+        "no_operating_procedures": "fail",
+        "linked_procedures_unreadable": "unknown",
+        "no_operational_responsibility": "na",
+    },
+    "tests-integration-e2e": {
+        "main_paths_in_gate": "pass",
+        "some_paths_covered": "partial",
+        "paths_outside_gate": "partial",
+        "gate_run_unverified": "partial",
+        "unit_checks_only": "fail",
+        "no_path_tests": "fail",
+    },
+    "sec-sbom-provenance": {
+        "sbom_and_signed_provenance": "pass",
+        "one_release_output_only": "partial",
+        "one_output_other_unverified": "partial",
+        "neither_release_output": "fail",
+        "release_evidence_unreadable": "unknown",
+        "no_build_or_release": "na",
+    },
+    "x-ctx-architecture-doc": {
+        "current_map_and_paths": "pass",
+        "incomplete_map": "partial",
+        "missing_or_stale_map": "fail",
+        "linked_map_unreadable": "unknown",
+    },
+    "x-quality-perf-guards": {
+        "automated_regression_check": "pass",
+        "guard_outside_ci": "partial",
+        "guard_run_unverified": "partial",
+        "benchmark_without_comparison": "fail",
+        "no_guard": "fail",
+        "no_sensitive_path": "na",
+    },
+}
+CASE_SETS = {FINDINGS: CASES, PREVIOUS_FINDINGS: PREVIOUS_CASES, LEGACY_FINDINGS: {}}
+READ_ONLY_CASES = (
+    "configuration_only",
+    "local_verified_remote_unreadable",
+    "one_output_other_unverified",
+    "gate_run_unverified",
+    "guard_run_unverified",
+)
 
 
-def basis_options(cid):
-    if cid not in CASES:
+def basis_options(cid, cases=CASES):
+    if cid not in cases:
         return {}
-    return {**CASES[cid], "insufficient_evidence": "unknown", "not_applicable": "na"}
+    return {**cases[cid], "insufficient_evidence": "unknown", "not_applicable": "na"}
 
 
 # ---------------------------------------------------------------- utilities
@@ -895,6 +944,7 @@ def has_observations(path):
     fields = (
         "status",
         "basis",
+        "gate",
         "rationale",
         "evidence",
         "fix",
@@ -1022,6 +1072,9 @@ def cmd_collect(args):
             entry.update({"status": overrides[c["id"]].get("status"), "evidence": CONFIG_NAME,
                           "rationale": overrides[c["id"]].get("rationale") or overrides[c["id"]].get("reason", ""),
                           "overridden": True})
+            if multi and c["scope"] == "app" and c["id"] in CASES:
+                preset = {key: entry.pop(key) for key in ("status", "rationale", "evidence")}
+                entry.update(apps={a["path"]: preset.copy() for a in scored}, fix="")
         elif c["scope"] == "app" and multi:
             entry["apps"] = {a["path"]: {"status": None, "evidence": "", "rationale": "",
                                          "hints": hints_for(c, signals, computed, a["path"], True)} for a in scored}
@@ -1032,6 +1085,8 @@ def cmd_collect(args):
         options = basis_options(c["id"])
         if options:
             entry.update(basis_options=options, verify="")
+            if c["id"] == "ci-on-push":
+                entry["gate"] = ""
             for unit in entry["apps"].values() if "apps" in entry else [entry]:
                 unit["basis"] = None
         findings[c["id"]] = entry
@@ -1042,7 +1097,8 @@ def cmd_collect(args):
         "pass/partial/fail need `evidence` (file:line, command and its result, or URL) and a one-sentence `rationale`. "
         "Where basis_options is present, choose a basis for each status from observed facts first. "
         "For partial/fail there, add verify at criterion scope: exact check and expected result. "
-        "na and unknown need a `rationale`. For fail and partial, fill `fix`: a specific next step "
+        "For configuration_only, copy a job or command from evidence into gate and name it in verify. "
+        "Leave fix empty for configuration_only. na and unknown need a `rationale`. For known gaps, fill `fix`: a specific next step "
         "in this repository (it replaces the generic hint in the action plan). Hints are leads to check, not verdicts. "
         "Write evidence, rationale and fix in the report language. Extra keys are ignored.",
         "repo": evidence["repo"],
@@ -1099,20 +1155,29 @@ def normalise_findings(data, crits, apps):
     if data.get("rubric") != RUBRIC:
         die("Incompatible findings. Run collect in a new directory.")
     schema = data.get("schema")
-    if schema not in (FINDINGS, LEGACY_FINDINGS):
+    if schema not in CASE_SETS:
         die("Unsupported findings schema. Run collect in a new directory.")
-    structured = schema == FINDINGS
+    assessor = data.get("assessor")
+    if assessor is not None and (
+        not isinstance(assessor, dict)
+        or any(assessor.get(key) is not None and not isinstance(assessor[key], str) for key in ("agent", "model"))
+    ):
+        die('assessor must be an object with optional text fields, e.g. {"agent": "name", "model": "version"}')
+    cases = CASE_SETS[schema]
     problems, out = [], {}
     raw = data.get("findings", {})
     scored = [a["path"] for a in apps if a.get("scored", True)]
     multi = len(scored) > 1
 
-    if not structured and any(
-        "basis_options" in f or "basis" in f or any("basis" in app for app in (f.get("apps") or {}).values())
-        for cid, f in raw.items()
-        if cid in CASES
-    ):
-        die("Decision cases require findings@2. Do not relabel an assessment as findings@1.")
+    for cid, f in raw.items():
+        if (
+            cid in CASES
+            and cid not in cases
+            and ("basis_options" in f or "basis" in f or any("basis" in app for app in (f.get("apps") or {}).values()))
+        ):
+            die("%s: decision cases do not match %s. Do not relabel an assessment." % (cid, schema))
+        if cid == "ci-on-push" and schema != FINDINGS and "gate" in f:
+            die("gate requires findings@3. Do not relabel an assessment.")
 
     def check(where, f, options):
         st = f.get("status")
@@ -1151,12 +1216,20 @@ def normalise_findings(data, crits, apps):
 
     for c in crits:
         f: dict = raw.get(c["id"]) or {}
-        options = basis_options(c["id"]) if structured and c["id"] in raw else {}
+        options = basis_options(c["id"], cases) if c["id"] in raw else {}
         if c["id"] not in raw:
             if c["origin"] != "atlas":
                 continue
             missing = {"status": "unknown", "rationale": "Not assessed"}
             f = {"apps": {p: missing for p in scored}} if multi and c["scope"] == "app" else missing
+        if (
+            schema == FINDINGS
+            and options
+            and multi
+            and c["scope"] == "app"
+            and (not isinstance(f.get("apps"), dict) or f.get("status") is not None)
+        ):
+            die("%s: choose a case for each scored app" % c["id"])
         if c.get("minimum") and c["scope"] == "app" and multi and (not isinstance(f.get("apps"), dict) or f.get("status") is not None):
             die("%s: prerequisites require an assessment for each app" % c["id"])
         if c["scope"] == "app" and multi and isinstance(f.get("apps"), dict) and f.get("status") is None:
@@ -1168,6 +1241,8 @@ def normalise_findings(data, crits, apps):
                     continue
                 per[p] = assessed("%s[%s]" % (c["id"], p), f["apps"][p], options)
             out[c["id"]] = {"apps": per, "fix": (f.get("fix") or "").strip(), "mode": f.get("mode")}
+            if f.get("overridden"):
+                out[c["id"]]["overridden"] = True
         else:
             base = assessed(c["id"], f, options)
             base["fix"] = (f.get("fix") or "").strip()
@@ -1194,6 +1269,18 @@ def normalise_findings(data, crits, apps):
                 problems.append("%s: fix needs a project-specific change" % c["id"])
                 investigate = True
             else:
+                if schema == FINDINGS and item.get("basis") == "configuration_only":
+                    if item["fix"]:
+                        problems.append("ci-on-push: leave fix empty until the gate results have been checked")
+                    gate = f.get("gate")
+                    if (
+                        not isinstance(gate, str)
+                        or not gate.strip()
+                        or len(gate.splitlines()) != 1
+                        or gate.strip() not in item["evidence"]
+                        or gate.strip() not in verify
+                    ):
+                        problems.append("ci-on-push: name the same gate (job or command) in evidence and verify")
                 item["verify"] = verify.strip()
                 if not investigate:
                     item["fix"] += " " + item["verify"]
@@ -1351,8 +1438,8 @@ def rules_fingerprint(crits, threshold, points, schema):
     """Changes when a rule that can move a score changes: catalogue, team overrides, threshold, points."""
     rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na", "minimum")] for c in crits]
     rules = [rows, threshold, points]
-    if schema == FINDINGS:
-        rules.append({cid: basis_options(cid) for cid in CASES})
+    if CASE_SETS[schema]:
+        rules.append({cid: basis_options(cid, CASE_SETS[schema]) for cid in CASE_SETS[schema]})
     blob = json.dumps(rules, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:12]
 
@@ -1481,6 +1568,8 @@ def guidance(res, catalogue=None):
         investigate = (fix.get("investigate") or r.get("pending") or
                        (cid == "ci-on-push" and a["status"] == "partial" and "forge" not in res["access"]))
         a["work"] = "investigate" if investigate or r.get("basis") in READ_ONLY_CASES else a["mode"]
+        if a["work"] == "investigate" and fix.get("verify"):
+            a["verify"] = fix["verify"]
         a["custom"] = r.get("hint_custom", False)
         if a["work"] == "investigate" and a["mode"] == "auto":
             a["mode"] = fix["mode"] = "guided"
@@ -1876,32 +1965,45 @@ NEEDS_ACCESS = {"team": "interview"}
 
 T = {
     "en": {
-        "title": "Agent readiness", "doc_title": "{repo}: agent readiness", "level": "Level", "of5": "of 5",
-        "verdict": "Level {n} of 5, {name}.", "rate_line": "Overall score: {rate} of the available points across {k} criteria.",
+        "title": "Agent readiness",
+        "doc_title": "{repo}: agent readiness",
+        "level": "Level",
+        "of5": "of 5",
+        "verdict": "Level {n} of 5, {name}.",
+        "rate_line": "Overall score: {rate} of the available points across {k} criteria.",
         "gap_line": "Level {n} ({name}): {rate} earned, {thr} required. You need {m} more {pts}.",
         "gap_verify": "Too many criteria remain unverified to assess level {n} ({name}).",
         "top_line": "You’ve reached level 5.",
         "verify_ci": "Check the last 20 merged changes before editing any code. If all you need is evidence that the required checks passed, those results may be enough.",
         "shallow": "The clone has limited history. Check the sample before drawing conclusions about team practices.",
         "target_met": "You’ve reached your target of level {n}.",
-        "gap_steps": "That means improving your score on at least {c} criteria.", "gap_steps1": "That means improving your score on at least one criterion.",
+        "gap_steps": "That means improving your score on at least {c} criteria.",
+        "gap_steps1": "That means improving your score on at least one criterion.",
         "gap_profile": "Scores are higher at later levels ({lv}), but a few criteria at level {n} still stand in the way.",
-        "level_rate": "level {n} at {r}", "pts": "points", "pts1": "point",
+        "level_rate": "level {n} at {r}",
+        "pts": "points",
+        "pts1": "point",
         "margin_line": "You cleared the threshold for level {n} by less than a point. One more partial result would put you below it.",
         "meta_line": "Assessed{by} on {date}{commit}. Profile: {profile}. Access: {access}.",
-        "meta_commit": " at commit {c}", "meta_dirty": " with local changes", "meta_by": " by {who}",
+        "meta_commit": " at commit {c}",
+        "meta_dirty": " with local changes",
+        "meta_by": " by {who}",
         "meta_core": "Level on the Atlas criteria alone: {n}.",
         "provisional": "Provisional: a prerequisite or more than 20% of the points remain unverified.",
-        "next_title": "Next actions", "next_intro": "Here’s one way to reach level {n} in {k} steps.",
+        "next_title": "Next actions",
+        "next_intro": "Here’s one way to reach level {n} in {k} steps.",
         "next_intro1": "This change could get you to level {n}.",
         "next_short": "These actions are not enough on their own. The criteria not verified at this level count too.",
         "next_none": "Verify the remaining criteria at this level before deciding what to change.",
-        "next_verify": "Remaining checks for level {n}", "next_verify_note": "If any of these checks fail, the plan may fall short.",
+        "next_verify": "Remaining checks for level {n}",
+        "next_verify_note": "If any of these checks fail, the plan may fall short.",
         "next_close": "No outright failures at this level. Partial results: {k}.",
         "next_risk": "This plan won’t address these failures: {items}.",
         "next_still": "Other gaps at level {n}",
         "next_still_note": "These gaps remain worth reviewing but do not prevent reaching this level.",
-        "what": "What to do", "action": "Action", "mode": "Who",
+        "what": "What to do",
+        "action": "Action",
+        "mode": "Who",
         "required": "Required",
         "threshold": "One way to reach the threshold",
         "extra": "Outside this plan",
@@ -1933,29 +2035,70 @@ T = {
         "min_1": "Partial or better required",
         "min_2": "Must pass",
         "read_first": "Evidence to collect",
-        "route_ci": "For the last 20 changes already merged, verify that required checks passed before each merge, in CI or locally. The configuration alone does not justify changing CI.",
+        "route_ci": "Read only. Of the last 20 changes, count those whose checks passed on the relevant revision before integration, not afterwards. At least 16 must qualify. Record missing results separately.",
         "options": "You must meet all prerequisites. For the remaining points, you can choose other fixes at the same level.",
         "plan_limit": "This estimate assumes every selected criterion passes. Reassess after each change.",
-        "since": "Since the assessment of {date}", "since_nodate": "Since the previous assessment",
-        "level_same": "Your level is unchanged ({n}).", "level_moved": "Your level changed from {a} to {b}.",
-        "rate_moved": "Your score changed from {a} to {b}.", "rate_same": "Your score is unchanged at {a}.",
-        "improved": "Improved", "regressed": "Regressed", "pillar_moves": "Changes by pillar", "from_to": "{name}, from {a} to {b}",
-        "none_list": "none", "trend": "Assessment history", "trend_title": "Score over time",
+        "since": "Since the assessment of {date}",
+        "since_nodate": "Since the previous assessment",
+        "level_same": "Your level is unchanged ({n}).",
+        "level_moved": "Your level changed from {a} to {b}.",
+        "rate_moved": "Your score changed from {a} to {b}.",
+        "rate_same": "Your score is unchanged at {a}.",
+        "improved": "Improved",
+        "regressed": "Regressed",
+        "pillar_moves": "Changes by pillar",
+        "from_to": "{name}, from {a} to {b}",
+        "none_list": "none",
+        "trend": "Assessment history",
+        "trend_title": "Score over time",
         "assessor_changed": "The recorded agent or model differs between audits. Check the evidence before attributing the difference to a code change.",
         "pf_assessor": "different assessor details",
         "rules_changed": "The rules changed between the two assessments. Part of the difference comes from the rules, not from the repository.",
-        "date": "Date", "commit": "Commit", "version": "Rules", "rate": "Share of points", "rate_short": "Points",
-        "levels": "Levels", "name": "Name", "threshold_label": "Threshold", "reached": "Reached", "yes": "yes", "no": "no",
-        "yes_provisional": "yes, provisional", "no_provisional": "no, provisional", "criteria": "Criteria",
-        "pillars": "Pillars", "pillar": "Pillar",
-        "apps": "Applications", "app": "Application", "kind": "Kind", "stack": "Stack", "not_scored": "not scored",
-        "rest_plan": "Other actions", "rest_intro": "Every other failed or partial criterion, grouped by level.",
-        "n_actions": "{k} actions", "n_action1": "1 action", "outside": "Outside the level calculation",
-        "detail": "Every criterion", "criterion": "Criterion", "status": "Status", "finding": "Finding", "why": "Why it matters", "evidence": "Evidence",
-        "question": "Question", "fix": "Suggested fix", "per_app": "Per application", "apps_passing": "{a} of {b} applications",
+        "date": "Date",
+        "commit": "Commit",
+        "version": "Rules",
+        "rate": "Share of points",
+        "rate_short": "Points",
+        "levels": "Levels",
+        "name": "Name",
+        "threshold_label": "Threshold",
+        "reached": "Reached",
+        "yes": "yes",
+        "no": "no",
+        "yes_provisional": "yes, provisional",
+        "no_provisional": "no, provisional",
+        "criteria": "Criteria",
+        "pillars": "Pillars",
+        "pillar": "Pillar",
+        "apps": "Applications",
+        "app": "Application",
+        "kind": "Kind",
+        "stack": "Stack",
+        "not_scored": "not scored",
+        "rest_plan": "Other actions",
+        "rest_intro": "Every other failed or partial criterion, grouped by level.",
+        "n_actions": "{k} actions",
+        "n_action1": "1 action",
+        "outside": "Outside the level calculation",
+        "detail": "Every criterion",
+        "criterion": "Criterion",
+        "status": "Status",
+        "finding": "Finding",
+        "why": "Why it matters",
+        "evidence": "Evidence",
+        "question": "Question",
+        "fix": "Suggested fix",
+        "per_app": "Per application",
+        "apps_passing": "{a} of {b} applications",
         "extensions": "Team criteria, outside the level calculation",
-        "unknown": "Not verified", "needs": "Access needed", "overridden": "set by the repository configuration",
-        "all": "All", "gaps": "Gaps", "all_pillars": "All pillars", "all_levels": "All levels", "search": "Search criteria",
+        "unknown": "Not verified",
+        "needs": "Access needed",
+        "overridden": "set by the repository configuration",
+        "all": "All",
+        "gaps": "Gaps",
+        "all_pillars": "All pillars",
+        "all_levels": "All levels",
+        "search": "Search criteria",
         "method": "Method",
         "exclude": "The score excludes criteria that don’t apply or haven’t been verified.",
         "strict": "Inapplicable criteria are excluded; unverified criteria score zero.",
@@ -1963,49 +2106,91 @@ T = {
         "level_rule": "Each level requires at least {thr} of its available points, all its prerequisites and every lower level.",
         "assessment_rule": "A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.",
         "footer": "agent-readiness {v}. {source}",
-        "lv_reached": "reached", "lv_not": "not reached", "lv_provisional": "provisional", "n_criteria": "{k} criteria",
-        "threshold_note": "The mark on each bar is the {thr} threshold.", "nav_since": "Change", "shown": "{k} criteria shown out of {n}", "values": "Show the values",
+        "lv_reached": "reached",
+        "lv_not": "not reached",
+        "lv_provisional": "provisional",
+        "n_criteria": "{k} criteria",
+        "threshold_note": "The mark on each bar is the {thr} threshold.",
+        "nav_since": "Change",
+        "shown": "{k} criteria shown out of {n}",
+        "values": "Show the values",
         "pass_when": "Rule applied",
-        "on_page": "On this page", "print": "Print", "print_long": "Print or save as PDF", "shown1": "1 criterion shown out of {n}", "reset": "Clear the filters",
+        "on_page": "On this page",
+        "print": "Print",
+        "print_long": "Print or save as PDF",
+        "shown1": "1 criterion shown out of {n}",
+        "reset": "Clear the filters",
         "empty": "No criterion matches these filters.",
-        "access_files": "repository files", "access_forge": "Git hosting service", "access_exec": "command execution", "access_external": "external tools",
+        "access_files": "repository files",
+        "access_forge": "Git hosting service",
+        "access_exec": "command execution",
+        "access_external": "external tools",
         "access_interview": "interview",
-        "colon": ":", "list_sep": ", ", "and": " and ",
-        "pf_title": "Agent readiness of {k} repositories", "pf_title1": "Agent readiness of 1 repository",
+        "colon": ":",
+        "list_sep": ", ",
+        "and": " and ",
+        "pf_title": "Agent readiness of {k} repositories",
+        "pf_title1": "Agent readiness of 1 repository",
         "pf_line": "Average level (rounded down): {level}. Range: {min} to {max}. Average score: {rate}.",
-        "pf_next": "Next level", "pf_repo": "Repository", "pf_trend": "Since the previous assessment", "pf_weakest": "Weakest pillar", "pf_blockers": "Blocking criteria",
-        "pf_stale": "over {n} days old", "pf_points": "{d} points", "pf_point1": "{d} point", "pf_same": "unchanged", "pf_level_was": "level was {n}",
-        "pf_rules": "rules changed", "pf_first": "first assessment",
-        "pf_common": "Criteria that block the most repositories", "pf_common_row": "{title} ({id}): {k} repositories",
-        "pf_history": "Earlier portfolios", "pf_rate": "Mean share of points", "pf_repos": "Repositories", "pf_mean_level": "Mean level",
+        "pf_next": "Next level",
+        "pf_repo": "Repository",
+        "pf_trend": "Since the previous assessment",
+        "pf_weakest": "Weakest pillar",
+        "pf_blockers": "Blocking criteria",
+        "pf_stale": "over {n} days old",
+        "pf_points": "{d} points",
+        "pf_point1": "{d} point",
+        "pf_same": "unchanged",
+        "pf_level_was": "level was {n}",
+        "pf_rules": "rules changed",
+        "pf_first": "first assessment",
+        "pf_common": "Criteria that block the most repositories",
+        "pf_common_row": "{title} ({id}): {k} repositories",
+        "pf_history": "Earlier portfolios",
+        "pf_rate": "Mean share of points",
+        "pf_repos": "Repositories",
+        "pf_mean_level": "Mean level",
     },
     "fr": {
-        "title": "Préparation aux agents", "doc_title": "{repo} : préparation aux agents", "level": "Niveau", "of5": "sur 5",
-        "verdict": "Niveau {n} sur 5, {name}.", "rate_line": "Score global : {rate} des points sur {k} critères pris en compte.",
+        "title": "Préparation aux agents",
+        "doc_title": "{repo} : préparation aux agents",
+        "level": "Niveau",
+        "of5": "sur 5",
+        "verdict": "Niveau {n} sur 5, {name}.",
+        "rate_line": "Score global : {rate} des points sur {k} critères pris en compte.",
         "gap_line": "Niveau {n} ({name}) : {rate} des points, pour un seuil de {thr}. Il manque {m} {pts}.",
         "gap_verify": "Trop de critères restent à vérifier pour se prononcer sur le niveau {n} ({name}).",
         "top_line": "Le niveau 5 est atteint.",
         "verify_ci": "Avant de modifier le dépôt, vérifiez les 20 dernières intégrations sur la forge. Si seule la preuve du contrôle manque, cette vérification peut suffire à franchir le palier.",
         "shallow": "Historique du clone incomplet. Vérifiez la période couverte avant de conclure sur les pratiques de l’équipe.",
         "target_met": "L’objectif de niveau {n} est atteint.",
-        "gap_steps": "Il faut progresser sur au moins {c} critères.", "gap_steps1": "Il faut progresser sur au moins un critère.",
+        "gap_steps": "Il faut progresser sur au moins {c} critères.",
+        "gap_steps1": "Il faut progresser sur au moins un critère.",
         "gap_profile": "Les scores sont meilleurs aux niveaux supérieurs ({lv}), mais quelques critères du niveau {n} bloquent la progression.",
-        "level_rate": "niveau {n} à {r}", "pts": "points", "pts1": "point",
+        "level_rate": "niveau {n} à {r}",
+        "pts": "points",
+        "pts1": "point",
         "margin_line": "La marge est inférieure à un point au niveau {n}. Un résultat partiel de plus suffirait à repasser sous le seuil.",
         "meta_line": "Évaluation réalisée{by} le {date}{commit}. Profil : {profile}. Accès : {access}.",
-        "meta_commit": " au commit {c}", "meta_dirty": " avec des modifications locales", "meta_by": " par {who}",
+        "meta_commit": " au commit {c}",
+        "meta_dirty": " avec des modifications locales",
+        "meta_by": " par {who}",
         "meta_core": "Niveau sur les seuls critères de l’Atlas : {n}.",
         "provisional": "Provisoire : il reste à vérifier un prérequis ou plus de 20 % des points.",
-        "next_title": "Prochaines actions", "next_intro": "Voici une façon d’atteindre le niveau {n} en {k} étapes.",
+        "next_title": "Prochaines actions",
+        "next_intro": "Voici une façon d’atteindre le niveau {n} en {k} étapes.",
         "next_intro1": "Cette correction pourrait suffire pour atteindre le niveau {n}.",
         "next_short": "Ces actions ne suffisent pas à elles seules. Les critères non vérifiés de ce niveau comptent aussi.",
         "next_none": "Terminez les vérifications à ce niveau avant de choisir les corrections à apporter.",
-        "next_verify": "Vérifications à faire pour le niveau {n}", "next_verify_note": "Si l’un de ces contrôles échoue, le plan risque de ne plus suffire.",
+        "next_verify": "Vérifications à faire pour le niveau {n}",
+        "next_verify_note": "Si l’un de ces contrôles échoue, le plan risque de ne plus suffire.",
         "next_close": "Aucun échec à ce niveau. Critères partiellement satisfaits : {k}.",
         "next_risk": "Échecs que ce plan ne corrige pas : {items}.",
         "next_still": "Autres écarts au niveau {n}",
         "next_still_note": "Ces écarts méritent un examen, mais n’empêchent pas d’atteindre ce niveau.",
-        "what": "Marche à suivre", "action": "Action", "mode": "Qui",
+        "what": "Marche à suivre",
+        "action": "Action",
+        "mode": "Qui",
         "required": "Prérequis",
         "threshold": "Option pour atteindre le seuil",
         "extra": "Hors de ce plan",
@@ -2037,29 +2222,70 @@ T = {
         "min_1": "Résultat partiel ou réussi exigé",
         "min_2": "Réussite obligatoire",
         "read_first": "Preuve à recueillir",
-        "route_ci": "Sur les 20 derniers changements intégrés, vérifier que les contrôles obligatoires ont réussi avant chaque intégration, en CI ou en local. La configuration seule ne justifie pas de modifier la CI.",
+        "route_ci": "En lecture seule, examiner les 20 derniers changements. Pour au moins 16, les contrôles doivent avoir réussi sur la bonne révision avant son intégration. Distinguer les résultats inaccessibles des échecs.",
         "options": "Tous les prérequis doivent être satisfaits. Pour obtenir les points restants, vous pouvez choisir d’autres corrections du même niveau.",
         "plan_limit": "Cette estimation suppose que tous les critères retenus seront satisfaits. Relancez l’évaluation après chaque correction.",
-        "since": "Depuis l’évaluation du {date}", "since_nodate": "Depuis l’évaluation précédente",
-        "level_same": "Le niveau reste à {n}.", "level_moved": "Le niveau passe de {a} à {b}.",
-        "rate_moved": "Le score passe de {a} à {b}.", "rate_same": "Le score reste à {a}.",
-        "improved": "En progrès", "regressed": "En recul", "pillar_moves": "Évolution par pilier", "from_to": "{name}, de {a} à {b}",
-        "none_list": "aucun", "trend": "Historique des évaluations", "trend_title": "Évolution du score",
+        "since": "Depuis l’évaluation du {date}",
+        "since_nodate": "Depuis l’évaluation précédente",
+        "level_same": "Le niveau reste à {n}.",
+        "level_moved": "Le niveau passe de {a} à {b}.",
+        "rate_moved": "Le score passe de {a} à {b}.",
+        "rate_same": "Le score reste à {a}.",
+        "improved": "En progrès",
+        "regressed": "En recul",
+        "pillar_moves": "Évolution par pilier",
+        "from_to": "{name}, de {a} à {b}",
+        "none_list": "aucun",
+        "trend": "Historique des évaluations",
+        "trend_title": "Évolution du score",
         "assessor_changed": "L’agent ou le modèle indiqué diffère d’un audit à l’autre. Vérifiez les preuves avant d’attribuer l’écart à une modification du code.",
         "pf_assessor": "évaluateur différent ou non renseigné",
         "rules_changed": "Les règles ont changé entre les deux évaluations. Une partie de l’écart vient des règles, pas du dépôt.",
-        "date": "Date", "commit": "Commit", "version": "Règles", "rate": "Score", "rate_short": "Points",
-        "levels": "Niveaux", "name": "Nom", "threshold_label": "Seuil", "reached": "Atteint", "yes": "oui", "no": "non",
-        "yes_provisional": "oui, provisoire", "no_provisional": "non, provisoire", "criteria": "Critères",
-        "pillars": "Piliers", "pillar": "Pilier",
-        "apps": "Applications", "app": "Application", "kind": "Type", "stack": "Stack", "not_scored": "non notée",
-        "rest_plan": "Autres actions", "rest_intro": "Les autres critères non satisfaits ou partiellement satisfaits, par niveau.",
-        "n_actions": "{k} actions", "n_action1": "1 action", "outside": "Hors calcul du niveau",
-        "detail": "Tous les critères", "criterion": "Critère", "status": "Statut", "finding": "Constat", "why": "Pourquoi c’est important", "evidence": "Preuve",
-        "question": "Question", "fix": "Correction proposée", "per_app": "Par application", "apps_passing": "{a} sur {b} applications",
+        "date": "Date",
+        "commit": "Commit",
+        "version": "Règles",
+        "rate": "Score",
+        "rate_short": "Points",
+        "levels": "Niveaux",
+        "name": "Nom",
+        "threshold_label": "Seuil",
+        "reached": "Atteint",
+        "yes": "oui",
+        "no": "non",
+        "yes_provisional": "oui, provisoire",
+        "no_provisional": "non, provisoire",
+        "criteria": "Critères",
+        "pillars": "Piliers",
+        "pillar": "Pilier",
+        "apps": "Applications",
+        "app": "Application",
+        "kind": "Type",
+        "stack": "Stack",
+        "not_scored": "non notée",
+        "rest_plan": "Autres actions",
+        "rest_intro": "Les autres critères non satisfaits ou partiellement satisfaits, par niveau.",
+        "n_actions": "{k} actions",
+        "n_action1": "1 action",
+        "outside": "Hors calcul du niveau",
+        "detail": "Tous les critères",
+        "criterion": "Critère",
+        "status": "Statut",
+        "finding": "Constat",
+        "why": "Pourquoi c’est important",
+        "evidence": "Preuve",
+        "question": "Question",
+        "fix": "Correction proposée",
+        "per_app": "Par application",
+        "apps_passing": "{a} sur {b} applications",
         "extensions": "Critères d’équipe, hors calcul du niveau",
-        "unknown": "Non vérifié", "needs": "Accès nécessaire", "overridden": "fixé par la configuration du dépôt",
-        "all": "Tous", "gaps": "Écarts", "all_pillars": "Tous les piliers", "all_levels": "Tous les niveaux", "search": "Chercher un critère",
+        "unknown": "Non vérifié",
+        "needs": "Accès nécessaire",
+        "overridden": "fixé par la configuration du dépôt",
+        "all": "Tous",
+        "gaps": "Écarts",
+        "all_pillars": "Tous les piliers",
+        "all_levels": "Tous les niveaux",
+        "search": "Chercher un critère",
         "method": "Méthode",
         "exclude": "Le calcul exclut les critères sans objet ou non vérifiés.",
         "strict": "Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point.",
@@ -2067,21 +2293,50 @@ T = {
         "level_rule": "Pour atteindre un niveau, il faut obtenir au moins {thr} des points de ce niveau, satisfaire ses prérequis et avoir atteint tous les niveaux précédents.",
         "assessment_rule": "Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) n’est pas une norme.",
         "footer": "agent-readiness {v}. {source}",
-        "lv_reached": "atteint", "lv_not": "non atteint", "lv_provisional": "provisoire", "n_criteria": "{k} critères",
-        "threshold_note": "Le trait sur chaque barre marque le seuil de {thr}.", "nav_since": "Évolution", "shown": "{k} critères affichés sur {n}", "values": "Voir les valeurs",
+        "lv_reached": "atteint",
+        "lv_not": "non atteint",
+        "lv_provisional": "provisoire",
+        "n_criteria": "{k} critères",
+        "threshold_note": "Le trait sur chaque barre marque le seuil de {thr}.",
+        "nav_since": "Évolution",
+        "shown": "{k} critères affichés sur {n}",
+        "values": "Voir les valeurs",
         "pass_when": "Règle appliquée",
-        "on_page": "Sur cette page", "print": "Imprimer", "print_long": "Imprimer ou enregistrer en PDF", "shown1": "1 critère affiché sur {n}", "reset": "Effacer les filtres",
+        "on_page": "Sur cette page",
+        "print": "Imprimer",
+        "print_long": "Imprimer ou enregistrer en PDF",
+        "shown1": "1 critère affiché sur {n}",
+        "reset": "Effacer les filtres",
         "empty": "Aucun critère ne correspond à ces filtres.",
-        "access_files": "fichiers du dépôt", "access_forge": "forge", "access_exec": "exécution de commandes", "access_external": "outils externes",
+        "access_files": "fichiers du dépôt",
+        "access_forge": "forge",
+        "access_exec": "exécution de commandes",
+        "access_external": "outils externes",
         "access_interview": "entretien",
-        "colon": " :", "list_sep": ", ", "and": " et ",
-        "pf_title": "Bilan de {k} dépôts", "pf_title1": "Bilan d’un dépôt",
+        "colon": " :",
+        "list_sep": ", ",
+        "and": " et ",
+        "pf_title": "Bilan de {k} dépôts",
+        "pf_title1": "Bilan d’un dépôt",
         "pf_line": "Niveau moyen, arrondi à l’entier inférieur : {level}. Le plus bas est {min}, le plus haut {max}. Score moyen : {rate}.",
-        "pf_next": "Palier suivant", "pf_repo": "Dépôt", "pf_trend": "Depuis l’évaluation précédente", "pf_weakest": "Pilier le plus faible", "pf_blockers": "Critères bloquants",
-        "pf_stale": "plus de {n} jours", "pf_points": "{d} points", "pf_point1": "{d} point", "pf_same": "inchangé", "pf_level_was": "niveau {n} avant",
-        "pf_rules": "règles modifiées", "pf_first": "première évaluation",
-        "pf_common": "Critères qui bloquent le plus de dépôts", "pf_common_row": "{title} ({id}) : {k} dépôts",
-        "pf_history": "Portefeuilles précédents", "pf_rate": "Score moyen", "pf_repos": "Dépôts", "pf_mean_level": "Niveau moyen",
+        "pf_next": "Palier suivant",
+        "pf_repo": "Dépôt",
+        "pf_trend": "Depuis l’évaluation précédente",
+        "pf_weakest": "Pilier le plus faible",
+        "pf_blockers": "Critères bloquants",
+        "pf_stale": "plus de {n} jours",
+        "pf_points": "{d} points",
+        "pf_point1": "{d} point",
+        "pf_same": "inchangé",
+        "pf_level_was": "niveau {n} avant",
+        "pf_rules": "règles modifiées",
+        "pf_first": "première évaluation",
+        "pf_common": "Critères qui bloquent le plus de dépôts",
+        "pf_common_row": "{title} ({id}) : {k} dépôts",
+        "pf_history": "Portefeuilles précédents",
+        "pf_rate": "Score moyen",
+        "pf_repos": "Dépôts",
+        "pf_mean_level": "Niveau moyen",
     },
 }
 
@@ -2130,7 +2385,8 @@ def study_cards(lang):
 def advice(a, t):
     work = a.get("work", a["mode"])
     if work == "investigate":
-        return t["route_ci"] if a["id"] == "ci-on-push" else t["investigate"]
+        route = t["route_ci"] if a["id"] == "ci-on-push" else t["investigate"]
+        return (route + " " + a.get("verify", "")).strip()
     if a["id"] == "sec-secret-scanning":
         return ((a["hint"] + " ") if a.get("custom") else "") + t["secret_split"]
     return a["hint"]
@@ -2821,7 +3077,7 @@ def cmd_briefs(args):
         card = cards.get(a["id"], {})
         work = a.get("work", a["mode"])
         editable = work in ("auto", "guided")
-        if work == "investigate" and r["fix"].get("verify"):
+        if work == "investigate" and not a.get("verify") and r["fix"].get("verify"):
             state.append("- " + r["fix"]["verify"])
         rule = card.get("pass") or tr(r["pass_when"], lang) or b["done_default"]
         approach = advice(a, t) if work != "human" or a["id"] == "sec-secret-scanning" else r["question"]

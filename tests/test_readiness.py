@@ -116,6 +116,8 @@ def set_status(finding, unit, status):
         unit["basis"] = next(k for k, v in finding["basis_options"].items() if v == status)
         if status in ("partial", "fail"):
             finding.update(fix="Correct the fixture.", verify="Run the fixture and expect exit 0.")
+            if unit["basis"] == "configuration_only":
+                finding.update(fix="", gate="file.txt", verify="Check the file.txt job before integration.")
 
 
 def fill(findings_path, decide):
@@ -196,6 +198,75 @@ class Monorepo(unittest.TestCase):
         self.assertIn("status", f["ci-on-push"])
         self.assertNotIn("apps", f["ci-on-push"])
 
+    def test_app_evidence_and_release_decisions_are_not_interchangeable(self):
+        fp = Path(self.tmp.name) / "cases.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        data = fill(fp, lambda cid, app, f: "pass")
+        checks = data["findings"]
+        for cid, basis in (
+            ("x-obs-runbooks", "operations_without_recovery"),
+            ("sec-sbom-provenance", "release_evidence_unreadable"),
+            ("x-ctx-architecture-doc", "missing_or_stale_map"),
+        ):
+            checks[cid]["basis"] = basis
+        checks["tests-integration-e2e"]["apps"]["apps/api"]["basis"] = "unit_checks_only"
+        checks["x-quality-perf-guards"]["apps"]["apps/web"]["basis"] = "benchmark_without_comparison"
+        fp.write_text(json.dumps(data))
+        bad = run("validate", "--findings", fp, check=False)
+        self.assertNotEqual(bad.returncode, 0)
+        for key in (
+            "x-obs-runbooks",
+            "sec-sbom-provenance",
+            "x-ctx-architecture-doc",
+            "tests-integration-e2e[apps/api]",
+            "x-quality-perf-guards[apps/web]",
+        ):
+            self.assertIn(key + ": basis", bad.stdout)
+
+    def test_scoped_override_still_collects_app_cases(self):
+        repo = Path(self.tmp.name) / "override"
+        out = Path(self.tmp.name) / "out-override"
+        cid = "x-quality-perf-guards"
+        config = {"overrides": {cid: {"status": "na", "reason": "No sensitive paths"}}}
+        make_repo(repo, {**MONOREPO, ".agent-readiness.json": json.dumps(config)}, git=False)
+        run("collect", "--repo", repo, "--out", out)
+        fp = out / "findings.json"
+        entry = json.loads(fp.read_text())["findings"][cid]
+        self.assertEqual(set(entry["apps"]), {"apps/api", "apps/web"})
+        for app in entry["apps"].values():
+            self.assertEqual(app["status"], "na")
+            self.assertIsNone(app["basis"])
+        data = fill(fp, lambda key, app, f: "na" if key == cid else "pass")
+        run("score", "--findings", fp, "--out", out, "--no-history")
+        result = json.loads((out / "results.json").read_text())
+        self.assertTrue(next(r for r in result["criteria"] if r["id"] == cid)["overridden"])
+        data["findings"][cid]["status"] = "na"
+        fp.write_text(json.dumps(data))
+        self.assertNotEqual(run("validate", "--findings", fp, check=False).returncode, 0)
+
+    def test_gate_investigation_names_the_observed_check(self):
+        fp = Path(self.tmp.name) / "cases.json"
+        fp.write_bytes((self.out / "findings.json").read_bytes())
+        data = fill(fp, lambda cid, app, f: "partial" if cid == "ci-on-push" else "pass")
+        gate = data["findings"]["ci-on-push"]
+        gate.update(gate="test-api", evidence="ci.yml:9 test-api", verify="Check all green builds.", fix="")
+        fp.write_text(json.dumps(data))
+        self.assertIn("gate", run("validate", "--findings", fp, check=False).stdout)
+        gate.update(verify="Confirm test-api ran on the reviewed API revision.")
+        fp.write_text(json.dumps(data))
+        run("score", "--findings", fp, "--out", fp.parent, "--no-history")
+        result = fp.parent / "results.json"
+        run("render", "--results", result, "--out", fp.parent, "--formats", "md")
+        report = (fp.parent / "report.md").read_text()
+        self.assertIn(gate["verify"], report)
+        self.assertIn("16", report)
+        gate.update(fix="Replace the workflow.")
+        fp.write_text(json.dumps(data))
+        self.assertNotEqual(run("validate", "--findings", fp, check=False).returncode, 0)
+        gate.update(fix="", evidence="ci.yml:9 build-web")
+        fp.write_text(json.dumps(data))
+        self.assertNotEqual(run("validate", "--findings", fp, check=False).returncode, 0)
+
     def test_decision_conflicts_are_not_scored(self):
         fp = Path(self.tmp.name) / "findings.json"
         fp.write_bytes((self.out / "findings.json").read_bytes())
@@ -245,7 +316,7 @@ class Monorepo(unittest.TestCase):
         gate.update(basis="configuration_only", verify="   ", investigate=False)
         fp.write_text(json.dumps(data))
         self.assertIn("verify", run("validate", "--findings", fp, check=False).stdout)
-        gate["verify"] = "Count pre-merge test results in the last 20 changes."
+        gate["verify"] = "Count pre-merge file.txt job results in the last 20 changes."
         fp.write_text(json.dumps(data))
         run("score", "--findings", fp, "--out", fp.parent, "--no-history")
         result = json.loads((fp.parent / "results.json").read_text())
@@ -253,7 +324,7 @@ class Monorepo(unittest.TestCase):
         run("briefs", "--results", fp.parent / "results.json", "--out", fp.parent, "--select", "all")
         (ticket,) = json.loads((fp.parent / "tickets.json").read_text())
         self.assertIn(gate["verify"], ticket["body"])
-        self.assertNotIn(gate["fix"], ticket["body"])
+        self.assertEqual(gate["fix"], "")
         self.assertNotIn("auto", result["strategies"])
 
     def test_collection_keeps_observations_before_status_assignment(self):
@@ -1353,6 +1424,25 @@ class History(unittest.TestCase):
         bad = run("score", "--findings", self.fp, "--out", self.out, "--lenient", check=False)
         self.assertNotEqual(bad.returncode, 0)
         self.assertEqual(len(self.lines()), 1)
+        self.data["schema"] = "agent-readiness/findings@2"
+        self.fp.write_text(json.dumps(self.data))
+        self.assertNotEqual(run("validate", "--findings", self.fp, check=False).returncode, 0)
+        findings = self.data["findings"]
+        findings["ci-on-push"].pop("gate")
+        for cid in (
+            "x-obs-runbooks",
+            "sec-sbom-provenance",
+            "tests-integration-e2e",
+            "x-ctx-architecture-doc",
+            "x-quality-perf-guards",
+        ):
+            for key in ("basis", "basis_options", "verify"):
+                findings[cid].pop(key)
+        self.fp.write_text(json.dumps(self.data))
+        previous = score()
+        self.assertNotEqual(previous["rules"], current["rules"])
+        self.assertNotIn("previous", previous)
+        self.data["schema"] = "agent-readiness/findings@1"
         for f in self.data["findings"].values():
             for k in ("basis", "basis_options", "verify"):
                 f.pop(k, None)
@@ -1365,7 +1455,8 @@ class History(unittest.TestCase):
         self.assertNotEqual(mixed.returncode, 0)
         self.assertIn("different assessment rules", mixed.stderr)
         self.assertNotIn("previous", old)
-        self.assertEqual(len(self.lines()), 2)
+        self.assertNotEqual(previous["rules"], old["rules"])
+        self.assertEqual(len(self.lines()), 3)
 
     def test_history_separates_scope_repository_and_access(self):
         result = self.out / "results.json"
@@ -1392,6 +1483,17 @@ class History(unittest.TestCase):
         self.assertEqual(len(res["history"]), 1)
         run("score", "--findings", self.fp, "--out", self.out)
         self.assertEqual(len(self.lines()), 1)
+
+    def test_assessor_shape_is_checked_before_scoring(self):
+        for value in ("agent", [], {"model": ["two"]}):
+            self.data["assessor"] = value
+            self.fp.write_text(json.dumps(self.data))
+            for args in (("validate",), ("score", "--out", self.out), ("score", "--out", self.out, "--lenient")):
+                with self.subTest(value=value, args=args):
+                    result = run(*args, "--findings", self.fp, check=False)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("assessor", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
 
     def test_changed_assessor_preserves_both_scores_and_warns(self):
         def score(agent, model, *args):

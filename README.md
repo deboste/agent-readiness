@@ -210,9 +210,9 @@ python3 skills/agent-readiness/scripts/readiness.py explain loop-single-test --l
 
 To include the findings from an audit, add `--results` followed by the path to its `.agent-readiness/results.json` file.
 
-For eight criteria the agent records which case the evidence supports. For example, a test runner may accept a file name even though the only documented command also runs lint. That counts as partial, not a focused test. The script [checks the status against the case](skills/agent-readiness/references/assessment.md) and calculates the level. Two agents can still interpret evidence differently.
+For thirteen criteria the agent records which case the evidence supports. For example, a test runner may accept a file name even though the only documented command also runs lint. That counts as partial, not a focused test. The script [checks the status against the case](skills/agent-readiness/references/assessment.md) and calculates the level. Two agents can still interpret evidence differently.
 
-[Replaying an older audit](skills/agent-readiness/references/reports.md#replaying-a-saved-assessment)? Saved findings still work. Start a new baseline for audits made with version 0.17 or later.
+[Replaying an older audit](skills/agent-readiness/references/reports.md#replaying-a-saved-assessment)? Saved findings still work. Start a new baseline for audits made with version 0.18 or later.
 
 ## Contribute
 

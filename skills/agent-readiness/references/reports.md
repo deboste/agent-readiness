@@ -121,12 +121,19 @@ since the previous assessment. Team checks are reported separately and never tri
 the assessment with a headless agent in the job, or commit the findings and re-score them. A
 level that moves because the judgment changed is noise: keep the same rubric, access and,
 when you can, the same model between runs. Name the agent and the model in `assessor` at the
-top of `findings.json`; the report and the history carry them.
+top of `findings.json`, e.g. `"assessor": {"agent": "name", "model": "version"}`.
+Omit unknown fields. The report and history carry this information.
+
+For an archive without Git metadata, `collect` cannot identify a commit. If you have
+verified the source revision independently, record its full SHA in `repo.commit` in
+`findings.json` before scoring. Keep the archive checksum with the private evidence.
+A separate `snapshot` field is not used in reports. Leave the commit unset if uncertain.
 
 ## Replaying a saved assessment
 
-`validate` and `score` still accept `agent-readiness/findings@1`. Version 0.17 introduces
-`findings@2` with explicit decision cases. Keep old evidence intact. Run `collect` in a fresh
+`validate` and `score` still accept `agent-readiness/findings@1` and `findings@2` with
+their original decision rules. Version 0.18 creates `findings@3` with five additional
+decisions. Keep old evidence intact. Run `collect` in a fresh
 private directory and assess again for the new baseline. Never relabel an old file. The
 histories stay separate, even at the same commit, and `--previous` rejects a comparison across
 these rules. Keep portfolios on one rules fingerprint too. For a calculation replay, keep the same findings, configuration and options and

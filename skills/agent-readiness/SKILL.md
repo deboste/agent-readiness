@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Without Python, give observations only, never a score. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.17.0"
+  version: "0.18.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -97,7 +97,10 @@ Keep any helper files inside `<out>/work` after collection.
    listed status. Put `basis` beside `status` in each scored app or on the single finding.
    A combined lint/test command is not a focused invocation. A runtime matrix does not specify
    the versions of independently installed tools. Inaccessible policies are not disabled policies.
-   For each gap, name the affected unit, file or setting and the smallest change. Include the
+   Judge paths and performance per app; distinguish wiring from execution. For `configuration_only`,
+   copy one observed job or command into `gate`, `evidence` and `verify`. Check its revision and
+   completion time against integration. For guide changes, tie a command and a local pitfall to
+   their actual sources. For each gap, name the affected unit, file or setting and the smallest change. Include the
    check and expected result in `verify` where present, otherwise in `fix`. If proof
    is missing, give a read-only check, not an edit. Set `mode` to match actual permissions.
    Never estimate implementation time or assign effort sizes, even in prose, plans or tickets.
@@ -186,7 +189,7 @@ the same level, compare the next level’s rate and the missing evidence, not ju
 - Atlas requires 80 % at each applicable level and all prior levels. Enforce each `minimum`
   at its stated scope: once for the repository or separately for each scored app.
   1. Run: a local behavior check (`pass`), plus at least `partial` on compatible tools,
-     reproducible dependencies, build or launch, and the guide.
+     reproducible dependencies, build or launch, and the README commands (`ctx-readme-commands`).
   2. Verify locally: a focused test (`pass`) and fast checks before sharing (at least `partial`).
   3. Integrate: verified checks on changes (`pass`) plus secret scanning and enforced agent permissions (both at least `partial`).
   4. Diagnose: the full local loop runs in under ten minutes and a failure can be reproduced (both `pass`).

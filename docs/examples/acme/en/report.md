@@ -22,17 +22,17 @@ Here’s one way to reach level 3 in 12 steps. You must meet all prerequisites. 
 | Action | What to do | Who |
 |---|---|---|
 | Required: Agent permissions enforced by configuration `sec-agent-permissions` | Propose a rule that protects `.env` files and prevents edits to `packages/ui/generated`. Check that the active profile denies writes to `packages/ui/generated`. | agent with your input |
-| Required: Checks on merged changes `ci-on-push` | For the last 20 changes already merged, verify that required checks passed before each merge, in CI or locally. The configuration alone does not justify changing CI. | check evidence first |
+| Required: Checks on merged changes `ci-on-push` | Read only. Of the last 20 changes, count those whose checks passed on the relevant revision before integration, not afterwards. At least 16 must qualify. Record missing results separately. Match the `ci.yml` build and test jobs for the web app and API to each change and check their completion times. | check evidence first |
 | One way to reach the threshold: Contract tests `tests-contract` | Add consumer or schema contract tests for each inter-service interface. | agent with your input |
 | One way to reach the threshold: Architecture decision records `ctx-adr` | Create docs/adr/ with a template. Write the first records from decisions the team states; never invent a rationale. | agent with your input |
 | One way to reach the threshold: Component-level instructions `x-ctx-nested-instructions` | Add a short AGENTS.md per app with its own commands and pitfalls, and link them from the root file. | agent with your input |
-| One way to reach the threshold: Architecture overview `x-ctx-architecture-doc` | Draft ARCHITECTURE.md from the repository layout and have the team correct it. | agent with your input |
+| One way to reach the threshold: Architecture overview `x-ctx-architecture-doc` | Map `apps/web`, `apps/api` and `packages/ui` in `ARCHITECTURE.md`. Trace checkout from the web app to the API using the documented paths. | agent with your input |
 | One way to reach the threshold: Logs scrubbed of secrets and personal data `sec-log-scrubbing` | Configure the logger's redaction list for tokens, passwords and personal fields, with a test. | agent with your input |
 | One way to reach the threshold: Local stand-ins for external services `env-local-service-doubles` | Add emulators or recorded fixtures for each external service and make tests use them by default. | agent with your input |
 | One way to reach the threshold: Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | Add `pnpm audit --prod` and `uv run pip-audit` to the CI workflow. | agent after approval |
 | One way to reach the threshold: CI workflows hardened `x-sec-ci-hardening` | Add explicit least-privilege permissions to each workflow and run actionlint or zizmor in CI. | agent after approval |
 | One way to reach the threshold: Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | team or administrator |
-| One way to reach the threshold: Integration or end-to-end tests `tests-integration-e2e` | List the critical paths with the team, then add one integration or end-to-end test per path and run them in the gate. | agent with your input |
+| One way to reach the threshold: Integration or end-to-end tests `tests-integration-e2e` | Extend `apps/api/tests/integration/test_orders.py` to cover refunds and exports. Run the API integration suite and confirm the refund balance and the exported order IDs. | agent with your input |
 
 Remaining checks for level 3: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review policy (`gov-risk-based-review`, interview). If any of these checks fail, the plan may fall short.
 
@@ -90,11 +90,11 @@ Your level is unchanged (2). Your score changed from 45% to 46%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.17.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.17.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.17.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.17.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.17.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.18.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.18.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.18.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.18.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.18.0 |
 
 ## Levels
 
@@ -151,13 +151,13 @@ Every other failed or partial criterion, grouped by level.
 |---|---|---|
 | Flaky tests tracked `tests-flaky-tracked` | Enable flaky detection in the test runner or CI, add a quarantine tag and open a ticket per quarantined test. | agent with your input |
 | Architecture rules enforced `quality-arch-rules` | Write the intended layering with the team, encode it in the ecosystem's boundary tool, and run it in the gate. | agent with your input |
-| Performance regressions caught by tooling `x-quality-perf-guards` | Add the guard that fits the app: N+1 detector for ORMs, size budget for front ends, benchmark check for libraries. | agent with your input |
+| Performance regressions caught by tooling `x-quality-perf-guards` | Add a query limit for the API order list and a bundle budget for checkout in the web build. In a test branch, exceed each limit separately and confirm the corresponding check fails. | agent with your input |
 | SAST on every PR `sec-sast` | Add a CodeQL workflow for JavaScript and Python, triggered on `pull_request`. | agent after approval |
-| SBOM and provenance `sec-sbom-provenance` | Add Syft for the SBOM and the forge's attestation action to the release workflow. | agent after approval |
+| SBOM and provenance `sec-sbom-provenance` | Have the image release job publish an SBOM and signed provenance for each digest. Check both documents against the same published digest and verify the signature. | agent after approval |
 | Automated release notes and publishing `ci-release-automation` | Add release-please or Changesets and adopt a commit convention it can read. | agent after approval |
 | Traces and metrics in development `obs-traces-metrics-dev` | Add OpenTelemetry instrumentation and a local collector and viewer in the dev compose file. | agent with your input |
 | Errors grouped and tracked with context `obs-error-tracking` | Add an error tracker SDK with release and trace context. | agent with your input |
-| Runbooks `x-obs-runbooks` | Write a runbook per recurring incident or operation from what the team describes. | agent with your input |
+| Runbooks `x-obs-runbooks` | Document how to roll back both services and recover interrupted orders in `docs/runbooks/`. Follow the steps in staging and confirm each order appears once. | agent with your input |
 | Health endpoint and alerts `obs-health-alerts` | Add a health endpoint and versioned alert rules routed to the owning team. | agent with your input |
 | Monorepo orchestration and build cache `x-loop-monorepo-orchestration` | Add a workspace task runner with affected-only execution and caching, locally and in CI. | agent with your input |
 | Preview environment per PR `x-ci-preview-envs` | Enable preview deployments on pull requests and post the URL as a PR comment. | agent with your input |
@@ -226,7 +226,7 @@ Every other failed or partial criterion, grouped by level.
 | `apps/web` |  | Pass | Vitest checks the error message shown for invalid input. (run locally) Evidence: `pnpm --filter web test`: 118 passed, 9.3 s |
 | Integration or end-to-end tests `tests-integration-e2e` | 3 | Partial (1 of 2 applications) |  |
 | `apps/api` |  | Partial | Three integration tests cover order creation. None cover refunds or exports. (from files) Evidence: `apps/api/tests/integration/` |
-| `apps/web` |  | Pass | Playwright covers login, cart and checkout. It runs in CI. (from files) Evidence: `apps/web/e2e/`, `.github/workflows/ci.yml:9` |
+| `apps/web` |  | Pass | CI run 418 exercised login, cart and checkout with Playwright before merge. (from files) Evidence: `apps/web/e2e/`, `.github/workflows/ci.yml:9` |
 | Contract tests `tests-contract` | 3 | Fail |  |
 | `apps/api` |  | Fail | Nothing checks that the API matches the schema the web app uses. (from files) Evidence: no schema test in `apps/api/tests/` |
 | `apps/web` |  | Not applicable | The web app publishes no interface that another service uses. |
@@ -305,7 +305,7 @@ Every other failed or partial criterion, grouped by level.
 | `apps/web` |  | Not applicable | The web app exposes no API. |
 | One instruction source for every agent `x-ctx-multi-agent-instructions` | 2 | Pass | AGENTS.md is the only source. CLAUDE.md is just an import. (from files) Evidence: `CLAUDE.md:1` |
 | Component-level instructions `x-ctx-nested-instructions` | 3 | Fail | A single AGENTS.md at the root covers two apps with different commands. (from files) Evidence: `AGENTS.md` |
-| Architecture overview `x-ctx-architecture-doc` | 3 | Fail | The repository has no architecture overview. (from files) Evidence: no `ARCHITECTURE.md` |
+| Architecture overview `x-ctx-architecture-doc` | 3 | Fail | The repository has no architecture overview. (from files) Evidence: `README.md` and `docs/` describe setup but not how the services interact. |
 | Instruction file validated automatically `x-ctx-instructions-validated` | 5 | Fail | Nothing checks the paths and commands cited in AGENTS.md. (from files) Evidence: `.github/workflows/ci.yml` |
 
 ### Observability (22%)
@@ -327,7 +327,7 @@ Every other failed or partial criterion, grouped by level.
 | Health endpoint and alerts `obs-health-alerts` | 4 | Partial (0 of 2 applications) |  |
 | `apps/api` |  | Partial | `/healthz` exists and the container probes it. No alerts are committed. (from files) Evidence: `apps/api/Dockerfile:2`, `apps/api/app/main.py:4` |
 | `apps/web` |  | Fail | No health endpoint and no alerts. (from files) Evidence: `apps/web/src/` |
-| Runbooks `x-obs-runbooks` | 4 | Fail | No runbooks. (from files) Evidence: no `docs/runbooks/` |
+| Runbooks `x-obs-runbooks` | 4 | Fail | No runbooks. (from files) Evidence: `README.md` and `docs/` contain no recovery steps or links to operating procedures. |
 | Deployments visible in telemetry `x-obs-deploy-markers` | 4 | Not verified (0 of 2 applications) | apps/api: No access to telemetry.; apps/web: No access to telemetry. |
 | `apps/api` |  | Not verified | No access to telemetry. |
 | `apps/web` |  | Not verified | No access to telemetry. |
@@ -375,4 +375,4 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.
 
-[Agent Readiness](https://github.com/deboste/agent-readiness) 0.17.0. [Atlas AI SDLC](https://sdlc.edebost.com/en/foundations/) (CC BY 4.0)
+[Agent Readiness](https://github.com/deboste/agent-readiness) 0.18.0. [Atlas AI SDLC](https://sdlc.edebost.com/en/foundations/) (CC BY 4.0)

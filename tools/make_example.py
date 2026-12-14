@@ -29,6 +29,10 @@ CASES = {
     "sec-secret-scanning": "local_and_blocking_remote",
     "ci-on-push": "configuration_only",
     "ci-branch-protection": "all_required_rules_enforced",
+    "x-obs-runbooks": "no_operating_procedures",
+    "x-ctx-architecture-doc": "missing_or_stale_map",
+    "sec-sbom-provenance": "neither_release_output",
+    "x-quality-perf-guards": "no_guard",
 }
 EARLIER_CASES = {
     "env-tool-versions": "toolchain_unspecified",
@@ -56,7 +60,9 @@ def build(lang, work, check):
     d["assessor"] = {"agent": "Claude Code", "model": "claude-opus-5-5"}
 
     def put(cid, e, v):
-        if cid in CASES:
+        if cid == "tests-integration-e2e":
+            e["basis"] = "main_paths_in_gate" if v[0] == "pass" else "some_paths_covered"
+        elif cid in CASES:
             e["basis"] = CASES[cid]
         e["status"], e["rationale"], e["evidence"] = v[0], v[1], v[2]
         if len(v) > 3:
@@ -66,8 +72,10 @@ def build(lang, work, check):
     assert not missing, missing
     for cid, f in d["findings"].items():
         v = story.STORY[cid]
-        if cid == "ci-on-push":
-            f.update(investigate=True, verify=story.VERIFY[cid])
+        if cid in story.ACTIONS:
+            f["fix"], f["verify"] = story.ACTIONS[cid]
+        elif cid == "ci-on-push":
+            f.update(investigate=True, gate="ci.yml", verify=story.VERIFY[cid])
         elif cid == "sec-agent-permissions":
             f.update(
                 verify=story.VERIFY[cid],

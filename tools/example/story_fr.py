@@ -3,7 +3,29 @@
 P, H, F, N, U = "pass", "partial", "fail", "na", "unknown"
 VERIFY = {
     "sec-agent-permissions": "Vérifier que le profil actif interdit l’écriture dans `packages/ui/generated`.",
-    "ci-on-push": "Compter les changements dont la compilation et les tests ont réussi avant intégration. Il en faut au moins 16 sur les 20 derniers.",
+    "ci-on-push": "Pour chaque changement, retrouver dans `ci.yml` les tâches de compilation et de test du site et de l’API, puis comparer leurs heures de fin à celle de l’intégration.",
+}
+ACTIONS = {
+    "x-obs-runbooks": [
+        "Décrire dans `docs/runbooks/` comment revenir à la version précédente des deux services et reprendre les commandes interrompues.",
+        "En préproduction, suivre la procédure et vérifier que chaque commande apparaît une seule fois.",
+    ],
+    "tests-integration-e2e": [
+        "Compléter `apps/api/tests/integration/test_orders.py` avec un remboursement et un export.",
+        "Lancer les tests d’intégration de l’API et vérifier le solde après remboursement et les identifiants exportés.",
+    ],
+    "sec-sbom-provenance": [
+        "À la publication de chaque image, produire une nomenclature logicielle et une attestation de provenance signée.",
+        "Comparer les deux empreintes à celle de l’image publiée et vérifier la signature.",
+    ],
+    "x-ctx-architecture-doc": [
+        "Décrire les échanges entre `apps/web`, `apps/api` et `packages/ui` dans `ARCHITECTURE.md`.",
+        "Suivre le parcours d’achat du site à l’API à partir des chemins indiqués.",
+    ],
+    "x-quality-perf-guards": [
+        "Limiter le nombre de requêtes pour la liste des commandes et le poids du JavaScript chargé au paiement.",
+        "Sur une branche de test, dépasser chaque limite séparément et vérifier que le contrôle correspondant échoue.",
+    ],
 }
 EARLIER_ACTIONS = {
     "env-tool-versions": (
@@ -196,7 +218,7 @@ STORY = {
         ),
         "web": (
             P,
-            "La CI lance les tests Playwright sur la connexion, le panier et le paiement.",
+            "Avant la fusion, l’exécution 418 de la CI a testé la connexion, le panier et le paiement avec Playwright.",
             "`apps/web/e2e/`, `.github/workflows/ci.yml:9`",
         ),
     },
@@ -282,7 +304,11 @@ STORY = {
         "Un seul AGENTS.md à la racine pour deux applications aux commandes différentes.",
         "`AGENTS.md`",
     ),
-    "x-ctx-architecture-doc": (F, "Aucune vue d’ensemble de l’architecture.", "pas de `ARCHITECTURE.md`"),
+    "x-ctx-architecture-doc": (
+        F,
+        "Aucune vue d’ensemble de l’architecture.",
+        "`README.md` et `docs/` décrivent l’installation, pas les échanges entre services.",
+    ),
     # level 4
     "loop-full-check-under-10min": (
         P,
@@ -374,7 +400,11 @@ STORY = {
         "api": (F, "Aucun environnement par PR.", "`.github/workflows/`"),
         "web": (P, "Vercel publie une prévisualisation pour chaque PR.", "`vercel.json`"),
     },
-    "x-obs-runbooks": (F, "Aucun runbook.", "pas de `docs/runbooks/`"),
+    "x-obs-runbooks": (
+        F,
+        "Aucun runbook.",
+        "Aucune procédure de reprise ni lien vers un guide d’exploitation dans `README.md` et `docs/`.",
+    ),
     "x-obs-deploy-markers": {
         "api": (U, "Aucun accès à la télémétrie.", ""),
         "web": (U, "Aucun accès à la télémétrie.", ""),

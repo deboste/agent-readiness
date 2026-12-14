@@ -3,7 +3,29 @@
 P, H, F, N, U = "pass", "partial", "fail", "na", "unknown"
 VERIFY = {
     "sec-agent-permissions": "Check that the active profile denies writes to `packages/ui/generated`.",
-    "ci-on-push": "Count how many of the last 20 changes passed build and test before integration. The target is 16.",
+    "ci-on-push": "Match the `ci.yml` build and test jobs for the web app and API to each change and check their completion times.",
+}
+ACTIONS = {
+    "x-obs-runbooks": [
+        "Document how to roll back both services and recover interrupted orders in `docs/runbooks/`.",
+        "Follow the steps in staging and confirm each order appears once.",
+    ],
+    "tests-integration-e2e": [
+        "Extend `apps/api/tests/integration/test_orders.py` to cover refunds and exports.",
+        "Run the API integration suite and confirm the refund balance and the exported order IDs.",
+    ],
+    "sec-sbom-provenance": [
+        "Have the image release job publish an SBOM and signed provenance for each digest.",
+        "Check both documents against the same published digest and verify the signature.",
+    ],
+    "x-ctx-architecture-doc": [
+        "Map `apps/web`, `apps/api` and `packages/ui` in `ARCHITECTURE.md`.",
+        "Trace checkout from the web app to the API using the documented paths.",
+    ],
+    "x-quality-perf-guards": [
+        "Add a query limit for the API order list and a bundle budget for checkout in the web build.",
+        "In a test branch, exceed each limit separately and confirm the corresponding check fails.",
+    ],
 }
 EARLIER_ACTIONS = {
     "env-tool-versions": ("List required tools in mise.toml.", "Match every setup command to a version."),
@@ -168,7 +190,7 @@ STORY = {
         ),
         "web": (
             P,
-            "Playwright covers login, cart and checkout. It runs in CI.",
+            "CI run 418 exercised login, cart and checkout with Playwright before merge.",
             "`apps/web/e2e/`, `.github/workflows/ci.yml:9`",
         ),
     },
@@ -247,7 +269,11 @@ STORY = {
         "A single AGENTS.md at the root covers two apps with different commands.",
         "`AGENTS.md`",
     ),
-    "x-ctx-architecture-doc": (F, "The repository has no architecture overview.", "no `ARCHITECTURE.md`"),
+    "x-ctx-architecture-doc": (
+        F,
+        "The repository has no architecture overview.",
+        "`README.md` and `docs/` describe setup but not how the services interact.",
+    ),
     # level 4
     "loop-full-check-under-10min": (
         P,
@@ -335,7 +361,11 @@ STORY = {
         "api": (F, "No per-PR environment.", "`.github/workflows/`"),
         "web": (P, "Vercel publishes a preview for each PR.", "`vercel.json`"),
     },
-    "x-obs-runbooks": (F, "No runbooks.", "no `docs/runbooks/`"),
+    "x-obs-runbooks": (
+        F,
+        "No runbooks.",
+        "`README.md` and `docs/` contain no recovery steps or links to operating procedures.",
+    ),
     "x-obs-deploy-markers": {"api": (U, "No access to telemetry.", ""), "web": (U, "No access to telemetry.", "")},
     "obs-reproduce-failure": (U, "Checks passed. No trace shows a failure being reproduced.", ""),
     # level 5

@@ -25,7 +25,7 @@ that could disclose them. Missing ignore patterns alone do not prove an exposure
 
 Use one snapshot of each scored unit and its inherited configuration. Record the source,
 what it establishes and what remains unreadable. Do this before consulting earlier scores.
-In `findings@2`, eight criteria include `basis_options`. Copy one key to `basis` next to
+In `findings@3`, thirteen criteria include `basis_options`. Copy one key to `basis` next to
 `status` (per app where applicable). Use the most specific supported case. The validator
 checks the pair against the bundled rules, not the editable list. It cannot verify your reading.
 Use `insufficient_evidence` only for an unresolved fact without a more specific case;
@@ -55,6 +55,47 @@ Use `insufficient_evidence` only for an unresolved fact without a more specific 
 - **`ctx-agent-instructions`**: a test script or a user README alone does not provide agent
   guidance. Look for an equivalent contributor or agent guide, including linked sources.
   Absent or empty is `fail`; actual guidance missing commands or local pitfalls is `partial`.
+
+### Paths, releases and operations
+
+Judge the first two checks per scored app. Record both what the check exercises and
+where it runs. A matching CI result or an equivalent trusted record can establish a
+run. The twenty-change frequency belongs to `ci-on-push`, not these checks. Apply the
+local gate ceiling below. Never promote a workflow definition to an observed result.
+
+- **`tests-integration-e2e`**: name the public journey and the boundary crossed. A library
+  can qualify through a consumer exercising its packaged entry point, a real HTTP exchange
+  or a backend subprocess. Repeating unit assertions against a source file does not count
+  (`unit_checks_only`). Use `no_path_tests` if none exist. Covering only some main paths is
+  `some_paths_covered`, even if execution is uncertain. With full coverage, distinguish
+  `paths_outside_gate` (known omission), `gate_run_unverified` (wired, result inaccessible;
+  investigate) and `main_paths_in_gate` (run confirmed). A failing assertion can prove
+  execution; record the failure, never call the build green.
+- **`x-quality-perf-guards`**: identify an actual cost risk first. A trivial operation with
+  no sensitive path is `no_sensitive_path`. A benchmark that only prints times is
+  `benchmark_without_comparison`, not a guard. Without even a benchmark use `no_guard`.
+  A check must detect a regression against a limit or baseline. Use `guard_outside_ci`
+  if it runs only locally, `guard_run_unverified` if configured but not observed in CI,
+  and `automated_regression_check` for a confirmed CI comparison. One relevant guard suffices.
+- **`x-obs-runbooks`**: list operations owned here. Include releases maintained here, even for templates.
+  Publishing a package counts even without a running service. Consumer installation alone does not. Use
+  `no_operational_responsibility` only when nothing is operated or released here. Check linked
+  procedures before local absence: an inaccessible source is `linked_procedures_unreadable`.
+  No procedure is `no_operating_procedures`; a happy path alone is `operations_without_recovery`.
+  Use `incomplete_procedures` for other gaps and `operations_and_recovery` when routine work
+  and common failures are covered, such as a failed publish and a safe retry.
+- **`sec-sbom-provenance`**: identify the shipped artifact, then check for an SBOM and
+  signed provenance for that same artifact. A signature on a tag alone is neither. Use
+  `no_build_or_release` only when neither applies. With no proven output, distinguish
+  confirmed absence (`neither_release_output`) from an unreadable release process
+  (`release_evidence_unreadable`). With one, use `one_release_output_only` if the other
+  is absent, `one_output_other_unverified` if inaccessible. Both give `sbom_and_signed_provenance`.
+- **`x-ctx-architecture-doc`**: look for a map in any guide, not a particular filename.
+  A single component needs only its role, entry point and code location. For multiple
+  components trace a real interaction and match each to a path. A usage snippet or code
+  you mapped yourself is not documentation. Use `current_map_and_paths` for a match,
+  `incomplete_map` for a correct but incomplete overview, `missing_or_stale_map` for none
+  or materially wrong directions, `linked_map_unreadable` if the relevant link is inaccessible.
 
 ### Evidence outside the checkout
 
@@ -109,8 +150,17 @@ For example, if the only test command includes lint and the runner supports sele
 }
 ```
 
-For `configuration_only`, leave `fix` empty and describe how to check the actual jobs
-and results on the relevant changes. Do not use a proposed branch rule as a verification step.
+For `configuration_only`, leave `fix` empty. Copy a real job name, command or workflow path
+verbatim into `gate` and mention that same text in `evidence` and `verify`. Name the jobs,
+including any matrix variants. For example, for `gate: "npm test"`, use evidence such as
+`ci.yml:21 runs npm test` and verify by matching `npm test` on Node 18 and 22 to the candidate
+revision and comparing completion times with integration. The report supplies the 16/20 rule.
+A green build after integration does not count. Never guess a default branch from a badge.
+
+For `ctx-agent-instructions`, cite a real pitfall and the exact documented command. Check
+scripts against their definitions, package-manager commands against their documented usage,
+and pitfalls against code or tests. `npm install` is not a script that must appear in
+`package.json`. If a command is new, label it as proposed and state how to test it.
 
 - `investigate: true` means read-only verification first. Use it when the check might exist but
   the results or policy are inaccessible, including partial forge access. Say what would settle it.
@@ -411,8 +461,8 @@ checks, not for unreadable policy. Say so in the rationale of `ci-on-push`.
 |---|---|
 | Library or SDK | health and alerts, run locally, preview environments, deploy markers. Contract tests: tests against the provider APIs it wraps (recorded responses checked by live probes) count. API docs: a reference generated from the public API counts |
 | CLI tool or desktop tool | preview environments, health and alerts, contract tests, API docs (judge generated command docs instead), deploy markers; error tracking, error-to-ticket when the tool sends no telemetry or makes it opt-in; structured logs and log scrubbing when it only prints messages to its user. A release runbook counts for runbooks |
-| Project template or starter | judge what a copy inherits (CI, lint, types, tests, instruction file, templates, env example, devcontainer). Run-time, operations and product criteria are `na` ("template: nothing runs in production"): rollback, production telemetry, health and alerts, error tracking, deploy markers, isolation from production. Team practices judge the template's own maintainers. GitHub marks templates with `is_template`; `collect` prints a `template` lead (`computed.template`) from template configs and README wording |
-| Sample or reference app never deployed | the same run-time and operations criteria as a template, with the reason "not deployed" |
+| Project template or starter | judge what a copy inherits (CI, lint, types, tests, instruction file, templates, env example, devcontainer). Exclude operations owned only by users of a copy (`na`): production rollback, telemetry, alerts, error tracking and deploy markers. Judge the maintainers’ own releases, recovery procedures and team practices separately. GitHub marks templates with `is_template`; `collect` prints a `template` lead (`computed.template`) from template configs and README wording |
+| Sample or reference app never deployed | apply the same distinction as for a template. A disposable cluster used only for tests is not a production deployment. Check whether maintainers publish packages or images before excluding runbooks. |
 | Static site or documentation | contract tests, database schema, log scrubbing, traces and metrics, health and alerts; error tracking and error-to-ticket unless the site ships client code with logic; a site with edge functions or scheduled collectors is a service for those parts |
 | Infrastructure as code | unit tests become plan or policy tests (judge those), API docs |
 | Mobile app | health endpoint; preview environment per PR becomes preview build, deployment becomes store submission (judge those) |
