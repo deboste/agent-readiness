@@ -17,11 +17,27 @@
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="#use">Use</a> ·
+  <a href="#use">Modes</a> ·
   <a href="https://deboste.github.io/agent-readiness/examples/acme/en/report.html">Example report</a> ·
   <a href="https://sdlc.edebost.com/en/agent-readiness/">Website</a> ·
   <a href="README.fr.md">Français</a>
 </p>
+
+## Use
+
+After [installation](#install), open your coding agent in the repository. Ask for an audit, then use the findings to decide what to do next.
+
+| Mode | Example request |
+| --- | --- |
+| [**Audit**](#audit) | Is this repository ready for coding agents? Show me what blocks the next level. |
+| [**Explain**](#explain) | Why did the API get a partial result for focused tests? Show me the evidence. |
+| [**Plan**](#plan) | What would it take to reach level 3? Which changes are mandatory? |
+| [**Fix**](#fix) | On a branch, document how to run one API test. Run it and reassess the API. |
+| [**Compare**](#compare) | Compare these two repositories. What blocks each one from reaching the next level? |
+
+**By default, the agent reads files and writes a report and plan.** It needs your permission to run project commands, inspect CI results or change code.
+
+You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code plugin), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
 
 <p align="center">
   <picture>
@@ -30,7 +46,29 @@
   </picture>
 </p>
 
-Your agent reads the repository and judges each criterion of the [Atlas AI SDLC foundations](https://sdlc.edebost.com/en/foundations/): 11 pillars, levels 0 to 5. It cites a file, a command or a link for every status, gives the level, and lists the shortest set of actions to reach the next one. Then it can fix the gaps on a branch, open tickets, or write briefs for other agents.
+### Audit
+
+Start with the whole repository or name an application such as `apps/api`. The report in `.agent-readiness/` gives a level for the repository and each app. It cites files, command results or links and flags what remains unverified. A workflow file shows what CI is configured to run. To check whether it actually passed, grant `access=files,forge`.
+
+### Explain
+
+Ask about a criterion, a pillar or a level, even before your first audit. With a saved assessment, the agent can explain the result in your repository. For example, a test runner may support selecting one test, but if the project never documents the command, `loop-single-test` only gets partial credit.
+
+### Plan
+
+Every audit includes a plan (`fix=plan`). Set `target=3` to see the steps up to level 3. The plan lists missing evidence, mandatory fixes and the shortest set of changes to reach the points threshold. Ask “What if we only fix the API tests?” to see the projected level without changing the recorded score.
+
+### Fix
+
+Choose the findings you want to address and [how to handle them](skills/agent-readiness/references/remediation.md):
+
+- `fix=apply` makes the selected changes on a branch and reassesses the repository. Add `access=files,exec` to let the agent run local checks.
+- `fix=tickets` drafts issues in `tickets.json`. You choose which ones to publish and where.
+- `fix=briefs` writes a brief for each action, with evidence, acceptance criteria and verification steps.
+
+### Compare
+
+Keep `.agent-readiness/` between audits to see what improved or regressed. For several repositories, use the same criteria and access for each. The portfolio shows how close each repository is to its next level, even when their current levels match.
 
 ## Install
 
@@ -91,36 +129,11 @@ pi install git:github.com/deboste/agent-readiness
   unzip -q agent-readiness.zip -d .agents/skills
   ```
 
-## Use
-
-Open your agent in the repository and ask:
-
-```
-Assess the agent readiness of this repository.
-```
-
-The agent collects facts, judges each criterion, then writes the reports to `.agent-readiness/` and gives you a short summary. A first assessment takes a few minutes on a small repository, longer on a large monorepo.
-
-More requests:
-
-- "Agent readiness of `apps/api` only, security and CI pillars, gaps report."
-- "What blocks level 3? Fix what you can on a branch."
-- "Why does the pre-commit hooks criterion fail, and why does it matter?"
-- "Create the tickets to reach level 2."
-- "Compare the readiness of these three repositories."
-
-You can also call it by name: `/agent-readiness:agent-readiness` (Claude Code plugin), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
-
 ## What you get
 
-- **A level per repository and application.** Atlas requires 80% at each level. Each app must meet its own prerequisites. Repository checks apply to all apps. Missing evidence leaves the level unconfirmed.
-- **Evidence for every status.** A file and line, a command result or a URL, plus one sentence of rationale.
-- **Compare options.** “What could the agent do alone after approval? What if we only fix the API tests?” Compare projected levels with the actual result. Each priority explains the consequence for your project.
-- **Share an excerpt.** “Prepare a copy with the level and verified checks, without the repository name.” The `share` mode writes only selected groups to a new directory. The `summary` report remains internal.
-- **Examples and checks.** Open a criterion to see why it matters, what partial and insufficient results look like, and how to verify the change. Ask “Which part can you do, and what needs an administrator?”
-- **Reports.** Markdown, self-contained HTML (light and dark, printable), JSON, PDF. In English or French. Jump from an action to its evidence, or see only the gaps that count towards the next level.
-- **History.** Each assessment is kept. The next report shows what improved, what regressed and the trend.
-- **Fixes.** On a branch, as tickets, or as briefs for other agents. Never without your go-ahead.
+The HTML report works offline. Open a criterion to see the evidence for each app and how to verify a fix. Use `report=gaps` to focus on failed, partial and unverified checks. [Reports](skills/agent-readiness/references/reports.md) are available in English and French as HTML, Markdown, JSON or PDF.
+
+To share an excerpt, ask for `report=share` and choose what to include: level, status counts or verification results. The agent writes a separate copy in Markdown, HTML or JSON without repository names, paths or evidence excerpts. `report=summary` is for internal use.
 
 See the example on a fictional monorepo (two apps, one library): HTML report in [English](https://deboste.github.io/agent-readiness/examples/acme/en/report.html) and [French](https://deboste.github.io/agent-readiness/examples/acme/fr/report.html), Markdown in [English](docs/examples/acme/en/report.md) and [French](docs/examples/acme/fr/report.md).
 
@@ -158,6 +171,8 @@ Access levels:
 - `external`: reads tickets, observability and analytics through the tools of the session.
 - `interview`: asks you the questions no file can answer.
 
+The [Atlas AI SDLC scale](https://sdlc.edebost.com/en/foundations/) covers 11 pillars. To reach a level, you need at least 80% of the points at that level and each earlier one, plus all prerequisites. Each application must meet its own prerequisites. Shared checks apply to the repository.
+
 Atlas has 70 criteria: 5 at level 1, then 15, 20, 20 and 10. Applicability depends on the project. Database migrations, for example, do not apply without a database. Missing evidence stays unverified and earns no points. Only inapplicable criteria leave the denominator.
 
 Team checks appear in the report without affecting the level.
@@ -183,6 +198,14 @@ Criteria describe outcomes, not tools. Tool names are examples, and a newer or r
 2. The agent judges each criterion: `pass`, `partial`, `fail`, `na` or `unknown`, with evidence and rationale.
 3. `readiness.py score` computes the levels, the level of each app, the shortest path to the next level and the ranked plan. It keeps the history; `--fail-on-regression` can gate a CI job.
 4. `readiness.py render` writes the reports. `briefs` writes one brief per action and `tickets.json`. `portfolio` shows each repository’s level and how close it is to the next one.
+
+You can also look up a rule without running an audit. From the root of this skill’s source repository:
+
+```bash
+python3 skills/agent-readiness/scripts/readiness.py explain loop-single-test --lang en
+```
+
+To include the findings from an audit, add `--results` followed by the path to its `.agent-readiness/results.json` file.
 
 The script does the arithmetic and the agent judges each criterion. The level can be recomputed exactly, and every status comes with its reason.
 

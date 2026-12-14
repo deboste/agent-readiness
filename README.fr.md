@@ -17,11 +17,27 @@
 
 <p align="center">
   <a href="#installer">Installer</a> ·
-  <a href="#utiliser">Utiliser</a> ·
+  <a href="#utiliser">Modes</a> ·
   <a href="https://deboste.github.io/agent-readiness/examples/acme/fr/report.html">Exemple de rapport</a> ·
   <a href="https://sdlc.edebost.com/fr/agent-readiness/">Site</a> ·
   <a href="README.md">English</a>
 </p>
+
+## Utiliser
+
+Après [l’installation](#installer), ouvrez votre agent de code dans le dépôt. Demandez un audit, puis appuyez-vous sur les résultats pour choisir la suite.
+
+| Mode | Exemple de demande |
+| --- | --- |
+| [**Auditer**](#auditer) | Ce dépôt est-il prêt pour les agents de code ? Montre-moi ce qui bloque le niveau suivant. |
+| [**Expliquer**](#expliquer) | Pourquoi le résultat est-il partiel pour les tests ciblés de l’API ? Montre-moi les preuves. |
+| [**Planifier**](#planifier) | Que manque-t-il pour atteindre le niveau 3 ? Quelles corrections sont obligatoires ? |
+| [**Corriger**](#corriger) | Sur une branche, documente la commande pour lancer un seul test de l’API. Exécute-la et réévalue l’API. |
+| [**Comparer**](#comparer) | Compare ces deux dépôts. Qu’est-ce qui empêche chacun de passer au niveau suivant ? |
+
+**Par défaut, l’agent lit les fichiers et produit un rapport avec un plan d’action.** Il lui faut votre accord pour lancer les commandes du projet, consulter les résultats de CI ou modifier le code.
+
+Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (plugin Claude Code), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
 
 <p align="center">
   <picture>
@@ -30,7 +46,29 @@
   </picture>
 </p>
 
-Votre agent lit le dépôt et juge chaque critère des [fondations Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) : 11 piliers, niveaux 0 à 5. Pour chaque statut, il cite un fichier, une commande ou un lien. Il donne le niveau et la liste la plus courte d’actions pour passer au suivant. Il peut ensuite corriger les écarts sur une branche, créer les tickets, ou écrire des briefs pour d’autres agents.
+### Auditer
+
+Évaluez tout le dépôt ou précisez une application, par exemple `apps/api`. Le rapport dans `.agent-readiness/` donne un niveau pour le dépôt et pour chaque application. Il cite les fichiers, résultats de commandes ou liens disponibles et signale les points à vérifier. Un fichier de configuration décrit ce que la CI doit lancer. Pour vérifier que les contrôles ont réussi, autorisez `access=files,forge`.
+
+### Expliquer
+
+Vous pouvez poser une question sur un critère, un pilier ou un niveau avant même le premier audit. Avec les résultats d’un audit, l’agent peut expliquer le statut obtenu dans votre dépôt. Par exemple, si l’outil permet d’isoler un test mais que le projet ne documente pas la commande, le critère `loop-single-test` reste partiel.
+
+### Planifier
+
+Chaque audit comprend un plan d’action (`fix=plan`). Indiquez `target=3` pour voir les étapes jusqu’au niveau 3. Le plan distingue les preuves manquantes, les corrections obligatoires et le minimum de changements pour atteindre le seuil de points. Demandez « Et si on corrigeait uniquement les tests de l’API ? » pour voir le niveau projeté sans modifier le score enregistré.
+
+### Corriger
+
+Choisissez les écarts à traiter et [la façon de les corriger](skills/agent-readiness/references/remediation.md) :
+
+- `fix=apply` applique les corrections choisies sur une branche, puis réévalue le dépôt. Ajoutez `access=files,exec` pour autoriser les contrôles locaux.
+- `fix=tickets` prépare les tickets dans `tickets.json`. Vous choisissez lesquels publier et dans quel outil.
+- `fix=briefs` rédige une fiche par action avec les preuves, les critères d’acceptation et les étapes de vérification.
+
+### Comparer
+
+Conservez `.agent-readiness/` entre deux audits pour repérer les progrès et les régressions. Pour comparer plusieurs dépôts, utilisez la même grille et les mêmes droits d’accès. Même si deux dépôts ont le même niveau, le bilan indique ce qui manque à chacun pour atteindre le suivant.
 
 ## Installer
 
@@ -91,36 +129,11 @@ pi install git:github.com/deboste/agent-readiness
   unzip -q agent-readiness.zip -d .agents/skills
   ```
 
-## Utiliser
-
-Ouvrez votre agent dans le dépôt et demandez :
-
-```
-Mesure la préparation aux agents de ce dépôt.
-```
-
-L’agent relève les faits et juge chaque critère. Il écrit les rapports dans `.agent-readiness/` et vous donne un résumé court. Une première mesure prend quelques minutes sur un petit dépôt, plus sur un gros monorepo.
-
-D’autres demandes :
-
-- « Préparation aux agents de `apps/api` seulement, piliers sécurité et CI, rapport des écarts. »
-- « Qu’est-ce qui bloque le niveau 3 ? Corrige ce que tu peux sur une branche. »
-- « Pourquoi le critère des hooks avant le commit échoue, et à quoi il sert ? »
-- « Crée les tickets pour atteindre le niveau 2. »
-- « Compare la préparation de ces trois dépôts. »
-
-Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (plugin Claude Code), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
-
 ## Ce que vous obtenez
 
-- **Un niveau par dépôt et par application.** La grille Atlas exige 80 % des points à chaque palier. Chaque application doit satisfaire ses propres prérequis. Les contrôles partagés valent pour tout le dépôt. Un prérequis non vérifié laisse le palier à confirmer.
-- **Une preuve pour chaque statut.** Un fichier et une ligne, un résultat de commande ou une URL, avec une phrase de justification.
-- **Comparer des options.** « Qu’est-ce que l’agent peut faire seul après mon accord ? Et si on corrige seulement les tests de l’API ? » Comparez les niveaux projetés au bilan réel. Chaque priorité indique la conséquence pour votre projet.
-- **Partager un extrait.** « Prépare une version avec le niveau et les contrôles vérifiés, sans le nom du dépôt. » Le mode `share` écrit uniquement les groupes choisis dans un nouveau dossier. La synthèse `summary` reste interne.
-- **Exemples et vérification.** Ouvrez un critère pour comprendre son intérêt, comparer un résultat partiel à un contre-exemple et vérifier la correction. Demandez « Que peux-tu faire et qu’est-ce qui nécessite un administrateur ? »
-- **Des rapports.** Markdown, HTML autonome (clair et sombre, imprimable), JSON, PDF. En français ou en anglais. Accédez aux preuves depuis une action ou affichez uniquement les écarts qui comptent pour le prochain niveau.
-- **Un historique.** Chaque mesure est gardée. Le rapport suivant montre les progrès, les reculs et l’évolution.
-- **Des corrections.** Sur une branche, en tickets, ou en briefs pour d’autres agents. Jamais sans votre accord.
+Le rapport HTML fonctionne hors ligne. Ouvrez un critère pour voir les preuves par application et la marche à suivre pour vérifier une correction. Utilisez `report=gaps` pour cibler les échecs, les résultats partiels et les points à vérifier. Les [rapports](skills/agent-readiness/references/reports.md) sont disponibles en français et en anglais, en HTML, Markdown, JSON ou PDF.
+
+Pour partager un extrait, demandez `report=share` et précisez les groupes à inclure : niveau, répartition des statuts ou état des vérifications. L’agent crée une copie séparée en Markdown, HTML ou JSON, sans nom de dépôt, chemin ni extrait de preuve. `report=summary` reste une synthèse interne.
 
 Exemple sur un monorepo fictif (deux applications, une bibliothèque) : rapport HTML en [français](https://deboste.github.io/agent-readiness/examples/acme/fr/report.html) et en [anglais](https://deboste.github.io/agent-readiness/examples/acme/en/report.html), Markdown en [français](docs/examples/acme/fr/report.md) et en [anglais](docs/examples/acme/en/report.md).
 
@@ -158,6 +171,8 @@ Niveaux d’accès :
 - `external` : lit les tickets, l’observabilité et l’analytique avec les outils de la session.
 - `interview` : vous pose les questions qu’aucun fichier ne tranche.
 
+La grille [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) couvre 11 piliers. Pour atteindre un niveau, il faut obtenir au moins 80 % des points à chaque palier jusqu’à celui-ci et satisfaire tous les prérequis. Chaque application doit remplir les siens. Les contrôles communs s’appliquent au dépôt.
+
 La grille Atlas compte 70 critères : 5 au niveau 1, puis 15, 20, 20 et 10. Les contrôles dépendent du projet. Sans base de données, par exemple, les migrations sont sans objet. Une preuve manquante reste à vérifier et ne rapporte aucun point. Seuls les critères sans objet sortent du calcul.
 
 Les critères ajoutés par votre équipe apparaissent dans le rapport sans modifier le niveau.
@@ -183,6 +198,14 @@ Les critères décrivent un résultat, pas un outil. Les noms d’outils sont de
 2. L’agent juge chaque critère : `pass`, `partial`, `fail`, `na` ou `unknown`, avec une preuve et une justification.
 3. `readiness.py score` calcule les niveaux, le niveau de chaque application, le chemin le plus court vers le niveau suivant et le plan classé. Il tient l’historique ; `--fail-on-regression` peut bloquer un job de CI.
 4. `readiness.py render` écrit les rapports. `briefs` écrit un brief par action et `tickets.json`. `portfolio` indique pour chaque dépôt le niveau atteint et la progression vers le suivant.
+
+Vous pouvez aussi consulter une règle sans lancer d’audit. Depuis la racine du dépôt source du skill :
+
+```bash
+python3 skills/agent-readiness/scripts/readiness.py explain loop-single-test --lang fr
+```
+
+Pour inclure les constats d’un audit, ajoutez `--results` suivi du chemin vers son fichier `.agent-readiness/results.json`.
 
 Le script fait le calcul et l’agent juge chaque critère. Le niveau se recalcule à l’identique, et chaque statut se justifie.
 
