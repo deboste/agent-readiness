@@ -6,6 +6,8 @@
 Writes docs/examples/acme/<lang>/report.md and report.html. The findings come from
 tools/example/story_<lang>.py; earlier assessments build the history shown in the report.
 """
+
+import argparse
 import json
 import shutil
 import sys
@@ -18,7 +20,7 @@ sys.path.insert(0, str(ROOT / "tools" / "example"))
 import test_readiness as t  # noqa: E402
 
 
-def build(lang, work):
+def build(lang, work, check):
     story = __import__("story_" + lang)
     out = work / lang
     repo = out / "acme"
@@ -27,7 +29,10 @@ def build(lang, work):
     r = out / "r"
     t.run("collect", "--repo", repo, "--out", r)
     d = json.loads((r / "findings.json").read_text(encoding="utf-8"))
-    d["repo"]["commit"] = "7c3e9a14b2d58f06e1a4c9b7d3f2e8a5c6b1d0f9"  # same commit in both languages and in the screenshots
+    d["repo"]["commit"] = (
+        "7c3e9a14b2d58f06e1a4c9b7d3f2e8a5c6b1d0f9"  # same commit in both languages and in the screenshots
+    )
+    d["repo"]["path"] = "acme"  # stable history key, independent of the temporary directory
     d["access"] = ["files", "exec", "forge"]
     d["assessor"] = {"agent": "Claude Code", "model": "claude-opus-5-5"}
 
@@ -43,13 +48,26 @@ def build(lang, work):
         if cid == "ci-on-push":
             f.update(investigate=True)
         elif cid == "sec-agent-permissions":
-            f.update(priority="risk", mode="guided", impact=(
-                "L’agent peut modifier le code généré malgré l’interdiction dans AGENTS.md." if lang == "fr" else
-                "The agent can still edit generated code despite the rule in AGENTS.md."))
+            f.update(
+                priority="risk",
+                mode="guided",
+                impact=(
+                    "L’agent peut modifier le code généré malgré l’interdiction dans AGENTS.md."
+                    if lang == "fr"
+                    else "The agent can still edit generated code despite the rule in AGENTS.md."
+                ),
+            )
         elif cid == "env-one-command-setup":
-            f.update(priority="autonomy", mode="guided", unlocks=["env-devcontainer", "tests-integration-e2e"], impact=(
-                "Installer uniquement l’application web ne suffit pas pour tester une commande de bout en bout : il faut aussi installer l’API." if lang == "fr" else
-                "End-to-end order tests need the API as well as the web app."))
+            f.update(
+                priority="autonomy",
+                mode="guided",
+                unlocks=["env-devcontainer", "tests-integration-e2e"],
+                impact=(
+                    "Installer uniquement l’application web ne suffit pas pour tester une commande de bout en bout : il faut aussi installer l’API."
+                    if lang == "fr"
+                    else "End-to-end order tests need the API as well as the web app."
+                ),
+            )
         elif cid == "quality-linter":
             f.update(mode="auto", fix=v["api"][3])
         if "apps" in f:
@@ -67,25 +85,49 @@ def build(lang, work):
         o["repo"]["commit"] = sha + "0" * 33
         for cid, st in then.items():
             f = o["findings"][cid]
-            for e in (f["apps"].values() if "apps" in f else [f]):
+            for e in f["apps"].values() if "apps" in f else [f]:
                 if e["status"] != "na":
                     e["status"] = st
                     e["evidence"] = e["evidence"] or "x"
         (tmp / "findings.json").write_text(json.dumps(o), encoding="utf-8")
-        t.run("score", "--findings", tmp / "findings.json", "--out", tmp, "--history", hist, "--lang", lang)
+        t.run(
+            "score",
+            "--repo",
+            repo,
+            "--findings",
+            tmp / "findings.json",
+            "--out",
+            tmp,
+            "--history",
+            hist,
+            "--lang",
+            lang,
+        )
         rows = [json.loads(x) for x in hist.read_text().splitlines()]
         rows[-1]["generated"] = date + "T09:00:00+02:00"
         hist.write_text("".join(json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "\n" for x in rows))
-    t.run("score", "--findings", r / "findings.json", "--out", r, "--lang", lang)
-    t.run("render", "--results", r / "results.json", "--out", r, "--formats", "md,html")
+    t.run("score", "--repo", repo, "--findings", r / "findings.json", "--out", r, "--lang", lang)
+    results = r / "results.json"
+    report = json.loads(results.read_text(encoding="utf-8"))
+    report["generated"] = report["history"][-1]["generated"] = "2026-12-14T09:00:00+00:00"
+    results.write_text(json.dumps(report), encoding="utf-8")
+    t.run("render", "--results", results, "--out", r, "--formats", "md,html")
     dest = ROOT / "docs" / "examples" / "acme" / lang
-    dest.mkdir(parents=True, exist_ok=True)
+    if not check:
+        dest.mkdir(parents=True, exist_ok=True)
     for name in ("report.md", "report.html"):
-        shutil.copy(r / name, dest / name)
-    print("wrote", dest.relative_to(ROOT))
+        if check:
+            if (r / name).read_bytes() != (dest / name).read_bytes():
+                sys.exit(f"Stale {lang}/{name}. Run python3 tools/make_example.py and review the diff.")
+        else:
+            shutil.copy(r / name, dest / name)
+    print("verified" if check else "wrote", dest.relative_to(ROOT))
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="compare without updating the published examples")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as w:
         for lang in ("en", "fr"):
-            build(lang, Path(w))
+            build(lang, Path(w), args.check)
