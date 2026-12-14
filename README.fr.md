@@ -124,7 +124,7 @@ Par défaut, l’agent propose un plan pour atteindre le niveau suivant (`fix=pl
 
 Indiquez les problèmes à résoudre et [ce que vous attendez de l’agent](skills/agent-readiness/references/remediation.md) :
 
-- `fix=apply` applique les corrections choisies sur une branche, puis réévalue le dépôt. Ajoutez `access=files,exec` pour autoriser les contrôles locaux.
+- `fix=apply` applique les corrections choisies sur une branche, puis réévalue le dépôt. Pour les permissions, les hooks, la configuration MCP ou la CI, l’agent vous soumet le détail des modifications pour accord avant de les appliquer. Ajoutez `access=files,exec` pour autoriser les contrôles locaux.
 - `fix=tickets` prépare les tickets dans `tickets.json`. Vous choisissez lesquels publier et dans quel outil.
 - `fix=briefs` rédige une fiche par action avec les preuves, les critères d’acceptation et les étapes de vérification.
 

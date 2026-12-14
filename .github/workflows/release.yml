@@ -5,7 +5,10 @@ on:
 permissions:
   contents: read
 jobs:
+  security:
+    uses: ./.github/workflows/skill-scan.yml
   release:
+    needs: security
     runs-on: ubuntu-latest
     permissions:
       contents: write
