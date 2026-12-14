@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=version" alt="Dernière version"></a>
+  <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html"><img src="docs/self-assessment/fr/badge.svg" alt="Auto-évaluation Agent Readiness : niveau 2/5"></a>
   <a href="https://www.skills.sh/deboste/agent-readiness/agent-readiness"><img src="https://img.shields.io/badge/skills.sh-audits%20de%20s%C3%A9curit%C3%A9-45556c" alt="Audits de sécurité sur skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness?label=licence" alt="Licence MIT"></a>
 </p>
@@ -34,11 +35,21 @@
 | [**Corriger**](#corriger) | Crée une branche, documente la commande qui lance un seul test de l’API, puis essaie-la et refais l’audit. |
 | [**Comparer**](#comparer) | Compare ces deux dépôts. Que manque-t-il à chacun pour atteindre le niveau suivant ? |
 
+## Auto-évaluation du dépôt
+
+Le 14 décembre 2026, nous avons évalué [le dépôt](https://github.com/deboste/agent-readiness/tree/7efd0f44fb29c4e51129d49d57eee92b5203673e) avec Agent Readiness v0.18.0. **Niveau 2/5, vérifiable en local.** Le dépôt obtient 72 % des points au total.
+
+Les tests ont réussi avant chacune des 20 fusions examinées. Pour le niveau 3, le dépôt obtient 67 % des points possibles, sous le seuil de 80 %. Un prérequis reste à vérifier : les permissions effectives de l’agent.
+
+[Explorer l’auto-évaluation](https://deboste.github.io/agent-readiness/self-assessment/fr/report.html) · [Lire le rapport Markdown](docs/self-assessment/fr/report.md)
+
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-fr-dark.png">
-    <img src="docs/assets/report-fr-light.png" width="820" alt="Rapport HTML d’un monorepo fictif : niveau 2 sur 5, Vérifiable en local, avec les risques et les prérequis du niveau suivant">
-  </picture>
+  <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/self-assessment/fr/preview-dark.webp">
+      <img src="docs/self-assessment/fr/preview-light.webp" width="820" alt="Auto-évaluation Agent Readiness : niveau 2/5">
+    </picture>
+  </a>
 </p>
 
 ## Installer
@@ -138,7 +149,22 @@ Le rapport HTML fonctionne hors ligne. Ouvrez un critère pour voir les preuves 
 
 Pour partager un extrait, demandez `report=share` et précisez les groupes à inclure : niveau, répartition des statuts ou état des vérifications. L’agent crée une copie séparée en Markdown, HTML ou JSON, sans nom de dépôt, chemin ni extrait de preuve. `report=summary` reste une synthèse interne.
 
+### Ajouter un badge au README
+
+Demandez à votre agent : « Exporte le niveau obtenu sous forme de badge et de résumé Markdown (`report=share formats=md,svg`). Donne-moi le code Markdown pour rendre le badge cliquable. »
+
+Vérifiez `badge.svg` et `report.md` avant de les publier. Les deux fichiers sont générés hors ligne. Précisez la date et la révision évaluée pour situer le résultat. [Exemple en ligne de commande](skills/agent-readiness/references/reports.md)
+
+### Exemple Acme
+
 Exemple sur un monorepo fictif (deux applications, une bibliothèque) : rapport HTML en [français](https://deboste.github.io/agent-readiness/examples/acme/fr/report.html) et en [anglais](https://deboste.github.io/agent-readiness/examples/acme/en/report.html), Markdown en [français](docs/examples/acme/fr/report.md) et en [anglais](docs/examples/acme/en/report.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-fr-dark.png">
+    <img src="docs/assets/report-fr-light.png" width="820" alt="Rapport HTML d’un monorepo fictif : niveau 2 sur 5, Vérifiable en local, avec les risques et les prérequis du niveau suivant">
+  </picture>
+</p>
 
 ## Sûr par défaut
 
@@ -156,7 +182,7 @@ Formulez votre demande en langage naturel ou précisez les options sous la forme
 |---|---|---|
 | `access` | `files`, `forge`, `exec`, `external`, `interview` | `files` |
 | `report` | `full`, `summary`, `gaps`, `share` | `full` |
-| `formats` | `md`, `html`, `json`, `pdf` | `md,html` |
+| `formats` | `md`, `html`, `json`, `pdf` (interne), `svg` (badge, `share`) | `md,html` |
 | `lang` | `en`, `fr` | votre langue |
 | `target` | 1 à 5 | niveau suivant |
 | `fix` | `plan`, `apply`, `tickets`, `briefs` | `plan` |

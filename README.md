@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=release" alt="Latest release"></a>
+  <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html"><img src="docs/self-assessment/en/badge.svg" alt="Agent Readiness self-assessment: Level 2/5"></a>
   <a href="https://www.skills.sh/deboste/agent-readiness/agent-readiness"><img src="https://img.shields.io/badge/skills.sh-security%20audits-45556c" alt="Security audits on skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness" alt="MIT license"></a>
 </p>
@@ -34,11 +35,21 @@
 | [**Fix**](#fix) | Create a branch and document how to run a single API test. Try the command, then rerun the audit. |
 | [**Compare**](#compare) | Compare these two repositories. What does each one need to reach the next level? |
 
+## How this repository scores
+
+We ran Agent Readiness v0.18.0 on [its own source code](https://github.com/deboste/agent-readiness/tree/7efd0f44fb29c4e51129d49d57eee92b5203673e) on December 14, 2026. **Level 2/5, locally verifiable.** The repository earned 72% of the available points overall.
+
+Tests passed before all 20 merges we checked. Level 3 requires 80% of its own points. This repository earned 67%, and we couldn’t verify the agent’s effective permissions, a prerequisite.
+
+[Explore the self-assessment](https://deboste.github.io/agent-readiness/self-assessment/en/report.html) · [Read the Markdown report](docs/self-assessment/en/report.md)
+
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-en-dark.png">
-    <img src="docs/assets/report-en-light.png" width="820" alt="HTML report of a fictional monorepo: level 2 of 5, Locally verifiable, with risks and prerequisites for the next level">
-  </picture>
+  <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/self-assessment/en/preview-dark.webp">
+      <img src="docs/self-assessment/en/preview-light.webp" width="820" alt="Agent Readiness self-assessment: Level 2/5">
+    </picture>
+  </a>
 </p>
 
 ## Install
@@ -138,7 +149,22 @@ The HTML report works offline. Open a criterion to see the evidence for each app
 
 To share an excerpt, ask for `report=share` and choose what to include: level, status counts or verification results. The agent writes a separate copy in Markdown, HTML or JSON without repository names, paths or evidence excerpts. `report=summary` is for internal use.
 
+### Add a badge to your README
+
+Ask your agent: “Export my assessed level as a README badge and a Markdown summary (`report=share formats=md,svg`). Give me the Markdown to link them.”
+
+Review `badge.svg` and `report.md` before publishing. Both are generated offline. Add the date and revision so readers know what you assessed. [CLI example](skills/agent-readiness/references/reports.md)
+
+### Acme example
+
 See the example on a fictional monorepo (two apps, one library): HTML report in [English](https://deboste.github.io/agent-readiness/examples/acme/en/report.html) and [French](https://deboste.github.io/agent-readiness/examples/acme/fr/report.html), Markdown in [English](docs/examples/acme/en/report.md) and [French](docs/examples/acme/fr/report.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-en-dark.png">
+    <img src="docs/assets/report-en-light.png" width="820" alt="HTML report of a fictional monorepo: level 2 of 5, Locally verifiable, with risks and prerequisites for the next level">
+  </picture>
+</p>
 
 ## Safe by default
 
@@ -156,7 +182,7 @@ Describe what you want in plain language or specify options as `option=value`.
 |---|---|---|
 | `access` | `files`, `forge`, `exec`, `external`, `interview` | `files` |
 | `report` | `full`, `summary`, `gaps`, `share` | `full` |
-| `formats` | `md`, `html`, `json`, `pdf` | `md,html` |
+| `formats` | `md`, `html`, `json`, `pdf` (internal), `svg` (badge, `share`) | `md,html` |
 | `lang` | `en`, `fr` | your language |
 | `target` | 1 to 5 | next level |
 | `fix` | `plan`, `apply`, `tickets`, `briefs` | `plan` |

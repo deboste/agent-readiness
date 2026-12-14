@@ -45,7 +45,10 @@ After review and approval, put both files in a public folder such as `docs/readi
 this snippet to the published level and paths:
 
 ```md
-[![Agent Readiness: Level 2/5](docs/readiness/badge.svg)](docs/readiness/report.md)
+[![Agent Readiness: Level 2/5][badge]][assessment]
+
+[badge]: docs/readiness/badge.svg
+[assessment]: docs/readiness/report.md
 ```
 
 Identify it as a self-assessment. Add the date and revision only if approved for publication.
