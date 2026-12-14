@@ -143,7 +143,10 @@ nav{background:var(--paper);position:sticky;top:0;z-index:5;border-bottom:var(--
 .aa{text-align:right}
 .aa b{display:block;margin-bottom:.25em}
 .id{margin-top:.45em}
-.id .jump{margin-right:1em}
+.tag{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-size:var(--small);line-height:1.4;padding:.18em .58em;border-radius:calc(var(--round)*.7);background:var(--faint);color:var(--sub);font-weight:var(--medium)}
+.acts .id{display:flex;align-items:center;gap:.3em .8em;flex-wrap:wrap}
+.acts .id:has(>.jump:only-of-type){flex-wrap:nowrap}
+.acts .id .jump{flex:none;max-width:100%;text-align:left}
 .id .jump,.aa,.cm{font-size:var(--label)}
 .aa{padding-top:.12em}
 .verify{background:var(--soft);padding:1em}
@@ -160,8 +163,9 @@ td:first-child,th:first-child{padding-left:0}
 .cols .jump,.remaining .jump{min-height:var(--target);text-align:left;padding-block:.5em}
 .remaining{margin:1.75em 0;max-width:var(--measure)}
 .remaining p{margin:.5em 0 1em;color:var(--sub)}
-.remaining small,.outcome small{font-size:var(--label);color:var(--sub);display:block}
-.remaining small{padding-bottom:.65em}
+.outcome small{font-size:var(--label);color:var(--sub);display:block}
+.remaining li:has(.tag){display:grid;grid-template-columns:minmax(0,1fr) fit-content(40%);align-items:center;gap:.8em}
+.remaining .jump{justify-self:start}
 .record{max-width:calc(var(--measure) + 12em)}
 .record dd,.gap-notes li{line-height:1.55}
 .inside .record>div{grid-template-columns:1fr}
@@ -289,7 +293,7 @@ details.assumption p{max-width:var(--measure);padding-left:1.22em}
 .reading .signal{align-self:flex-start}
 .bar,.bar:before{border-radius:var(--rule)}
 .ladder .bar:after{left:min(99%,var(--thr))}
-.acts .id .jump{font-weight:var(--medium)}
+
 .page section#metadata{margin-top:2em}
 
 .locked{overflow:hidden}
@@ -428,7 +432,7 @@ details.c>summary{grid-template-columns:minmax(0,1fr) auto 1em;grid-template-are
 .scope,.count{font-size:var(--small)}
 .checks dd{font-size:var(--copy)}
 .checks dt{margin-bottom:.3em}
-.id .jump{margin-right:.72em}
+
 .aa{margin-bottom:.2em}
 .tr-wrap{padding-bottom:.5em}
 .tip{max-width:15em}
@@ -752,9 +756,10 @@ function criterionLinks(ids){
     return kind==='summary'||!title[id]?'<code>'+e(id)+'</code>':jump('criterion',id,list.length>1?title[id]:tr('Voir le détail','View details'));
   }).join(' ');
 }
+function tag(label){return '<span class="tag">'+e(label)+'</span>';}
 function act(a){
   var role=a.role&&a.role!=='extra'?'<p class="muted">'+e(t[a.role])+'</p>':'';
-  return '<li><div class="ab">'+role+'<h3>'+e(a.title)+'</h3><p>'+code(a.tip||D.tips[a.id]||a.hint)+'</p><p class="id">'+criterionLinks(a.id)+' '+e(pn[a.pillar]||a.pillar)+'</p></div>'+
+  return '<li><div class="ab">'+role+'<h3>'+e(a.title)+'</h3><p>'+code(a.tip||D.tips[a.id]||a.hint)+'</p><p class="id">'+criterionLinks(a.id)+' '+tag(pn[a.pillar]||a.pillar)+'</p></div>'+
          '<div class="aa"><b>'+e(cap(t['mode_'+(a.work||a.mode)]))+'</b></div></li>';
 }
 var step=D.path[0],nx=d.next,brief=kind==='summary',shown=L.state==='unknown'?'?':L.achieved;
@@ -903,7 +908,7 @@ if(nx){
   function remaining(heading,rows,note){
     return '<div class="remaining"><h3>'+e(heading)+'</h3><p>'+e(note)+'</p><ul>'+rows.map(function(v){
       var label=brief||!title[v.id]?e(v.title):jump('criterion',v.id,v.title);
-      return '<li>'+label+(v.needs?'<small>'+e(cap(v.needs))+'</small>':'')+'</li>';
+      return '<li>'+label+(v.needs?tag(cap(v.needs)):'')+'</li>';
     }).join('')+'</ul></div>';
   }
   if(nx.verify.length)h.push(remaining(nx.verify_title,nx.verify,t.next_verify_note));
@@ -1048,7 +1053,8 @@ var drawer=document.createElement('dialog');drawer.setAttribute('aria-labelledby
 var opener;
 document.querySelector('.drawing').onclick=function(){document.getElementById('levels').click();};
 function sheet(button,name,content){
- opener=button;drawer.innerHTML='<div class="sheet-head"><b id="sheet-title">'+e(name)+'</b>'+tool('close',tr('Fermer','Close'),'close')+'</div><div class="inside">'+content+'</div>';
+ var heading=button.dataset.criterion?tag(name):e(name);
+ opener=button;drawer.innerHTML='<div class="sheet-head"><b id="sheet-title">'+heading+'</b>'+tool('close',tr('Fermer','Close'),'close')+'</div><div class="inside">'+content+'</div>';
  drawer.querySelector('#close').onclick=function(){drawer.close();};
  drawer.showModal();drawer.scrollTop=0;document.documentElement.classList.add('locked');
 }

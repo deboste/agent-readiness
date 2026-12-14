@@ -2,6 +2,11 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.15.3 - 2026-12-14
+
+### Changed
+- Show pillar names and access requirements as labels alongside links in the action plan. Keep the pillar visible when opening a criterion.
+
 ## 0.15.2 - 2026-12-14
 
 ### Added
