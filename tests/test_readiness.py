@@ -482,6 +482,36 @@ class Monorepo(unittest.TestCase):
             self.assertNotIn("<script", text)
         self.assertNotEqual(run(*args, "--include", "level", check=False).returncode, 0)
 
+    def test_share_badge_uses_only_the_assessed_level(self):
+        import xml.etree.ElementTree as ET
+
+        r = self.score_atlas(lambda cid, app, f: "pass")
+        work = Path(self.tmp.name) / "atlas"
+        dest = work / "share"
+        result = work / "results.json"
+        args = ("render", "--results", result, "--formats", "svg")
+        for extra in ([], ["--report", "share", "--include", "checks"]):
+            self.assertNotEqual(run(*args, "--out", dest, *extra, check=False).returncode, 0)
+            self.assertFalse(dest.exists())
+        r["repo"]["name"] = r["level"]["name"] = r["generated"] = "PRIVATE-31<script/>"
+        for lang, state, n, provisional, label in (
+            ("en", "met", 5, False, "Level 5/5"),
+            ("fr", "met", 2, True, "Niveau 2/5 (provisoire)"),
+            ("en", "unknown", 0, True, "Level unknown"),
+            ("fr", "blocked", 0, False, "Niveau 0/5"),
+        ):
+            r["level"].update(achieved=n, state=state, provisional=provisional)
+            result.write_text(json.dumps(r))
+            out = dest / state / lang
+            run(*args, "--out", out, "--report", "share", "--include", "level", "--lang", lang)
+            self.assertEqual(list(out.iterdir()), [out / "badge.svg"])
+            svg = (out / "badge.svg").read_text(encoding="utf-8")
+            root = ET.fromstring(svg)
+            self.assertEqual(root.get("aria-label"), "Agent Readiness: " + label)
+            self.assertIn(label, list(root.itertext()))
+            for private in ("PRIVATE-31", "<script", "href=", "loop-single-test"):
+                self.assertNotIn(private, svg)
+
     def test_shared_html_selects_only_requested_aggregates(self):
         self.score_atlas(lambda cid, app, f: "pass")
         work = Path(self.tmp.name) / "atlas"

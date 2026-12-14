@@ -33,6 +33,24 @@ Keep results private by default. Review evidence, paths and internal names befor
   setup, launch, behavior and focused testing. These may themselves disclose posture. Inspect the files
   before sending. No PDF, custom names or automatic transmission. Never share the internal directory.
 
+For a README badge, include `level` and request `svg` explicitly. For example:
+
+```text
+RD render --results <out>/results.json --out <new-directory> --report share --include level --formats md,svg
+```
+
+This produces `report.md` and `badge.svg` offline. The badge shows the assessed level, including
+provisional or unknown status, never a simulation. It contains no links or project metadata.
+After review and approval, put both files in a public folder such as `docs/readiness/` and adapt
+this snippet to the published level and paths:
+
+```md
+[![Agent Readiness: Level 2/5](docs/readiness/badge.svg)](docs/readiness/report.md)
+```
+
+Identify it as a self-assessment. Add the date and revision only if approved for publication.
+Refresh the badge, alt text and report together after reassessment. No service updates them.
+
 For internal reports, `--name` changes the file base name (`--name readiness-2026-Q1`). `--lang` switches every label to that language: levels, pillars, criterion titles and questions, generic fixes. Findings and rationales stay in the language they were written in.
 The type applies to the Markdown, the HTML page and the PDF. In HTML, `gaps` only presets the status filter: the reader can still show every criterion.
 
