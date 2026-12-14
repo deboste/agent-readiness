@@ -12,9 +12,9 @@ description: >-
   agents", "audit de préparation", "niveau de préparation du dépôt".
 license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Without Python, give observations only, never a score. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
-argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
+argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf,svg] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.18.0"
+  version: "0.19.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
@@ -53,7 +53,7 @@ prefer the request, then `.agent-readiness.json`, then the default.
 | scope | a path, several repository paths, or a subset of apps | current repository, all apps |
 | `access` | `files` · `forge` (read-only forge CLI/API) · `exec` (run install, lint, tests) · `external` (tickets, observability, analytics through available MCP tools) · `interview` (ask the user the team-practice criteria) | `files` |
 | `report` | `full` (every criterion) · `summary` (internal) · `gaps` (what fails, with the plan) · `share` (selected aggregates only) | `full` |
-| `formats` | any of `md`, `html`, `json`, `pdf` | `md,html` |
+| `formats` | `md`, `html`, `json`, `pdf` (internal only), `svg` (share badge only) | `md,html` |
 | `lang` | `en`, `fr` | the language the user writes in |
 | `target` | level 1 to 5 the plan aims at | next level |
 | `out` | output directory | `.agent-readiness/` in the repository |
@@ -125,6 +125,8 @@ Keep any helper files inside `<out>/work` after collection.
    the report shows what improved, what regressed and the trend. Keep `<out>` between runs.
 5. **Render.** For external sharing, confirm which aggregates the user wants, then follow
    [references/reports.md](references/reports.md) to create a separate `share` export. Never send it yourself.
+   For a README badge, use `report=share`, include the level explicitly and add `svg` to the formats.
+   Offer a Markdown link to the reviewed public report. Never link to internal output or publish on the user's behalf.
    For internal use: `RD render --results <out>/results.json --out <out> --formats <formats> --report <report>`
    Details, PDF fallback and CI use: [references/reports.md](references/reports.md).
    Check that each requested file exists, is nonempty and belongs to this run before claiming success.

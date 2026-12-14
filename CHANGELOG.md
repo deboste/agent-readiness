@@ -2,6 +2,11 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.19.0 - 2026-12-14
+
+### Added
+- Generate a README badge offline with `render --report share --include level --formats svg`. The badge shows the assessed level and marks provisional or unknown results.
+
 ## 0.18.0 - 2026-12-14
 
 ### Added

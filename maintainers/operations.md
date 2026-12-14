@@ -66,3 +66,16 @@ python3 skills/agent-readiness/scripts/readiness.py score --findings "$after/wor
 
 Exit 3 means a counted criterion lost points. Inspect the old and new evidence before
 attributing the change to code. Never use Acme or the previous findings as a fresh audit.
+
+## Refresh the public self-assessment
+
+After a significant release, assess its clean tag with the released skill. Check local runs and
+read-only GitHub evidence, including the last 20 changes. Keep the working files private.
+Prepare both languages separately using only reviewed public references and newly written
+explanations. Rescore them and compare every verdict, prerequisite and total to the private run.
+Do not publish internal reports, raw findings, history or forge responses. Inspect the embedded
+HTML data as well as the visible text before approval.
+
+Generate the [badge](../skills/agent-readiness/references/reports.md) from the assessed level.
+Update `docs/self-assessment/{en,fr}/`, previews, README links, alt text and revision together.
+Verify both languages on Pages after merge. Keep Acme separate from this dated snapshot.

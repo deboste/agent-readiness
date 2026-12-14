@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 from typing import TypedDict
 
-VERSION = "0.18.0"
+VERSION = "0.19.0"
 RUBRIC = "atlas-v3"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.edebost.com/en/foundations/", "fr": "https://sdlc.edebost.com/fr/fondations/"}
@@ -2844,14 +2844,32 @@ def check_lines(checks, fr):
     return [names[fr] + (" : " if fr else ": ") + labels[checks[k]] for k, names in CHECK_NAMES.items() if k in checks]
 
 
+def badge_svg(label):
+    """Use only the fixed, localized share label, never project text or URLs."""
+    width = 128 + 16 + 6 * len(label)
+    title = f"Agent Readiness: {label}"
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20" role="img" aria-label="{title}">'
+        f"<title>{title}</title>"
+        f'<rect width="{width}" height="20" rx="3" fill="#1e3fa8"/>'
+        '<path fill="#303b50" d="M3 0H128V20H3Q0 20 0 17V3Q0 0 3 0Z"/>'
+        '<path stroke="#fff" stroke-width="2" d="M7 16v-3m3 3v-5m3 5V9m3 7V7m3 9V4"/>'
+        '<g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">'
+        '<text x="74" y="14">Agent Readiness</text>'
+        f'<text x="{(width + 128) // 2}" y="14">{label}</text></g></svg>\n'
+    )
+
+
 def render_share(res, args):
     """Export only selected, typed aggregates. Never serialize the internal report or its translations."""
     fields = {k.strip() for k in (args.include or "").split(",")}
     if not fields <= {"level", "coverage", "checks"}:
         die("Choose --include level,coverage,checks or a subset before sharing")
     formats = {f.strip() for f in args.formats.split(",")}
-    if not formats <= {"md", "html", "json"} or args.name != "report":
-        die("Share supports md,html,json with the default file name")
+    if not formats <= {"md", "html", "json", "svg"} or args.name != "report":
+        die("Share supports md,html,json,svg with the default file name")
+    if "svg" in formats and "level" not in fields:
+        die("A badge requires --include level")
     fr = (args.lang or res.get("lang")) == "fr"
     title = "Préparation aux agents" if fr else "Agent readiness"
     lines, data = [], {}
@@ -2883,6 +2901,8 @@ def render_share(res, args):
     if dest.exists() or dest.is_symlink():
         die("Share requires a new output directory, separate from internal reports")
     dest.mkdir(parents=True, mode=0o700)
+    if "svg" in formats:
+        (dest / "badge.svg").write_text(badge_svg(label), encoding="utf-8")
     if "json" in formats:
         write_json(dest / "report.json", data)
     if "md" in formats:
@@ -2917,6 +2937,8 @@ def cmd_render(args):
         return render_share(res, args)
     if args.include is not None:
         die("--include is only for --report share")
+    if "svg" in (f.strip() for f in args.formats.split(",")):
+        die("A badge requires --report share --include level")
     guidance(res)
     if args.lang and args.lang != res.get("lang"):
         if relocalize(res, args.lang):
@@ -3491,7 +3513,7 @@ def main(argv=None):
     p = sub.add_parser("render", help="write the report in the requested formats")
     p.add_argument("--results", required=True)
     p.add_argument("--out", required=True)
-    p.add_argument("--formats", default="md", help="comma-separated: md,html,json,pdf")
+    p.add_argument("--formats", default="md", help="md,html,json,pdf or svg (badge for share only)")
     p.add_argument("--report", choices=["full", "summary", "gaps", "share"], default="full")
     p.add_argument("--include", help="select share groups: level,coverage,checks")
     p.add_argument("--lang", choices=["en", "fr"], default=None)
