@@ -675,6 +675,22 @@ class Monorepo(unittest.TestCase):
         run("render", "--results", work / "results.json", "--out", work, "--formats", "md")
         self.assertIn("unverified criteria score zero", (work / "report.md").read_text())
 
+    def test_html_simulation_keeps_missing_app_evidence(self):
+        def decide(cid, app, finding):
+            if cid == "tests-unit":
+                return "fail" if app == "apps/api" else "unknown"
+            return "pass"
+
+        res = self.score_atlas(decide)
+        work = Path(self.tmp.name) / "atlas"
+        run("render", "--results", work / "results.json", "--out", work, "--formats", "html")
+        html = (work / "report.html").read_text(encoding="utf-8")
+        data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)[1])
+        changes = {r["id"]: r["fixed"] for r in data["simulation"] if "fixed" in r}
+        self.assertEqual(changes, {"tests-unit": 1})
+        self.assertIn("tests-unit", data["levels"][0]["pending"])
+        self.assertEqual(data["level"], res["level"])
+
     def test_no_applicable_core_cannot_pass_a_gate(self):
         work = Path(self.tmp.name) / "no-core"
         work.mkdir()

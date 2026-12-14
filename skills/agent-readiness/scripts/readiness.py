@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.15.4"
+VERSION = "0.16.0"
 RUBRIC = "atlas-v3"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.edebost.com/en/foundations/", "fr": "https://sdlc.edebost.com/fr/fondations/"}
@@ -1316,6 +1316,13 @@ CHECK_NAMES = {
 }
 
 
+def fixed_finding(f):
+    if "apps" in f:
+        return {"apps": {p: dict(v, status="pass") if v["status"] in ("partial", "fail") else v
+                         for p, v in f["apps"].items()}}
+    return dict(f, status="pass")
+
+
 def strategies(res, crits, assessed, apps, points, simulate):
     """Change known gaps only. Reuse the scoring rules, including missing per-app proof."""
     actions = {a["id"]: a for a in res["actions"] if a["counted"]}
@@ -1339,12 +1346,7 @@ def strategies(res, crits, assessed, apps, points, simulate):
             continue
         updated = assessed.copy()
         for cid in ids:
-            f = assessed[cid]
-            if "apps" in f:
-                updated[cid] = {"apps": {p: dict(v, status="pass") if v["status"] in ("partial", "fail") else v
-                                          for p, v in f["apps"].items()}}
-            else:
-                updated[cid] = dict(f, status="pass")
+            updated[cid] = fixed_finding(assessed[cid])
         rows = []
         for cid, c in selected.items():
             agg = aggregate(c, updated[cid], apps, points)
@@ -2240,6 +2242,25 @@ def summary_data(res, *, html=False):
                      for s in res["path"][:1]]}
 
 
+def simulation_rows(res):
+    """Use unrounded per-app scores so a projected threshold matches --simulate."""
+    actions = {a["id"] for a in res["actions"] if a["counted"]}
+    if not actions:
+        return []
+    points = load_catalogue()[0]["points"]
+    rows = []
+    for c in res["criteria"]:
+        if not c["counted"]:
+            continue
+        apps = list(c.get("apps") or {})
+        finding = c if apps else {"status": c["status"]}
+        row = {"id": c["id"], "level": c["level"], "points": aggregate(c, finding, apps, points)["points"]}
+        if c["id"] in actions:
+            row["fixed"] = aggregate(c, fixed_finding(finding), apps, points)["points"]
+        rows.append(row)
+    return rows
+
+
 def render_html(res, kind):
     tpl = (ASSETS / "report.html").read_text(encoding="utf-8")
     t = T.get(res.get("lang"), T["en"])
@@ -2250,6 +2271,7 @@ def render_html(res, kind):
         payload.pop("rubric", None)
         payload["tips"] = {a["id"]: advice(a, t) for a in res["actions"]}
     if kind != "summary" and res.get("rubric") == RUBRIC:
+        payload["simulation"] = simulation_rows(res)
         cards = study_cards(payload["d"]["lang"])
         payload["guides"] = {r["id"]: cards[r["id"]] for r in res["criteria"] if r["id"] in cards and r["origin"] in ("atlas", "extension", "extensions")}
     data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")

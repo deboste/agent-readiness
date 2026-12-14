@@ -2,6 +2,11 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.16.0 - 2026-12-14
+
+### Added
+- Simulate fixes in the HTML action plan. Select individual criteria or try the suggested plan to see the projected level and remaining prerequisites. The simulation runs offline and leaves the audit and its history unchanged.
+
 ## 0.15.4 - 2026-12-14
 
 ### Fixed

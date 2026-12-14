@@ -118,7 +118,7 @@ Même sans audit, l’agent peut expliquer un critère, un pilier ou un niveau. 
 
 ### Planifier
 
-Par défaut, l’agent propose un plan pour atteindre le niveau suivant (`fix=plan`). Pour viser le niveau 3, précisez `target=3`. Le plan indique ce qui reste à vérifier, les corrections indispensables et le minimum de changements à apporter pour obtenir les points manquants. Vous pouvez aussi demander « Et si on ne corrigeait que les tests de l’API ? » sans modifier le score de l’audit.
+Par défaut, l’agent propose un plan pour atteindre le niveau suivant (`fix=plan`). Pour viser le niveau 3, précisez `target=3`. Le plan indique ce qui reste à vérifier, les corrections indispensables et le minimum de changements à apporter pour obtenir les points manquants. Dans le rapport HTML complet, ouvrez **Plan d’action → Simuler des corrections**. Cochez les critères que vous pensez pouvoir valider pour voir le niveau que vous atteindriez et les prérequis encore à satisfaire. La simulation fonctionne hors ligne et ne modifie pas l’audit.
 
 ### Corriger
 

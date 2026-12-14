@@ -106,7 +106,8 @@ nav{background:var(--paper);position:sticky;top:0;z-index:5;border-bottom:var(--
 .primary:hover{color:var(--solid);background:var(--shade)}
 
 .page:not(#overview){padding-top:var(--block)}
-.page>h2:first-child{font-size:var(--title);line-height:1.1;letter-spacing:-.05em;margin-bottom:.68em}
+.page>h2:first-child,.plan-title h2{font-size:var(--title);line-height:1.1;letter-spacing:-.05em}
+.page>h2:first-child{margin-bottom:.68em}
 .page section,.proof{border-top:var(--hair) solid var(--line);padding-block:var(--block)}
 .page section h2{margin-bottom:1em}
 .checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6em}
@@ -297,6 +298,36 @@ details.assumption p{max-width:var(--measure);padding-left:1.22em}
 .page section#metadata{margin-top:2em}
 
 .locked{overflow:hidden}
+.plan-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 1em;margin-bottom:var(--heading-gap,2em)}
+#simulate{font-size:var(--label);gap:.45em;line-height:1.4}
+dialog:has(.sim) .inside{padding-block:0}
+.sim-head{padding-top:1em;border-bottom:var(--hair) solid var(--line)}
+@media screen and (min-height:520px){
+ dialog[open]:has(.sim){display:flex;flex-direction:column}
+ dialog:has(.sim) .inside,.sim{display:flex;flex-direction:column;min-height:0}
+ .sim-list{overflow-y:auto;scrollbar-gutter:stable;padding:0 .35em var(--block)}
+}
+.sim-head .scale{margin:0;gap:.25em}
+@media screen and (max-width:380px){.sim .sim-head strong{font-size:var(--large)}}
+.sim-head strong{font-size:var(--subhead);letter-spacing:-.03em;color:var(--accent)}
+.sim-head button,.sim-head output,.sim-intro,.sim small{font-size:var(--label)}
+.sim-head output{display:block;color:var(--sub)}
+.sim-head .result{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .5em}
+@media screen and (max-width:420px){.sim-head .result{display:block}.sim-head .result span{display:block;min-height:1.52em}}
+.sim-tools{display:flex;justify-content:space-between;align-items:center;gap:.5em}
+.sim-intro{margin:1em 0;color:var(--sub)}
+.sim h3{display:flex;justify-content:space-between;gap:.5em;margin:1.35em 0 .45em}
+.sim h3 span{color:var(--accent)}
+.sim label,.sim-pending{display:flex;gap:.8em;align-items:center;min-height:var(--target);padding:.6em .2em;border-bottom:var(--hair) solid var(--line)}
+.sim label{cursor:pointer}
+.sim label:hover{background:var(--soft)}
+.sim label:has(:checked){background:var(--tint)}
+.sim label:active{color:var(--pressed)}
+.sim input{flex:none;width:1.12em;height:1.12em;accent-color:var(--face);cursor:pointer}
+.sim small,.sim-pending{color:var(--sub)}
+.sim small{display:block}
+.sim-pending{padding-left:2.6em}
+
 dialog{width:min(100%,var(--sidebar));height:100%;max-width:none;max-height:none;inset:0 0 0 auto;margin:0;padding:0;border:none;background:var(--paper);color:var(--ink);box-shadow:var(--shadow);overscroll-behavior:contain;scrollbar-gutter:stable}
 dialog::backdrop{background:var(--veil)}
 .inside,.sheet-head{padding-inline:var(--inset)}
@@ -886,7 +917,10 @@ if(D.apps.length>1){
 
 h.push('</article>');
 var hasPlan=nx||d.choices.length||d.priorities.length||d.rest.length;
-if(hasPlan)h.push('<article class="page" id="next"><h2>'+nextTitle+'</h2>');
+var canSimulate=hasPlan&&!printing&&D.simulation&&D.simulation.length;
+var simulateLabel=tr('Simuler des corrections','Simulate fixes');
+if(hasPlan)h.push('<article class="page" id="next"><div class="plan-title"><h2>'+nextTitle+'</h2>'+
+  (canSimulate?'<button id="simulate" class="text-link" aria-haspopup="dialog">'+svg('scale')+simulateLabel+'</button>':'')+'</div>');
 if(nx){
   h.push('<div id="steps">');
   h.push('<div class="progression">');
@@ -1068,6 +1102,65 @@ var theme=document.getElementById('theme'),scheme=window.matchMedia('(prefers-co
 function getDark(){var mode=document.documentElement.dataset.mode;return mode?mode==='dark':scheme.matches;}
 function themeIcon(){theme.innerHTML=svg(getDark()?'sun':'moon');theme.setAttribute('aria-pressed',String(getDark()));}
 theme.onclick=function(){document.documentElement.dataset.mode=getDark()?'light':'dark';themeIcon();};themeIcon();scheme.addEventListener('change',themeIcon);
+var selection=new Set();
+function simulate(){
+  var level=tr('Niveau ','Level '),suggested=step&&step.minimal_set||[];
+  var order=D.levels.filter(function(l){return !l.reached;}).concat(D.levels.filter(function(l){return l.reached;}));
+  var groups=order.map(function(l){
+    var gaps=D.actions.filter(function(a){return a.counted&&a.level===l.level;});
+    if(!gaps.length&&!l.pending.length)return '';
+    var rows=gaps.map(function(a){
+      var prerequisite=l.pending.includes(a.id)?'<small>'+tr('Prérequis · preuve manquante','Required · evidence needed')+'</small>':
+        l.required.includes(a.id)?'<small>'+e(t.required)+'</small>':'';
+      return '<label><input type="checkbox" value="'+e(a.id)+'"><span>'+e(a.title)+prerequisite+'</span></label>';
+    });
+    l.pending.forEach(function(id){
+      if(gaps.some(function(a){return a.id===id;}))return;
+      rows.push('<div class="sim-pending"><span>'+e(title[id]||id)+'<small>'+tr('Prérequis · preuve manquante','Required · evidence needed')+'</small></span></div>');
+    });
+    return '<h3>'+level+l.level+'<span data-rate="'+l.level+'"></span></h3>'+rows.join('');
+  });
+  sheet(this,simulateLabel,'<div class="sim"><div class="sim-head"><output aria-live="polite" aria-atomic="true"></output>'+
+    '<div class="sim-tools">'+(suggested.length?'<button class="text-link" id="suggest">'+tr('Cocher le plan proposé','Select suggested fixes')+'</button>':'')+
+    '<button class="text-link" id="clear-sim">'+tr('Tout décocher','Clear all')+'</button></div></div>'+
+    '<div class="sim-list"><p class="sim-intro">'+tr('Cochez les critères que vous pensez pouvoir valider. Les preuves manquantes restent à fournir. Le rapport d’origine ne change pas.',
+    'Select the checks you expect to pass. Missing evidence still counts against the level. Your audit stays unchanged.')+'</p>'+groups.join('')+'</div></div>');
+  var panel=drawer.querySelector('.sim'),boxes=panel.querySelectorAll('input');
+  function update(){
+    selection=new Set(Array.from(boxes).filter(function(box){return box.checked;}).map(function(box){return box.value;}));
+    var achieved=0,next=null;
+    D.levels.forEach(function(l){
+      if(l.empty)return;
+      var earned=0;
+      D.simulation.forEach(function(c){if(c.level===l.level)earned+=selection.has(c.id)?c.fixed:c.points;});
+      var rate=l.max?earned/l.max:null;
+      var missing=new Set(l.pending.concat(l.required.filter(function(id){return !selection.has(id);})));
+      var displayed=rate===null?null:Math.round(rate*10000)/10000;
+      if(!next){
+        if(!missing.size&&rate!==null&&rate+1e-9>=D.threshold)achieved=l.level;
+        else next={level:l.level,rate:displayed,missing:missing.size};
+      }
+      var label=panel.querySelector('[data-rate="'+l.level+'"]');
+      if(label)label.textContent=pct(displayed);
+    });
+    var unknown=!achieved&&D.levels[0].pending.length&&(!D.levels[0].blocked||selection.has('tests-unit'));
+    var projected=unknown?'?':achieved;
+    var count=selection.size===1?t.n_action1:fmt(t.n_actions,{k:selection.size});
+    var line=next?level+next.level+' · '+pct(next.rate)+' / '+pct(D.threshold):tr('Tous les niveaux applicables sont atteints','All applicable levels met');
+    var remaining=next?tr('Prérequis à valider : ','Prerequisites left: ')+next.missing:'';
+    panel.querySelector('output').innerHTML='<span class="scale"><strong>'+tr('Niveau projeté','Projected level')+' '+shown+' → '+projected+'</strong>'+e(count)+'</span>'+
+      '<span class="result"><span>'+e(line)+'</span><span>'+e(remaining)+'</span></span>';
+  }
+  function select(ids){
+    boxes.forEach(function(box){box.checked=ids.includes(box.value);});
+    update();
+  }
+  panel.onchange=update;
+  if(suggested.length)panel.querySelector('#suggest').onclick=function(){select(suggested);};
+  panel.querySelector('#clear-sim').onclick=function(){select([]);};
+  select(Array.from(selection));
+}
+if(canSimulate)document.getElementById('simulate').onclick=simulate;
 var statusPicker;
 if(!brief){
  var slot=document.createElement('span');slot.className='mobile-filter sel';
