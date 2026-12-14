@@ -6,6 +6,6 @@ body:
     id: what
     attributes:
       label: What you would like
-      description: For a new criterion, say what an agent cannot do without it, and how to check it in a repository.
+      description: Describe the task, what currently prevents it, and an example that would demonstrate success.
     validations:
       required: true
