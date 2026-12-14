@@ -38,8 +38,9 @@ The type applies to the Markdown, the HTML page and the PDF. In HTML, `gaps` onl
 
 In the HTML report, open the assessment details for the commit, access and calculation.
 Select a pillar or the next level’s gaps to filter the scored criteria. Remove the scope
-filter to include team checks. The identifiers under each action open the corresponding
-findings. Search also matches evidence, fixes and per-app notes, ignoring accents.
+filter to include team checks. Open an action’s details to see the finding, evidence per
+application and suggested fix. Expand the verification guide for examples and the criterion
+ID. Search also matches evidence, fixes and per-app notes, ignoring accents.
 
 ## PDF
 

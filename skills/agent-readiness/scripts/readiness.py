@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.15.0"
+VERSION = "0.15.1"
 RUBRIC = "atlas-v3"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
@@ -1625,24 +1625,24 @@ T = {
         "next_intro1": "One possible plan for level {n}: one action.",
         "next_short": "These actions are not enough on their own. The criteria not verified at this level count too.",
         "next_none": "No action closes the gap yet. Settle the criteria not verified at this level first.",
-        "next_verify": "Level {n} criteria not verified yet", "next_verify_note": "Each one can move the result: if it fails, these actions may no longer be enough.",
+        "next_verify": "Level {n}: checks still needed", "next_verify_note": "If any of these checks fail, the plan may fall short.",
         "next_close": "No criterion fails at this level. Partially met criteria: {k}.",
         "next_risk": "Still failing after this plan: {items}.",
-        "next_still": "Level {n} criteria that will still fail after these actions",
+        "next_still": "Level {n}: gaps outside this plan",
         "next_still_note": "These gaps remain worth reviewing but do not prevent reaching this level.",
         "what": "What to do", "action": "Action", "mode": "Who",
         "required": "Required",
         "threshold": "One way to reach the threshold",
         "extra": "Outside this plan",
         "more_gaps": "Other improvements at this level",
-        "choices": "Compare projections",
-        "hypothesis": "Each option starts from the same assessment. Only the listed criteria are assumed to pass on known gaps. Missing evidence stays missing. Verify the result before claiming a new level.",
+        "choices": "Compare scenarios",
+        "hypothesis": "Each scenario starts from the current assessment. It assumes the listed fixes work and leaves unverified criteria unchanged. Reassess to confirm the level.",
         "priorities": "Project priorities",
         "risk": "Reduce risk",
         "autonomy": "Help agents work independently",
         "priorities_note": "To decide what to delegate safely, review these risks and obstacles first, regardless of level.",
         "ask": "Ask your agent to explain a finding, check the evidence, propose a change on a branch or draft tickets. Choose the scope before any edits or publication.",
-        "guide": "How to check this",
+        "guide": "Check this criterion",
         "pass_example": "Meets the criterion",
         "partial_example": "Partial example",
         "fail_example": "Counterexample",
@@ -1659,17 +1659,17 @@ T = {
         "auto": "Confirm the scope before editing.",
         "after": "Compare the finding before and after. Explain why the change works, how to repeat the check and how to keep it working.",
         "pending_gate": "Prerequisite to verify",
-        "min_1": "At least partial for this level",
-        "min_2": "Must pass for this level",
+        "min_1": "Partial or better required",
+        "min_2": "Must pass",
         "read_first": "Evidence to collect",
         "route_ci": "For the last 20 changes already merged, verify that required checks passed before each merge, in CI or locally. The configuration alone does not justify changing CI.",
-        "options": "Only prerequisites are mandatory. Other changes can replace the options if they earn enough points at this level.",
-        "plan_limit": "This plan assumes the selected criteria pass in full. Reassess after each change.",
+        "options": "Keep the prerequisites. You can substitute other changes if they earn enough points at this level.",
+        "plan_limit": "This estimate assumes every selected criterion passes. Reassess after each change.",
         "since": "Since the assessment of {date}", "since_nodate": "Since the previous assessment",
         "level_same": "The level stays at {n}.", "level_moved": "The level goes from {a} to {b}.",
         "rate_moved": "The share of points goes from {a} to {b}.", "rate_same": "The share of points stays at {a}.",
         "improved": "Improved", "regressed": "Regressed", "pillar_moves": "Pillars that moved", "from_to": "{name}, from {a} to {b}",
-        "none_list": "none", "trend": "Assessment history", "trend_title": "Share of points at each assessment",
+        "none_list": "none", "trend": "Assessment history", "trend_title": "Score over time",
         "rules_changed": "The rules changed between the two assessments. Part of the difference comes from the rules, not from the repository.",
         "date": "Date", "commit": "Commit", "version": "Rules", "rate": "Share of points", "rate_short": "Points",
         "levels": "Levels", "name": "Name", "threshold_label": "Threshold", "reached": "Reached", "yes": "yes", "no": "no",
@@ -1679,16 +1679,16 @@ T = {
         "rest_plan": "Other actions", "rest_intro": "Every other failed or partial criterion, grouped by level.",
         "n_actions": "{k} actions", "n_action1": "1 action", "outside": "Outside the level calculation",
         "detail": "Every criterion", "criterion": "Criterion", "status": "Status", "finding": "Finding", "why": "Why it matters", "evidence": "Evidence",
-        "question": "Question", "fix": "To fix it", "per_app": "Per application", "apps_passing": "{a} of {b} applications",
+        "question": "Question", "fix": "Suggested fix", "per_app": "Per application", "apps_passing": "{a} of {b} applications",
         "extensions": "Team criteria, outside the level calculation",
         "unknown": "Not verified", "needs": "Access needed", "overridden": "set by the repository configuration",
         "all": "All", "gaps": "Gaps", "all_pillars": "All pillars", "all_levels": "All levels", "search": "Search a criterion",
         "method": "Method",
         "exclude": "Criteria that are not applicable or not verified leave the calculation.",
         "strict": "Inapplicable criteria are excluded; unverified criteria score zero.",
-        "method_text": "A criterion scores 2 when it passes, 1 when it is partial and 0 when it fails. {policy} A level is reached when its criteria get at least {thr} of their points and every lower level is reached. "
-                       "The scale comes from the Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0), a proposal and not a standard. "
-                       "A coding agent judged each criterion from the evidence quoted here. Check the evidence before you act on a status.",
+        "points_rule": "A pass earns 2 points, a partial result earns 1 and a failure earns 0.",
+        "level_rule": "Each level requires at least {thr} of its available points, all its prerequisites and every lower level.",
+        "assessment_rule": "A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.",
         "footer": "agent-readiness {v}. {source}",
         "lv_reached": "reached", "lv_not": "not reached", "lv_provisional": "provisional", "n_criteria": "{k} criteria",
         "threshold_note": "The mark on each bar is the {thr} threshold.", "nav_since": "Change", "shown": "{k} criteria shown out of {n}", "values": "Show the values",
@@ -1709,7 +1709,7 @@ T = {
     "fr": {
         "title": "Préparation aux agents", "doc_title": "{repo} : préparation aux agents", "level": "Niveau", "of5": "sur 5",
         "verdict": "Niveau {n} sur 5, {name}.", "rate_line": "{rate} des points sur {k} critères comptés.",
-        "gap_line": "Le niveau {n} ({name}) demande {thr} de ses points et en a {rate} : il manque {m} {pts}.",
+        "gap_line": "Niveau {n} ({name}) : {rate} des points, pour un seuil de {thr}. Il manque {m} {pts}.",
         "gap_verify": "Le niveau {n} ({name}) ne peut pas encore être jugé : trop de ses critères ne sont pas vérifiés.",
         "top_line": "Le niveau 5 est atteint.",
         "verify_ci": "Avant de modifier le dépôt, vérifiez les 20 dernières intégrations sur la forge. Si seule la preuve du contrôle manque, cette vérification peut suffire à franchir le palier.",
@@ -1727,24 +1727,24 @@ T = {
         "next_intro1": "Un plan possible pour le niveau {n} : une action.",
         "next_short": "Ces actions ne suffisent pas à elles seules. Les critères non vérifiés de ce niveau comptent aussi.",
         "next_none": "Aucune action ne comble encore l’écart. Il faut d’abord trancher les critères non vérifiés de ce niveau.",
-        "next_verify": "Critères du niveau {n} pas encore vérifiés", "next_verify_note": "Chacun peut faire bouger le calcul : s’il échoue, ces actions peuvent ne plus suffire.",
+        "next_verify": "Niveau {n} : vérifications en attente", "next_verify_note": "Si l’un de ces contrôles échoue, le plan risque de ne plus suffire.",
         "next_close": "Aucun échec à ce niveau. Critères partiellement satisfaits : {k}.",
         "next_risk": "Échecs que ce plan ne corrige pas : {items}.",
-        "next_still": "Critères du niveau {n} qui échoueront encore après ces actions",
+        "next_still": "Niveau {n} : écarts que ce plan laisse ouverts",
         "next_still_note": "Ces écarts méritent un examen, mais n’empêchent pas d’atteindre ce niveau.",
         "what": "Quoi faire", "action": "Action", "mode": "Qui",
         "required": "Prérequis",
         "threshold": "Option pour atteindre le seuil",
         "extra": "Hors de ce plan",
         "more_gaps": "Autres améliorations à ce niveau",
-        "choices": "Comparer les projections",
-        "hypothesis": "Chaque option part du bilan actuel. La simulation corrige les écarts connus des critères retenus, sans combler les lacunes de preuve. Seule une nouvelle évaluation confirme le niveau.",
+        "choices": "Comparer les scénarios",
+        "hypothesis": "Chaque scénario part du résultat actuel et suppose que les corrections indiquées fonctionnent. Les critères non vérifiés le restent. Relancez l’évaluation pour confirmer le niveau.",
         "priorities": "Priorités du projet",
         "risk": "Réduire le risque",
         "autonomy": "Gagner en autonomie",
         "priorities_note": "Pour décider quoi déléguer, examinez d’abord ces risques et ces obstacles, quel que soit leur niveau.",
         "ask": "Demandez à votre agent d’expliquer un point, de vérifier les preuves, de proposer une correction sur une branche ou de préparer des tickets. Choisissez le périmètre avant toute modification ou publication.",
-        "guide": "Comment le vérifier",
+        "guide": "Vérifier ce critère",
         "pass_example": "Critère satisfait",
         "partial_example": "Exemple partiel",
         "fail_example": "Contre-exemple",
@@ -1761,17 +1761,17 @@ T = {
         "auto": "Valider le périmètre avant toute modification.",
         "after": "Comparer le constat avant et après. Expliquer pourquoi le changement fonctionne, comment refaire le contrôle et comment le maintenir.",
         "pending_gate": "Prérequis à vérifier",
-        "min_1": "Minimum pour le palier : partiel",
-        "min_2": "Minimum pour le palier : réussi",
+        "min_1": "Résultat partiel ou réussi exigé",
+        "min_2": "Réussite obligatoire",
         "read_first": "Preuve à recueillir",
         "route_ci": "Sur les 20 derniers changements intégrés, vérifier que les contrôles obligatoires ont réussi avant chaque intégration, en CI ou en local. La configuration seule ne justifie pas de modifier la CI.",
-        "options": "Seuls les prérequis sont obligatoires. Vous pouvez remplacer les options par d’autres corrections qui rapportent assez de points à ce niveau.",
-        "plan_limit": "Ce plan suppose la réussite complète des critères retenus. Réévaluez après chaque modification.",
+        "options": "Les prérequis sont obligatoires. Pour le reste, vous pouvez choisir d’autres corrections si elles rapportent assez de points à ce niveau.",
+        "plan_limit": "Le calcul suppose que chaque critère retenu sera réussi. Relancez l’évaluation après chaque correction.",
         "since": "Depuis l’évaluation du {date}", "since_nodate": "Depuis l’évaluation précédente",
         "level_same": "Le niveau reste à {n}.", "level_moved": "Le niveau passe de {a} à {b}.",
         "rate_moved": "Le taux de points passe de {a} à {b}.", "rate_same": "Le taux de points reste à {a}.",
         "improved": "En progrès", "regressed": "En recul", "pillar_moves": "Piliers qui ont bougé", "from_to": "{name}, de {a} à {b}",
-        "none_list": "aucun", "trend": "Historique des évaluations", "trend_title": "Taux de points à chaque évaluation",
+        "none_list": "aucun", "trend": "Historique des évaluations", "trend_title": "Évolution du score",
         "rules_changed": "Les règles ont changé entre les deux évaluations. Une partie de l’écart vient des règles, pas du dépôt.",
         "date": "Date", "commit": "Commit", "version": "Règles", "rate": "Taux de points", "rate_short": "Points",
         "levels": "Niveaux", "name": "Nom", "threshold_label": "Seuil", "reached": "Atteint", "yes": "oui", "no": "non",
@@ -1781,16 +1781,16 @@ T = {
         "rest_plan": "Autres actions", "rest_intro": "Les autres critères échoués ou partiels, regroupés par niveau.",
         "n_actions": "{k} actions", "n_action1": "1 action", "outside": "Hors calcul du niveau",
         "detail": "Tous les critères", "criterion": "Critère", "status": "Statut", "finding": "Constat", "why": "Pourquoi c’est important", "evidence": "Preuve",
-        "question": "Question", "fix": "Pour corriger", "per_app": "Par application", "apps_passing": "{a} sur {b} applications",
+        "question": "Question", "fix": "Correction proposée", "per_app": "Par application", "apps_passing": "{a} sur {b} applications",
         "extensions": "Critères d’équipe, hors calcul du niveau",
         "unknown": "Non vérifié", "needs": "Accès nécessaire", "overridden": "fixé par la configuration du dépôt",
         "all": "Tous", "gaps": "Écarts", "all_pillars": "Tous les piliers", "all_levels": "Tous les niveaux", "search": "Chercher un critère",
         "method": "Méthode",
         "exclude": "Les critères sans objet ou non vérifiés sortent du calcul.",
         "strict": "Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point.",
-        "method_text": "Un critère vaut 2 points s’il est réussi, 1 s’il est partiel et 0 s’il est échoué. {policy} Un niveau est atteint quand ses critères obtiennent au moins {thr} de leurs points et que tous les niveaux "
-                       "inférieurs sont atteints. L’échelle est celle de l’Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) : une proposition, pas une norme. "
-                       "Un agent de code a jugé chaque critère à partir des preuves citées ici. Vérifiez la preuve avant d’agir sur un statut.",
+        "points_rule": "Un critère réussi rapporte 2 points, un résultat partiel 1 point et un échec 0 point.",
+        "level_rule": "Pour atteindre un niveau, il faut obtenir au moins {thr} des points de ce niveau, satisfaire ses prérequis et avoir atteint tous les niveaux précédents.",
+        "assessment_rule": "Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) n’est pas une norme.",
         "footer": "agent-readiness {v}. {source}",
         "lv_reached": "atteint", "lv_not": "non atteint", "lv_provisional": "provisoire", "n_criteria": "{k} critères",
         "threshold_note": "Le trait sur chaque barre marque le seuil de {thr}.", "nav_since": "Évolution", "shown": "{k} critères affichés sur {n}", "values": "Voir les valeurs",
@@ -1863,7 +1863,7 @@ def advice(a, t):
 
 def decision_lines(res):
     fr = res["lang"] == "fr"
-    names = {"direct": ("Shortest path to the next level", "Chemin direct vers le palier suivant"),
+    names = {"direct": ("Reach the next level", "Passer au niveau suivant"),
              "partial": ("Partial plan: not enough to advance", "Plan partiel : insuffisant pour changer de niveau"),
              "auto": ("Agent alone after approval", "Agent seul après accord"),
              "structural": ("Unblock other work", "Débloquer d’autres travaux"),
@@ -1890,7 +1890,7 @@ def decision_lines(res):
                 related = ", ".join(crit[i]["title"] for i in path["unlocks"][cid])
                 text += (". %s Travaux facilités : %s" if fr else ". %s Helps with: %s") % (row["fix"]["impact"], related)
             details.append(text)
-        choices.append({"name": names[key][fr], "items": (" ; " if fr else "; ").join(details), "outcome": outcome + ". " + ", ".join(changes)})
+        choices.append({"name": names[key][fr], "items": details, "outcome": outcome, "changes": changes})
     return choices
 
 
@@ -1898,8 +1898,11 @@ def decision_md(d):
     if not d.get("choices"):
         return []
     t = T[d["lang"]]
-    return ["", "## " + t["choices"], "", t["hypothesis"], ""] + [
-        "- **%s**%s %s. %s." % (p["name"], t["colon"], p["items"], p["outcome"]) for p in d["choices"]]
+    lines = ["", "## " + t["choices"], "", t["hypothesis"]]
+    for p in d["choices"]:
+        lines += ["", "### " + p["name"], "", ". ".join([p["outcome"]] + p["changes"]) + ".", ""]
+        lines.extend("- " + item for item in p["items"])
+    return lines
 
 
 def digest(res):
@@ -1922,7 +1925,7 @@ def digest(res):
     if lv.get("state") == "unknown":
         d["verdict"] = lv["name"] + "."
     if res.get("checks"):
-        labels = ({"files": "sur pièces", "run": "en local", "ci": "en CI", "unconfirmed": "sans confirmation"}
+        labels = ({"files": "dans les fichiers", "run": "en local", "ci": "en CI", "unconfirmed": "sans confirmation"}
                   if lang == "fr" else {"files": "from files", "run": "run locally", "ci": "from CI", "unconfirmed": "unconfirmed"})
         labels["mixed"] = "preuves différentes selon l’application" if lang == "fr" else "evidence varies by app"
         d["proof_labels"] = labels
@@ -1951,6 +1954,7 @@ def digest(res):
     step = res["path"][0] if res["path"] else None
     reached = next((l for l in res["levels"] if l["level"] == lv["achieved"]), None) if lv["achieved"] else None
     margin = reached["points"] - thr * reached["max"] if reached and reached.get("rate") is not None else None
+    notes = []
     if step is None:
         d["gap_line"] = t["top_line"] if lv["achieved"] == 5 else t["target_met"].format(n=lv["target"])
         d["next"] = None
@@ -1990,12 +1994,12 @@ def digest(res):
             higher = [l for l in res["levels"] if l["level"] > step["level"] and l.get("rate") is not None
                       and not l.get("provisional") and l["rate"] >= step["rate"] + 0.05]
             if higher:
-                d["gap_line"] += " " + t["gap_profile"].format(n=step["level"], lv=t["list_sep"].join(
-                    t["level_rate"].format(n=l["level"], r=pct(l["rate"], lang)) for l in higher))
+                notes.append(t["gap_profile"].format(n=step["level"], lv=t["list_sep"].join(
+                    t["level_rate"].format(n=l["level"], r=pct(l["rate"], lang)) for l in higher)))
         if gate_ids and step["missing_points"]:
-            d["gap_line"] += " " + d["gate"]
+            notes.append(d["gate"])
         if step.get("check_ci_first"):
-            d["gap_line"] += " " + t["verify_ci"]
+            notes.append(t["verify_ci"])
         if not acts:
             intro = t["next_none"]
         elif not step["reachable"]:
@@ -2015,7 +2019,9 @@ def digest(res):
                      "verify_title": t["next_verify"].format(n=step["level"]), "close": close, "still": still,
                      "still_title": t["next_still"].format(n=step["level"]), "still_note": t["next_still_note"]}
     if margin is not None and margin < 1:
-        d["gap_line"] += " " + t["margin_line"].format(n=lv["achieved"])
+        notes.append(t["margin_line"].format(n=lv["achieved"]))
+    d["gap_notes"] = [d["gap_line"]] + notes
+    d["gap_line"] = " ".join(d["gap_notes"])
     commit = ""
     if repo.get("commit"):
         commit = t["meta_commit"].format(c=repo["commit"][:10]) + (t["meta_dirty"] if repo.get("dirty") else "")
@@ -2023,15 +2029,22 @@ def digest(res):
     who = who.get("agent", "") + (" (%s)" % who["model"] if who.get("model") and who.get("agent") else who.get("model", ""))
     order = ["files", "forge", "exec", "external", "interview"]
     access = [acc(k) for k in sorted(res.get("access") or ["files"], key=lambda k: order.index(k) if k in order else len(order))]
-    d["meta_line"] = t["meta_line"].format(
-        date=long_date(res["generated"], lang), commit=commit, profile="Atlas" if res.get("rubric") == RUBRIC else res["profile"],
-        access=access[0] if len(access) == 1 else t["list_sep"].join(access[:-1]) + t["and"] + access[-1],
-        by=t["meta_by"].format(who=who) if who else "")
+    date = long_date(res["generated"], lang)
+    profile = "Atlas" if res.get("rubric") == RUBRIC else res["profile"]
+    rights = access[0] if len(access) == 1 else t["list_sep"].join(access[:-1]) + t["and"] + access[-1]
+    d["meta_line"] = t["meta_line"].format(date=date, commit=commit, profile=profile, access=rights,
+                                            by=t["meta_by"].format(who=who) if who else "")
+    d["metadata"] = [(t["date"], date + commit), ("Profil" if lang == "fr" else "Profile", profile),
+                     ("Accès" if lang == "fr" else "Access", rights)]
+    if who:
+        d["metadata"].append(("Agent", who))
     if res["profile"] != "atlas":
-        d["meta_line"] += " " + t["meta_core"].format(n="?" if lv.get("state") == "unknown" else lv["atlas_core"])
+        core = t["meta_core"].format(n="?" if lv.get("state") == "unknown" else lv["atlas_core"])
+        d["meta_line"] += " " + core
+        d["metadata"].append(("Atlas", core))
     if repo.get("shallow"):
         d["meta_line"] += " " + t["shallow"]
-    d["meta_who"] = who
+        d["metadata"].append((t["trend"], t["shallow"]))
     d["provisional"] = t["provisional"] if lv["provisional"] else ""
     p = res.get("previous")
     if p:
@@ -2055,11 +2068,14 @@ def digest(res):
     for g in d["rest"]:
         g["count"] = t["n_action1"] if len(g["actions"]) == 1 else t["n_actions"].format(k=len(g["actions"]))
     policy = "strict" if res.get("unknown_policy") == "fail" else "exclude"
-    d["method"] = t["method_text"].format(thr=pct(thr, lang), policy=t[policy])
-    d["threshold_note"] = t["threshold_note"].format(thr=pct(thr, lang))
+    d["method"] = [(t["rate_short"], t["points_rule"] + " " + t[policy]),
+                   (t["levels"], t["level_rule"].format(thr=pct(thr, lang)))]
     if res.get("rubric") == RUBRIC:
-        d["method"] += (" Chaque application doit satisfaire ses propres prérequis. Les prérequis communs s’appliquent au dépôt. Il faut vérifier un comportement au niveau 1, cibler un test et lancer les contrôles rapides au niveau 2, vérifier les intégrations et détecter les secrets au niveau 3, exploiter la durée des tests au niveau 4 et constater des PR de maintenance automatisées au niveau 5."
-                        if lang == "fr" else " Each app must meet its own prerequisites. Shared prerequisites apply once per repository. Level 1 requires a behavior check; level 2, a focused test and fast checks; level 3, verified integrations and secret scanning; level 4, action on test timings; level 5, recurring maintenance pull requests from agents.")
+        d["method"].append((t["required"],
+                            "Chaque application doit satisfaire ses propres prérequis. Les prérequis communs s’appliquent au dépôt." if lang == "fr" else
+                            "Each application must meet its own prerequisites. Shared prerequisites apply once per repository."))
+    d["method"].append(("Évaluation" if lang == "fr" else "Assessment", t["assessment_rule"]))
+    d["threshold_note"] = t["threshold_note"].format(thr=pct(thr, lang))
     d["footer"] = t["footer"].format(v=res["skill_version"], source=tr(res["model"]["source"], lang))
     return d
 
@@ -2172,15 +2188,23 @@ def render_md(res, kind):
         extra = [r for r in res["criteria"] if not r["counted"] and keep(r)]
         if extra:
             L += ["", "## " + t["extensions"], ""] + table(extra)
-    L += ["", "## " + t["method"], "", d["method"], "", d["footer"], ""]
+    L += ["", "## " + t["method"]]
+    for heading, text in d["method"]:
+        L += ["", "### " + heading, "", text]
+    L += ["", d["footer"], ""]
     return "\n".join(L)
 
 
-def summary_data(res):
+def summary_data(res, *, html=False):
     """Internal overview. Omit hidden findings rather than just hiding them with JS."""
     d = digest(res)
     d["rest"] = []
-    d.pop("meta_who", None)
+    if not html:  # Keep the text fields in report.json; the reader lays out the parts separately.
+        d["method"] = " ".join(text for _, text in d["method"])
+        for choice in d["choices"]:
+            choice["items"] = (" ; " if d["lang"] == "fr" else "; ").join(choice["items"])
+            choice["outcome"] += ". " + ", ".join(choice.pop("changes"))
+        del d["metadata"], d["gap_notes"]
     d["history"] = [dict(h, commit=(h.get("commit") or "")[:10]) for h in d["history"]] if len(d["history"]) > 1 else []
     if d["next"]:
         d["next"]["verify"] = [{k: v[k] for k in ("title", "needs", "id")} for v in d["next"]["verify"]]
@@ -2198,7 +2222,7 @@ def render_html(res, kind):
     tpl = (ASSETS / "report.html").read_text(encoding="utf-8")
     t = T.get(res.get("lang"), T["en"])
     if kind == "summary":
-        payload = dict(summary_data(res), t=t)
+        payload = dict(summary_data(res, html=True), t=t)
     else:
         payload = dict(res, t=t, report_kind=kind, d=digest(res))
         payload.pop("rubric", None)
@@ -2301,7 +2325,7 @@ def render_share(res, args):
         (dest / "report.md").write_text("# " + title + "\n\n- " + "\n- ".join(lines) + "\n", encoding="utf-8")
     if "html" in formats:
         template = (ASSETS / "report.html").read_text(encoding="utf-8")
-        css = "".join(re.findall(r"<style>.*?</style>", template, re.S))
+        assets = "".join(re.findall(r'<link rel="icon" [^>]*href="data:image/png;base64,[A-Za-z0-9+/=]+">|<style>.*?</style>', template, re.S))
         html = ('<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
                 '<title>%s</title>%s<main><header><div class="share-head">Agent Readiness</div><h1>%s</h1></header><section class="scorecard">%s</section></main></html>')
         body = ""
@@ -2319,7 +2343,7 @@ def render_share(res, args):
             for line in check_lines(checks, fr):
                 field, _, value = line.partition(":")
                 body += '<p class="share-item"><strong>%s</strong><span>%s</span></p>' % (field.strip(), value.strip())
-        (dest / "report.html").write_text(html % ("fr" if fr else "en", title, css, title, body), encoding="utf-8")
+        (dest / "report.html").write_text(html % ("fr" if fr else "en", title, assets, title, body), encoding="utf-8")
     print("wrote selected aggregates to %s" % dest)
 
 

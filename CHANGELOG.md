@@ -2,6 +2,12 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.15.1 - 2026-12-14
+
+### Fixed
+- Keep the report in place when opening a finding or expanding its verification guide.
+- Separate evidence by application and show each scenario’s projected outcome before its list of changes.
+
 ## 0.15.0 - 2026-12-14
 
 ### Changed
