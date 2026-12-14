@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import TypedDict
 
 VERSION = "0.16.0"
 RUBRIC = "atlas-v3"
@@ -405,6 +406,15 @@ def repo_name(repo, meta):
     return name or repo.name
 
 
+class DiscoveredApp(TypedDict):
+    path: str
+    name: str
+    kind: str
+    scored: bool
+    ecosystems: list[str]
+    reason: str
+
+
 def discover_apps(repo, files, config):
     if config.get("apps"):
         apps = []
@@ -438,7 +448,7 @@ def discover_apps(repo, files, config):
     if not cands:
         return [{"path": ".", "name": root_name, "kind": "app", "scored": True,
                  "ecosystems": sorted(by_dir.get("", [])), "reason": "single unit at the repository root"}], False
-    apps = []
+    apps: list[DiscoveredApp] = []
     texts = {d: "".join(read_text(repo, d + "/" + n) for n in MANIFESTS if d + "/" + n in fileset) for d in cands}
     # a dev script that only compiles (tsc, tsup…) does not make a package an app
     serving = {d: [v.strip() for _, v in re.findall(r'"(start|dev|serve)"\s*:\s*"([^"]*)"', t)
@@ -701,21 +711,33 @@ def generated_files(repo, files):
     return out
 
 
+class InstructionFile(TypedDict):
+    path: str
+    lines: int
+    root: bool
+    app: str
+    imports_only: bool
+    empty: bool
+
+
+class LinkedInstruction(InstructionFile):
+    symlink_to: str
+
+
 def instruction_files(repo, files, apps, sigdefs=None):
     app_paths = [a["path"] for a in apps]
     known = ((sigdefs or {}).get("signals", {}).get("agent_instructions") or {}).get("paths") or []
-    extra = compile_globs([p.lstrip("/") for p in known])
     # exact upper-case names: docs/agent.md in an agent framework is product documentation
     base = re.compile(r"(^|/)(AGENTS|CLAUDE|GEMINI|AGENT)\.md$|(^|/)\.github/copilot-instructions\.md$|(^|/)\.cursorrules$")
     extra = compile_globs(["case:" + p.lstrip("/") for p in known])
-    out = []
+    out: list[InstructionFile] = []
     for f in files:
         if not (base.search(f) or (extra and extra.search(f))) or FIXTURE.search(f):
             continue
         full = Path(repo) / f
         if full.is_symlink():
-            out.append({"path": f, "lines": 0, "root": is_root_instr(f), "app": app_of(f, app_paths),
-                        "imports_only": True, "empty": False, "symlink_to": os.readlink(str(full))})
+            out.append(LinkedInstruction(path=f, lines=0, root=is_root_instr(f), app=app_of(f, app_paths),
+                                         imports_only=True, empty=False, symlink_to=os.readlink(str(full))))
             continue
         text = read_text(repo, f)
         lines = text.count("\n") + (1 if text and not text.endswith("\n") else 0)
@@ -1092,9 +1114,18 @@ def aggregate(c, f, scored_apps, points):
                 unverified=0.0, per_app={})
 
 
+class RequiredChecks(TypedDict):
+    required: list[str]
+    pending: list[str]
+
+
+class LevelGate(RequiredChecks, total=False):
+    blocked: bool
+
+
 def prerequisites(criteria, findings, apps, points):
     """Keep a failed check distinct from missing evidence, even in a mixed monorepo."""
-    gates = {lv: {"required": [], "pending": []} for lv in range(1, 6)}
+    gates: dict[int, LevelGate] = {lv: {"required": [], "pending": []} for lv in range(1, 6)}
     for c in criteria:
         if not c.get("minimum"):
             continue
