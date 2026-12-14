@@ -10,9 +10,10 @@ before running them with `exec`; skip anything outside the grant.
 
 Use the CLI that matches the remote (`repo.forge` in `evidence.json`). Only `GET` calls. Never
 change a setting, a label, a rule or a ticket during the assessment. If the CLI is missing,
-not authenticated, or refuses for lack of permission, mark the criteria `unknown` and say which
-permission is missing. A refusal that says the feature is not available on the plan settles the
-answer: the feature is off, so the criterion is `fail` (quote the message as evidence).
+not authenticated, or refuses for lack of permission, mark the affected fact unreadable and
+name the missing permission. Apply the [decision rules](assessment.md) to the facts you can
+verify. An explicit plan restriction proves that feature unavailable, not that no equivalent
+control exists. A 403 or 404 alone proves neither.
 
 Name the repository explicitly (`gh … -R owner/repo`, `gh api repos/owner/repo/…`) so the
 calls work from any directory. When the machine has several forge hosts, select the host of the
@@ -52,7 +53,7 @@ GitHub (`gh`, or the REST API):
 | Criterion | Fact and example call | Read |
 |---|---|---|
 | gate (`ci-on-push`) | the last 20 changes from `git log --first-parent`; for each, its pull request (`repos/{o}/{r}/commits/SHA/pulls`, then `merge_commit_sha` to confirm) and its checks (`gh pr view N --json statusCheckRollup,body` or `repos/{o}/{r}/commits/SHA/check-runs`). With a merge queue, one call covers all: `gh run list --workflow <file> --event merge_group --json headSha,conclusion` | See "The gate" in assessment.md. `statusCheckRollup` keeps superseded runs and the pull request's own run: read the latest run, on the queue when there is one. Ask for 30 pull requests at a time at most: larger `--json` answers can fail. |
-| `ci-branch-protection` | `repos/{o}/{r}/branches/<default>` (classic protection: `protected`, required checks, enforcement level) and `repos/{o}/{r}/rules/branches/<default>` (rulesets: required checks, merge queue, review rules, Copilot review) | Read both and merge them: rulesets do not appear in the first, which then shows "off". Who may bypass, force push and deletion blocked. `branches/<default>/protection` needs admin: its 404 proves nothing. Classic protection keeps no dates. A merge commit of the history missing from `git log` means a force push. `reviewDecision` is null when reviews are not required. |
+| `ci-branch-protection` | `repos/{o}/{r}/branches/<default>` (classic protection: `protected`, required checks, enforcement level) and `repos/{o}/{r}/rules/branches/<default>` (rulesets: required checks, merge queue, review rules, Copilot review) | Read both and merge them: rulesets do not appear in the first, which then shows "off". Who may bypass, force push and deletion blocked. `branches/<default>/protection` needs admin: its 404 proves nothing. Classic protection keeps no dates. A missing commit or null `reviewDecision` alone cannot establish a force push or an optional review. |
 | `ci-under-10min`, `tests-flaky-tracked` | runs of the required workflows: `gh run list --workflow <file> --limit 60 --json conclusion,startedAt,updatedAt,event,attempt,status` | See "Measures" in assessment.md: time the required checks, not whole workflows. Cancelled runs are common (`cancel-in-progress`): ask for 100 runs to get 20 successful ones. Attempts above 1 hint at flaky jobs, except after `action_required` (an approval for an outside contributor). Checks from apps (a hosting provider) are not in this list: read their duration on a pull request. |
 | `ci-small-prs` | `gh pr list --state merged --base <default> --limit 30 --json number,files` gives per-file sizes in one call; else `repos/{o}/{r}/pulls/N/files --paginate`, or `git diff --numstat SHA^1 SHA` for a squash or direct commit | Changed lines without lockfiles and generated files. With and without bot changes. A numbered series of small requests is fine. On a partial clone `git diff` downloads blobs: prefer the API then. |
 | `gov-agent-prs-identified` | `gh pr list --state merged --base <default> --limit 40 --json number,createdAt,mergedAt,author,labels,reviewDecision,body` | Branch lifetime and merge days, team and outside authors apart. Agent markers (trailers, labels, bot authors of agent tools) and whether those changes got the same review. |

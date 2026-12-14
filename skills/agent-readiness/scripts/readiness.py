@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 from typing import TypedDict
 
-VERSION = "0.16.0"
+VERSION = "0.17.0"
 RUBRIC = "atlas-v3"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.edebost.com/en/foundations/", "fr": "https://sdlc.edebost.com/fr/fondations/"}
@@ -41,6 +41,72 @@ DEFAULT_GROUP_CAP = 500
 HISTORY_NAME = "history.jsonl"
 HISTORY_SHOWN = 24
 STALE_DAYS = 30
+
+
+FINDINGS = "agent-readiness/findings@2"
+LEGACY_FINDINGS = "agent-readiness/findings@1"
+
+# Assessors choose a case from the evidence. Never infer one from a file or signal.
+CASES = {
+    "loop-single-test": {
+        "documented_target_and_diagnostic": "pass",
+        "sole_focused_check_and_diagnostic": "pass",
+        "selectable_but_undocumented": "partial",
+        "target_with_ambiguous_failure": "partial",
+        "no_focused_check": "fail",
+    },
+    "env-tool-versions": {
+        "runtime_and_required_tools_specified": "pass",
+        "unbounded_required_tool": "partial",
+        "versions_incomplete": "partial",
+        "toolchain_unspecified": "fail",
+    },
+    "env-deps-locked": {
+        "reproducible_install": "pass",
+        "no_setup_or_test_dependencies": "pass",
+        "floating_install": "partial",
+        "no_install_path": "fail",
+    },
+    "sec-agent-permissions": {
+        "effective_limits": "pass",
+        "incomplete_limits": "partial",
+        "confirmed_unrestricted": "fail",
+        "policy_unreadable": "unknown",
+    },
+    "sec-secret-scanning": {
+        "local_and_blocking_remote": "pass",
+        "one_control_only": "partial",
+        "local_verified_remote_unreadable": "partial",
+        "neither_present": "fail",
+        "neither_verified_remote_unreadable": "unknown",
+    },
+    "ci-branch-protection": {
+        "all_required_rules_enforced": "pass",
+        "some_rules_enforced": "partial",
+        "checks_confirmed_optional": "fail",
+        "policy_unreadable": "unknown",
+    },
+    "ci-on-push": {
+        "verified_sample_meets_threshold": "pass",
+        "configuration_only": "partial",
+        "incomplete_gate": "partial",
+        "verified_sample_half_to_under_threshold": "partial",
+        "verified_sample_below_half": "fail",
+        "no_gate": "fail",
+    },
+    "ctx-agent-instructions": {
+        "commands_and_project_pitfalls": "pass",
+        "incomplete_guidance": "partial",
+        "absent_or_empty": "fail",
+    },
+}
+READ_ONLY_CASES = ("configuration_only", "local_verified_remote_unreadable")
+
+
+def basis_options(cid):
+    if cid not in CASES:
+        return {}
+    return {**CASES[cid], "insufficient_evidence": "unknown", "not_applicable": "na"}
 
 
 # ---------------------------------------------------------------- utilities
@@ -823,6 +889,35 @@ def protect_reports(path):
         die("Unexpected .agent-readiness/.gitignore; choose a fresh output directory")
 
 
+def has_observations(path):
+    if not path.exists():
+        return False
+    fields = (
+        "status",
+        "basis",
+        "rationale",
+        "evidence",
+        "fix",
+        "verify",
+        "proof",
+        "mode",
+        "investigate",
+        "priority",
+        "impact",
+        "unlocks",
+    )
+    try:
+        data = load_json(path)
+        return any(
+            row.get(key)
+            for f in data["findings"].values()
+            for row in (f, *(f.get("apps") or {}).values())
+            for key in fields
+        )
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+        return True
+
+
 def cmd_collect(args):
     repo = Path(args.repo).resolve()
     if not repo.is_dir():
@@ -892,6 +987,12 @@ def cmd_collect(args):
         "signals": signals, "computed": computed,
         "config": {k: config[k] for k in config if k not in ("criteria", "signals")},
     }
+    fpath = out / "findings.json"
+    kept = not args.force and has_observations(fpath)
+    if kept:
+        fpath = out / "findings.template.json"
+        if has_observations(fpath):
+            die("Both findings files contain work. Collect in a fresh directory.")
     write_json(out / "evidence.json", evidence)
 
     wanted = set(args.pillars.split(",")) if args.pillars else None
@@ -902,9 +1003,15 @@ def cmd_collect(args):
     for c in crits:
         if wanted and c["pillar"] not in wanted:
             continue
-        entry = {"level": c["level"], "pillar": c["pillar"], "scope": c["scope"], "needs": c["needs"],
-                 "origin": c["origin"], "question": tr(c.get("question") or c.get("title"), "en"),
-                 "pass_when": c.get("pass", "")}
+        entry: dict = {
+            "level": c["level"],
+            "pillar": c["pillar"],
+            "scope": c["scope"],
+            "needs": c["needs"],
+            "origin": c["origin"],
+            "question": tr(c.get("question") or c.get("title"), "en"),
+            "pass_when": c.get("pass", ""),
+        }
         if c.get("minimum"):
             entry["minimum"] = c["minimum"]
         if c.get("na"):
@@ -922,30 +1029,31 @@ def cmd_collect(args):
         else:
             entry.update({"hints": hints_for(c, signals, computed), "status": None, "evidence": "", "rationale": "", "fix": ""})
         entry.update({"mode": None, "investigate": False, "priority": None, "impact": "", "unlocks": []})
+        options = basis_options(c["id"])
+        if options:
+            entry.update(basis_options=options, verify="")
+            for unit in entry["apps"].values() if "apps" in entry else [entry]:
+                unit["basis"] = None
         findings[c["id"]] = entry
     template = {
-        "schema": "agent-readiness/findings@1", "rubric": model["rubric"],
+        "schema": FINDINGS,
+        "rubric": model["rubric"],
         "howto": "Set status to pass, partial, fail, na or unknown for every criterion (per app where an `apps` map is present). "
-                 "pass/partial/fail need `evidence` (file:line, command and its result, or URL) and a one-sentence `rationale`. "
-                 "na and unknown need a `rationale`. For fail and partial, fill `fix`: one sentence, in the report language, saying what to change "
-                 "in this repository (it replaces the generic hint in the action plan). Hints are leads to check, not verdicts. "
-                 "Write evidence, rationale and fix in the report language. Extra keys are ignored.",
-        "repo": evidence["repo"], "generated": evidence["generated"],
-        "access": ["files"], "assessor": {"agent": "", "model": ""},
-        "apps": [{k: a.get(k) for k in ("path", "name", "kind", "scored", "languages", "frameworks", "hints")} for a in apps],
+        "pass/partial/fail need `evidence` (file:line, command and its result, or URL) and a one-sentence `rationale`. "
+        "Where basis_options is present, choose a basis for each status from observed facts first. "
+        "For partial/fail there, add verify at criterion scope: exact check and expected result. "
+        "na and unknown need a `rationale`. For fail and partial, fill `fix`: a specific next step "
+        "in this repository (it replaces the generic hint in the action plan). Hints are leads to check, not verdicts. "
+        "Write evidence, rationale and fix in the report language. Extra keys are ignored.",
+        "repo": evidence["repo"],
+        "generated": evidence["generated"],
+        "access": ["files"],
+        "assessor": {"agent": "", "model": ""},
+        "apps": [
+            {k: a.get(k) for k in ("path", "name", "kind", "scored", "languages", "frameworks", "hints")} for a in apps
+        ],
         "findings": findings,
     }
-    fpath = out / "findings.json"
-    kept = False
-    if fpath.exists() and not args.force:
-        try:
-            old = load_json(fpath)
-            filled = any(f.get("status") or any((a or {}).get("status") for a in (f.get("apps") or {}).values())
-                         for f in (old.get("findings") or {}).values())
-        except (SystemExit, ValueError, AttributeError, TypeError):
-            filled = True
-        if filled:
-            fpath, kept = out / "findings.template.json", True
     write_json(fpath, template)
 
     print("repository : %s  (%s files%s)" % (repo.name, len(files), ", truncated" if truncated else ""))
@@ -976,9 +1084,10 @@ def cmd_collect(args):
     print("no signal  : %s" % (", ".join(no_hit) or "-"))
     print("wrote      : %s" % (out / "evidence.json"))
     if kept:
-        print("WARNING    : %s already holds statuses and was kept. Fresh hints and units are in %s.\n"
-              "             Copy the new hints you need into findings.json, or collect again with --force to start over."
-              % (out / "findings.json", fpath))
+        print(
+            "WARNING    : kept existing observations in %s. Use %s for the new assessment."
+            % (out / "findings.json", fpath)
+        )
     else:
         print("wrote      : %s  <- fill this in, then run `validate` and `score`" % fpath)
 
@@ -989,12 +1098,23 @@ def normalise_findings(data, crits, apps):
     """Return {criterion id: {'status','evidence','rationale'} or {'apps': {path: {...}}}} and a list of problems."""
     if data.get("rubric") != RUBRIC:
         die("Incompatible findings. Run collect in a new directory.")
+    schema = data.get("schema")
+    if schema not in (FINDINGS, LEGACY_FINDINGS):
+        die("Unsupported findings schema. Run collect in a new directory.")
+    structured = schema == FINDINGS
     problems, out = [], {}
     raw = data.get("findings", {})
     scored = [a["path"] for a in apps if a.get("scored", True)]
     multi = len(scored) > 1
 
-    def check(where, f):
+    if not structured and any(
+        "basis_options" in f or "basis" in f or any("basis" in app for app in (f.get("apps") or {}).values())
+        for cid, f in raw.items()
+        if cid in CASES
+    ):
+        die("Decision cases require findings@2. Do not relabel an assessment as findings@1.")
+
+    def check(where, f, options):
         st = f.get("status")
         proof = f.get("proof", "files")
         if proof not in ("files", "run", "ci") or (proof == "run" and "exec" not in data.get("access", [])):
@@ -1004,6 +1124,12 @@ def normalise_findings(data, crits, apps):
         if st not in STATUSES:
             problems.append("%s: status is %r, expected one of %s" % (where, st, ", ".join(STATUSES)))
             return
+        if options:
+            basis = f.get("basis")
+            if not isinstance(basis, str) or basis not in options:
+                problems.append("%s: choose basis from %s" % (where, ", ".join(options)))
+            elif options[basis] != st:
+                problems.append("%s: basis %s requires status %s, not %s" % (where, basis, options[basis], st))
         if proof in ("run", "ci") and not (f.get("evidence") or "").strip():
             problems.append("%s: a run or CI claim needs a result" % where)
         if not (f.get("rationale") or "").strip():
@@ -1011,16 +1137,21 @@ def normalise_findings(data, crits, apps):
         if st in ("pass", "partial", "fail") and not (f.get("evidence") or "").strip():
             problems.append("%s: %s needs evidence (file:line, command result or URL)" % (where, st))
 
-    def assessed(where, f):
+    def assessed(where, f, options):
         start = len(problems)
-        check(where, f)
+        check(where, f, options)
         if len(problems) != start:
             # Lenient mode can still report other checks, never credit an invalid claim.
             return {"status": "unknown", "evidence": "", "rationale": problems[start], "proof": "files"}
-        return {k: f.get(k, "files" if k == "proof" else "") for k in ("status", "evidence", "rationale", "proof")}
+        unit = {k: f.get(k, "") for k in ("status", "evidence", "rationale")}
+        unit["proof"] = f.get("proof", "files")
+        if options:
+            unit["basis"] = f["basis"]
+        return unit
 
     for c in crits:
         f: dict = raw.get(c["id"]) or {}
+        options = basis_options(c["id"]) if structured and c["id"] in raw else {}
         if c["id"] not in raw:
             if c["origin"] != "atlas":
                 continue
@@ -1035,10 +1166,10 @@ def normalise_findings(data, crits, apps):
                     problems.append("%s: no entry for app %s" % (c["id"], p))
                     per[p] = {"status": "unknown", "rationale": problems[-1], "evidence": ""}
                     continue
-                per[p] = assessed("%s[%s]" % (c["id"], p), f["apps"][p])
+                per[p] = assessed("%s[%s]" % (c["id"], p), f["apps"][p], options)
             out[c["id"]] = {"apps": per, "fix": (f.get("fix") or "").strip(), "mode": f.get("mode")}
         else:
-            base = assessed(c["id"], f)
+            base = assessed(c["id"], f, options)
             base["fix"] = (f.get("fix") or "").strip()
             base["mode"] = f.get("mode")
             if f.get("overridden"):
@@ -1051,8 +1182,27 @@ def normalise_findings(data, crits, apps):
                 not isinstance(i, str) or i not in raw or i == c["id"] for i in links):
             problems.append("%s: expected text impact and a list of other criterion ids in unlocks" % c["id"])
             impact, links = "", []
-        out[c["id"]].update(priority=f.get("priority"), investigate=f.get("investigate") is True,
-                            impact=impact.strip(), unlocks=list(dict.fromkeys(links)))
+        item = out[c["id"]]
+        units = list(item["apps"].values()) if "apps" in item else [item]
+        investigate = f.get("investigate") is True or any(u.get("basis") in READ_ONLY_CASES for u in units)
+        if options and any(u["status"] in ("fail", "partial") for u in units):
+            verify = f.get("verify")
+            if not isinstance(verify, str) or not verify.strip() or verify.strip() == item["fix"]:
+                problems.append("%s: verify needs a separate check and expected result" % c["id"])
+                investigate = True
+            elif not investigate and not item["fix"]:
+                problems.append("%s: fix needs a project-specific change" % c["id"])
+                investigate = True
+            else:
+                item["verify"] = verify.strip()
+                if not investigate:
+                    item["fix"] += " " + item["verify"]
+        item.update(
+            priority=f.get("priority"),
+            investigate=investigate,
+            impact=impact.strip(),
+            unlocks=list(dict.fromkeys(links)),
+        )
     known = {c["id"] for c in crits}
     for k in raw:
         if k not in known:
@@ -1197,10 +1347,13 @@ def level_table(rows, threshold, gates):
     return levels, achieved
 
 
-def rules_fingerprint(crits, threshold, points):
+def rules_fingerprint(crits, threshold, points, schema):
     """Changes when a rule that can move a score changes: catalogue, team overrides, threshold, points."""
     rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na", "minimum")] for c in crits]
-    blob = json.dumps([rows, threshold, points], sort_keys=True, ensure_ascii=False, default=str)
+    rules = [rows, threshold, points]
+    if schema == FINDINGS:
+        rules.append({cid: basis_options(cid) for cid in CASES})
+    blob = json.dumps(rules, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:12]
 
 
@@ -1327,7 +1480,7 @@ def guidance(res, catalogue=None):
             a["mode"] = fix["mode"] = "guided"
         investigate = (fix.get("investigate") or r.get("pending") or
                        (cid == "ci-on-push" and a["status"] == "partial" and "forge" not in res["access"]))
-        a["work"] = "investigate" if investigate and a["mode"] != "human" else a["mode"]
+        a["work"] = "investigate" if investigate or r.get("basis") in READ_ONLY_CASES else a["mode"]
         a["custom"] = r.get("hint_custom", False)
         if a["work"] == "investigate" and a["mode"] == "auto":
             a["mode"] = fix["mode"] = "guided"
@@ -1443,23 +1596,49 @@ def cmd_score(args):
         fix = c.get("fix", {})
         pending = ["%s: %s" % (p, a["rationale"]) for p, a in agg["per_app"].items() if a["status"] == "unknown"]
         gain = agg["max"] - agg["points"] - agg["unverified"]
-        results.append({
-            "gain": round(max(0, gain), 8), "unverified_points": agg["unverified"],
-            "id": c["id"], "pillar": c["pillar"], "level": c["level"], "origin": c["origin"], "scope": c["scope"],
-            "needs": c["needs"], "counted": counted,
-            "title": tr(c.get("title"), lang), "question": tr(c.get("question") or c.get("title"), lang),
-            "why": tr(c.get("why"), lang),
-            "pass_when": c.get("pass", ""),
-            "status": agg["status"], "points": round(agg["points"], 2), "max": agg["max"],
-            "numerator": agg["numerator"], "denominator": agg["denominator"],
-            "evidence": f.get("evidence", ""), "rationale": f.get("rationale") or "; ".join(pending),
-            "overridden": bool(f.get("overridden")), "hint_custom": bool(f.get("fix")),
-            "apps": agg["per_app"], "proof": f.get("proof"), "minimum": c.get("minimum"),
-            "fix": {"priority": f.get("priority"), "investigate": f.get("investigate", False),
-                    "impact": f["impact"], "unlocks": f["unlocks"], "catalogue_mode": fix.get("mode", "guided"),
-                    "mode": f.get("mode") if f.get("mode") in ("auto", "guided", "human") else fix.get("mode", "guided"),
-                    "hint": f.get("fix") or tr(fix.get("hint", ""), lang) or "", "generic_hint": tr(fix.get("hint", ""), lang) or ""},
-        })
+        results.append(
+            {
+                "gain": round(max(0, gain), 8),
+                "unverified_points": agg["unverified"],
+                "id": c["id"],
+                "pillar": c["pillar"],
+                "level": c["level"],
+                "origin": c["origin"],
+                "scope": c["scope"],
+                "needs": c["needs"],
+                "counted": counted,
+                "title": tr(c.get("title"), lang),
+                "question": tr(c.get("question") or c.get("title"), lang),
+                "why": tr(c.get("why"), lang),
+                "pass_when": c.get("pass", ""),
+                "status": agg["status"],
+                "points": round(agg["points"], 2),
+                "max": agg["max"],
+                "numerator": agg["numerator"],
+                "denominator": agg["denominator"],
+                "evidence": f.get("evidence", ""),
+                "rationale": f.get("rationale") or "; ".join(pending),
+                "overridden": bool(f.get("overridden")),
+                "hint_custom": bool(f.get("fix")),
+                **({"basis": f["basis"]} if "basis" in f else {}),
+                "apps": agg["per_app"],
+                "proof": f.get("proof"),
+                "minimum": c.get("minimum"),
+                "fix": {
+                    **({"verify": f["verify"]} if "verify" in f else {}),
+                    "priority": f.get("priority"),
+                    "investigate": f.get("investigate", False),
+                    "impact": f["impact"],
+                    "unlocks": f["unlocks"],
+                    "catalogue_mode": fix.get("mode", "guided"),
+                    "mode": f.get("mode")
+                    if f.get("mode") in ("auto", "guided", "human")
+                    else fix.get("mode", "guided"),
+                    "hint": f.get("fix") or tr(fix.get("hint", ""), lang) or "",
+                    "generic_hint": tr(fix.get("hint", ""), lang) or "",
+                },
+            }
+        )
     if not results:
         die("no assessed criterion found in the findings")
     if not any(r[2] or r[3] for r in rows):
@@ -1562,31 +1741,74 @@ def cmd_score(args):
     unknown = [{"id": r["id"], "title": r["title"], "level": r["level"], "pillar": r["pillar"], "needs": r["needs"],
                 "rationale": r["rationale"], "counted": r["counted"]} for r in results if r["unverified_points"]]
     out: dict = {
-        "schema": "agent-readiness/results@1", "rubric": model["rubric"], "skill_version": VERSION, "rules": rules_fingerprint(crits, threshold, points),
+        "schema": "agent-readiness/results@1",
+        "rubric": model["rubric"],
+        "skill_version": VERSION,
+        "rules": rules_fingerprint(crits, threshold, points, data["schema"]),
         "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-        "lang": lang, "profile": profile, "threshold": threshold,
+        "lang": lang,
+        "profile": profile,
+        "threshold": threshold,
         "unknown_policy": "fail",
-        "pillars_filter": [], "access": data.get("access", ["files"]),
-        "assessor": {k: str(v).strip() for k, v in (data.get("assessor") or {}).items() if k in ("agent", "model") and str(v or "").strip()} or None,
-        "repo": {k: repo_meta.get(k) for k in ("name", "remote", "commit", "branch", "dirty", "default_branch", "shallow")},
-        "level": {"achieved": achieved, "state": state,
-                  "name": verdict_name(state, tr(lvl_names[achieved]["name"], lang), lang),
-                  "summary": tr(lvl_names[achieved]["summary"], lang) if achieved else "",
-                  "provisional": any(l["provisional"] for l in levels[:max(achieved, 1)]),
-                  "target": target},
-        "totals": dict(counts_of(counted_res), criteria=len(counted_res), rate=rate_of(counted_res),
-                       extra_criteria=len(results) - len(counted_res),
-                       extra_rate=rate_of([r for r in results if not r["counted"]])),
-        "checks": checks, "levels": levels, "pillars": pillars, "apps": app_out, "path": path, "actions": actions,
-        "unknown": unknown, "criteria": results,
+        "pillars_filter": [],
+        "access": data.get("access", ["files"]),
+        "assessor": {
+            k: str(v).strip()
+            for k, v in (data.get("assessor") or {}).items()
+            if k in ("agent", "model") and str(v or "").strip()
+        }
+        or None,
+        "repo": {
+            k: repo_meta.get(k) for k in ("name", "remote", "commit", "branch", "dirty", "default_branch", "shallow")
+        },
+        "level": {
+            "achieved": achieved,
+            "state": state,
+            "name": verdict_name(state, tr(lvl_names[achieved]["name"], lang), lang),
+            "summary": tr(lvl_names[achieved]["summary"], lang) if achieved else "",
+            "provisional": any(l["provisional"] for l in levels[: max(achieved, 1)]),
+            "target": target,
+        },
+        "totals": dict(
+            counts_of(counted_res),
+            criteria=len(counted_res),
+            rate=rate_of(counted_res),
+            extra_criteria=len(results) - len(counted_res),
+            extra_rate=rate_of([r for r in results if not r["counted"]]),
+        ),
+        "checks": checks,
+        "levels": levels,
+        "pillars": pillars,
+        "apps": app_out,
+        "path": path,
+        "actions": actions,
+        "unknown": unknown,
+        "criteria": results,
         # every translatable label in all its languages, so `render --lang` can switch language later
-        "i18n": {"criteria": {c["id"]: {"title": c.get("title"), "question": c.get("question") or c.get("title"), "why": c.get("why") or "",
-                                        "hint": (c.get("fix") or {}).get("hint", "")} for c in crits if c["id"] in {r["id"] for r in results}},
-                 "levels": {str(l["level"]): {"name": l["name"], "summary": l["summary"]} for l in model["levels"]},
-                 "pillars": {p["id"]: p["name"] for p in model["pillars"]}, "statuses": model["statuses"]},
-        "model": {"levels": [{"level": l["level"], "name": tr(l["name"], lang), "summary": tr(l["summary"], lang)} for l in model["levels"]],
-                  "statuses": {k: tr(v, lang) for k, v in model["statuses"].items()},
-                  "fix_modes": model["fix_modes"], "source": model["source"]},
+        "i18n": {
+            "criteria": {
+                c["id"]: {
+                    "title": c.get("title"),
+                    "question": c.get("question") or c.get("title"),
+                    "why": c.get("why") or "",
+                    "hint": (c.get("fix") or {}).get("hint", ""),
+                }
+                for c in crits
+                if c["id"] in {r["id"] for r in results}
+            },
+            "levels": {str(l["level"]): {"name": l["name"], "summary": l["summary"]} for l in model["levels"]},
+            "pillars": {p["id"]: p["name"] for p in model["pillars"]},
+            "statuses": model["statuses"],
+        },
+        "model": {
+            "levels": [
+                {"level": l["level"], "name": tr(l["name"], lang), "summary": tr(l["summary"], lang)}
+                for l in model["levels"]
+            ],
+            "statuses": {k: tr(v, lang) for k, v in model["statuses"].items()},
+            "fix_modes": model["fix_modes"],
+            "source": model["source"],
+        },
     }
     out["scope_id"] = assessment_scope(repo_meta, scored_apps, results)
     guidance(out, crits)
@@ -2599,6 +2821,8 @@ def cmd_briefs(args):
         card = cards.get(a["id"], {})
         work = a.get("work", a["mode"])
         editable = work in ("auto", "guided")
+        if work == "investigate" and r["fix"].get("verify"):
+            state.append("- " + r["fix"]["verify"])
         rule = card.get("pass") or tr(r["pass_when"], lang) or b["done_default"]
         approach = advice(a, t) if work != "human" or a["id"] == "sec-secret-scanning" else r["question"]
         checks = [card["verify"]] if card.get("verify") else []
@@ -2639,6 +2863,8 @@ def cmd_portfolio(args):
     rubric = items[0].get("rubric")
     if any(r.get("rubric") != rubric for r in items):
         die("Cannot combine reports from different rubrics in one portfolio")
+    if any(r.get("rules") != items[0].get("rules") for r in items):
+        die("Cannot combine reports from different assessment rules in one portfolio")
     lang = args.lang or items[0].get("lang", "en")
     for it in items:
         relocalize(it, lang)

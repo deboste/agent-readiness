@@ -45,8 +45,8 @@ working files, staged blobs and file revisions in commits not in `origin/main` (
 when no remote reference is available). Refresh `origin/main` before sharing. Checks do
 not cover commit messages, unrelated refs or previous history on the base branch.
 Review each secret alert locally. Never paste the value into a ticket or regenerate the
-baseline blindly. The reviewed exceptions are the fictional Acme commit and two pieces of
-help text. If you see a real credential, follow the [security policy](SECURITY.md).
+baseline blindly. The reviewed exceptions are the fictional Acme commit, the assessment rules fingerprint
+in the generated examples and two pieces of help text. If you see a real credential, follow the [security policy](SECURITY.md).
 
 GitHub runs the same test suite on Python 3.9, 3.12 and 3.13. To repeat a matrix job use
 `uv run --no-project --python 3.9 python -m unittest discover -s tests -v`, changing the

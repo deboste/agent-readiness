@@ -21,7 +21,7 @@ Here’s one way to reach level 3 in 12 steps. You must meet all prerequisites. 
 
 | Action | What to do | Who |
 |---|---|---|
-| Required: Agent permissions enforced by configuration `sec-agent-permissions` | Commit a `.claude/settings.json` that denies reading `.env*` and writing to `packages/ui/generated`, and allows `pnpm` and `uv`. | agent with your input |
+| Required: Agent permissions enforced by configuration `sec-agent-permissions` | Propose a rule that protects `.env` files and prevents edits to `packages/ui/generated`. Check that the active profile denies writes to `packages/ui/generated`. | agent with your input |
 | Required: Checks on merged changes `ci-on-push` | For the last 20 changes already merged, verify that required checks passed before each merge, in CI or locally. The configuration alone does not justify changing CI. | check evidence first |
 | One way to reach the threshold: Contract tests `tests-contract` | Add consumer or schema contract tests for each inter-service interface. | agent with your input |
 | One way to reach the threshold: Architecture decision records `ctx-adr` | Create docs/adr/ with a template. Write the first records from decisions the team states; never invent a rationale. | agent with your input |
@@ -73,7 +73,7 @@ Level unchanged (2). L2: 82% to 85%.
 
 To decide what to delegate safely, review these risks and obstacles first, regardless of level.
 
-- **Reduce risk**: Agent permissions enforced by configuration `sec-agent-permissions`. The agent can still edit generated code despite the rule in AGENTS.md. Commit a `.claude/settings.json` that denies reading `.env*` and writing to `packages/ui/generated`, and allows `pnpm` and `uv`.
+- **Reduce risk**: Agent permissions enforced by configuration `sec-agent-permissions`. The agent can still edit generated code despite the rule in AGENTS.md. Propose a rule that protects `.env` files and prevents edits to `packages/ui/generated`. Check that the active profile denies writes to `packages/ui/generated`.
 - **Help agents work independently**: One-command setup `env-one-command-setup`. End-to-end order tests need the API as well as the web app. Add a `setup` script that runs `pnpm install` then `uv sync`, and a `.env.example` at the root.
 
 Ask your agent to explain a finding, check the evidence, propose a change on a branch or draft tickets. Choose the scope before any edits or publication.
@@ -90,11 +90,11 @@ Your level is unchanged (2). Your score changed from 45% to 46%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.16.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.16.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.16.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.16.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.16.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.17.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.17.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.17.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.17.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.17.0 |
 
 ## Levels
 
@@ -262,7 +262,7 @@ Every other failed or partial criterion, grouped by level.
 | Secrets detected before commit `sec-secret-scanning` | 3 | Pass | gitleaks runs in the hook and in CI. (from files) Evidence: `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
 | SAST on every PR `sec-sast` | 4 | Fail | CI doesn’t run static security checks on pull requests. (from files) Evidence: `.github/workflows/` contains only `ci.yml` |
 | Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | 3 | Partial | Renovate proposes updates and GitHub Actions are pinned to commit SHAs, but nothing scans dependencies for vulnerabilities. (from files) Evidence: `renovate.json`, `.github/workflows/ci.yml:7` |
-| Agent permissions enforced by configuration `sec-agent-permissions` | 3 | Fail | AGENTS.md states the agent's limits. No configuration enforces them. (from files) Evidence: no `.claude/settings.json` |
+| Agent permissions enforced by configuration `sec-agent-permissions` | 3 | Fail | The active profile grants unrestricted access despite the limits in AGENTS.md. (from files) Evidence: Active profile: no file, command or network restrictions. |
 | SBOM and provenance `sec-sbom-provenance` | 4 | Fail | Images are published with no SBOM or attestation. (from files) Evidence: `.github/workflows/` |
 | Local files kept out of Git `sec-gitignore` | 2 | Pass | `.gitignore` covers `node_modules`, `.env` and `dist`. No such file is tracked. (from files) Evidence: `.gitignore`, `git ls-files \| grep -c '\.env$'`: 0 |
 | Logs scrubbed of secrets and personal data `sec-log-scrubbing` | 3 | Partial (0 of 2 applications) |  |
@@ -280,7 +280,7 @@ Every other failed or partial criterion, grouped by level.
 |---|---|---|---|
 | Checks on merged changes `ci-on-push` | 3 | Partial | The workflow defines build and test jobs. We have not verified whether these jobs passed before each change was merged. (from files) Evidence: `.github/workflows/ci.yml:1` |
 | CI verdict under 10 minutes `ci-under-10min` | 4 | Pass | CI returns a result in 6 min 40 s, median over the last 20 runs. (from files) Evidence: `gh run list --workflow ci.yml --limit 20` |
-| Main branch protected `ci-branch-protection` | 3 | Pass | `main` rejects direct pushes and requires the `test` check and a review. (from files) Evidence: `gh api repos/acme/acme/rules/branches/main` |
+| Main branch protected `ci-branch-protection` | 3 | Pass | `main` blocks force pushes and deletion and requires the `test` check and a review. (from files) Evidence: `gh api repos/acme/acme/rules/branches/main` |
 | Small PRs `ci-small-prs` | 3 | Partial | The median PR changes 180 lines, but 6 of the last 30 changed more than 800. There’s no written guideline on PR size. (from files) Evidence: `gh pr list --state merged --limit 30 --json additions,deletions` |
 | Rollback is simple and routine `ci-rollback` | 4 | Not verified | No operating procedure describes how to roll back. Ask the team. |
 | Automated release notes and publishing `ci-release-automation` | 4 | Fail | Versions and release notes are written by hand. (from files) Evidence: no `release-please` or `.changeset/` |
@@ -375,4 +375,4 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.
 
-[Agent Readiness](https://github.com/deboste/agent-readiness) 0.16.0. [Atlas AI SDLC](https://sdlc.edebost.com/en/foundations/) (CC BY 4.0)
+[Agent Readiness](https://github.com/deboste/agent-readiness) 0.17.0. [Atlas AI SDLC](https://sdlc.edebost.com/en/foundations/) (CC BY 4.0)

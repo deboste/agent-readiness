@@ -123,6 +123,15 @@ level that moves because the judgment changed is noise: keep the same rubric, ac
 when you can, the same model between runs. Name the agent and the model in `assessor` at the
 top of `findings.json`; the report and the history carry them.
 
+## Replaying a saved assessment
+
+`validate` and `score` still accept `agent-readiness/findings@1`. Version 0.17 introduces
+`findings@2` with explicit decision cases. Keep old evidence intact. Run `collect` in a fresh
+private directory and assess again for the new baseline. Never relabel an old file. The
+histories stay separate, even at the same commit, and `--previous` rejects a comparison across
+these rules. Keep portfolios on one rules fingerprint too. For a calculation replay, keep the same findings, configuration and options and
+use `--no-history`. Compare statuses, points and levels, not timestamps or prose.
+
 ## Several repositories
 
 `RD portfolio a/results.json b/results.json --out <dir>` writes `portfolio.md` and

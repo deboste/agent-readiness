@@ -21,7 +21,7 @@ Voici une façon d’atteindre le niveau 3 en 12 étapes. Tous les prérequis do
 
 | Action | Marche à suivre | Qui |
 |---|---|---|
-| Prérequis : Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | Versionner `.claude/settings.json` : refuser la lecture de `.env*` et l’écriture dans `packages/ui/generated`, autoriser `pnpm` et `uv`. | agent avec votre aide |
+| Prérequis : Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | Proposer une règle qui protège les fichiers `.env` et empêche de modifier `packages/ui/generated`. Vérifier que le profil actif interdit l’écriture dans `packages/ui/generated`. | agent avec votre aide |
 | Prérequis : Contrôles à l’intégration `ci-on-push` | Sur les 20 derniers changements intégrés, vérifier que les contrôles obligatoires ont réussi avant chaque intégration, en CI ou en local. La configuration seule ne justifie pas de modifier la CI. | vérifier les preuves d’abord |
 | Option pour atteindre le seuil : Tests de contrat `tests-contract` | Ajouter des tests de contrat, côté consommateur ou sur le schéma, pour chaque interface entre services. | agent avec votre aide |
 | Option pour atteindre le seuil : Décisions d’architecture consignées (ADR) `ctx-adr` | Créer docs/adr/ avec un modèle. Écrire les premières fiches à partir des décisions que l’équipe énonce, sans inventer de justification. | agent avec votre aide |
@@ -73,7 +73,7 @@ Niveau inchangé (2). N2 : de 82 % à 85 %.
 
 Pour décider quoi déléguer, examinez d’abord ces risques et ces obstacles, quel que soit leur niveau.
 
-- **Réduire le risque** : Permissions de l’agent fixées dans la configuration `sec-agent-permissions`. L’agent peut modifier le code généré malgré l’interdiction dans AGENTS.md. Versionner `.claude/settings.json` : refuser la lecture de `.env*` et l’écriture dans `packages/ui/generated`, autoriser `pnpm` et `uv`.
+- **Réduire le risque** : Permissions de l’agent fixées dans la configuration `sec-agent-permissions`. L’agent peut modifier le code généré malgré l’interdiction dans AGENTS.md. Proposer une règle qui protège les fichiers `.env` et empêche de modifier `packages/ui/generated`. Vérifier que le profil actif interdit l’écriture dans `packages/ui/generated`.
 - **Gagner en autonomie** : Installation en une commande `env-one-command-setup`. Installer uniquement l’application web ne suffit pas pour tester une commande de bout en bout : il faut aussi installer l’API. Ajouter un script `setup` qui lance `pnpm install` puis `uv sync`, et un `.env.example` à la racine.
 
 Demandez à votre agent d’expliquer un point, de vérifier les preuves, de proposer une correction sur une branche ou de préparer des tickets. Choisissez le périmètre avant toute modification ou publication.
@@ -90,11 +90,11 @@ Le niveau reste à 2. Le score passe de 45 % à 46 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.16.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.16.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.16.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.16.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.16.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.17.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.17.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.17.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.17.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.17.0 |
 
 ## Niveaux
 
@@ -262,7 +262,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Détection des secrets avant le commit `sec-secret-scanning` | 3 | Réussi | Le hook et la CI lancent tous deux gitleaks. (dans les fichiers) Preuve : `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
 | SAST à chaque PR `sec-sast` | 4 | Échoué | La CI n’effectue aucune analyse statique de sécurité sur les pull requests. (dans les fichiers) Preuve : `.github/workflows/` ne contient que `ci.yml` |
 | Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | 3 | Partiel | Renovate propose les mises à jour. Les actions GitHub sont référencées par leur SHA, mais aucun outil ne recherche les vulnérabilités des dépendances. (dans les fichiers) Preuve : `renovate.json`, `.github/workflows/ci.yml:7` |
-| Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | 3 | Échoué | Les limites de l’agent sont écrites dans AGENTS.md. Aucune configuration ne les impose. (dans les fichiers) Preuve : pas de `.claude/settings.json` |
+| Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | 3 | Échoué | Malgré les consignes d’AGENTS.md, le profil actif donne un accès sans restriction. (dans les fichiers) Preuve : Profil actif : aucune restriction sur les fichiers, les commandes ou le réseau. |
 | SBOM et provenance `sec-sbom-provenance` | 4 | Échoué | Les images sont publiées sans SBOM ni attestation. (dans les fichiers) Preuve : `.github/workflows/` |
 | Fichiers locaux exclus de Git `sec-gitignore` | 2 | Réussi | `.gitignore` couvre `node_modules`, `.env` et `dist`. Aucun fichier de ce type n’est suivi. (dans les fichiers) Preuve : `.gitignore`, `git ls-files \| grep -c '\.env$'` : 0 |
 | Journaux sans secrets ni données personnelles `sec-log-scrubbing` | 3 | Partiel (0 sur 2 applications) |  |
@@ -280,7 +280,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 |---|---|---|---|
 | Contrôles à l’intégration `ci-on-push` | 3 | Partiel | La configuration prévoit la compilation et les tests. On ignore encore s’ils ont réussi avant chaque intégration. (dans les fichiers) Preuve : `.github/workflows/ci.yml:1` |
 | CI terminée en moins de 10 minutes `ci-under-10min` | 4 | Réussi | La CI rend son verdict en 6 min 40 en médiane sur les 20 dernières exécutions. (dans les fichiers) Preuve : `gh run list --workflow ci.yml --limit 20` |
-| Branche principale protégée `ci-branch-protection` | 3 | Réussi | `main` refuse le push direct et exige le contrôle `test` et une revue. (dans les fichiers) Preuve : `gh api repos/acme/acme/rules/branches/main` |
+| Branche principale protégée `ci-branch-protection` | 3 | Réussi | `main` interdit les envois forcés et la suppression de la branche. Le contrôle `test` et une revue sont obligatoires. (dans les fichiers) Preuve : `gh api repos/acme/acme/rules/branches/main` |
 | Petites PR `ci-small-prs` | 3 | Partiel | La médiane est de 180 lignes, mais 6 des 30 dernières PR dépassent 800 lignes. Aucune règle ne précise la taille attendue. (dans les fichiers) Preuve : `gh pr list --state merged --limit 30 --json additions,deletions` |
 | Retour arrière simple et pratiqué `ci-rollback` | 4 | Non vérifié | Aucune procédure d’exploitation ne décrit le retour arrière. Question à poser à l’équipe. |
 | Publication et notes de version automatisées `ci-release-automation` | 4 | Échoué | Les versions et les notes sont écrites à la main. (dans les fichiers) Preuve : pas de `release-please` ni de `.changeset/` |
@@ -375,4 +375,4 @@ Chaque application doit satisfaire ses propres prérequis. Les prérequis commun
 
 Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) n’est pas une norme.
 
-[Agent Readiness](https://github.com/deboste/agent-readiness) 0.16.0. [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) (CC BY 4.0)
+[Agent Readiness](https://github.com/deboste/agent-readiness) 0.17.0. [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) (CC BY 4.0)

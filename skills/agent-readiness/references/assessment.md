@@ -21,9 +21,63 @@ matching forge result. A workflow definition alone cannot establish enforcement.
 Report tracked secrets or sensitive outputs at any level, without printing values. Stop actions
 that could disclose them. Missing ignore patterns alone do not prove an exposure.
 
+## Choose the case before the status
+
+Use one snapshot of each scored unit and its inherited configuration. Record the source,
+what it establishes and what remains unreadable. Do this before consulting earlier scores.
+In `findings@2`, eight criteria include `basis_options`. Copy one key to `basis` next to
+`status` (per app where applicable). Use the most specific supported case. The validator
+checks the pair against the bundled rules, not the editable list. It cannot verify your reading.
+Use `insufficient_evidence` only for an unresolved fact without a more specific case;
+`not_applicable` needs a reason the criterion cannot apply. Missing access never means `na`.
+
+### Local checks and setup
+
+- **`loop-single-test`**: expand the documented invocation. Name its target and the failure
+  diagnostic. A named script in the manifest counts. A target can need preparation, but it
+  must run independently of unrelated checks. If the sole command runs only one focused
+  check and identifies failure, use `sole_focused_check_and_diagnostic` (`pass`). A pipeline
+  such as `lint && test && types` is not that exception, even with one test file. If the
+  runner can isolate it but no project command documents how, use `selectable_but_undocumented`
+  (`partial`). A documented target with ambiguous output is also `partial`. If no targeted
+  run is possible, use `no_focused_check` (`fail`). Do not infer a green run from this decision.
+- **`env-tool-versions`**: inventory the runtime and tools required by setup, build and checks,
+  including development tools. Match each to a version, compatible range or tested matrix.
+  A bundled tool may inherit its runtime's version. `>=18` or `^6` constrains compatibility;
+  `*`, `latest` and an omitted version do not. If the matrix covers only Node and a required
+  runner floats without another version constraint, use `unbounded_required_tool` (`partial`).
+  Check for a consumed lock or central pin before concluding the tool is unconstrained.
+- **`env-deps-locked`**: separately trace the documented install through the resolved graph,
+  including tests. Compatible ranges alone do not reproduce it. A manifest and the documented
+  package manager's standard install (including a CI provider's defined install step) count as
+  an install path. A floating install is `partial`; no usable install path is `fail`.
+  No dependencies at runtime is not enough for `no_setup_or_test_dependencies`.
+- **`ctx-agent-instructions`**: a test script or a user README alone does not provide agent
+  guidance. Look for an equivalent contributor or agent guide, including linked sources.
+  Absent or empty is `fail`; actual guidance missing commands or local pitfalls is `partial`.
+
+### Evidence outside the checkout
+
+Check each required control separately: verified, absent, or unreadable. Apply the specific
+criterion first. Do not equate missing local files with the absence of a hosted control.
+
+- **`sec-agent-permissions`**: if no versioned rule settles the active agent's limits and
+  the effective profile is inaccessible, use `policy_unreadable` (`unknown`), even if a guide
+  gives instructions. `confirmed_unrestricted` needs evidence of the effective permissions.
+- **`sec-secret-scanning`**: local and blocking remote controls give `pass`. One proven gives
+  `partial`; if only the local one is proven and remote enforcement cannot be checked, use
+  `local_verified_remote_unreadable` and investigate. No proven control and an unreadable
+  remote gives `unknown`. Only confirmed absence on both sides gives `fail`.
+- **`ci-branch-protection`**: a 404 on an admin endpoint with no equivalent evidence gives
+  `policy_unreadable` (`unknown`), not `fail`. Check all applicable rules, including managed
+  rulesets. Confirmed optional checks fail; mandatory checks with only some other protections
+  verified are partial. A green build says nothing about whether it was required.
+- **`ci-on-push`**: configuration without an integration sample is `configuration_only`
+  (`partial`, investigate), even with forge access. A demonstrably incomplete gate is a known
+  gap. For a verified sample use the bands below. No gate at all is `fail`.
+
 ### Evidence at higher levels
 
-- Separate a lack of repository configuration from an inaccessible managed policy. For `sec-agent-permissions`, verify the effective limits for the assessed agent, not an unrelated bot. For `sec-secret-scanning`, an unseen remote protection is not a failure. Record `partial` if one protection is proven and `unknown` if none is proven and a relevant surface is inaccessible.
 - `loop-full-check-under-10min` uses elapsed time for the complete documented local suite on a representative machine. Ten minutes is an Atlas benchmark, not an industry standard. A CI duration or targeted run cannot prove it. Record the command, machine and result, or leave it unverified.
 - `obs-reproduce-failure` needs a recorded failure and a matching replay. A passing run alone proves neither failure nor reproducibility. Do not induce failures in the assessed repository.
 - A documentation link check does not validate agent instructions. Check actual paths and commands for `x-ctx-instructions-validated`. Do not run instructions from an untrusted repository.
@@ -36,6 +90,27 @@ in a monorepo. Specify the affected apps, permissions and decisions. Do not pred
 A shared documentation line may cover several apps; different test runners may need separate
 changes. Keep the catalogue’s `human` and `guided` restrictions. Read access is not permission to change a hosted setting. Give a file or setting, a realistic next step, and an
 observable outcome. Label any command you did not run. Do not invent a project command.
+
+For every `partial` or `fail`, give a check and expected result at criterion scope: which command
+or record to inspect, and what would confirm the change. Put this in `fix` unless the template
+provides a separate `verify` field. For checks with `basis_options`,
+`validate` requires this field and, unless investigating, a distinct `fix`. A string alone
+cannot prove that a command exists or works. Confirm the command in the project first.
+For example, if the only test command includes lint and the runner supports selection:
+
+```json
+{
+  "basis": "selectable_but_undocumented",
+  "status": "partial",
+  "evidence": "package.json:12, tests/cart.test.js:8",
+  "rationale": "The documented command runs lint and all tests; file selection is undocumented.",
+  "fix": "Document the existing runner’s file selector in CONTRIBUTING.md.",
+  "verify": "Follow that example for tests/cart.test.js and confirm only cart tests run and each failure names the case."
+}
+```
+
+For `configuration_only`, leave `fix` empty and describe how to check the actual jobs
+and results on the relevant changes. Do not use a proposed branch rule as a verification step.
 
 - `investigate: true` means read-only verification first. Use it when the check might exist but
   the results or policy are inaccessible, including partial forge access. Say what would settle it.
@@ -57,7 +132,7 @@ observable outcome. Label any command you did not run. Do not invent a project c
 | Status | Use it when | Needs |
 |---|---|---|
 | `pass` | The practice is in place and works as the `pass_when` text says. | evidence, rationale |
-| `partial` | Part of it is in place: one of several requirements, some apps only, configured but not enforced. | evidence, rationale, fix |
+| `partial` | Part of it is in place: one of several requirements, some apps only, configured but not enforced. | evidence, rationale, fix or investigation |
 | `fail` | Absent, or present but empty, broken or unused. | evidence (what you searched and did not find), rationale, fix |
 | `na` | The criterion cannot apply to this repository or app. The `na_when` text gives the usual cases. | rationale |
 | `unknown` | You could not verify it with the access you have. | rationale saying what access would settle it |
@@ -65,7 +140,7 @@ observable outcome. Label any command you did not run. Do not invent a project c
 Rules:
 
 - `na` is for "cannot apply", never for "not done yet". No gate at all, neither CI nor a local one: `ci-on-push` is `fail`, not `na`. A criterion is `na` for that reason only when its own `na_when` says so.
-- Do not use `unknown` to avoid a judgment. If the files answer the question, answer it.
+- Do not use `unknown` to avoid a judgment. If the files answer the question, answer it. Apply specific cases before general rules.
 - `needs` maps to the `access` option: each value has the same name, except `team`, which needs `interview`.
 - A criterion whose `needs` is `forge`, `external` or `team` is `unknown` when that access was not granted, unless the repository itself settles the answer. Two cases settle it: the proof is committed (a ruleset as code), or the prerequisite is absent (no CI definition at all means CI duration and flaky-test tracking are `fail`).
 - A criterion whose `needs` is `exec` can be judged from files, without running anything, when three facts are visible: the command is defined, it is wired into the documented check, and the code shows the property asked for (a test suite of real size, network and clock controlled by a fixture or a guard). That is a `pass`; say "not run" in the rationale. "Not run" alone is never a reason for `partial`. A recorded result counts too: a CI run, or a pull request that reports the check green.
@@ -73,16 +148,13 @@ Rules:
 - For optional criteria, a repository with nothing to set up, to isolate or to keep secret (no dependency, no service, no credential) gets `na` on the matching criteria, with that reason.
 - A repository with no commit or no remote: judge files as they are on disk, say so in the rationale, and mark history and forge criteria `unknown`.
 - When in doubt between `pass` and `partial`, choose `partial` and say what is missing.
-- A criterion with several requirements, one known absent and another you cannot read (push
-  protection without admin rights, for example): `partial` at most, and `fail` unless the
-  unread part is verified. Name the unread part in the rationale.
+- For several required parts, give `partial` for a proven subset, `unknown` when an
+  unreadable part could change the verdict and nothing is proven, and `fail` when the
+  evidence rules out the practice. Name the missing proof. Never assume a hidden setting.
 - Zero instances is not a gap. No TODO marker, no agent work, no external service: judge whether
   the rule would hold when one appears; when nothing in the repository says, use `na` with that reason.
 - A setting at a value that turns it off is absent: a coverage floor of 0.01, a release-age gate
   of 0, a check marked informational. Quote the value.
-- All readable parts present and one part unreadable (force-push settings without admin rights,
-  for example): judge on what you read and name the unread part. It lowers the status only when
-  it is half of the requirement. When such a criterion decides the level, say so in the summary.
 - Before a fix reverses a setting, check whether it was chosen on purpose (the history, an ADR,
   a comment). A loose version range in a template that must build on newer SDKs is a decision:
   keep it, judge the rest, and say so.
@@ -96,7 +168,7 @@ Good evidence lets a reader check the status in one minute.
 - A forge fact with its source: `` `gh api …/rules/branches/main`: 2 required checks ``.
 - For a `fail`: what you looked for. `No .pre-commit-config.yaml, lefthook config, .husky/ or versioned hook.`
 
-The rationale is one sentence that states the fact, not the method. The `fix` is one sentence
+The rationale states the fact, not the method. For a known gap, `fix` is one sentence
 that names the change in this repository: the file to add, the tool already in use to extend.
 Prefer the tools the repository already has. When the catalogue's default mode is
 wrong for this repository, add `"mode": "auto|guided|human"` next to `fix`.
@@ -119,9 +191,9 @@ The collector matches file names and a few patterns. Before passing a criterion,
 - **Instruction files** (`ctx-agent-instructions`): pass needs exact commands and repository-specific pitfalls, in a short file. A generated tour of the directory tree, or a root file over about 300 lines that is not split into nested files, is `partial`. The `computed.instruction_files` entry gives line counts and tells you when a file only imports another or is a link to another (`symlink_to`): a link is one file, not a copy.
 - **Agent configuration** (`sec-agent-permissions`, `x-loop-agent-hooks`): a settings file without allow or deny rules is not a permission set. A hook that installs tools at session start is setup, not a check; a check runs after an edit or before the agent stops.
 - **The gate** (`ci-on-push` and every rule that says "the gate"): see the section below. A workflow file counts only if it triggers on push or pull request and actually runs the applicable build and tests. A step that cannot fail (`continue-on-error`, `|| true`, `allow_failure`, an exit code forced to zero, a report that never fails), or a tool that is skipped when it is not installed, does not block. A baseline or ratchet that fails on any new violation (a suppression budget, a list that can only shrink, "only new issues" with a failing exit) does block. The `non_blocking` signal points at lines to check.
-- **Tests** (`tests-unit`): count and read a sample. Only placeholders means `fail`. For `quality-linter`, verify local enforcement, not the merge sample.
+- **Tests** (`tests-unit`): count and read a sample. Only placeholders means `fail`. For `quality-linter`, verify local enforcement, not the merge sample. For `quality-formatter`, a lint step alone proves nothing about formatting. Identify the formatting rule and where it is enforced.
 - **Lockfile** (`env-deps-locked`): check it is committed and not ignored, and that the install command uses it (frozen or locked mode).
-- **Hooks** (`loop-pre-commit-hooks`): the config must run real checks and the setup must install the hooks.
+- **Before sharing** (`loop-pre-commit-hooks`): a documented fast local command counts. For a hook, verify that setup installs it and it runs real checks.
 - **Strict typing** (`quality-strict-types`): look for the strict flag and for broad escapes (`any`-allowing options, large ignore lists).
 - **Content hits** in dependency manifests show that a library is installed, not that it is used. Check one call site.
 
@@ -155,7 +227,7 @@ The collector matches file names and a few patterns. Before passing a criterion,
 
 ## Tools change, outcomes stay
 
-Every criterion describes an outcome: versions are pinned, a check blocks a change, a secret
+Every criterion describes an outcome: compatible versions are specified, a check blocks a change, a secret
 cannot leak. Tool and file names in the pass texts, hints and signals are examples. Any tool
 that gives the same outcome counts, including one released after this skill.
 
@@ -274,7 +346,7 @@ With a local gate, read each report; a text search is not enough. A change repor
 when its pull request body or commit message (a trailer such as `Gate: just verify ok`) says the
 whole gate ran on that change and gives the result:
 
-- A command listed in a verification section counts as run and passed, unless the text says otherwise.
+- A listed command alone is not a result. Require an explicit outcome on the change under review.
 - A gate named without its command counts when the name points to one documented gate (the
   gate of a named app, for example) and a result is given.
 - A command mentioned to say it was not run, or as a plan, does not count.
@@ -294,7 +366,7 @@ A change can go through either: CI for some changes and a local report for other
 - Fewer than 10: the gate does not count.
 
 When the evidence is only on the forge and `forge` is not available, the count cannot be
-checked: `partial`, and say that `forge` would settle it. Quote the count and the changes that
+checked: `partial` for a configured gate, `unknown` if even its existence is unresolved. Name the missing access. Quote the count and the changes that
 did not go through the gate in the evidence of `ci-on-push`. Save the forge answers you used
 under `<out>/work/forge/` so a reader can check them.
 
@@ -307,8 +379,8 @@ A thin CI is not better than a complete local gate: judge the content. A CI that
 `partial` for `ci-on-push`.
 
 Nothing independent replays a local gate, and a CI without required checks can be skipped. The
-level 3 criterion `ci-branch-protection` measures that: it stays `fail` without checks the forge
-enforces. Say so in the rationale of `ci-on-push`.
+level 3 criterion `ci-branch-protection` measures that: use `fail` for confirmed absence of required
+checks, not for unreadable policy. Say so in the rationale of `ci-on-push`.
 
 ### Measures
 
