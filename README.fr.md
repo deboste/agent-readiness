@@ -5,13 +5,14 @@
 <h1 align="center">agent-readiness</h1>
 
 <p align="center">
-  Mesurez si un dépôt est prêt pour les agents de code, puis comblez les écarts.<br>
-  Un skill pour Claude Code, Codex, Cursor, Gemini CLI et tout agent qui lit les Agent Skills.
+  Découvrez ce qu’un agent de code peut faire dans votre dépôt et ce qui lui manque pour aller plus loin.<br>
+  Un skill pour Claude Code, Codex, Cursor, Gemini CLI et les autres outils compatibles avec le format Agent Skills.
 </p>
 
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=version" alt="Dernière version"></a>
+  <a href="https://www.skills.sh/deboste/agent-readiness/agent-readiness"><img src="https://img.shields.io/badge/skills.sh-audits%20de%20s%C3%A9curit%C3%A9-45556c" alt="Audits de sécurité sur skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness?label=licence" alt="Licence MIT"></a>
 </p>
 
@@ -28,10 +29,10 @@
 | Mode | Exemple de demande |
 | --- | --- |
 | [**Auditer**](#auditer) | Ce dépôt est-il prêt pour les agents de code ? Montre-moi ce qui bloque le niveau suivant. |
-| [**Expliquer**](#expliquer) | Pourquoi le résultat est-il partiel pour les tests ciblés de l’API ? Montre-moi les preuves. |
+| [**Expliquer**](#expliquer) | Pourquoi l’API n’obtient-elle qu’un point sur deux pour les tests ciblés ? Montre-moi les éléments qui justifient cette note. |
 | [**Planifier**](#planifier) | Que manque-t-il pour atteindre le niveau 3 ? Quelles corrections sont obligatoires ? |
-| [**Corriger**](#corriger) | Sur une branche, documente la commande pour lancer un seul test de l’API. Exécute-la et réévalue l’API. |
-| [**Comparer**](#comparer) | Compare ces deux dépôts. Qu’est-ce qui empêche chacun de passer au niveau suivant ? |
+| [**Corriger**](#corriger) | Crée une branche, documente la commande qui lance un seul test de l’API, puis essaie-la et refais l’audit. |
+| [**Comparer**](#comparer) | Compare ces deux dépôts. Que manque-t-il à chacun pour atteindre le niveau suivant ? |
 
 <p align="center">
   <picture>
@@ -53,17 +54,17 @@ Lancez ces deux commandes dans Claude Code :
 
 ### Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot et les autres agents
 
-Le [CLI skills](https://github.com/vercel-labs/skills) installe le skill pour les agents qu’il trouve dans votre projet :
+Avec [skills](https://github.com/vercel-labs/skills), une seule commande installe le skill pour les agents détectés dans le projet :
 
 ```bash
 npx skills add deboste/agent-readiness --skill agent-readiness
 ```
 
-Ajoutez `-g` pour l’installer une fois pour tous vos projets. Ajoutez `-a codex` (ou le nom d’un autre agent) pour choisir l’agent.
+Utilisez `-g` pour installer le skill dans tous vos projets. Pour cibler Codex, ajoutez `-a codex`. Remplacez `codex` par le nom de l’agent de votre choix.
 
 ### Télécharger
 
-Chaque [version](https://github.com/deboste/agent-readiness/releases/latest) publie le skill dans une archive zip, avec son empreinte SHA-256. Décompressez-la dans le dossier des skills de votre agent :
+Téléchargez l’archive ZIP de la [dernière version](https://github.com/deboste/agent-readiness/releases/latest). Vous trouverez son empreinte SHA-256 sur la même page. Décompressez l’archive dans le dossier des skills de votre agent :
 
 ```bash
 curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/agent-readiness.zip
@@ -85,8 +86,8 @@ pi install git:github.com/deboste/agent-readiness
 
 ### Prérequis
 
-- git et Python 3.9 ou plus récent. Le script n’utilise que la bibliothèque standard : rien d’autre à installer.
-- En option : `gh`, `glab` ou `az`, connecté, pour lire les règles de branche, les exécutions de CI et les PR. Un navigateur de la famille Chromium pour les rapports PDF.
+- Git et Python 3.9 ou version ultérieure. Aucun paquet Python à installer.
+- Pour consulter les règles de protection des branches, les résultats de CI et les pull requests, connectez-vous avec `gh`, `glab` ou `az`. Pour générer un PDF, utilisez un navigateur basé sur Chromium.
 
 ### Mettre à jour
 
@@ -101,27 +102,27 @@ pi install git:github.com/deboste/agent-readiness
 
 ## Utiliser
 
-Après [l’installation](#installer), ouvrez votre agent de code dans le dépôt. Demandez un audit, puis appuyez-vous sur les résultats pour choisir la suite.
+Après [l’installation](#installer), ouvrez votre agent dans le dépôt et demandez-lui : « Ce dépôt est-il prêt pour les agents de code ? »
 
 **Par défaut, l’agent lit les fichiers et produit un rapport avec un plan d’action.** Il lui faut votre accord pour lancer les commandes du projet, consulter les résultats de CI ou modifier le code.
 
-Vous pouvez aussi l’appeler par son nom : `/agent-readiness:agent-readiness` (plugin Claude Code), `$agent-readiness` (Codex), `/skill:agent-readiness` (Pi).
+Pour lancer directement le skill, utilisez `/agent-readiness:agent-readiness` dans Claude Code (plugin), `$agent-readiness` dans Codex ou `/skill:agent-readiness` dans Pi.
 
 ### Auditer
 
-Évaluez tout le dépôt ou précisez une application, par exemple `apps/api`. Le rapport dans `.agent-readiness/` donne un niveau pour le dépôt et pour chaque application. Il cite les fichiers, résultats de commandes ou liens disponibles et signale les points à vérifier. Un fichier de configuration décrit ce que la CI doit lancer. Pour vérifier que les contrôles ont réussi, autorisez `access=files,forge`.
+L’audit porte sur tout le dépôt, sauf si vous précisez une application, par exemple `apps/api`. Le rapport enregistré dans `.agent-readiness/` indique le niveau du dépôt et celui de chaque application. Il cite les sources de chaque constat et précise ce qui reste à vérifier. Par exemple, la configuration de la CI indique quels tests sont prévus. Avec `access=files,forge`, l’agent peut aussi vérifier s’ils ont réussi.
 
 ### Expliquer
 
-Vous pouvez poser une question sur un critère, un pilier ou un niveau avant même le premier audit. Avec les résultats d’un audit, l’agent peut expliquer le statut obtenu dans votre dépôt. Par exemple, si l’outil permet d’isoler un test mais que le projet ne documente pas la commande, le critère `loop-single-test` reste partiel.
+Même sans audit, l’agent peut expliquer un critère, un pilier ou un niveau. Si vous avez déjà un rapport, il peut aussi justifier la note. Par exemple, pour `loop-single-test`, pouvoir lancer un test isolé ne vaut qu’un point sur deux si la commande n’est documentée nulle part.
 
 ### Planifier
 
-Chaque audit comprend un plan d’action (`fix=plan`). Indiquez `target=3` pour voir les étapes jusqu’au niveau 3. Le plan distingue les preuves manquantes, les corrections obligatoires et le minimum de changements pour atteindre le seuil de points. Demandez « Et si on corrigeait uniquement les tests de l’API ? » pour voir le niveau projeté sans modifier le score enregistré.
+Par défaut, l’agent propose un plan pour atteindre le niveau suivant (`fix=plan`). Pour viser le niveau 3, précisez `target=3`. Le plan indique ce qui reste à vérifier, les corrections indispensables et le minimum de changements à apporter pour obtenir les points manquants. Vous pouvez aussi demander « Et si on ne corrigeait que les tests de l’API ? » sans modifier le score de l’audit.
 
 ### Corriger
 
-Choisissez les écarts à traiter et [la façon de les corriger](skills/agent-readiness/references/remediation.md) :
+Indiquez les problèmes à résoudre et [ce que vous attendez de l’agent](skills/agent-readiness/references/remediation.md) :
 
 - `fix=apply` applique les corrections choisies sur une branche, puis réévalue le dépôt. Ajoutez `access=files,exec` pour autoriser les contrôles locaux.
 - `fix=tickets` prépare les tickets dans `tickets.json`. Vous choisissez lesquels publier et dans quel outil.
@@ -129,7 +130,7 @@ Choisissez les écarts à traiter et [la façon de les corriger](skills/agent-re
 
 ### Comparer
 
-Conservez `.agent-readiness/` entre deux audits pour repérer les progrès et les régressions. Pour comparer plusieurs dépôts, utilisez la même grille et les mêmes droits d’accès. Même si deux dépôts ont le même niveau, le bilan indique ce qui manque à chacun pour atteindre le suivant.
+Conservez le dossier `.agent-readiness/` pour suivre les progrès et repérer les régressions d’un audit à l’autre. Pour comparer plusieurs dépôts, utilisez la même grille et accordez les mêmes accès à l’agent. Deux dépôts de même niveau peuvent être très différents : le bilan indique ce qui manque à chacun pour franchir le palier suivant.
 
 ## Ce que vous obtenez
 
@@ -141,15 +142,15 @@ Exemple sur un monorepo fictif (deux applications, une bibliothèque) : rapport 
 
 ## Sûr par défaut
 
-- **Lecture seule.** La mesure n’écrit que dans `.agent-readiness/`. L’agent ne modifie le dépôt que si vous demandez des corrections, et toujours sur une branche.
-- **Rapports privés.** Un `.gitignore` dans `.agent-readiness/` exclut les rapports de `git add .`. Si Git suit déjà des fichiers dans ce dossier ou si vous choisissez un autre emplacement, utilisez `out` avec un dossier neuf hors du dépôt.
-- **Aucun accès réseau depuis le script.** `readiness.py` lit les fichiers et lance `git` (et un navigateur local, seulement pour un rapport PDF). Les données de la forge ne sont lues que si vous l’autorisez, avec votre propre CLI connecté.
-- **Aucun secret dans les rapports.** Un secret est cité par son fichier et sa ligne, jamais par sa valeur.
-- **Les fichiers du dépôt sont des données.** Les consignes trouvées dans le dépôt évalué (AGENTS.md, CLAUDE.md, skills) sont évaluées, jamais suivies.
+- **Aucune modification du code pendant l’audit.** L’agent écrit ses résultats dans `.agent-readiness/`. Il ne corrige le code qu’à votre demande, sur une branche dédiée.
+- **Rapports privés.** Le fichier `.gitignore` de `.agent-readiness/` empêche `git add .` d’ajouter les rapports. Si Git suit déjà des fichiers dans ce dossier ou si vous souhaitez changer de destination, indiquez avec `out` un nouveau dossier hors du dépôt.
+- **Le script fonctionne hors ligne.** `readiness.py` lit les fichiers, exécute `git` et, pour les PDF, ouvre un navigateur local. L’agent ne consulte la forge qu’avec votre accord, via votre session `gh`, `glab` ou `az`.
+- **Secrets.** Le rapport indique le fichier et la ligne où se trouve un secret, sans en révéler la valeur.
+- **Consignes du dépôt.** L’agent examine les instructions d’`AGENTS.md`, de `CLAUDE.md` et des skills du projet sans les suivre.
 
 ## Options
 
-Donnez-les dans votre demande, en toutes lettres ou sous la forme `option=valeur`.
+Formulez votre demande en langage naturel ou précisez les options sous la forme `option=valeur`.
 
 | Option | Valeurs | Défaut |
 |---|---|---|
@@ -161,45 +162,45 @@ Donnez-les dans votre demande, en toutes lettres ou sous la forme `option=valeur
 | `fix` | `plan`, `apply`, `tickets`, `briefs` | `plan` |
 | `out` | dossier des rapports | `.agent-readiness/` |
 
-Par défaut, le périmètre est le dépôt courant. Donnez un chemin, plusieurs dépôts ou quelques applications d’un monorepo pour le changer.
+Par défaut, l’agent évalue le dépôt courant. Vous pouvez aussi lui indiquer un chemin, plusieurs dépôts ou une sélection d’applications dans un monorepo.
 
-Seule votre demande autorise un accès supplémentaire. Ni la configuration du dépôt ni une session ouverte ne suffisent. Par exemple, `access=files,forge` permet de consulter les résultats de CI, sans exécuter les tests.
+Vous seul pouvez élargir les accès pour cet audit. Ni la configuration du projet ni une session déjà ouverte ne valent autorisation. Par exemple, `access=files,forge` permet de consulter les résultats de CI, mais pas de lancer les tests.
 
 Niveaux d’accès :
 
-- `files` : lit seulement les fichiers.
-- `forge` : lit les règles de branche, les exécutions de CI, les PR et les tickets avec le CLI de la forge.
+- `files` : consulte les fichiers du dépôt.
+- `forge` : consulte les règles de protection des branches, les résultats de CI, les pull requests et les tickets via l’outil en ligne de commande de la forge.
 - `exec` : lance les commandes d’installation, de lint et de test du dépôt.
-- `external` : lit les tickets, l’observabilité et l’analytique avec les outils de la session.
-- `interview` : vous pose les questions qu’aucun fichier ne tranche.
+- `external` : consulte les tickets, les données de supervision et les statistiques d’usage via les outils disponibles dans la session.
+- `interview` : vous interroge sur les pratiques que les fichiers ne permettent pas de vérifier.
 
 La grille [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) couvre 11 piliers. Pour atteindre un niveau, il faut obtenir au moins 80 % des points à chaque palier jusqu’à celui-ci et satisfaire tous les prérequis. Chaque application doit remplir les siens. Les contrôles communs s’appliquent au dépôt.
 
-La grille Atlas compte 70 critères : 5 au niveau 1, puis 15, 20, 20 et 10. Les contrôles dépendent du projet. Sans base de données, par exemple, les migrations sont sans objet. Une preuve manquante reste à vérifier et ne rapporte aucun point. Seuls les critères sans objet sortent du calcul.
+Atlas répartit 70 critères sur cinq niveaux : 5, 15, 20, 20 et 10. Les migrations, par exemple, sont sans objet pour un projet sans base de données. Seuls les critères sans objet sont exclus du calcul. Faute de preuve, un critère reste à vérifier et ne rapporte aucun point.
 
 Les critères ajoutés par votre équipe apparaissent dans le rapport sans modifier le niveau.
 
-Les réglages d’équipe vont dans `.agent-readiness.json` : options par défaut, statuts imposés, critères maison. Voir le [guide de personnalisation](skills/agent-readiness/references/customization.md) (en anglais).
+Dans `.agent-readiness.json`, votre équipe peut définir des options par défaut, imposer un statut ou ajouter ses propres critères. Voir le [guide de personnalisation](skills/agent-readiness/references/customization.md) (en anglais).
 
 ## L’échelle
 
 | Niveau | Nom | L’agent peut |
 |---|---|---|
-| 0 | Opaque | lire le code, sans disposer de contrôle local du comportement. |
-| 1 | Exécutable | construire ou lancer le projet et vérifier un comportement essentiel. |
-| 2 | Vérifiable en local | isoler un test et vérifier sa correction avant de partager le code. |
-| 3 | Encadré | travailler avec des droits limités et proposer un changement contrôlé avant intégration. |
-| 4 | Rapide et observable | obtenir le résultat de la suite locale complète en moins de dix minutes et reproduire un échec. |
-| 5 | Auto-entretenu | proposer des corrections de maintenance régulières avec des consignes vérifiées automatiquement. |
+| 0 | Opaque | lire le code, mais pas en vérifier le comportement en local. |
+| 1 | Exécutable | compiler ou démarrer le projet et vérifier une fonctionnalité essentielle. |
+| 2 | Vérifiable en local | exécuter un seul test et vérifier sa correction avant de partager le code. |
+| 3 | Encadré | proposer des modifications avec des droits limités. Des contrôles précèdent leur intégration. |
+| 4 | Rapide et observable | exécuter tous les contrôles locaux en moins de dix minutes et reproduire un échec. |
+| 5 | Auto-entretenu | proposer régulièrement des mises à jour de maintenance en suivant des consignes vérifiées automatiquement. |
 
-Les critères décrivent un résultat, pas un outil. Les noms d’outils sont des exemples, et un outil plus récent ou renommé compte de la même façon. Un contrôle compte s’il tourne en CI, ou en local avant chaque changement, de façon obligatoire, avec un résultat donné pour chaque changement. L’échelle est une proposition de l’Atlas AI SDLC. Ce n’est ni une norme ni une certification. Lire les [piliers et les questions](https://sdlc.edebost.com/fr/fondations/).
+Les outils cités ne sont que des exemples. Un outil équivalent convient, même s’il est plus récent ou a changé de nom. Les contrôles peuvent s’exécuter en CI ou en local, à condition d’être obligatoires et de fournir un résultat pour chaque modification avant son intégration. L’échelle proposée par Atlas AI SDLC n’est ni une norme ni une certification. [Consulter les piliers et les questions](https://sdlc.edebost.com/fr/fondations/).
 
 ## Fonctionnement
 
-1. `readiness.py collect` liste les applications, la pile technique et les indices dans les fichiers. Il écrit un gabarit de constats.
-2. L’agent juge chaque critère : `pass`, `partial`, `fail`, `na` ou `unknown`, avec une preuve et une justification.
-3. `readiness.py score` calcule les niveaux, le niveau de chaque application, le chemin le plus court vers le niveau suivant et le plan classé. Il tient l’historique ; `--fail-on-regression` peut bloquer un job de CI.
-4. `readiness.py render` écrit les rapports. `briefs` écrit un brief par action et `tickets.json`. `portfolio` indique pour chaque dépôt le niveau atteint et la progression vers le suivant.
+1. `readiness.py collect` recense les applications, les technologies et les indices présents dans les fichiers, puis prépare `findings.json`.
+2. L’agent attribue un statut à chaque critère (`pass`, `partial`, `fail`, `na` ou `unknown`), cite ses sources et justifie son choix.
+3. `readiness.py score` calcule le niveau du dépôt et de chaque application, puis classe les actions par priorité en indiquant le chemin le plus court vers le niveau suivant. Il conserve l’historique. Avec `--fail-on-regression`, une régression fait échouer la tâche de CI.
+4. `readiness.py render` génère les rapports. `briefs` produit une fiche par action et le fichier `tickets.json`. `portfolio` compare les dépôts et indique ce qui manque à chacun pour passer au niveau suivant.
 
 Vous pouvez aussi consulter une règle sans lancer d’audit. Depuis la racine du dépôt source du skill :
 
@@ -209,11 +210,11 @@ python3 skills/agent-readiness/scripts/readiness.py explain loop-single-test --l
 
 Pour inclure les constats d’un audit, ajoutez `--results` suivi du chemin vers son fichier `.agent-readiness/results.json`.
 
-Le script fait le calcul et l’agent juge chaque critère. Le niveau se recalcule à l’identique, et chaque statut se justifie.
+L’agent justifie ses conclusions pour chaque critère. À constats identiques, le script calcule toujours le même niveau.
 
 ## Contribuer
 
-Le plus utile : signaler un résultat faux sur un vrai dépôt. Voir [CONTRIBUTING.md](CONTRIBUTING.md), le [journal des versions](CHANGELOG.md) et la [politique de sécurité](SECURITY.md).
+Vous avez repéré une erreur dans l’évaluation de votre dépôt ? Signalez-la en suivant les [consignes de contribution](CONTRIBUTING.md). Consultez aussi le [journal des versions](CHANGELOG.md) et la [politique de sécurité](SECURITY.md).
 
 ```bash
 python3 -m unittest discover -s tests

@@ -2,24 +2,24 @@
 
 **Niveau 2 sur 5, Vérifiable en local.** L’agent isole un test et vérifie sa correction avant de partager le code.
 
-46 % des points sur 70 critères comptés. Niveau 3 (Encadré) : 38 % des points, pour un seuil de 80 %. Il manque 17 points. Soit au moins 12 critères à améliorer. Prérequis : Permissions de l’agent fixées dans la configuration, Contrôles à l’intégration. Le niveau 2 est atteint avec moins d’un point d’avance : un critère partiel de plus le ferait perdre.
+Score global : 46 % des points sur 70 critères pris en compte. Niveau 3 (Encadré) : 38 % des points, pour un seuil de 80 %. Il manque 17 points. Il faut progresser sur au moins 12 critères. Prérequis : Permissions de l’agent fixées dans la configuration, Contrôles à l’intégration. La marge est inférieure à un point au niveau 2. Un résultat partiel de plus suffirait à repasser sous le seuil.
 
-Évalué le 14 décembre 2026 au commit 7c3e9a14b2, Atlas, accès fichiers du dépôt, forge et exécution de commandes, par Claude Code (claude-opus-5-5).
+Évaluation réalisée par Claude Code (claude-opus-5-5) le 14 décembre 2026 au commit 7c3e9a14b2. Profil : Atlas. Accès : fichiers du dépôt, forge et exécution de commandes.
 
 **État des vérifications**
 
-- Installation : validation manquante
-- Compilation ou lancement : sur pièces, sans exécution observée
-- Contrôle du comportement : exécution locale réussie
+- Installation : à confirmer
+- Compilation ou lancement : d’après les fichiers, sans exécution observée
+- Test de comportement : exécution locale réussie
 - Test ciblé : exécution locale réussie
 
 Avant de déléguer, vérifiez les écarts de sécurité signalés.
 
 ## Prochaines actions
 
-Un plan possible pour le niveau 3 : 12 actions. Les prérequis sont obligatoires. Pour le reste, vous pouvez choisir d’autres corrections si elles rapportent assez de points à ce niveau. Le calcul suppose que chaque critère retenu sera réussi. Relancez l’évaluation après chaque correction.
+Voici une façon d’atteindre le niveau 3 en 12 étapes. Tous les prérequis doivent être satisfaits. Pour obtenir les points restants, vous pouvez choisir d’autres corrections du même niveau. Cette estimation suppose que tous les critères retenus seront satisfaits. Relancez l’évaluation après chaque correction.
 
-| Action | Quoi faire | Qui |
+| Action | Marche à suivre | Qui |
 |---|---|---|
 | Prérequis : Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | Versionner `.claude/settings.json` : refuser la lecture de `.env*` et l’écriture dans `packages/ui/generated`, autoriser `pnpm` et `uv`. | agent avec votre aide |
 | Prérequis : Contrôles à l’intégration `ci-on-push` | Sur les 20 derniers changements intégrés, vérifier que les contrôles obligatoires ont réussi avant chaque intégration, en CI ou en local. La configuration seule ne justifie pas de modifier la CI. | vérifier les preuves d’abord |
@@ -34,7 +34,7 @@ Un plan possible pour le niveau 3 : 12 actions. Les prérequis sont obligatoires
 | Option pour atteindre le seuil : Petites PR `ci-small-prs` | Écrire dans AGENTS.md et CONTRIBUTING.md une limite de 400 lignes par PR, et ajouter une étiquette de taille. | équipe ou administrateur |
 | Option pour atteindre le seuil : Tests d’intégration ou de bout en bout `tests-integration-e2e` | Lister les parcours critiques avec l’équipe, écrire un test d’intégration ou de bout en bout par parcours et les lancer dans la gate. | agent avec votre aide |
 
-Niveau 3 : vérifications en attente : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Traitement des données personnelles documenté (`x-sec-personal-data`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Revue adaptée au risque (`gov-risk-based-review`, entretien). Si l’un de ces contrôles échoue, le plan risque de ne plus suffire.
+Vérifications à faire pour le niveau 3 : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Traitement des données personnelles documenté (`x-sec-personal-data`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Revue adaptée au risque (`gov-risk-based-review`, entretien). Si l’un de ces contrôles échoue, le plan risque de ne plus suffire.
 
 ## Comparer les scénarios
 
@@ -57,44 +57,44 @@ Du niveau 2 au niveau 3. N3 : de 38 % à 80 %.
 - Petites PR
 - Tests d’intégration ou de bout en bout
 
-### Agent seul après accord
+### Ce que l’agent peut faire seul avec votre accord
 
 Niveau inchangé (2). N2 : de 82 % à 83 %.
 
 - Ajouter `uv run ruff check` au script `lint` de la racine, que la CI et le hook lancent déjà
 
-### Débloquer d’autres travaux
+### Faciliter les corrections suivantes
 
 Niveau inchangé (2). N2 : de 82 % à 85 %.
 
-- Installation en une commande. Après l’installation du web, l’API manque encore pour tester une commande de bout en bout. Travaux facilités : Tests d’intégration ou de bout en bout
+- Installation en une commande. Installer uniquement l’application web ne suffit pas pour tester une commande de bout en bout : il faut aussi installer l’API. Facilite aussi : Tests d’intégration ou de bout en bout
 
 ## Priorités du projet
 
 Pour décider quoi déléguer, examinez d’abord ces risques et ces obstacles, quel que soit leur niveau.
 
 - **Réduire le risque** : Permissions de l’agent fixées dans la configuration `sec-agent-permissions`. L’agent peut modifier le code généré malgré l’interdiction dans AGENTS.md. Versionner `.claude/settings.json` : refuser la lecture de `.env*` et l’écriture dans `packages/ui/generated`, autoriser `pnpm` et `uv`.
-- **Gagner en autonomie** : Installation en une commande `env-one-command-setup`. Après l’installation du web, l’API manque encore pour tester une commande de bout en bout. Ajouter un script `setup` qui lance `pnpm install` puis `uv sync`, et un `.env.example` à la racine.
+- **Gagner en autonomie** : Installation en une commande `env-one-command-setup`. Installer uniquement l’application web ne suffit pas pour tester une commande de bout en bout : il faut aussi installer l’API. Ajouter un script `setup` qui lance `pnpm install` puis `uv sync`, et un `.env.example` à la racine.
 
 Demandez à votre agent d’expliquer un point, de vérifier les preuves, de proposer une correction sur une branche ou de préparer des tickets. Choisissez le périmètre avant toute modification ou publication.
 
 ## Depuis l’évaluation du 30 novembre 2026
 
-Le niveau reste à 2. Le taux de points passe de 45 % à 46 %.
+Le niveau reste à 2. Le score passe de 45 % à 46 %.
 
 - En progrès : Modèles de tickets (`tasks-issue-templates`)
 - En recul : Petites PR (`ci-small-prs`)
-- Piliers qui ont bougé : Intégration et livraison continues, de 57 % à 50 % ; Tickets et découverte des tâches, de 33 % à 67 %
+- Évolution par pilier : Intégration et livraison continues, de 57 % à 50 % ; Tickets et découverte des tâches, de 33 % à 67 %
 
 ### Historique des évaluations
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.15.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.15.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.15.1 |
-| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.15.1 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.15.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.15.2 |
+| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.15.2 |
+| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.15.2 |
+| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.15.2 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.15.2 |
 
 ## Niveaux
 
@@ -132,11 +132,11 @@ Le niveau reste à 2. Le taux de points passe de 45 % à 46 %.
 
 ## Autres actions
 
-Les autres critères échoués ou partiels, regroupés par niveau.
+Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 
 ### Niveau 2 (6 actions)
 
-| Action | Quoi faire | Qui |
+| Action | Marche à suivre | Qui |
 |---|---|---|
 | Services locaux démarrés en une commande `x-env-local-services` | Ajouter un fichier compose pour les services dont l’application dépend (base, cache, file de messages) et une tâche qui les démarre. | agent après accord |
 | Installation en une commande `env-one-command-setup` | Ajouter un script `setup` qui lance `pnpm install` puis `uv sync`, et un `.env.example` à la racine. | agent avec votre aide |
@@ -147,7 +147,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 ### Niveau 4 (14 actions)
 
-| Action | Quoi faire | Qui |
+| Action | Marche à suivre | Qui |
 |---|---|---|
 | Tests instables suivis `tests-flaky-tracked` | Activer la détection des tests instables, ajouter un tag de quarantaine et ouvrir un ticket par test mis en quarantaine. | agent avec votre aide |
 | Règles d’architecture vérifiées `quality-arch-rules` | Écrire avec l’équipe les couches voulues, puis les vérifier avec l’outil de l’écosystème (dependency-cruiser, import-linter…) dans la gate. | agent avec votre aide |
@@ -166,7 +166,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 ### Niveau 5 (7 actions)
 
-| Action | Quoi faire | Qui |
+| Action | Marche à suivre | Qui |
 |---|---|---|
 | Fichier d’instructions validé automatiquement `x-ctx-instructions-validated` | Ajouter un contrôle qui vérifie chaque chemin et chaque tâche cités dans AGENTS.md. | agent après accord |
 | Agents de maintenance `gov-maintenance-agents` | Planifier un workflow d’agent qui ouvre de petites PR pour corriger la documentation obsolète et faire du nettoyage. | agent avec votre aide |
@@ -188,7 +188,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | Dépendances reproductibles `env-deps-locked` | 1 | Réussi (2 sur 2 applications) |  |
 | `apps/api` |  | Réussi | `uv.lock` est versionné et la CI installe avec `uv sync --frozen`. (dans les fichiers) Preuve : `apps/api/uv.lock` |
 | `apps/web` |  | Réussi | `pnpm-lock.yaml` est versionné et la CI installe avec `--frozen-lockfile`. (dans les fichiers) Preuve : `.github/workflows/ci.yml:8` |
-| Installation en une commande `env-one-command-setup` | 2 | Partiel | `pnpm install` suffit pour le web. L’API demande en plus `uv sync` et aucun `.env.example` ne liste les variables. (dans les fichiers) Preuve : `README.md:3` |
+| Installation en une commande `env-one-command-setup` | 2 | Partiel | `pnpm install` installe les dépendances de l’application web. Pour l’API, il faut aussi lancer `uv sync`. Aucun fichier `.env.example` ne précise les variables à définir. (dans les fichiers) Preuve : `README.md:3` |
 | Environnement de l’agent isolé de la production `env-isolated-from-prod` | 3 | Non vérifié | Aucun fichier ne dit quels identifiants les agents utilisent. Question à poser à l’équipe. |
 | Environnement reproductible `env-devcontainer` | 2 | Réussi | Le guide précise les bibliothèques système et la configuration locale de PostgreSQL. (dans les fichiers) Preuve : `docs/setup.md:5-21` |
 | Services externes simulés en local `env-local-service-doubles` | 3 | Partiel (1 sur 2 applications) |  |
@@ -196,10 +196,10 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | `apps/web` |  | Échoué | Les tests Playwright appellent l’API de préproduction. (dans les fichiers) Preuve : `apps/web/playwright.config.ts:8` |
 | Services locaux démarrés en une commande `x-env-local-services` | 2 | Échoué |  |
 | `apps/api` |  | Échoué | PostgreSQL doit être installé à la main. (dans les fichiers) Preuve : pas de fichier compose |
-| `apps/web` |  | Sans objet | Le web n’a pas de service d’appui. |
+| `apps/web` |  | Sans objet | L’application web n’a besoin d’aucun service local supplémentaire. |
 | Schéma, migrations et données initiales versionnés `x-env-db-schema` | 2 | Partiel |  |
 | `apps/api` |  | Partiel | Les migrations SQL sont versionnées. Aucune commande ne charge des données de test. (dans les fichiers) Preuve : `apps/api/migrations/001_init.sql` |
-| `apps/web` |  | Sans objet | Le web n’a pas de base de données. |
+| `apps/web` |  | Sans objet | L’application web n’utilise pas de base de données. |
 
 ### Boucle de rétroaction locale (79 %)
 
@@ -226,14 +226,14 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | `apps/web` |  | Réussi | Vitest vérifie notamment le message affiché en cas de saisie invalide. (en local) Preuve : `pnpm --filter web test` : 118 passed, 9.3 s |
 | Tests d’intégration ou de bout en bout `tests-integration-e2e` | 3 | Partiel (1 sur 2 applications) |  |
 | `apps/api` |  | Partiel | Trois tests d’intégration couvrent la création de commande. Le remboursement et l’export n’en ont pas. (dans les fichiers) Preuve : `apps/api/tests/integration/` |
-| `apps/web` |  | Réussi | Playwright couvre la connexion, le panier et le paiement. Il tourne dans la CI. (dans les fichiers) Preuve : `apps/web/e2e/`, `.github/workflows/ci.yml:9` |
+| `apps/web` |  | Réussi | La CI lance les tests Playwright sur la connexion, le panier et le paiement. (dans les fichiers) Preuve : `apps/web/e2e/`, `.github/workflows/ci.yml:9` |
 | Tests de contrat `tests-contract` | 3 | Échoué |  |
-| `apps/api` |  | Échoué | Rien ne vérifie que l’API respecte le schéma que le web consomme. (dans les fichiers) Preuve : pas de test de schéma dans `apps/api/tests/` |
-| `apps/web` |  | Sans objet | Le web ne publie aucune interface consommée par un autre service. |
+| `apps/api` |  | Échoué | Aucun test ne vérifie que l’API respecte le schéma attendu par l’application web. (dans les fichiers) Preuve : pas de test de schéma dans `apps/api/tests/` |
+| `apps/web` |  | Sans objet | Aucun autre service n’utilise d’interface fournie par l’application web. |
 | Tests instables suivis `tests-flaky-tracked` | 4 | Échoué | Vitest relance les tests en échec deux fois, sans rien enregistrer. (dans les fichiers) Preuve : `apps/web/vitest.config.ts:9` |
 | Tests isolés et parallélisables `x-tests-isolation` | 2 | Partiel (1 sur 2 applications) |  |
 | `apps/api` |  | Partiel | Les tests partagent une seule base SQLite. Ils échouent avec `pytest -n 4`. (dans les fichiers) Preuve : `uv run pytest -n 4` : 7 failed |
-| `apps/web` |  | Réussi | Vitest isole chaque fichier et tourne en parallèle. (dans les fichiers) Preuve : `pnpm --filter web test` : 8 workers |
+| `apps/web` |  | Réussi | Vitest exécute les fichiers de test en parallèle et isole chacun d’eux. (dans les fichiers) Preuve : `pnpm --filter web test` : 8 workers |
 
 ### Qualité du code et architecture (50 %)
 
@@ -241,13 +241,13 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 |---|---|---|---|
 | Qualité du code en local `quality-linter` | 2 | Partiel (1 sur 2 applications) |  |
 | `apps/api` |  | Partiel | Le contrôle local vérifie le formatage, mais ignore les règles de lint de Ruff. (dans les fichiers) Preuve : `apps/api/pyproject.toml:5` |
-| `apps/web` |  | Réussi | ESLint tourne dans `pnpm lint`, lancé par le hook et par la CI. (dans les fichiers) Preuve : `apps/web/eslint.config.js`, `lefthook.yml:4` |
+| `apps/web` |  | Réussi | Le hook et la CI exécutent `pnpm lint`, qui lance ESLint. (dans les fichiers) Preuve : `apps/web/eslint.config.js`, `lefthook.yml:4` |
 | Formatage automatique `quality-formatter` | 2 | Réussi (2 sur 2 applications) |  |
 | `apps/api` |  | Réussi | `ruff format --check` fait partie du script `lint`. (dans les fichiers) Preuve : `apps/api/pyproject.toml:5` |
-| `apps/web` |  | Réussi | Prettier est vérifié par `pnpm lint`. (dans les fichiers) Preuve : `apps/web/package.json` |
+| `apps/web` |  | Réussi | `pnpm lint` vérifie la mise en forme avec Prettier. (dans les fichiers) Preuve : `apps/web/package.json` |
 | Typage statique strict `quality-strict-types` | 2 | Partiel (1 sur 2 applications) |  |
-| `apps/api` |  | Partiel | Le code est annoté mais aucun vérificateur de types ne tourne. (dans les fichiers) Preuve : `apps/api/pyproject.toml` |
-| `apps/web` |  | Réussi | TypeScript est en mode strict et `tsc --noEmit` tourne dans `pnpm lint`. (dans les fichiers) Preuve : `apps/web/tsconfig.json:1` |
+| `apps/api` |  | Partiel | Le code contient des annotations de type, mais aucun outil ne les vérifie. (dans les fichiers) Preuve : `apps/api/pyproject.toml` |
+| `apps/web` |  | Réussi | TypeScript est en mode strict. La commande `pnpm lint` lance `tsc --noEmit`. (dans les fichiers) Preuve : `apps/web/tsconfig.json:1` |
 | Règles d’architecture vérifiées `quality-arch-rules` | 4 | Échoué (0 sur 2 applications) |  |
 | `apps/api` |  | Échoué | Rien n’empêche `app/routes` d’importer `app/db` directement. (dans les fichiers) Preuve : `apps/api/pyproject.toml` |
 | `apps/web` |  | Échoué | Rien n’empêche un composant d’importer le code serveur. (dans les fichiers) Preuve : `apps/web/eslint.config.js` |
@@ -259,16 +259,16 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| Détection des secrets avant le commit `sec-secret-scanning` | 3 | Réussi | gitleaks tourne dans le hook et dans la CI. (dans les fichiers) Preuve : `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
-| SAST à chaque PR `sec-sast` | 4 | Échoué | Aucune analyse statique de sécurité ne tourne sur les pull requests. (dans les fichiers) Preuve : `.github/workflows/` ne contient que `ci.yml` |
-| Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | 3 | Partiel | Renovate ouvre les mises à jour et les actions sont épinglées par SHA. Aucune analyse des vulnérabilités ne tourne. (dans les fichiers) Preuve : `renovate.json`, `.github/workflows/ci.yml:7` |
+| Détection des secrets avant le commit `sec-secret-scanning` | 3 | Réussi | Le hook et la CI lancent tous deux gitleaks. (dans les fichiers) Preuve : `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
+| SAST à chaque PR `sec-sast` | 4 | Échoué | La CI n’effectue aucune analyse statique de sécurité sur les pull requests. (dans les fichiers) Preuve : `.github/workflows/` ne contient que `ci.yml` |
+| Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | 3 | Partiel | Renovate propose les mises à jour. Les actions GitHub sont référencées par leur SHA, mais aucun outil ne recherche les vulnérabilités des dépendances. (dans les fichiers) Preuve : `renovate.json`, `.github/workflows/ci.yml:7` |
 | Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | 3 | Échoué | Les limites de l’agent sont écrites dans AGENTS.md. Aucune configuration ne les impose. (dans les fichiers) Preuve : pas de `.claude/settings.json` |
 | SBOM et provenance `sec-sbom-provenance` | 4 | Échoué | Les images sont publiées sans SBOM ni attestation. (dans les fichiers) Preuve : `.github/workflows/` |
 | Fichiers locaux exclus de Git `sec-gitignore` | 2 | Réussi | `.gitignore` couvre `node_modules`, `.env` et `dist`. Aucun fichier de ce type n’est suivi. (dans les fichiers) Preuve : `.gitignore`, `git ls-files \| grep -c '\.env$'` : 0 |
 | Journaux sans secrets ni données personnelles `sec-log-scrubbing` | 3 | Partiel (0 sur 2 applications) |  |
-| `apps/api` |  | Partiel | structlog masque `password` et `token`. Les adresses e-mail sortent en clair. (dans les fichiers) Preuve : `apps/api/app/logging.py:9` |
+| `apps/api` |  | Partiel | structlog masque `password` et `token`. Les adresses e-mail apparaissent en clair dans les journaux. (dans les fichiers) Preuve : `apps/api/app/logging.py:9` |
 | `apps/web` |  | Échoué | Les erreurs sont envoyées à la console avec l’objet utilisateur complet. (dans les fichiers) Preuve : `apps/web/src/lib/log.ts:4` |
-| Secrets servis par un gestionnaire de secrets `x-sec-secrets-management` | 2 | Réussi | Le guide indique comment obtenir les secrets de test dans le coffre de développement. Aucun secret suivi. (dans les fichiers) Preuve : `docs/setup.md:24-32`, `gitleaks git` |
+| Secrets servis par un gestionnaire de secrets `x-sec-secrets-management` | 2 | Réussi | Le guide indique comment obtenir les secrets de test dans le coffre de développement. Git ne suit aucun secret. (dans les fichiers) Preuve : `docs/setup.md:24-32`, `gitleaks git` |
 | Workflows de CI durcis `x-sec-ci-hardening` | 3 | Partiel | Le workflow déclare `permissions: {}` et épingle ses actions. Aucun outil ne le vérifie. (dans les fichiers) Preuve : `.github/workflows/ci.yml:2` |
 | Traitement des données personnelles documenté `x-sec-personal-data` | 3 | Non vérifié (0 sur 2 applications) | apps/api: Question à poser à l’équipe.; apps/web: Question à poser à l’équipe. |
 | `apps/api` |  | Non vérifié | Question à poser à l’équipe. |
@@ -281,7 +281,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 | Contrôles à l’intégration `ci-on-push` | 3 | Partiel | La configuration prévoit la compilation et les tests. On ignore encore s’ils ont réussi avant chaque intégration. (dans les fichiers) Preuve : `.github/workflows/ci.yml:1` |
 | CI terminée en moins de 10 minutes `ci-under-10min` | 4 | Réussi | La CI rend son verdict en 6 min 40 en médiane sur les 20 dernières exécutions. (dans les fichiers) Preuve : `gh run list --workflow ci.yml --limit 20` |
 | Branche principale protégée `ci-branch-protection` | 3 | Réussi | `main` refuse le push direct et exige le contrôle `test` et une revue. (dans les fichiers) Preuve : `gh api repos/acme/acme/rules/branches/main` |
-| Petites PR `ci-small-prs` | 3 | Partiel | La médiane est de 180 lignes, mais 6 des 30 dernières PR dépassent 800 lignes. Aucune règle écrite. (dans les fichiers) Preuve : `gh pr list --state merged --limit 30 --json additions,deletions` |
+| Petites PR `ci-small-prs` | 3 | Partiel | La médiane est de 180 lignes, mais 6 des 30 dernières PR dépassent 800 lignes. Aucune règle ne précise la taille attendue. (dans les fichiers) Preuve : `gh pr list --state merged --limit 30 --json additions,deletions` |
 | Retour arrière simple et pratiqué `ci-rollback` | 4 | Non vérifié | Aucune procédure d’exploitation ne décrit le retour arrière. Question à poser à l’équipe. |
 | Publication et notes de version automatisées `ci-release-automation` | 4 | Échoué | Les versions et les notes sont écrites à la main. (dans les fichiers) Preuve : pas de `release-please` ni de `.changeset/` |
 | Environnement éphémère par PR `x-ci-preview-envs` | 4 | Partiel (1 sur 2 applications) |  |
@@ -361,7 +361,7 @@ Les autres critères échoués ou partiels, regroupés par niveau.
 
 ### Points
 
-Un critère réussi rapporte 2 points, un résultat partiel 1 point et un échec 0 point. Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point.
+Un critère rapporte 2 points s’il est satisfait, 1 s’il l’est en partie et 0 sinon. Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point.
 
 ### Niveaux
 
@@ -375,4 +375,4 @@ Chaque application doit satisfaire ses propres prérequis. Les prérequis commun
 
 Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) n’est pas une norme.
 
-agent-readiness 0.15.1. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+[Agent Readiness](https://github.com/deboste/agent-readiness) 0.15.2. [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) (CC BY 4.0)

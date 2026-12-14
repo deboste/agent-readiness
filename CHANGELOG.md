@@ -2,6 +2,14 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.15.2 - 2026-12-14
+
+### Added
+- Link to the skill repository and the Atlas AI SDLC criteria from HTML and Markdown reports. Use the skill logo as the offline report icon.
+
+### Fixed
+- Use tighter spacing across report views on shorter screens. On wider screens, show application counts alongside criterion titles instead of below the status.
+
 ## 0.15.1 - 2026-12-14
 
 ### Fixed
