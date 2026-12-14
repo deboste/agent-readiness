@@ -813,7 +813,7 @@ h.push('</div><div class="goal">');
 if(step&&step.rate!=null){
  var missing=String(step.missing_points).replace('.',FR?',':'.')+' '+(step.missing_points<=1?t.pts1:t.pts);
  h.push('<h2>'+tr('Prochain niveau','Next level')+'</h2><div class="target"><h3>'+e(step.level)+' · '+e(step.name)+'</h3><b>'+pct(step.rate)+'</b></div>'+bar(step.rate,true,true));
- h.push('<div class="scale"><span>'+e(step.missing_points?(FR?'Il manque '+missing:missing+' missing'):(FR?'Seuil atteint':'Threshold met'))+'</span><span>'+e(t.threshold_label)+' '+pct(D.threshold)+'</span></div>');
+ h.push('<div class="scale"><span>'+e(step.missing_points?(FR?'Il manque '+missing:missing+' needed'):(FR?'Seuil atteint':'Threshold met'))+'</span><span>'+e(t.threshold_label)+' '+pct(D.threshold)+'</span></div>');
  var required=actions.filter(function(a){return a.role==='required';});
  if(!brief&&d.gate&&required.length&&!(step.pending||[]).length&&step.required&&step.required.length===required.length&&required.every(function(a){return step.required.indexOf(a.id)!==-1&&title[a.id];})){
   h.push('<div class="required"><strong>'+e(t.required)+'</strong>'+required.map(function(a){return '<button class="jump" data-criterion="'+e(a.id)+'">'+e(a.title)+svg('chev')+'</button>';}).join('')+'</div>');
@@ -893,7 +893,7 @@ if(nx){
   if(step.check_ci_first){
     var first=FR?'Vérifier la CI en priorité':'Check CI first';
     h.push('<p class="context note">'+(kind==='summary'?'<b>'+first+'</b>':jump('criterion','ci-on-push',first+' →'))+
-      (FR?' Les 20 dernières intégrations peuvent suffire à confirmer les contrôles requis.':' The last 20 changes may provide enough evidence of the required checks.')+'</p>');
+      (FR?' Les 20 dernières intégrations peuvent suffire à confirmer les contrôles requis.':' The last 20 merged changes may show that the required checks passed.')+'</p>');
   }
   h.push('<div class="plan-lead"><h3>'+tr('Niveau ', 'Level ')+nx.level+' · '+e(nx.name)+'</h3>'+(!brief&&step?jump('level',step.level,tr('Voir les écarts','View gaps')+' →'):'')+'</div>');
   if(!nx.actions.length||step.reachable===false)h.push('<p class="lead">'+e(nx.intro)+'</p>');
@@ -973,7 +973,7 @@ if(kind!=='summary'){
   h.push('</div><div class="row"><span class="sel"><select class="ctl" id="fp" aria-label="'+e(t.pillar)+'"><option value="">'+e(t.all_pillars)+'</option>'+D.pillars.map(function(p){return '<option value="'+e(p.id)+'">'+e(p.name)+'</option>';}).join('')+'</select></span>');
   h.push('<span class="sel"><select class="ctl" id="fl" aria-label="'+e(t.level)+'"><option value="">'+e(t.all_levels)+'</option>'+[1,2,3,4,5].map(function(l){return '<option value="'+l+'">'+e(t.level)+' '+l+'</option>';}).join('')+'</select></span>');
   h.push('<input class="ctl srch" id="fq" type="search" autocomplete="off" spellcheck="false" placeholder="'+e(t.search)+'" aria-label="'+e(t.search)+'"></div></div>');
-  h.push('<p class="count"><button type="button" class="linkbtn hide" id="scope">'+(FR?'Critères comptés uniquement ×':'Scored criteria only ×')+'</button><span id="cnt" aria-live="polite"></span><button type="button" class="linkbtn hide" id="reset">'+e(t.reset)+'</button></p>');
+  h.push('<p class="count"><button type="button" class="linkbtn hide" id="scope">'+(FR?'Critères pris en compte ×':'Scored criteria only ×')+'</button><span id="cnt" aria-live="polite"></span><button type="button" class="linkbtn hide" id="reset">'+e(t.reset)+'</button></p>');
   h.push('<div class="empty hide" id="empty"><p>'+e(t.empty)+'</p><button type="button" class="btn" id="reset2">'+e(t.reset)+'</button></div><div id="list">');
   function card(c){
     var share=c.denominator>1?fmt(t.apps_passing,{a:c.numerator,b:c.denominator}):'';

@@ -584,8 +584,8 @@ class Monorepo(unittest.TestCase):
         md = (work / "report.md").read_text(encoding="utf-8")
         self.assertIn("**Niveau 2 sur 5, Vérifiable en local.**", md)
         judged = sum(res["totals"][k] for k in ("pass", "partial", "fail", "unknown"))
-        self.assertIn("sur %d critères comptés" % judged, md)  # only na is excluded
-        self.assertRegex(md, r"Soit au moins \d+ critères? à améliorer")
+        self.assertIn("sur %d critères pris en compte" % judged, md)  # only na is excluded
+        self.assertRegex(md, r"progresser sur au moins (?:un critère|\d+ critères)\.")
         self.assertIn("## Prochaines actions", md)
         self.assertIn("## Autres actions", md)
         first = res["path"][0]["minimal_set"][0]
@@ -671,7 +671,7 @@ class Monorepo(unittest.TestCase):
         fill(fp, lambda cid, app, f: "pass" if f["level"] < 3 else "fail")
         run("score", "--findings", fp, "--out", work, "--target", 1)
         run("render", "--results", work / "results.json", "--out", work, "--formats", "md")
-        self.assertNotIn("Level 5 is reached", (work / "report.md").read_text())
+        self.assertNotIn("You’ve reached level 5", (work / "report.md").read_text())
 
     def test_partial_points_need_two_changes_and_portfolio_shows_the_gap(self):
         work = Path(self.tmp.name) / "close"
@@ -1106,7 +1106,7 @@ class Discovery(unittest.TestCase):
             self.assertNotIn('"effort"', json.dumps(res))
             self.assertEqual(res["level"]["summary"], "")  # level 0 with a known rate: the numbers speak, not the Atlas label
             run("render", "--results", out / "results.json", "--out", out, "--formats", "md")
-            self.assertIn("needs 80% of its points and has 0%", (out / "report.md").read_text(encoding="utf-8"))
+            self.assertIn("0% earned, 80% required", (out / "report.md").read_text(encoding="utf-8"))
 
 
 class GateRule(unittest.TestCase):
@@ -1222,7 +1222,7 @@ class History(unittest.TestCase):
         run("render", "--results", self.out / "results.json", "--out", self.out, "--formats", "md,html")
         md = (self.out / "report.md").read_text(encoding="utf-8")
         self.assertIn("### Assessment history", md)
-        self.assertIn("The level goes from 5 to 0.", md)
+        self.assertIn("Your level changed from 5 to 0.", md)
         self.assertIn("`tests-unit`", md)
         self.assertIn('"history"', (self.out / "report.html").read_text(encoding="utf-8"))
         h = run("history", "--out", self.out)

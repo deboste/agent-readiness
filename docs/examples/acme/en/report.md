@@ -2,22 +2,22 @@
 
 **Level 2 of 5, Locally verifiable.** The agent isolates a test and checks its fix before sharing code.
 
-46% of the points across 70 counted criteria. Level 3 (Guarded) needs 80% of its points and has 38%: 17 points are missing. That is at least 12 criteria to improve. Required: Agent permissions enforced by configuration, Checks on merged changes. Level 2 is reached by less than one point: one more partial criterion would lose it.
+Overall score: 46% of the available points across 70 criteria. Level 3 (Guarded): 38% earned, 80% required. You need 17 more points. That means improving your score on at least 12 criteria. Required: Agent permissions enforced by configuration, Checks on merged changes. You cleared the threshold for level 2 by less than a point. One more partial result would put you below it.
 
-Assessed on 14 December 2026 at commit 7c3e9a14b2, Atlas, access repository files, forge and command runs, by Claude Code (claude-opus-5-5).
+Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas. Access: repository files, Git hosting service and command execution.
 
 **Verification status**
 
 - Setup: not confirmed
-- Build or launch: files only, no run observed
-- Behavior check: run locally
-- Focused test: run locally
+- Build or launch: based on files only, no run observed
+- Behavior test: run locally
+- Single test: run locally
 
 Review the security findings before delegating.
 
 ## Next actions
 
-One possible plan for level 3: 12 actions. Keep the prerequisites. You can substitute other changes if they earn enough points at this level. This estimate assumes every selected criterion passes. Reassess after each change.
+Here’s one way to reach level 3 in 12 steps. You must meet all prerequisites. For the remaining points, you can choose other fixes at the same level. This estimate assumes every selected criterion passes. Reassess after each change.
 
 | Action | What to do | Who |
 |---|---|---|
@@ -34,11 +34,11 @@ One possible plan for level 3: 12 actions. Keep the prerequisites. You can subst
 | One way to reach the threshold: Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | team or administrator |
 | One way to reach the threshold: Integration or end-to-end tests `tests-integration-e2e` | List the critical paths with the team, then add one integration or end-to-end test per path and run them in the gate. | agent with your input |
 
-Level 3: checks still needed: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review policy (`gov-risk-based-review`, interview). If any of these checks fail, the plan may fall short.
+Remaining checks for level 3: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review policy (`gov-risk-based-review`, interview). If any of these checks fail, the plan may fall short.
 
 ## Compare scenarios
 
-Each scenario starts from the current assessment. It assumes the listed fixes work and leaves unverified criteria unchanged. Reassess to confirm the level.
+These projections assume the listed fixes work. Unverified criteria keep their current scores. Run the audit again to confirm your level.
 
 ### Reach the next level
 
@@ -57,7 +57,7 @@ Level 2 to 3. L3: 38% to 80%.
 - Small PRs
 - Integration or end-to-end tests
 
-### Agent alone after approval
+### What the agent can do on its own with your approval
 
 Level unchanged (2). L2: 82% to 83%.
 
@@ -67,24 +67,24 @@ Level unchanged (2). L2: 82% to 83%.
 
 Level unchanged (2). L2: 82% to 85%.
 
-- One-command setup. Installing the web app alone leaves the API unavailable for end-to-end order tests. Helps with: Integration or end-to-end tests
+- One-command setup. End-to-end order tests need the API as well as the web app. Helps with: Integration or end-to-end tests
 
 ## Project priorities
 
 To decide what to delegate safely, review these risks and obstacles first, regardless of level.
 
 - **Reduce risk**: Agent permissions enforced by configuration `sec-agent-permissions`. The agent can still edit generated code despite the rule in AGENTS.md. Commit a `.claude/settings.json` that denies reading `.env*` and writing to `packages/ui/generated`, and allows `pnpm` and `uv`.
-- **Help agents work independently**: One-command setup `env-one-command-setup`. Installing the web app alone leaves the API unavailable for end-to-end order tests. Add a `setup` script that runs `pnpm install` then `uv sync`, and a `.env.example` at the root.
+- **Help agents work independently**: One-command setup `env-one-command-setup`. End-to-end order tests need the API as well as the web app. Add a `setup` script that runs `pnpm install` then `uv sync`, and a `.env.example` at the root.
 
 Ask your agent to explain a finding, check the evidence, propose a change on a branch or draft tickets. Choose the scope before any edits or publication.
 
 ## Since the assessment of 30 November 2026
 
-The level stays at 2. The share of points goes from 45% to 46%.
+Your level is unchanged (2). Your score changed from 45% to 46%.
 
 - Improved: Issue templates (`tasks-issue-templates`)
 - Regressed: Small PRs (`ci-small-prs`)
-- Pillars that moved: Continuous integration and delivery, from 57% to 50%; Tickets and task discovery, from 33% to 67%
+- Changes by pillar: Continuous integration and delivery, from 57% to 50%; Tickets and task discovery, from 33% to 67%
 
 ### Assessment history
 
@@ -225,7 +225,7 @@ Every other failed or partial criterion, grouped by level.
 | `apps/api` |  | Pass | The offline suite checks that the API rejects invalid requests. (run locally) Evidence: `uv run pytest`: 42 passed, 6.1 s |
 | `apps/web` |  | Pass | Vitest checks the error message shown for invalid input. (run locally) Evidence: `pnpm --filter web test`: 118 passed, 9.3 s |
 | Integration or end-to-end tests `tests-integration-e2e` | 3 | Partial (1 of 2 applications) |  |
-| `apps/api` |  | Partial | Three integration tests cover order creation. Refunds and export have none. (from files) Evidence: `apps/api/tests/integration/` |
+| `apps/api` |  | Partial | Three integration tests cover order creation. None cover refunds or exports. (from files) Evidence: `apps/api/tests/integration/` |
 | `apps/web` |  | Pass | Playwright covers login, cart and checkout. It runs in CI. (from files) Evidence: `apps/web/e2e/`, `.github/workflows/ci.yml:9` |
 | Contract tests `tests-contract` | 3 | Fail |  |
 | `apps/api` |  | Fail | Nothing checks that the API matches the schema the web app uses. (from files) Evidence: no schema test in `apps/api/tests/` |
@@ -246,7 +246,7 @@ Every other failed or partial criterion, grouped by level.
 | `apps/api` |  | Pass | `ruff format --check` is part of the `lint` script. (from files) Evidence: `apps/api/pyproject.toml:5` |
 | `apps/web` |  | Pass | `pnpm lint` checks Prettier formatting. (from files) Evidence: `apps/web/package.json` |
 | Strict static typing `quality-strict-types` | 2 | Partial (1 of 2 applications) |  |
-| `apps/api` |  | Partial | The code has type annotations, but no type checker runs. (from files) Evidence: `apps/api/pyproject.toml` |
+| `apps/api` |  | Partial | The code includes type annotations, but nothing checks them. (from files) Evidence: `apps/api/pyproject.toml` |
 | `apps/web` |  | Pass | TypeScript is in strict mode and `tsc --noEmit` runs in `pnpm lint`. (from files) Evidence: `apps/web/tsconfig.json:1` |
 | Architecture rules enforced `quality-arch-rules` | 4 | Fail (0 of 2 applications) |  |
 | `apps/api` |  | Fail | Nothing stops `app/routes` from importing `app/db` directly. (from files) Evidence: `apps/api/pyproject.toml` |
@@ -260,8 +260,8 @@ Every other failed or partial criterion, grouped by level.
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
 | Secrets detected before commit `sec-secret-scanning` | 3 | Pass | gitleaks runs in the hook and in CI. (from files) Evidence: `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
-| SAST on every PR `sec-sast` | 4 | Fail | No static security analysis runs on pull requests. (from files) Evidence: `.github/workflows/` contains only `ci.yml` |
-| Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | 3 | Partial | Renovate proposes updates and actions are pinned by SHA. No vulnerability scan runs. (from files) Evidence: `renovate.json`, `.github/workflows/ci.yml:7` |
+| SAST on every PR `sec-sast` | 4 | Fail | CI doesn’t run static security checks on pull requests. (from files) Evidence: `.github/workflows/` contains only `ci.yml` |
+| Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | 3 | Partial | Renovate proposes updates and GitHub Actions are pinned to commit SHAs, but nothing scans dependencies for vulnerabilities. (from files) Evidence: `renovate.json`, `.github/workflows/ci.yml:7` |
 | Agent permissions enforced by configuration `sec-agent-permissions` | 3 | Fail | AGENTS.md states the agent's limits. No configuration enforces them. (from files) Evidence: no `.claude/settings.json` |
 | SBOM and provenance `sec-sbom-provenance` | 4 | Fail | Images are published with no SBOM or attestation. (from files) Evidence: `.github/workflows/` |
 | Local files kept out of Git `sec-gitignore` | 2 | Pass | `.gitignore` covers `node_modules`, `.env` and `dist`. No such file is tracked. (from files) Evidence: `.gitignore`, `git ls-files \| grep -c '\.env$'`: 0 |
@@ -281,7 +281,7 @@ Every other failed or partial criterion, grouped by level.
 | Checks on merged changes `ci-on-push` | 3 | Partial | The workflow defines build and test jobs. We have not verified whether these jobs passed before each change was merged. (from files) Evidence: `.github/workflows/ci.yml:1` |
 | CI verdict under 10 minutes `ci-under-10min` | 4 | Pass | CI returns a result in 6 min 40 s, median over the last 20 runs. (from files) Evidence: `gh run list --workflow ci.yml --limit 20` |
 | Main branch protected `ci-branch-protection` | 3 | Pass | `main` rejects direct pushes and requires the `test` check and a review. (from files) Evidence: `gh api repos/acme/acme/rules/branches/main` |
-| Small PRs `ci-small-prs` | 3 | Partial | The median is 180 lines, but 6 of the last 30 PRs exceed 800 lines. No written rule. (from files) Evidence: `gh pr list --state merged --limit 30 --json additions,deletions` |
+| Small PRs `ci-small-prs` | 3 | Partial | The median PR changes 180 lines, but 6 of the last 30 changed more than 800. There’s no written guideline on PR size. (from files) Evidence: `gh pr list --state merged --limit 30 --json additions,deletions` |
 | Rollback is simple and routine `ci-rollback` | 4 | Not verified | No operating procedure describes how to roll back. Ask the team. |
 | Automated release notes and publishing `ci-release-automation` | 4 | Fail | Versions and release notes are written by hand. (from files) Evidence: no `release-please` or `.changeset/` |
 | Preview environment per PR `x-ci-preview-envs` | 4 | Partial (1 of 2 applications) |  |
@@ -305,7 +305,7 @@ Every other failed or partial criterion, grouped by level.
 | `apps/web` |  | Not applicable | The web app exposes no API. |
 | One instruction source for every agent `x-ctx-multi-agent-instructions` | 2 | Pass | AGENTS.md is the only source. CLAUDE.md is just an import. (from files) Evidence: `CLAUDE.md:1` |
 | Component-level instructions `x-ctx-nested-instructions` | 3 | Fail | A single AGENTS.md at the root covers two apps with different commands. (from files) Evidence: `AGENTS.md` |
-| Architecture overview `x-ctx-architecture-doc` | 3 | Fail | No architecture overview. (from files) Evidence: no `ARCHITECTURE.md` |
+| Architecture overview `x-ctx-architecture-doc` | 3 | Fail | The repository has no architecture overview. (from files) Evidence: no `ARCHITECTURE.md` |
 | Instruction file validated automatically `x-ctx-instructions-validated` | 5 | Fail | Nothing checks the paths and commands cited in AGENTS.md. (from files) Evidence: `.github/workflows/ci.yml` |
 
 ### Observability (22%)

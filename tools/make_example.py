@@ -48,8 +48,8 @@ def build(lang, work):
                 "The agent can still edit generated code despite the rule in AGENTS.md."))
         elif cid == "env-one-command-setup":
             f.update(priority="autonomy", mode="guided", unlocks=["env-devcontainer", "tests-integration-e2e"], impact=(
-                "Après l’installation du web, l’API manque encore pour tester une commande de bout en bout." if lang == "fr" else
-                "Installing the web app alone leaves the API unavailable for end-to-end order tests."))
+                "Installer uniquement l’application web ne suffit pas pour tester une commande de bout en bout : il faut aussi installer l’API." if lang == "fr" else
+                "End-to-end order tests need the API as well as the web app."))
         elif cid == "quality-linter":
             f.update(mode="auto", fix=v["api"][3])
         if "apps" in f:
