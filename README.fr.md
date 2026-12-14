@@ -220,6 +220,8 @@ Vous avez repéré une erreur dans l’évaluation de votre dépôt ? Signalez-l
 python3 -m unittest discover -s tests
 ```
 
+Le [guide de contribution](CONTRIBUTING.md#change-the-code) détaille les contrôles locaux complémentaires.
+
 ## Crédits et licence
 
 Code sous [licence MIT](LICENSE). Les critères Atlas viennent de [sdlc.edebost.com](https://sdlc.edebost.com), sous licence CC BY 4.0 (voir [NOTICE](NOTICE)).

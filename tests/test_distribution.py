@@ -62,6 +62,7 @@ class Distribution(unittest.TestCase):
         for command in commands:
             words = shlex.split(command)
             if words[:2] == ["npm", "run"]:
+                self.assertEqual(len(words), 3)
                 self.assertIn(words[2], scripts)
             elif words[1:3] == ["-m", "unittest"]:
                 if words[3] == "discover":
@@ -77,9 +78,16 @@ class Distribution(unittest.TestCase):
                     )
             else:
                 self.assertTrue((ROOT / words[1]).is_file(), command)
-                if words[1] == CLI:
+                if words[1] == "tools/make_example.py":
+                    self.assertEqual(words[2:], ["--check"])
+                elif words[1] == "tools/check_atlas.py":
+                    self.assertEqual(len(words), 3)
+                    python("tools/check_atlas.py", "--help")
+                elif words[1] == CLI:
                     self.assertEqual(words[2:], ["catalogue", "--lang", "fr"])
                     self.assertIn("loop-single-test", python(CLI, "catalogue", "--lang", "fr"))
+                else:
+                    self.fail(f"No validation for guide command: {command}")
         for lang, name in (("en", "README.md"), ("fr", "README.fr.md")):
             example = [CLI, "explain", "loop-single-test", "--lang", lang]
             self.assertIn("python3 " + " ".join(example), read(ROOT / name))
