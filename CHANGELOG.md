@@ -2,6 +2,12 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.15.0 - 2026-12-14
+
+### Changed
+- Open a finding from the HTML overview or action plan to inspect its evidence, suggested fix and verification guide without leaving the page.
+- Compare scores by pillar and application, then check how far each level is from its threshold. Select a pillar to see the underlying criteria.
+
 ## 0.14.3 - 2026-12-14
 
 ### Changed

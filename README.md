@@ -26,7 +26,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-en-dark.png">
-    <img src="docs/assets/report-en-light.png" width="820" alt="HTML report of a fictional monorepo: level 2 of 5, Locally verifiable, with the score of each level against the 80% threshold">
+    <img src="docs/assets/report-en-light.png" width="820" alt="HTML report of a fictional monorepo: level 2 of 5, Locally verifiable, with risks and prerequisites for the next level">
   </picture>
 </p>
 

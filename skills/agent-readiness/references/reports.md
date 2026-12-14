@@ -11,7 +11,7 @@
 | `<out>/results.json` | `score` | Level, rates, per-app levels, path to the next level, ranked actions. Source of every report. |
 | `<out>/history.jsonl` | `score` | One line per assessed state of the repository: date, commit, level, rates per level and per pillar, status of every criterion. |
 | `<out>/report.md` | `render` | Markdown report. Reads well in a pull request or a wiki. |
-| `<out>/report.html` | `render` | One self-contained page: section links, filters, search, light and dark theme, readable on a phone, printable. No network call. |
+| `<out>/report.html` | `render` | An offline reader with an overview, evidence, actions, searchable criteria and history when available. Choose light or dark mode, or print the report. |
 | `<out>/report.json` | `render` | Results for tools, reduced to the overview in summary mode. |
 | `<out>/report.pdf` | `render` | Printed from the HTML page. |
 | `<out>/briefs/`, `briefs.md`, `tickets.json` | `briefs` | See [remediation.md](remediation.md). |

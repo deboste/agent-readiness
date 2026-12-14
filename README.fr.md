@@ -26,7 +26,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-fr-dark.png">
-    <img src="docs/assets/report-fr-light.png" width="820" alt="Rapport HTML d’un monorepo fictif : niveau 2 sur 5, Vérifiable en local, avec le score de chaque niveau face au seuil de 80 %">
+    <img src="docs/assets/report-fr-light.png" width="820" alt="Rapport HTML d’un monorepo fictif : niveau 2 sur 5, Vérifiable en local, avec les risques et les prérequis du niveau suivant">
   </picture>
 </p>
 

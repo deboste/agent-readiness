@@ -288,6 +288,20 @@ class Monorepo(unittest.TestCase):
             self.assertNotIn("<script", text)
         self.assertNotEqual(run(*args, "--include", "level", check=False).returncode, 0)
 
+    def test_shared_html_selects_only_requested_aggregates(self):
+        self.score_atlas(lambda cid, app, f: "pass")
+        work = Path(self.tmp.name) / "atlas"
+        for lang, labels in (("en", ("Level 5/5", "Passed", "Setup")),
+                             ("fr", ("Niveau 5/5", "Validés", "Installation"))):
+            for i, group in enumerate(("level", "coverage", "checks")):
+                dest = work / (group + lang)
+                run("render", "--results", work / "results.json", "--out", dest, "--report", "share",
+                    "--lang", lang, "--include", group, "--formats", "html")
+                html = (dest / "report.html").read_text(encoding="utf-8")
+                self.assertNotIn("<script", html)
+                for j, label in enumerate(labels):
+                    self.assertEqual(label in html.split("<main>")[-1], i == j, (lang, group, label))
+
     def test_summary_does_not_embed_hidden_findings_or_actions(self):
         r = self.score_atlas(lambda cid, app, f: "fail" if cid == "x-loop-agent-hooks" else "pass")
         self.assertFalse(r["priorities"])

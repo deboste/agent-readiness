@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.14.3"
+VERSION = "0.15.0"
 RUBRIC = "atlas-v3"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
@@ -2190,7 +2190,7 @@ def summary_data(res):
             "model": {"statuses": res["model"]["statuses"]}, "criteria": [], "tips": {},
             "level": res["level"], "levels": res["levels"], "threshold": res["threshold"],
             "pillars": res["pillars"], "apps": res["apps"] if len(res["apps"]) > 1 else [],
-            "path": [{k: s.get(k) for k in ("level", "name", "rate", "missing_points", "check_ci_first")}
+            "path": [{k: s.get(k) for k in ("level", "name", "rate", "missing_points", "check_ci_first", "reachable")}
                      for s in res["path"][:1]]}
 
 
@@ -2300,10 +2300,25 @@ def render_share(res, args):
     if "md" in formats:
         (dest / "report.md").write_text("# " + title + "\n\n- " + "\n- ".join(lines) + "\n", encoding="utf-8")
     if "html" in formats:
-        css = (ASSETS / "report.html").read_text(encoding="utf-8").split("<style>", 1)[1].split("</style>", 1)[0]
+        template = (ASSETS / "report.html").read_text(encoding="utf-8")
+        css = "".join(re.findall(r"<style>.*?</style>", template, re.S))
         html = ('<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-                '<title>%s</title><style>%s</style><main><header><h1>%s</h1></header><section class="scorecard">%s</section></main></html>')
-        body = "".join('<p class="summary">%s</p>' % s for s in lines)
+                '<title>%s</title>%s<main><header><div class="share-head">Agent Readiness</div><h1>%s</h1></header><section class="scorecard">%s</section></main></html>')
+        body = ""
+        if "level" in fields:
+            body += '<p class="share-level">%s</p>' % label
+        if "coverage" in fields:
+            names = (("Validés", "Partiels", "En échec", "Non vérifiés", "Sans objet") if fr else
+                     ("Passed", "Partial", "Failed", "Unverified", "Not applicable"))
+            body += '<div class="ledger" aria-hidden="true">' + "".join(
+                '<i class="%s" style="--n:%d"></i>' % (key, n) for key, n in totals.items() if n) + '</div>'
+            body += '<div class="share-counts">' + "".join(
+                '<span><b><i class="m %s" aria-hidden="true"></i>%d</b>%s</span>' % (key, n, name)
+                for (key, n), name in zip(totals.items(), names)) + '</div>'
+        if "checks" in fields:
+            for line in check_lines(checks, fr):
+                field, _, value = line.partition(":")
+                body += '<p class="share-item"><strong>%s</strong><span>%s</span></p>' % (field.strip(), value.strip())
         (dest / "report.html").write_text(html % ("fr" if fr else "en", title, css, title, body), encoding="utf-8")
     print("wrote selected aggregates to %s" % dest)
 
