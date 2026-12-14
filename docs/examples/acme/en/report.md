@@ -375,4 +375,4 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.
 
-agent-readiness 0.15.2. Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)
+[Agent Readiness](https://github.com/deboste/agent-readiness) 0.15.2. [Atlas AI SDLC](https://sdlc.edebost.com/en/foundations/) (CC BY 4.0)

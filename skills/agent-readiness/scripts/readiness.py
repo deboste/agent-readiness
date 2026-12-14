@@ -26,6 +26,8 @@ from pathlib import Path
 
 VERSION = "0.15.2"
 RUBRIC = "atlas-v3"
+SKILL_URL = "https://github.com/deboste/agent-readiness"
+ATLAS_URL = {"en": "https://sdlc.edebost.com/en/foundations/", "fr": "https://sdlc.edebost.com/fr/fondations/"}
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -2191,7 +2193,8 @@ def render_md(res, kind):
     L += ["", "## " + t["method"]]
     for heading, text in d["method"]:
         L += ["", "### " + heading, "", text]
-    L += ["", d["footer"], ""]
+    L += ["", "[Agent Readiness](%s) %s. [Atlas AI SDLC](%s) (CC BY 4.0)" %
+          (SKILL_URL, res["skill_version"], ATLAS_URL[lang]), ""]
     return "\n".join(L)
 
 
@@ -2222,7 +2225,7 @@ def render_html(res, kind):
     tpl = (ASSETS / "report.html").read_text(encoding="utf-8")
     t = T.get(res.get("lang"), T["en"])
     if kind == "summary":
-        payload = dict(summary_data(res, html=True), t=t)
+        payload = dict(summary_data(res, html=True), t=t, skill_version=res["skill_version"])
     else:
         payload = dict(res, t=t, report_kind=kind, d=digest(res))
         payload.pop("rubric", None)
@@ -2231,6 +2234,8 @@ def render_html(res, kind):
         cards = study_cards(payload["d"]["lang"])
         payload["guides"] = {r["id"]: cards[r["id"]] for r in res["criteria"] if r["id"] in cards and r["origin"] in ("atlas", "extension", "extensions")}
     data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    # Report destinations are fixed, never supplied by an assessed repository or a results file.
+    tpl = tpl.replace("__SKILL_URL__", SKILL_URL).replace("__ATLAS_URL__", ATLAS_URL[payload["d"]["lang"]])
     title = payload["d"]["title"]
     return tpl.replace("__TITLE__", title.replace("<", "&lt;")).replace("__LANG__", res.get("lang", "en")).replace("/*__DATA__*/null", data)
 

@@ -375,4 +375,4 @@ Chaque application doit satisfaire ses propres prérequis. Les prérequis commun
 
 Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) n’est pas une norme.
 
-agent-readiness 0.15.2. Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)
+[Agent Readiness](https://github.com/deboste/agent-readiness) 0.15.2. [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) (CC BY 4.0)

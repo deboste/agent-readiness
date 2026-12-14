@@ -596,6 +596,9 @@ class Monorepo(unittest.TestCase):
         self.assertNotIn("/*__DATA__*/null", html)
         self.assertIn('href="data:image/png;base64,', html)
         self.assertIn('"schema": "agent-readiness/results@1"', html)
+        for url in ("https://github.com/deboste/agent-readiness", "https://sdlc.edebost.com/fr/fondations/"):
+            self.assertIn('href="%s"' % url, html)
+            self.assertIn("](%s)" % url, md)
         run("render", "--results", work / "results.json", "--out", work, "--formats", "md", "--report", "gaps", "--name", "gaps")
         self.assertNotRegex((work / "gaps.md").read_text(encoding="utf-8").split("## Écarts")[1], r"\| \d \| Réussi")
         # the same results render in English: every label switches, nothing French is left from the catalogue
@@ -603,7 +606,7 @@ class Monorepo(unittest.TestCase):
         en = (work / "en" / "report.md").read_text(encoding="utf-8")
         self.assertIn("**Level 2 of 5, Locally verifiable.**", en)
         self.assertIn("Shift-left security", en)
-        self.assertIn("sdlc.edebost.com/en/foundations/", en)
+        self.assertIn("[Atlas AI SDLC](https://sdlc.edebost.com/en/foundations/)", en)
         for c in CATALOGUE:
             self.assertNotIn(c["title"]["fr"], en.replace(c["title"]["en"], ""), c["id"])
 

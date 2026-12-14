@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
-<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAm0lEQVR42u2XwQ2AIAwAOwlxIbfoMszHBK7RD/aBhhBTTcQWSU3uZcKd4IPCsm5QEZjIJIaY3Akqa8biOJ21HDtLpRhsA1BB3IJHQFD68qudCFDO5VNZ/TTvIpSfwyoggcb2CwEEGuctBGTQkHnAvAFPZR4wR8AbmQf8L6C3zAM84C6ADANI5VIqkFSu5QJxiMHEfDQbYjg1G893oBNs/Zwg6RgAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACM0lEQVR4nOyXz0tUURTHv+fOEx3QxnRmcsJxSCIIKgzFBsp0lUytajVu+r0P/4SofVsXbQNbSaumVYqLEgKHSNwM/cChdEZtTGj8+Y733nGGQUXl8X4o+Nm8w7vv8v2+8847914DVTT2jTSe2lwdZEKcwB0gCsMOmHMMShPj8z9f7avC6N1CeYjKQWvvcIKYXxPRWTgIM/9moqfZseT7ioFoz9t+EpyCi5jAbWWC2m68OQ0hpmS6I3ARnYl132UD5Hsg8+CquEJ9ajLM+4KJ4/AIpW2QrHg4SG93C8LNfplyYDrzF1OZyg8ApW3ISwwOosS3xRBsqtsxSjEBj/HcgAEbaQrUoiVUSvlsvojFpdUD59hqoPtKCA31NTpui9QjNZ49cI6tBoTYO953DjzGcgYunAsg0dMq35SQnl7Ax4k/sIJlAy+edSLeEdJxfnEFXffewQqWDbBqbduEdjWYw3M8aiB5px0vBztRYwh8n1nGrUf2bR0OZaDrUlCLK9qjDTgT9MMujt4n6LsWwdDz6/DX+ZCT1Z144uxObZeBqxebtbgiLKv7fCwAJzlZjqUBnqu+MSnbanFlU8eqBjK/lvDl2zzWN0x970d2WS61/zHxNQ/TLDWjT5O5yvNlynFuoaivqm/NV42X4DmK3hxOye1SPzxAmvoglxJOwyOUtlgTGJJxAe5TUNpidnTgpwl+DJdhEw+Vtv4LsmMDI+qspo5LcBilobRmxpN6/abqQS+O51sAAAD//+L+88EAAAAGSURBVAMA43jJ1yrFlyAAAAAASUVORK5CYII=">
 <style>
 :root{
  color-scheme:light dark;--paper:#fcfcfa;--ink:#131d2b;--sub:#515e70;--light:#697383;--line:#d8dde3;--faint:#e8ebee;--soft:#f1f3f5;--accent:#204de1;--pressed:#1532a4;--tint:#e9efff;--wash:#edf2fc;--pass:#087663;--fail:#c43b27;--partial:#a76004;--unknown:#707b90;--na:#a5acb4;--warm:#fcece5;--solid:#fff;--face:#204de1;--shade:#1433a3;--roof:#658bff;--draft:#889fd0;--blueprint:#dce7ff;--veil:#101a3266;--shadow:0 12px 40px #18284612;
@@ -308,6 +308,8 @@ dialog::backdrop{background:var(--veil)}
 .ladder .on strong,.ladder .on b{color:var(--accent)}
 .ladder p{margin-top:.3em}
 .ladder+p{margin-top:1.25em}
+footer a{color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+footer a:hover{color:var(--pressed)}
 footer{border-top:var(--hair) solid var(--line);margin-top:var(--block);padding-block:2em}
 
 .mast h1 .ic{display:none}
@@ -785,7 +787,7 @@ function drawing(){
   return art+'</svg>';
 }
 var nextTitle=tr('Plan d’action','Action plan'),overview=tr('Synthèse','Overview'),detailsLabel=tr('Détails de l’évaluation','Assessment details');
-var brand='<div class="brand">'+stamp()+'Agent Readiness</div>';
+var brand='<a class="brand" href="__SKILL_URL__" target="_blank" rel="noopener noreferrer">'+stamp()+'Agent Readiness</a>';
 h.push('<header><div class="mast">'+brand+'<span class="sep">/</span><h1>'+svg('repo')+e(D.repo.name)+'</h1><div class="utilities">'+(D.repo.branch?'<span class="branch">'+svg('branch')+e(D.repo.branch)+'</span>':'')+'<span class="date">'+e(stampDate(D.generated))+'</span>'+tool('info',detailsLabel,'info')+tool('theme',tr('Changer de thème','Switch theme'),'moon')+tool('print',t.print_long,'print')+'</div></div></header><nav aria-label="'+e(t.on_page)+'"></nav>');
 var pages=[['overview',overview],['next',nextTitle],['criteria',tr('Critères','Criteria')],['since',tr('Évolution','History')],['method',t.method]];
 function statLink(id,label){return '<a class="text-link" href="#'+id+'">'+e(label)+svg('arrow')+'</a>';}
@@ -1027,7 +1029,9 @@ function record(rows){
 }
 h.push('<article id="method" class="page"><h2>'+e(t.method)+'</h2>'+record(d.method)+
   '<section id="metadata"><h2>'+detailsLabel+'</h2>'+record(d.metadata)+gapNotes+
-  (nx&&nx.close?'<p class="note">'+e(nx.close)+'</p>':'')+'</section></article><footer>'+e(d.footer)+'</footer>');
+  (nx&&nx.close?'<p class="note">'+e(nx.close)+'</p>':'')+'</section></article><footer>'+
+  '<a href="__SKILL_URL__" target="_blank" rel="noopener noreferrer">Agent Readiness</a> '+e(D.skill_version)+' · '+
+  '<a href="__ATLAS_URL__" target="_blank" rel="noopener noreferrer">Atlas AI SDLC</a> (CC BY 4.0)</footer>');
 app.innerHTML=h.join('');
 if(profile&&!brief){
   var spokes=app.querySelectorAll('[data-spoke]');
