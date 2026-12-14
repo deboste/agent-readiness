@@ -2,6 +2,13 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.18.0 - 2026-12-14
+
+### Added
+- Audits distinguish integration tests from unit checks, benchmarks from regression checks, and release procedures from incident recovery. They also record the evidence for architecture maps, software bills of materials and signed provenance.
+- When CI results are missing, the report identifies the check to look up and explains which results count before integration.
+- New assessments use `findings@3`. Replay older assessments with their original rules and start a fresh history for the new cases.
+
 ## 0.17.0 - 2026-12-14
 
 ### Added

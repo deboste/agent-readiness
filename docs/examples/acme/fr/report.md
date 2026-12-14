@@ -22,17 +22,17 @@ Voici une façon d’atteindre le niveau 3 en 12 étapes. Tous les prérequis do
 | Action | Marche à suivre | Qui |
 |---|---|---|
 | Prérequis : Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | Proposer une règle qui protège les fichiers `.env` et empêche de modifier `packages/ui/generated`. Vérifier que le profil actif interdit l’écriture dans `packages/ui/generated`. | agent avec votre aide |
-| Prérequis : Contrôles à l’intégration `ci-on-push` | Sur les 20 derniers changements intégrés, vérifier que les contrôles obligatoires ont réussi avant chaque intégration, en CI ou en local. La configuration seule ne justifie pas de modifier la CI. | vérifier les preuves d’abord |
+| Prérequis : Contrôles à l’intégration `ci-on-push` | En lecture seule, examiner les 20 derniers changements. Pour au moins 16, les contrôles doivent avoir réussi sur la bonne révision avant son intégration. Distinguer les résultats inaccessibles des échecs. Pour chaque changement, retrouver dans `ci.yml` les tâches de compilation et de test du site et de l’API, puis comparer leurs heures de fin à celle de l’intégration. | vérifier les preuves d’abord |
 | Option pour atteindre le seuil : Tests de contrat `tests-contract` | Ajouter des tests de contrat, côté consommateur ou sur le schéma, pour chaque interface entre services. | agent avec votre aide |
 | Option pour atteindre le seuil : Décisions d’architecture consignées (ADR) `ctx-adr` | Créer docs/adr/ avec un modèle. Écrire les premières fiches à partir des décisions que l’équipe énonce, sans inventer de justification. | agent avec votre aide |
 | Option pour atteindre le seuil : Instructions par composant `x-ctx-nested-instructions` | Ajouter un AGENTS.md court par application, avec ses commandes et ses pièges, et les lier depuis le fichier racine. | agent avec votre aide |
-| Option pour atteindre le seuil : Vue d’ensemble de l’architecture `x-ctx-architecture-doc` | Rédiger ARCHITECTURE.md à partir de l’arborescence et le faire corriger par l’équipe. | agent avec votre aide |
+| Option pour atteindre le seuil : Vue d’ensemble de l’architecture `x-ctx-architecture-doc` | Décrire les échanges entre `apps/web`, `apps/api` et `packages/ui` dans `ARCHITECTURE.md`. Suivre le parcours d’achat du site à l’API à partir des chemins indiqués. | agent avec votre aide |
 | Option pour atteindre le seuil : Journaux sans secrets ni données personnelles `sec-log-scrubbing` | Configurer dans le logger le masquage des tokens, des mots de passe et des champs personnels, avec un test. | agent avec votre aide |
 | Option pour atteindre le seuil : Services externes simulés en local `env-local-service-doubles` | Ajouter un émulateur ou des fixtures enregistrées pour chaque service externe, et les utiliser par défaut dans les tests. | agent avec votre aide |
 | Option pour atteindre le seuil : Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | Ajouter `pnpm audit --prod` et `uv run pip-audit` au workflow de CI. | agent après accord |
 | Option pour atteindre le seuil : Workflows de CI durcis `x-sec-ci-hardening` | Déclarer des permissions minimales explicites dans chaque workflow et lancer actionlint ou zizmor en CI. | agent après accord |
 | Option pour atteindre le seuil : Petites PR `ci-small-prs` | Écrire dans AGENTS.md et CONTRIBUTING.md une limite de 400 lignes par PR, et ajouter une étiquette de taille. | équipe ou administrateur |
-| Option pour atteindre le seuil : Tests d’intégration ou de bout en bout `tests-integration-e2e` | Lister les parcours critiques avec l’équipe, écrire un test d’intégration ou de bout en bout par parcours et les lancer dans la gate. | agent avec votre aide |
+| Option pour atteindre le seuil : Tests d’intégration ou de bout en bout `tests-integration-e2e` | Compléter `apps/api/tests/integration/test_orders.py` avec un remboursement et un export. Lancer les tests d’intégration de l’API et vérifier le solde après remboursement et les identifiants exportés. | agent avec votre aide |
 
 Vérifications à faire pour le niveau 3 : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Traitement des données personnelles documenté (`x-sec-personal-data`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Revue adaptée au risque (`gov-risk-based-review`, entretien). Si l’un de ces contrôles échoue, le plan risque de ne plus suffire.
 
@@ -90,11 +90,11 @@ Le niveau reste à 2. Le score passe de 45 % à 46 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.17.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.17.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.17.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.17.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.17.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.18.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.18.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.18.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.18.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.18.0 |
 
 ## Niveaux
 
@@ -151,13 +151,13 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 |---|---|---|
 | Tests instables suivis `tests-flaky-tracked` | Activer la détection des tests instables, ajouter un tag de quarantaine et ouvrir un ticket par test mis en quarantaine. | agent avec votre aide |
 | Règles d’architecture vérifiées `quality-arch-rules` | Écrire avec l’équipe les couches voulues, puis les vérifier avec l’outil de l’écosystème (dependency-cruiser, import-linter…) dans la gate. | agent avec votre aide |
-| Régressions de performance détectées par un outil `x-quality-perf-guards` | Ajouter le garde-fou adapté : détecteur de N+1 pour un ORM, budget de taille pour une interface, contrôle de benchmark pour une bibliothèque. | agent avec votre aide |
+| Régressions de performance détectées par un outil `x-quality-perf-guards` | Limiter le nombre de requêtes pour la liste des commandes et le poids du JavaScript chargé au paiement. Sur une branche de test, dépasser chaque limite séparément et vérifier que le contrôle correspondant échoue. | agent avec votre aide |
 | SAST à chaque PR `sec-sast` | Ajouter un workflow CodeQL pour JavaScript et Python, déclenché sur `pull_request`. | agent après accord |
-| SBOM et provenance `sec-sbom-provenance` | Ajouter Syft pour le SBOM et l’action d’attestation de la forge au workflow de release. | agent après accord |
+| SBOM et provenance `sec-sbom-provenance` | À la publication de chaque image, produire une nomenclature logicielle et une attestation de provenance signée. Comparer les deux empreintes à celle de l’image publiée et vérifier la signature. | agent après accord |
 | Publication et notes de version automatisées `ci-release-automation` | Ajouter release-please ou Changesets et adopter une convention de commit que l’outil sait lire. | agent après accord |
 | Traces et métriques en local `obs-traces-metrics-dev` | Ajouter l’instrumentation OpenTelemetry, avec un collecteur et une interface de consultation (Jaeger ou équivalent) dans le fichier compose de dev. | agent avec votre aide |
 | Erreurs regroupées et suivies avec leur contexte `obs-error-tracking` | Ajouter le SDK d’un outil de suivi d’erreurs (Sentry ou équivalent), avec la version et le contexte de trace. | agent avec votre aide |
-| Procédures d’exploitation (runbooks) `x-obs-runbooks` | Écrire un runbook par incident ou opération récurrente, à partir de ce que l’équipe décrit. | agent avec votre aide |
+| Procédures d’exploitation (runbooks) `x-obs-runbooks` | Décrire dans `docs/runbooks/` comment revenir à la version précédente des deux services et reprendre les commandes interrompues. En préproduction, suivre la procédure et vérifier que chaque commande apparaît une seule fois. | agent avec votre aide |
 | Contrôle de santé et alertes `obs-health-alerts` | Ajouter une route /health et des règles d’alerte versionnées, envoyées à l’équipe responsable. | agent avec votre aide |
 | Orchestration du monorepo et cache de build `x-loop-monorepo-orchestration` | Ajouter un orchestrateur de monorepo (Turborepo, Nx…) avec cache et exécution limitée au code modifié, en local et en CI. | agent avec votre aide |
 | Environnement éphémère par PR `x-ci-preview-envs` | Activer les déploiements éphémères sur les pull requests et publier leur URL en commentaire. | agent avec votre aide |
@@ -226,7 +226,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | `apps/web` |  | Réussi | Vitest vérifie notamment le message affiché en cas de saisie invalide. (en local) Preuve : `pnpm --filter web test` : 118 passed, 9.3 s |
 | Tests d’intégration ou de bout en bout `tests-integration-e2e` | 3 | Partiel (1 sur 2 applications) |  |
 | `apps/api` |  | Partiel | Trois tests d’intégration couvrent la création de commande. Le remboursement et l’export n’en ont pas. (dans les fichiers) Preuve : `apps/api/tests/integration/` |
-| `apps/web` |  | Réussi | La CI lance les tests Playwright sur la connexion, le panier et le paiement. (dans les fichiers) Preuve : `apps/web/e2e/`, `.github/workflows/ci.yml:9` |
+| `apps/web` |  | Réussi | Avant la fusion, l’exécution 418 de la CI a testé la connexion, le panier et le paiement avec Playwright. (dans les fichiers) Preuve : `apps/web/e2e/`, `.github/workflows/ci.yml:9` |
 | Tests de contrat `tests-contract` | 3 | Échoué |  |
 | `apps/api` |  | Échoué | Aucun test ne vérifie que l’API respecte le schéma attendu par l’application web. (dans les fichiers) Preuve : pas de test de schéma dans `apps/api/tests/` |
 | `apps/web` |  | Sans objet | Aucun autre service n’utilise d’interface fournie par l’application web. |
@@ -305,7 +305,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | `apps/web` |  | Sans objet | Le web n’expose pas d’API. |
 | Une seule source d’instructions pour tous les agents `x-ctx-multi-agent-instructions` | 2 | Réussi | AGENTS.md est la seule source. CLAUDE.md se réduit à un import. (dans les fichiers) Preuve : `CLAUDE.md:1` |
 | Instructions par composant `x-ctx-nested-instructions` | 3 | Échoué | Un seul AGENTS.md à la racine pour deux applications aux commandes différentes. (dans les fichiers) Preuve : `AGENTS.md` |
-| Vue d’ensemble de l’architecture `x-ctx-architecture-doc` | 3 | Échoué | Aucune vue d’ensemble de l’architecture. (dans les fichiers) Preuve : pas de `ARCHITECTURE.md` |
+| Vue d’ensemble de l’architecture `x-ctx-architecture-doc` | 3 | Échoué | Aucune vue d’ensemble de l’architecture. (dans les fichiers) Preuve : `README.md` et `docs/` décrivent l’installation, pas les échanges entre services. |
 | Fichier d’instructions validé automatiquement `x-ctx-instructions-validated` | 5 | Échoué | Rien ne vérifie les chemins et les commandes cités dans AGENTS.md. (dans les fichiers) Preuve : `.github/workflows/ci.yml` |
 
 ### Observabilité (22 %)
@@ -327,7 +327,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Contrôle de santé et alertes `obs-health-alerts` | 4 | Partiel (0 sur 2 applications) |  |
 | `apps/api` |  | Partiel | `/healthz` existe et le conteneur le sonde. Aucune alerte n’est versionnée. (dans les fichiers) Preuve : `apps/api/Dockerfile:2`, `apps/api/app/main.py:4` |
 | `apps/web` |  | Échoué | Ni point de santé ni alerte. (dans les fichiers) Preuve : `apps/web/src/` |
-| Procédures d’exploitation (runbooks) `x-obs-runbooks` | 4 | Échoué | Aucun runbook. (dans les fichiers) Preuve : pas de `docs/runbooks/` |
+| Procédures d’exploitation (runbooks) `x-obs-runbooks` | 4 | Échoué | Aucun runbook. (dans les fichiers) Preuve : Aucune procédure de reprise ni lien vers un guide d’exploitation dans `README.md` et `docs/`. |
 | Déploiements visibles dans la télémétrie `x-obs-deploy-markers` | 4 | Non vérifié (0 sur 2 applications) | apps/api: Aucun accès à la télémétrie.; apps/web: Aucun accès à la télémétrie. |
 | `apps/api` |  | Non vérifié | Aucun accès à la télémétrie. |
 | `apps/web` |  | Non vérifié | Aucun accès à la télémétrie. |
@@ -375,4 +375,4 @@ Chaque application doit satisfaire ses propres prérequis. Les prérequis commun
 
 Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) n’est pas une norme.
 
-[Agent Readiness](https://github.com/deboste/agent-readiness) 0.17.0. [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) (CC BY 4.0)
+[Agent Readiness](https://github.com/deboste/agent-readiness) 0.18.0. [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) (CC BY 4.0)
