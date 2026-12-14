@@ -28,8 +28,8 @@ npm run quick   # check working files without updating them
 npm run check   # quick checks and the complete Python suite
 ```
 
-No `.env`, secrets, containers, services, system packages or npm dependencies are needed.
-Only setup needs a download on a fresh machine. Run it again after `uv.lock` changes.
+The standard checks need no `.env`, credentials, extra services or npm dependencies.
+For these three commands, only setup needs a download on a fresh machine. Run it again after `uv.lock` changes.
 Keep tool updates separate: change the exact pin in `pyproject.toml`, run `uv lock --python 3.13`,
 review the lock diff and rerun setup and checks. The resolver excludes releases newer than seven days.
 
@@ -81,9 +81,12 @@ implement a restricted export.
 
 Rebuild both languages with `python3 tools/make_example.py`. The suite regenerates them
 in temporary directories, compares all four files and limits each standalone HTML example
-to 512 KiB. For reader changes also open both languages offline, check narrow and wide
-screens, keyboard focus, filtering, details, simulations and print. Verify that a `share`
-export contains only the requested aggregates, including in its source.
+to 512 KiB. For reader changes, install Chromium once after setup with
+`.venv/bin/python -m playwright install --only-shell chromium` on a machine with the
+[required system libraries](https://playwright.dev/python/docs/browsers#install-system-dependencies).
+Run `npm run reports` for the separate offline browser suite. It checks both languages on
+mobile and desktop, focus, filters, movement on click, simulations, printing and privacy
+in the source of each export. Inspect the changed views as well.
 
 ## Skill security
 

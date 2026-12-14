@@ -24,6 +24,7 @@
   "scripts": {
     "setup": "uv sync --locked --python 3.13",
     "quick": "uv run --locked --offline --python 3.13 python tools/check_changes.py",
+    "reports": "uv run --locked --offline --python 3.13 python tools/check_reports.py",
     "check": "npm run quick && uv run --locked --offline --python 3.13 python tools/test_check_changes.py && npm test",
     "test": "python3 -m unittest discover -s tests"
   }
