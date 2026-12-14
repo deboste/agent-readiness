@@ -5,20 +5,30 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-from detect_secrets.core.secrets_collection import SecretsCollection
+Fingerprint = tuple[str, str, str]
 
 
 def git(*args: str) -> bytes:
     return subprocess.check_output(["git", *args])
 
 
-def check_secrets(files: list[str]) -> None:
-    baseline = json.loads(Path(".secrets.baseline").read_text(encoding="utf-8"))
+def baseline_records(raw: bytes, files: list[str]) -> set[Fingerprint]:
+    def unique_keys(pairs):
+        data = dict(pairs)
+        if len(data) != len(pairs):
+            sys.exit("Only reviewed fingerprints are allowed: duplicate baseline key.")
+        return data
+
+    baseline = json.loads(raw, object_pairs_hook=unique_keys)
     if set(baseline) != {"results"} or not set(baseline["results"]).issubset(files):
         sys.exit("Only reviewed fingerprints of current files belong in .secrets.baseline.")
-    for records in baseline["results"].values():
+    reviewed = set()
+    for path, records in baseline["results"].items():
+        if not isinstance(records, list):
+            sys.exit("Only reviewed fingerprints belong in .secrets.baseline.")
         for item in records:
             if (
                 set(item) != {"hashed_secret", "type", "line_number", "is_verified"}
@@ -28,18 +38,66 @@ def check_secrets(files: list[str]) -> None:
                 or not isinstance(item["line_number"], int)
             ):
                 sys.exit("Review the format and scope of .secrets.baseline.")
-    scan = subprocess.run(["detect-secrets-hook", "--no-verify", "--json", "--", *files], stdout=subprocess.PIPE)
+            reviewed.add((path, item["type"], item["hashed_secret"]))
+    return reviewed
+
+
+def scan_files(files: dict[str, str], reviewed: set[Fingerprint], cwd: Path) -> None:
+    if not files:
+        return
+    scan = subprocess.run(
+        ["detect-secrets-hook", "--no-verify", "--json", "--", *files], cwd=cwd, stdout=subprocess.PIPE
+    )
     if scan.returncode == 0:
         return
     if scan.returncode != 1 or not scan.stdout:
         scan.check_returncode()
-    found = SecretsCollection.load_from_baseline(json.loads(scan.stdout))
-    reviewed = SecretsCollection.load_from_baseline(baseline)
-    new = found - reviewed
+    results = json.loads(scan.stdout)["results"]
+    new = False
+    for key, items in results.items():
+        path = files[key]
+        for item in items:
+            if (path, item["type"], item["hashed_secret"]) not in reviewed:
+                print(f"{path}:{item['line_number']}: {item['type']}", file=sys.stderr)
+                new = True
     if new:
-        for path, issue in new:
-            print(f"{path}:{issue.line_number}: {issue.type}", file=sys.stderr)
         sys.exit("Possible secret. Inspect locally; do not paste the value into a report.")
+
+
+def check_secrets(files: list[str], upstream: str) -> None:
+    baseline = ".secrets.baseline"
+    if baseline not in files:
+        sys.exit("Missing .secrets.baseline")
+    reviewed = baseline_records(Path(baseline).read_bytes(), files)
+    scan_files({f: f for f in files if f != baseline}, reviewed, Path.cwd())
+
+    # A clean final tree does not imply a clean push. Read raw blobs, never check out
+    # earlier commits, run filters or materialize paths supplied by the repository.
+    flags = ("--raw", "--no-abbrev", "--no-renames", "--no-ext-diff", "--no-textconv", "--diff-filter=AMT", "-z")
+    history = git("log", "--format=", "-m", *flags, f"{upstream}..HEAD", "--")
+    index = git("diff", "--cached", *flags, "--")
+    fields = iter((history + index).split(b"\0")[:-1])
+    seen = set()
+    with tempfile.TemporaryDirectory() as tmp:
+        pending = {}
+        for entry in fields:
+            name = os.fsdecode(next(fields))
+            _, mode, _, oid, _ = entry.split()
+            if mode not in (b"100644", b"100755"):
+                sys.exit(f"Unsupported Git mode for {name}; inspect the change before sharing.")
+            if (oid, name) in seen:
+                continue
+            seen.add((oid, name))
+            content = git("cat-file", "blob", oid.decode("ascii"))
+            if name in files and Path(name).read_bytes() == content:
+                continue
+            if name == baseline:
+                baseline_records(content, files)
+                continue
+            key = f"{len(pending)}-{Path(name).name}"
+            (Path(tmp) / key).write_bytes(content)
+            pending[key] = name
+        scan_files(pending, reviewed, Path(tmp))
 
 
 def main() -> None:
@@ -57,7 +115,14 @@ def main() -> None:
     staged = set(git("diff", "--cached", "--no-renames", "--name-only", "-z").split(b"\0"))
     if (staged & set(git("diff", "--no-renames", "--name-only", "-z").split(b"\0"))) - {b""}:
         sys.exit("Partially staged files: verify the exact snapshot in a clean worktree before sharing.")
-    check_secrets([name for name in files if name != ".secrets.baseline"])
+    refs = git("for-each-ref", "--format=%(refname)", "refs/heads/main", "refs/remotes/origin/main").splitlines()
+    if not refs:
+        sys.exit("Fetch origin/main before checking the branch diff.")
+    upstream = "refs/remotes/origin/main" if b"refs/remotes/origin/main" in refs else "refs/heads/main"
+    if git("rev-parse", "--is-shallow-repository").strip() == b"true":
+        sys.exit("Use a full clone to check the branch history.")
+    base = git("merge-base", upstream, "HEAD").decode().strip()
+    check_secrets(files, upstream)
     subprocess.run(["ruff", "check"], check=True)
     subprocess.run(["ty", "check", "--error-on-warning"], check=True)
     subprocess.run(["zizmor", "--offline", "--min-severity", "medium", ".github/workflows"], check=True)
@@ -67,10 +132,6 @@ def main() -> None:
         sys.exit("No inline JavaScript found in the report template.")
     for script in scripts:
         subprocess.run(["node", "--check"], input=script, check=True)
-    refs = git("for-each-ref", "--format=%(refname)", "refs/heads/main", "refs/remotes/origin/main").splitlines()
-    if not refs:
-        sys.exit("Fetch origin/main before checking the branch diff.")
-    base = git("merge-base", refs[-1].decode(), "HEAD").decode().strip()
     subprocess.run(["git", "diff", "--check", "--no-ext-diff", "--no-textconv", base], check=True)
     existing = set(git("ls-tree", "-r", "--name-only", "-z", base).split(b"\0"))
     for path in files:

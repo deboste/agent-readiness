@@ -19,7 +19,7 @@ The skill needs Python 3.9+ and Git. The tests use Git 2.28+ (`git init -b`). Ru
 `python3 -m unittest discover -s tests` without installing any Python packages. To run
 one scenario, use `python3 -m unittest tests.test_readiness.Monorepo.test_apps_discovered`.
 
-For the full local check, use a regular Git clone with `main` or `origin/main`, Node.js
+For the full local check, use a full Git clone with `main` or `origin/main`, Node.js
 22+ with npm, and [uv](https://docs.astral.sh/uv/) 0.13.x. From the repository root:
 
 ```bash
@@ -40,7 +40,10 @@ the common ancestor with main. See `pyproject.toml` for the lint selection. Type
 fail the check; unannotated code is not guaranteed to be type-safe.
 
 Run `npm run check` in a clean checkout of the exact revision before sharing it. This is
-a local command, not an installed hook or a branch rule. It checks files, not prior commits.
+a local command, not an installed hook or a branch rule. The offline scanner checks the
+working files, staged blobs and file revisions in commits not in `origin/main` (or `main`
+when no remote reference is available). Refresh `origin/main` before sharing. Checks do
+not cover commit messages, unrelated refs or previous history on the base branch.
 Review each secret alert locally. Never paste the value into a ticket or regenerate the
 baseline blindly. The reviewed exceptions are the fictional Acme commit and two pieces of
 help text. If you see a real credential, follow the [security policy](SECURITY.md).
