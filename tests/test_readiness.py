@@ -256,6 +256,42 @@ class Monorepo(unittest.TestCase):
         self.assertNotIn(gate["fix"], ticket["body"])
         self.assertNotIn("auto", result["strategies"])
 
+    def test_collection_keeps_observations_before_status_assignment(self):
+        work = Path(self.tmp.name) / "draft"
+        args = ("collect", "--repo", self.repo, "--out", work)
+        run(*args)
+        draft = work / "findings.json"
+        data = json.loads(draft.read_text())
+        app = data["findings"]["loop-single-test"]["apps"]["apps/api"]
+        app["basis"] = "selectable_but_undocumented"
+        draft.write_text(json.dumps(data))
+        run(*args)
+        self.assertEqual(json.loads(draft.read_text()), data)
+        fresh = work / "findings.template.json"
+        observed = json.loads(fresh.read_text())
+        observed["findings"]["ci-on-push"]["evidence"] = "workflow.yml:12"
+        fresh.write_text(json.dumps(observed))
+        self.assertNotEqual(run(*args, check=False).returncode, 0)
+        self.assertEqual(json.loads(fresh.read_text()), observed)
+        self.assertEqual(json.loads(draft.read_text()), data)
+
+    def test_read_only_request_precedes_a_human_decision(self):
+        self.score_atlas(lambda cid, app, f: "partial" if cid == "ci-branch-protection" else "pass")
+        work = Path(self.tmp.name) / "atlas"
+        fp = work / "findings.json"
+        data = json.loads(fp.read_text())
+        item = data["findings"]["ci-branch-protection"]
+        item.update(investigate=True, verify="List the enforced reviews on the default branch.")
+        fp.write_text(json.dumps(data))
+        run("score", "--findings", fp, "--out", work, "--no-history")
+        result = work / "results.json"
+        (action,) = json.loads(result.read_text())["actions"]
+        self.assertEqual((action["work"], action["mode"]), ("investigate", "human"))
+        run("briefs", "--results", result, "--out", work, "--select", "all", "--modes", "investigate")
+        (ticket,) = json.loads((work / "tickets.json").read_text())
+        self.assertIn(item["verify"], ticket["body"])
+        self.assertNotIn(item["fix"], ticket["body"])
+
     def test_unfilled_template_is_invalid(self):
         r = run("validate", "--findings", self.out / "findings.json", "--repo", self.repo, check=False)
         self.assertEqual(r.returncode, 1)
@@ -1312,6 +1348,11 @@ class History(unittest.TestCase):
         first = self.out / "new.json"
         first.write_text(json.dumps(current))
         self.data["schema"] = "agent-readiness/findings@1"
+        self.fp.write_text(json.dumps(self.data))
+        self.assertNotEqual(run("validate", "--findings", self.fp, check=False).returncode, 0)
+        bad = run("score", "--findings", self.fp, "--out", self.out, "--lenient", check=False)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertEqual(len(self.lines()), 1)
         for f in self.data["findings"].values():
             for k in ("basis", "basis_options", "verify"):
                 f.pop(k, None)

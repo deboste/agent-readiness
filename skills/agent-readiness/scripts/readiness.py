@@ -889,6 +889,35 @@ def protect_reports(path):
         die("Unexpected .agent-readiness/.gitignore; choose a fresh output directory")
 
 
+def has_observations(path):
+    if not path.exists():
+        return False
+    fields = (
+        "status",
+        "basis",
+        "rationale",
+        "evidence",
+        "fix",
+        "verify",
+        "proof",
+        "mode",
+        "investigate",
+        "priority",
+        "impact",
+        "unlocks",
+    )
+    try:
+        data = load_json(path)
+        return any(
+            row.get(key)
+            for f in data["findings"].values()
+            for row in (f, *(f.get("apps") or {}).values())
+            for key in fields
+        )
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+        return True
+
+
 def cmd_collect(args):
     repo = Path(args.repo).resolve()
     if not repo.is_dir():
@@ -958,6 +987,12 @@ def cmd_collect(args):
         "signals": signals, "computed": computed,
         "config": {k: config[k] for k in config if k not in ("criteria", "signals")},
     }
+    fpath = out / "findings.json"
+    kept = not args.force and has_observations(fpath)
+    if kept:
+        fpath = out / "findings.template.json"
+        if has_observations(fpath):
+            die("Both findings files contain work. Collect in a fresh directory.")
     write_json(out / "evidence.json", evidence)
 
     wanted = set(args.pillars.split(",")) if args.pillars else None
@@ -1019,17 +1054,6 @@ def cmd_collect(args):
         ],
         "findings": findings,
     }
-    fpath = out / "findings.json"
-    kept = False
-    if fpath.exists() and not args.force:
-        try:
-            old = load_json(fpath)
-            filled = any(f.get("status") or any((a or {}).get("status") for a in (f.get("apps") or {}).values())
-                         for f in (old.get("findings") or {}).values())
-        except (SystemExit, ValueError, AttributeError, TypeError):
-            filled = True
-        if filled:
-            fpath, kept = out / "findings.template.json", True
     write_json(fpath, template)
 
     print("repository : %s  (%s files%s)" % (repo.name, len(files), ", truncated" if truncated else ""))
@@ -1060,9 +1084,10 @@ def cmd_collect(args):
     print("no signal  : %s" % (", ".join(no_hit) or "-"))
     print("wrote      : %s" % (out / "evidence.json"))
     if kept:
-        print("WARNING    : %s already holds statuses and was kept. Fresh hints and units are in %s.\n"
-              "             Copy the new hints you need into findings.json, or collect again with --force to start over."
-              % (out / "findings.json", fpath))
+        print(
+            "WARNING    : kept existing observations in %s. Use %s for the new assessment."
+            % (out / "findings.json", fpath)
+        )
     else:
         print("wrote      : %s  <- fill this in, then run `validate` and `score`" % fpath)
 
@@ -1081,6 +1106,13 @@ def normalise_findings(data, crits, apps):
     raw = data.get("findings", {})
     scored = [a["path"] for a in apps if a.get("scored", True)]
     multi = len(scored) > 1
+
+    if not structured and any(
+        "basis_options" in f or "basis" in f or any("basis" in app for app in (f.get("apps") or {}).values())
+        for cid, f in raw.items()
+        if cid in CASES
+    ):
+        die("Decision cases require findings@2. Do not relabel an assessment as findings@1.")
 
     def check(where, f, options):
         st = f.get("status")
@@ -1448,8 +1480,7 @@ def guidance(res, catalogue=None):
             a["mode"] = fix["mode"] = "guided"
         investigate = (fix.get("investigate") or r.get("pending") or
                        (cid == "ci-on-push" and a["status"] == "partial" and "forge" not in res["access"]))
-        read_only = r.get("basis") in READ_ONLY_CASES
-        a["work"] = "investigate" if read_only or (investigate and a["mode"] != "human") else a["mode"]
+        a["work"] = "investigate" if investigate or r.get("basis") in READ_ONLY_CASES else a["mode"]
         a["custom"] = r.get("hint_custom", False)
         if a["work"] == "investigate" and a["mode"] == "auto":
             a["mode"] = fix["mode"] = "guided"
