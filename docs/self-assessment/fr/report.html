@@ -490,12 +490,13 @@ details.c>summary{grid-template-columns:minmax(0,1fr) auto 1em;grid-template-are
 :root{--plot:35rem;--plot-label:1.04rem;--plot-value:1.16rem;--profile-gap:clamp(1rem,3vw,3rem)}
 #pillars h2{margin-bottom:.22em}
 .caption{color:var(--sub);margin-bottom:1.35em}
-.profile.plotted{display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center;gap:var(--profile-gap)}
+.profile{display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center;gap:var(--profile-gap)}
 .radar{width:100%;display:block;max-width:var(--plot);margin-inline:auto;overflow:visible}
 .mesh,.spoke{fill:none;stroke:var(--line);stroke-width:1.35}
 .mesh:first-child{fill:var(--tint);fill-opacity:.35;stroke:var(--draft)}
 .spoke{stroke-dasharray:3 3}
 .shape{fill:var(--accent);fill-opacity:.19;stroke:var(--accent);stroke-width:3;stroke-linejoin:round}
+path.shape{fill:none}
 .radar circle{fill:var(--accent);stroke:var(--paper);stroke-width:2}
 .radar text{font-size:var(--plot-label);font-weight:var(--medium);fill:var(--sub);text-anchor:middle;letter-spacing:-.02em}
 .radar .value{font-size:var(--plot-value);font-weight:var(--bold);fill:var(--ink)}
@@ -559,7 +560,7 @@ details.c>summary{grid-template-columns:minmax(0,1fr) auto 1em;grid-template-are
  .c .state{grid-area:s;align-self:start}
  .c .share{grid-area:a;align-self:start;margin:0 1em;color:var(--sub);font-weight:var(--thin)}
 }
-@media screen and (max-width:1060px){.profile.plotted{grid-template-columns:1fr}.profile .rank{grid-template-columns:1.5fr 1fr 3.8em auto}}
+@media screen and (max-width:1060px){.profile{grid-template-columns:1fr}.profile .rank{grid-template-columns:1.5fr 1fr 3.8em auto}}
 @media screen and (max-width:760px){
   #overview .hero-links{gap:0 1em;font-size:var(--label)}
   .app-score{grid-template-columns:1fr auto;gap:.4em 1em}
@@ -576,9 +577,9 @@ details.c>summary{grid-template-columns:minmax(0,1fr) auto 1em;grid-template-are
   .progression .bar{grid-column:2;grid-row:1;margin:.48em 0}
 }
 @media screen and (max-width:480px){.radar{width:108%;margin-left:-4%}}
-@media screen and (max-width:359px){.radar{display:none}.profile.plotted{display:block}#overview .hero-links{gap:0 .7em;font-size:var(--small)}}
+@media screen and (max-width:359px){#overview .hero-links{gap:0 .7em;font-size:var(--small)}}
 @media print{
- .profile.plotted{display:block}.profile .ranks{display:none}.profile:not(.plotted) .ranks{display:block}
+ .profile{display:block}.profile .ranks{display:none}
  .profile .radar{max-width:30em}.distribution{margin-top:.75em}
  .profile,.app-compare,.progression{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .distribution .legend{margin-block:.7em}#pillars .trait{min-height:2em;padding-block:.3em}#pillars .caption{margin-bottom:.35em}
@@ -868,26 +869,34 @@ if(leaders.length&&checks.length){h.push('<section class="proof"><h2>'+e(d.proof
  h.push('</section>');
 }
 var keys=['pass','partial','fail','unknown','na'].filter(function(k){return D.pillars.some(function(p){return p.counts[k];});});
-// Only draw a closed profile when every axis has a score. A missing rate is not a zero.
 var axes={env:tr('Environnement','Environment'),loop:tr('Boucle locale','Local loop'),tests:'Tests',
  quality:tr('Qualité','Quality'),sec:tr('Sécurité','Security'),ci:'CI/CD',ctx:tr('Contexte','Context'),
  obs:tr('Observabilité','Observability'),gov:tr('Revue','Review'),tasks:tr('Tâches','Tasks'),product:tr('Production','Production')};
-function radar(rows){
-  if(rows.length!==11||rows.some(function(p){return p.rate==null||!Object.prototype.hasOwnProperty.call(axes,p.id);}))return '';
+function radar(pillars){
+  var rows=Object.keys(axes).map(function(id){return pillars.find(function(p){return p.id===id;})||{id:id,rate:null};});
   function point(i,r){var a=i*2*Math.PI/rows.length;return [+(r*Math.sin(a)).toFixed(2),+(-r*Math.cos(a)).toFixed(2)];}
-  function ring(radius){return rows.map(function(p,i){return point(i,radius==null?150*p.rate:radius).join(',');}).join(' ');}
+  function ring(radius){return rows.map(function(p,i){return point(i,radius).join(',');}).join(' ');}
+  var dots=rows.map(function(p,i){return p.rate==null?null:point(i,150*p.rate);});
   var plot='<svg class="radar" viewBox="-255 -215 510 430" aria-hidden="true">';
   [1,.75,.5,.25].forEach(function(n){plot+='<polygon class="mesh" points="'+ring(150*n)+'"/>';});
   rows.forEach(function(p,i){plot+='<path class="spoke" d="M0 0L'+point(i,150).join(' ')+'"/>';});
-  plot+='<polygon class="shape" points="'+ring(null)+'"/>';
+  if(dots.every(Boolean)){
+    plot+='<polygon class="shape" points="'+dots.join(' ')+'"/>';
+  }else{
+    dots.forEach(function(dot,i){
+      var next=dots[(i+1)%dots.length];
+      if(dot&&next)plot+='<path class="shape" d="M'+dot.join(' ')+'L'+next.join(' ')+'"/>';
+    });
+  }
   rows.forEach(function(p,i){
-    var dot=point(i,150*p.rate),label=point(i,184);
+    var dot=dots[i],label=point(i,184);
     var x=label[0],y=label[1];
     // Keep multi-word labels clear of the lower diagonal grid lines.
     if(y>90&&Math.abs(x)>110){x=Math.sign(x)*173;y+=9;}
     if(y<0&&Math.abs(x)>140)x=Math.sign(x)*187;
-    plot+='<g data-spoke="'+e(p.id)+'"><circle cx="'+dot[0]+'" cy="'+dot[1]+'" r="5"/>'+
-      '<text x="'+x+'" y="'+(y-3)+'">'+e(axes[p.id])+'</text><text class="value" x="'+x+'" y="'+(y+17)+'">'+pct(p.rate)+'</text></g>';
+    plot+='<g data-spoke="'+e(p.id)+'">';
+    if(dot)plot+='<circle cx="'+dot[0]+'" cy="'+dot[1]+'" r="5"/>';
+    plot+='<text x="'+x+'" y="'+(y-3)+'">'+e(axes[p.id])+'</text><text class="value" x="'+x+'" y="'+(y+17)+'">'+pct(p.rate)+'</text></g>';
   });
   return plot+'</svg>';
 }
@@ -895,10 +904,9 @@ function rank(p){
   var line='<span>'+e(p.name)+'</span>'+bar(p.rate,true,false)+'<b>'+pct(p.rate)+'</b>';
   return brief?'<div class="rank">'+line+'</div>':'<button class="rank jump" data-pillar="'+e(p.id)+'">'+line+svg('chev')+'</button>';
 }
-var profile=radar(D.pillars);
 var ranked=D.pillars.slice().sort(function(a,b){return (b.rate==null?-1:b.rate)-(a.rate==null?-1:a.rate);});
 h.push(sec('pillars',tr('Profil du dépôt','Repository profile'))+'<p class="caption">'+e(d.rate_line)+'</p>');
-h.push('<div class="profile'+(profile?' plotted':'')+'">'+profile+'<div class="ranks">'+ranked.map(rank).join('')+'</div></div>');
+h.push('<div class="profile">'+radar(D.pillars)+'<div class="ranks">'+ranked.map(rank).join('')+'</div></div>');
 h.push('<details class="distribution"><summary>'+CHV+tr('Répartition des critères par statut','Criteria by status')+'</summary>');
 h.push('<div class="legend">'+keys.map(function(k){return stat(k);}).join('')+'</div><div class="traits">');
 D.pillars.forEach(function(p){var line='<span class="label">'+e(p.name)+'</span><span class="segments" aria-hidden="true">'+keys.map(function(k){return p.counts[k]?'<i class="'+k+'" style="--n:'+p.counts[k]+'"></i>':'';}).join('')+'</span><b>'+pct(p.rate)+'</b><span class="numbers">'+keys.map(function(k){return '<span title="'+e(S[k])+'">'+mark(k)+'<span class="sr">'+e(S[k])+': </span>'+(p.counts[k]||0)+'</span>';}).join('')+'</span>';
@@ -1072,7 +1080,7 @@ h.push('<article id="method" class="page"><h2>'+e(t.method)+'</h2>'+record(d.met
   '<a href="https://github.com/deboste/agent-readiness" target="_blank" rel="noopener noreferrer">Agent Readiness</a> '+e(D.skill_version)+' · '+
   '<a href="https://sdlc.edebost.com/fr/fondations/" target="_blank" rel="noopener noreferrer">Atlas AI SDLC</a> (CC BY 4.0)</footer>');
 app.innerHTML=h.join('');
-if(profile&&!brief){
+if(!brief){
   var spokes=app.querySelectorAll('[data-spoke]');
   app.querySelectorAll('.rank').forEach(function(row){
     function highlight(){spokes.forEach(function(g){g.classList.toggle('lit',g.dataset.spoke===row.dataset.pillar&&row.matches(':hover,:focus-visible'));});}

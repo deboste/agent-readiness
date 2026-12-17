@@ -194,7 +194,20 @@ def simulation(page):
     stable(trigger, point)
 
 
+def profile(page):
+    radar = page.locator("#pillars .radar")
+    expect(radar).to_be_visible()
+    expect(radar.locator("[data-spoke]")).to_have_count(11)
+    pillars = json.loads(page.locator("script#data").text_content())["pillars"]
+    scored = sorted(p["id"] for p in pillars if p["rate"] is not None)
+    plotted = radar.locator("[data-spoke]:has(circle)").evaluate_all("xs => xs.map(x => x.dataset.spoke).sort()")
+    assert plotted == scored, (page.url, plotted, scored)
+
+
 def exercise(page, work, lang, rows, mobile):
+    page.goto((ROOT / "docs/self-assessment" / lang / "report.html").as_uri())
+    profile(page)
+    fits(page)
     for kind in ("share", "summary", "full"):
         page.goto((work / kind / "report.html").as_uri())
         expect(page.locator("html")).to_have_attribute("lang", lang)
@@ -203,6 +216,7 @@ def exercise(page, work, lang, rows, mobile):
             expect(page.locator("script, a[href]")).to_have_count(0)
         else:
             expect(page.locator("#overview")).to_be_visible()
+            profile(page)
         if kind != "full":
             expect(page.locator("#simulate")).to_have_count(0)
         fits(page)
@@ -244,7 +258,7 @@ def main():
                 work = Path(tmp) / lang
                 work.mkdir()
                 rows = render(work, lang)
-                for width, height in ((1440, 900), (360, 740), (390, 844)):
+                for width, height in ((1440, 900), (320, 640), (360, 740), (390, 844)):
                     print(lang, width, flush=True)
                     mobile = width < 760
                     errors = []

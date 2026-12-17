@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 from typing import TypedDict
 
-VERSION = "0.19.0"
+VERSION = "0.19.1"
 RUBRIC = "atlas-v3"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.edebost.com/en/foundations/", "fr": "https://sdlc.edebost.com/fr/fondations/"}

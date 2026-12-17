@@ -2,6 +2,11 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.19.1 - 2026-12-17
+
+### Fixed
+- The repository profile shows all 11 radar axes even on small screens. Unscored pillars leave a gap in the line instead of hiding the chart or counting as zero.
+
 ## 0.19.0 - 2026-12-14
 
 ### Added
