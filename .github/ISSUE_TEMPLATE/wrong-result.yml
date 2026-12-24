@@ -1,11 +1,12 @@
 name: Wrong result
 description: A criterion judged wrongly, or a signal that fires on the wrong file
+title: "fix(assessment): "
 labels: ["wrong result"]
 body:
   - type: input
     id: criterion
     attributes:
-      label: Criterion id
+      label: Criterion ID
       placeholder: ci-on-push
     validations:
       required: true
@@ -17,15 +18,15 @@ body:
   - type: textarea
     id: what
     attributes:
-      label: What the skill said, and what you expected
-      description: Cite the file, line or command that proves the expected status.
+      label: Observed and expected results
+      description: Cite the file, line or command that proves the expected status. Remove secrets and private paths. Do not attach full reports.
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: Skill version
-      placeholder: "0.8.1 (python3 <skill folder>/scripts/readiness.py --version, or metadata.version in SKILL.md)"
+      placeholder: "Run python3 <skill folder>/scripts/readiness.py --version"
     validations:
       required: true
   - type: input

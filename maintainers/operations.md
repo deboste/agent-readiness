@@ -1,5 +1,29 @@
 # Verify, diagnose and recover
 
+## Verify protection on main
+
+Check the [active rules](https://github.com/deboste/agent-readiness/rules) and
+the [contribution policy](../CONTRIBUTING.md#contribution-rules) after changing
+a workflow name or a merge setting. Use a read-only check from the repository:
+
+```bash
+gh api repos/deboste/agent-readiness/rules/branches/main
+gh api repos/deboste/agent-readiness --jq .squash_merge_commit_title
+```
+
+Expect a PR with resolved threads, a current base, linear history, squash only,
+no force pushes or deletion, and the default squash title `PR_TITLE`.
+The required GitHub Actions checks are `conventions`, `test (3.12)`, `test (3.13)`,
+`test-oldest`, `action` and `scan`. No actor bypasses the rules. Routine changes
+can be self-reviewed. If renaming a check, publish the replacement alongside the
+old name, require the new check once it passes, then retire the old one.
+
+The conventions job checks PR metadata and commits, including edits and forks.
+A contributor can push a topic branch from a clone without hooks. Keep the
+validated PR title when squashing, since GitHub lets a maintainer override it.
+For a rejected branch or commit, fix the name or reword the commits locally.
+Coordinate a history rewrite with anyone sharing the branch. Never rewrite main.
+
 ## A check failed
 
 Keep the first failure. Record the commit, OS, Python version, exact command and the
