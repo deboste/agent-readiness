@@ -1,8 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Report a vulnerability privately
-    url: https://github.com/deboste/agent-readiness/security/advisories/new
-    about: Please keep security reports and private evidence out of public issues.
   - name: The Atlas AI SDLC scale
     url: https://sdlc.atlases.dev/en/foundations/
     about: The pillars, levels and questions the skill applies.

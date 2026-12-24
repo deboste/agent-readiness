@@ -1,4 +1,4 @@
-name: Bug
+name: Bug report
 description: A command, installation or report fails
 title: "fix: "
 labels: ["bug"]
