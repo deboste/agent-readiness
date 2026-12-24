@@ -35,7 +35,7 @@ npx skills add deboste/agent-readiness --skill atlas-agent-readiness
 
 Ouvrez votre agent et demandez-lui « Évalue ce dépôt avec Atlas Agent Readiness. Montre-moi ce qui bloque le niveau suivant et cite les preuves. »
 
-[Essayer le simulateur sans installation](https://deboste.github.io/agent-readiness/self-assessment/fr/report.html#next) · [Autres installations](#autres-installations) · [GitHub Action](ACTION.fr.md) · [Comparer 50 projets](https://deboste.github.io/agent-readiness/benchmark/fr/)
+[Essayer le simulateur sans installation](https://deboste.github.io/agent-readiness/self-assessment/fr/report.html#next) · [Autres installations](#autres-installations) · [GitHub Action](ACTION.fr.md) · [Voir les 50 rapports](https://deboste.github.io/agent-readiness/benchmark/fr/)
 
 Avec le [CLI skills](https://github.com/vercel-labs/skills), ajoutez `-g` pour tous vos projets ou `-a codex` pour cibler un agent.
 
