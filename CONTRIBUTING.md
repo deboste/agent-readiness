@@ -28,6 +28,19 @@ for bugs, wrong results, feature requests and maintenance. Report vulnerabilitie
    in the final commit. Close and reopen the PR if you need to rerun metadata
    validation after a branch rename.
 
+### Dependency updates
+
+[Dependabot](.github/dependabot.yml) groups weekly updates to the development tools
+and GitHub Actions separately. Security fixes have their own groups. Review action
+commit pins and the lockfile diff, including changes to transitive dependencies.
+A tool update changes the contributor environment, not the Python requirements of
+the installed skill.
+
+Keep the bot's release notes. If its description lacks the four required headings,
+append the [PR template](.github/pull_request_template.md) and fill it in with the
+actual checks, risk and author. Editing the description reruns the conventions job.
+The usual PR checks and squash rules still apply.
+
 ### Local feedback
 
 In a trusted clone, run `npm run hooks` once and again after changes to
@@ -77,9 +90,17 @@ or higher blocks). Ruff formatting applies to new Python files and changed range
 the common ancestor with main. See `pyproject.toml` for the lint selection. Type warnings
 fail the check; unannotated code is not guaranteed to be type-safe.
 
-Run `npm run check` in a clean checkout of the exact revision before sharing it. The metadata hooks do not run the full suite. The offline scanner checks the
+Run `npm run check` in a clean checkout of the exact revision before sharing it. The metadata hooks do not run the full suite.
+
+The offline scanner checks the
 working files, staged blobs and file revisions in commits not in `origin/main` (or `main`
 when no remote reference is available). Refresh `origin/main` before sharing. The secret scan excludes commit messages, unrelated refs or previous history on the base branch.
+The scanner checks the index before refusing partially staged files. Even when
+the working file looks clean, check what you staged and what earlier commits contain.
+The Python 3.13 CI job runs the same quick checks and the scanner's regression tests.
+On a PR it also checks commits since the base branch. On main, the working tree
+check still runs, but already integrated commits are outside that range.
+
 Review each secret alert locally. Never paste the value into a ticket or regenerate the
 baseline blindly. The reviewed exceptions cover the 50 public benchmark revisions, the Acme and self-assessment commit IDs, the rules
 fingerprint in generated examples and two pieces of help text. If you see a real credential, follow the [security policy](SECURITY.md).
