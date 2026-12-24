@@ -28,6 +28,19 @@ for bugs, wrong results, feature requests and maintenance. Report vulnerabilitie
    in the final commit. Close and reopen the PR if you need to rerun metadata
    validation after a branch rename.
 
+### Dependency updates
+
+[Dependabot](.github/dependabot.yml) groups weekly updates to the development tools
+and GitHub Actions separately. Security fixes have their own groups. Review action
+commit pins and the lockfile diff, including changes to transitive dependencies.
+A tool update changes the contributor environment, not the Python requirements of
+the installed skill.
+
+Keep the bot's release notes. If its description lacks the four required headings,
+append the [PR template](.github/pull_request_template.md) and fill it in with the
+actual checks, risk and author. Editing the description reruns the conventions job.
+The usual PR checks and squash rules still apply.
+
 ### Local feedback
 
 In a trusted clone, run `npm run hooks` once and again after changes to
