@@ -1,18 +1,26 @@
 name: Bug
-description: The script fails, an install method breaks, or a report renders badly
+description: A command, installation or report fails
+title: "fix: "
 labels: ["bug"]
 body:
   - type: textarea
     id: what
     attributes:
-      label: What happened
-      description: Give the smallest safe input, exact command, error and expected result. Remove secrets and private paths. Do not attach full reports.
+      label: Steps to reproduce
+      description: Include the exact command, a minimal synthetic input and the observed error. Remove private paths and credentials. Do not attach full reports.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: What should happen when we repeat those steps after the fix?
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Skill version
+      label: Skill version or commit
     validations:
       required: true
   - type: input

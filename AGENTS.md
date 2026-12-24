@@ -2,13 +2,26 @@
 
 An Agent Skill plus a Claude Code plugin. The skill is in `skills/atlas-agent-readiness/`.
 
+## Before editing
+
+- Read [the contribution rules](CONTRIBUTING.md#contribution-rules). Start from an up-to-date
+  `main` and create a branch such as `fix/report-links`. Never commit or push directly to `main`.
+- Run `npm run hooks` in a trusted clone. Preserve existing hooks. Use `npm run conventions`
+  to check the branch and every commit before pushing.
+- Every commit and PR title must use Conventional Commits, e.g. `fix(report): restore links`.
+  Use a lowercase scope or omit it. Rebase to update a branch. Do not add merge commits.
+- Open a PR using [.github/pull_request_template.md](.github/pull_request_template.md).
+  Fill Change, Evidence, Risk and Agent. CLI body flags replace the template.
+  Include actual results and disclose your role. Never bypass checks or claim a review you did not get.
+- Wait for all required checks on the latest revision. Squash using the approved PR title.
+
 ## Commands
 
 Run from the root. See [Contributing](CONTRIBUTING.md) for tool versions and the
 [architecture map](maintainers/architecture.md) for the distribution boundaries.
 
 - Contributor tools: `npm run setup` once, then `npm run quick` during development.
-- Before every merge or direct push to `main`, run `npm run check` on the exact revision. Record the command and result in the PR or commit. Stop on failure.
+- Before opening a PR and again if its revision changes, run `npm run check` on the exact revision. Record the command and result in the PR or commit. Stop on failure.
 - Verify example reports without writing them: `python3 tools/make_example.py --check`.
 - Tests: `python3 -m unittest discover -s tests`
 - One test: `python3 -m unittest tests.test_readiness.Monorepo.test_apps_discovered`

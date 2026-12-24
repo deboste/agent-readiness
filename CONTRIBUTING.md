@@ -2,6 +2,44 @@
 
 Thanks for helping. Issues and pull requests are welcome in English or French.
 
+## Contribution rules
+
+Use the [issue forms](https://github.com/deboste/agent-readiness/issues/new/choose)
+for bugs, wrong results, feature requests and maintenance. Report vulnerabilities
+[privately](SECURITY.md). A small standalone change can go straight to a PR.
+
+1. Start from the latest `main`. Use `type/lowercase-slug`, for example
+   `fix/report-links` or `feat/123-export-scores`. Use lowercase ASCII letters,
+   digits and single hyphens in the slug and scope. The branch prefix can be any
+   commit type below, or `feature`, `bugfix`, `hotfix` or `release`. A release branch may also use `release/v1.2.3`.
+2. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+   for **each commit** and the **PR title**. Write `type: summary` or
+   `type(scope): summary`. Use `!` before the colon for a breaking change.
+   Types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`,
+   `revert`, `style`, `test`. Example: `fix(report): restore offline links`.
+   Keep explanations and trailers in the commit body. Rebase onto the latest
+   `origin/main` and squash fixup commits before sharing.
+3. Run `npm run conventions` and `npm run check` at the branch tip. Fill in
+   [the PR template](.github/pull_request_template.md), keeping all four headings.
+   The GitHub CLI replaces the template when you supply a body, so start your
+   body file from that template. State the agent's role or write “None”.
+4. Submit a PR even as a maintainer. GitHub rechecks metadata after edits.
+   Wait for the required checks and squash with the PR title. Keep the prefix
+   in the final commit. Close and reopen the PR if you need to rerun metadata
+   validation after a branch rename.
+
+### Local feedback
+
+In a trusted clone, run `npm run hooks` once and again after changes to
+[the validator](tools/conventions.py). It installs local copies as `commit-msg`
+and `pre-push` without changing your global config. Existing third-party hooks
+and custom hook paths are left alone. The first checks the current branch and
+subject. The second checks the destination branch and every incoming commit
+relative to `origin/main` (or local `main`). Fetch before pushing. Tags and
+branch deletions stay outside these naming checks. GitHub also checks PRs from
+forks and clones without hooks. To remove the local copies, delete only the
+two files printed by the installer after verifying their contents.
+
 ## Report a wrong result
 
 The most useful report is a criterion judged wrongly on a real repository. Open an issue with:
@@ -39,11 +77,9 @@ or higher blocks). Ruff formatting applies to new Python files and changed range
 the common ancestor with main. See `pyproject.toml` for the lint selection. Type warnings
 fail the check; unannotated code is not guaranteed to be type-safe.
 
-Run `npm run check` in a clean checkout of the exact revision before sharing it. This is
-a local command, not an installed hook or a branch rule. The offline scanner checks the
+Run `npm run check` in a clean checkout of the exact revision before sharing it. The metadata hooks do not run the full suite. The offline scanner checks the
 working files, staged blobs and file revisions in commits not in `origin/main` (or `main`
-when no remote reference is available). Refresh `origin/main` before sharing. Checks do
-not cover commit messages, unrelated refs or previous history on the base branch.
+when no remote reference is available). Refresh `origin/main` before sharing. The secret scan excludes commit messages, unrelated refs or previous history on the base branch.
 Review each secret alert locally. Never paste the value into a ticket or regenerate the
 baseline blindly. The reviewed exceptions cover the 50 public benchmark revisions, the Acme and self-assessment commit IDs, the rules
 fingerprint in generated examples and two pieces of help text. If you see a real credential, follow the [security policy](SECURITY.md).
@@ -67,7 +103,7 @@ Add a regression test for each fix. Keep one change per pull request and record 
 revision, checks, outcome and any agent involvement. A maintainer can self-review routine
 changes. For changes to scoring, access, export privacy or release permissions, request
 an independent review of the affected boundary. Agent assistance never waives a check.
-These are contributor guidelines, not automated merge restrictions.
+The PR check validates the presence of answers. Reviewers assess their accuracy.
 
 ## HTML reports
 

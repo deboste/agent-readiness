@@ -1,11 +1,19 @@
-name: Idea
+name: Feature request
 description: A new criterion, signal, report option or install method
-labels: ["idea"]
+title: "feat: "
+labels: ["idea", "enhancement"]
 body:
   - type: textarea
     id: what
     attributes:
-      label: What you would like
-      description: Describe the task, what currently prevents it, and an example that would demonstrate success.
+      label: Problem
+      description: What are you trying to do? What gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Acceptance criteria
+      description: Give a concrete example of the input and the result you would expect.
     validations:
       required: true
