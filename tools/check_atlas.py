@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 
-CRITERIA = Path(__file__).resolve().parents[1] / "skills" / "agent-readiness" / "criteria"
+CRITERIA = Path(__file__).resolve().parents[1] / "skills" / "atlas-agent-readiness" / "criteria"
 
 
 def load(path):

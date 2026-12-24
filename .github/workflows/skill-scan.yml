@@ -20,5 +20,7 @@ jobs:
       - run: python -m pip install --disable-pip-version-check cisco-ai-skill-scanner==2.3.3
       - name: Scan the release contents with Cisco Skill Scanner
         run: |
-          cp LICENSE NOTICE skills/agent-readiness/
-          skill-scanner scan skills/agent-readiness --use-behavioral --use-trigger --fail-on-severity medium
+          for skill in atlas-agent-readiness agent-readiness; do
+            cp LICENSE NOTICE "skills/$skill/"
+            skill-scanner scan "skills/$skill" --use-behavioral --use-trigger --fail-on-severity medium
+          done

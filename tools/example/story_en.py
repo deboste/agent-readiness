@@ -205,7 +205,7 @@ STORY = {
     },
     "sec-secret-scanning": (
         P,
-        "gitleaks runs in the hook and in CI.",
+        "In a disposable clone the clean change passed. Gitleaks stopped a staged marker and a deleted marker in outgoing history. The ref stayed put. CI independently blocked the test change.",
         "`lefthook.yml:6`, `.github/workflows/ci.yml:10`",
     ),
     "sec-deps-scanned-pinned-updated": (
@@ -250,12 +250,12 @@ STORY = {
     "gov-risk-based-review": (U, "Team practice. The files cannot show it.", ""),
     "tasks-issue-templates": (
         P,
-        "Two templates, bug and feature, ask for context, the expected result and steps to reproduce.",
+        "On the default branch the bug and feature forms ask for context, the expected result and steps to reproduce.",
         "`.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml`",
     ),
     "tasks-pr-template": (
         P,
-        "The PR template has Ticket, Summary and Verification sections.",
+        "The default PR form opens with Ticket, Summary and Verification sections.",
         "`.github/pull_request_template.md`",
     ),
     "x-sec-ci-hardening": (

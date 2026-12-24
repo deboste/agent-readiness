@@ -1,0 +1,942 @@
+{
+  "env-tool-versions": {
+    "fr": {
+      "pass": "La documentation versionnée, les manifestes ou une matrice de CI indiquent clairement les versions prises en charge pour l’environnement d’exécution et les outils essentiels. Les plages de versions compatibles conviennent. Résultat partiel si les outils sont identifiables, mais que leurs versions restent implicites ou incomplètes.",
+      "partial": "Le guide précise la version de Node.js, mais pas celle de pnpm, pourtant requis.",
+      "fail": "Le guide demande d’utiliser les outils de l’équipe sans les nommer ni indiquer leurs versions.",
+      "verify": "Comparer les outils invoqués lors de la préparation et des tests aux versions indiquées dans le guide, les manifestes ou la matrice de CI."
+    },
+    "en": {
+      "partial": "The guide specifies a Node.js version but gives none for pnpm, which is also required.",
+      "fail": "The guide says to use the team’s tools without naming them or specifying versions.",
+      "verify": "Match the tools used during setup and testing to the versions in the guide, manifests or CI matrix."
+    }
+  },
+  "env-deps-locked": {
+    "fr": {
+      "pass": "Une commande documentée installe les dépendances de façon reproductible grâce à un fichier de verrouillage, à des versions fixées de manière centralisée, à des dépendances intégrées au dépôt ou à un mécanisme équivalent. Le critère est aussi satisfait si des preuves montrent qu’aucune dépendance externe n’est nécessaire pour préparer et vérifier le projet. Résultat partiel si la procédure d’installation est explicite, mais que les versions peuvent varier.",
+      "partial": "La commande du guide installe à chaque fois la dernière version disponible du moteur de test.",
+      "fail": "Les tests importent une bibliothèque externe que ni le manifeste ni le guide ne mentionnent.",
+      "verify": "Vérifier que la commande du guide utilise les versions verrouillées, y compris pour les tests, ou que la préparation et les contrôles ne font appel à aucune dépendance externe."
+    },
+    "en": {
+      "partial": "The documented command always installs the latest available test runner.",
+      "fail": "The tests import an external library that neither the manifest nor the guide mentions.",
+      "verify": "Check that the documented command uses the locked versions, including test dependencies, or confirm that setup and checks use no external dependencies."
+    }
+  },
+  "env-one-command-setup": {
+    "fr": {
+      "pass": "Une seule commande (tâche de préparation ou script) prépare tout l’environnement, et un modèle de fichier d’environnement répertorie toutes les variables sans contenir de véritable secret. Résultat partiel si l’un de ces deux éléments manque.",
+      "partial": "Le script prépare tout le poste, mais le modèle omet la variable qui définit le port du serveur.",
+      "fail": "Il faut installer chaque outil à la main et demander la liste des variables à un collègue.",
+      "verify": "Sur un poste vierge, exécuter la seule commande prévue, puis comparer les variables lues par le code au modèle et vérifier que les secrets y sont fictifs."
+    },
+    "en": {
+      "partial": "The script sets up the entire workspace, but the template omits the server port variable.",
+      "fail": "Developers have to install each tool by hand and ask a teammate for the variable list.",
+      "verify": "Run the single setup command in a fresh workspace, then match the variables read by the code to the template and check that any secrets are placeholders."
+    }
+  },
+  "env-isolated-from-prod": {
+    "fr": {
+      "pass": "Les identifiants de développement ne donnent accès ni aux systèmes de production ni aux données réelles des utilisateurs. Des mesures techniques (comptes distincts, jetons à portée limitée, bac à sable) imposent cette séparation ; une simple consigne ne suffit pas.",
+      "partial": "Les droits excluent les systèmes de production, mais l’origine des données de test reste à confirmer.",
+      "fail": "Le compte de développement peut lire la base de production malgré une consigne contraire.",
+      "verify": "Avec l’équipe, examiner les droits effectifs du compte de développement et la provenance des jeux de données accessibles, sans consulter de données personnelles.",
+      "na": "Le projet n’a ni environnement de production ni accès à des données réelles."
+    },
+    "en": {
+      "partial": "Permissions exclude production systems, but the source of the test data is still unconfirmed.",
+      "fail": "The development account can read the production database despite instructions not to do so.",
+      "verify": "Review the development account’s effective permissions and the origin of accessible datasets with the team, without viewing personal data."
+    }
+  },
+  "env-devcontainer": {
+    "fr": {
+      "pass": "Des instructions ou des scripts d’automatisation versionnés couvrent les outils, les bibliothèques système et les services locaux. Le conteneur est facultatif. Résultat partiel si la procédure est incomplète.",
+      "partial": "Le guide décrit les outils et PostgreSQL, mais oublie la bibliothèque système nécessaire au traitement des images.",
+      "fail": "La seule consigne est de copier l’environnement d’un collègue.",
+      "verify": "Comparer les prérequis de compilation et de démarrage aux instructions ou scripts versionnés, notamment pour les bibliothèques natives et les services locaux."
+    },
+    "en": {
+      "partial": "The guide covers the tools and PostgreSQL but omits the system library needed for image processing.",
+      "fail": "The only instruction is to copy a teammate’s environment.",
+      "verify": "Compare build and startup prerequisites with the versioned instructions or scripts, paying particular attention to native libraries and local services."
+    }
+  },
+  "env-local-service-doubles": {
+    "fr": {
+      "pass": "Chaque dépendance externe utilisée dans les tests dispose d’un jeu de données de test, d’une implémentation simulée, d’un émulateur ou d’une réponse enregistrée. Résultat partiel si seules certaines dépendances en disposent.",
+      "partial": "Les tests simulent le paiement, mais appellent encore le vrai service de livraison.",
+      "fail": "Les tests de commande contactent directement les deux prestataires, sans substitut local.",
+      "verify": "Pour chaque client externe utilisé par les tests, retrouver le substitut local et vérifier dans la configuration de test comment il remplace le service réel.",
+      "na": "L’application ne fait appel à aucun service externe."
+    },
+    "en": {
+      "partial": "Tests simulate payments but still call the live shipping service.",
+      "fail": "Order tests call both providers directly and have no local substitutes.",
+      "verify": "For each external client used in tests, locate its local substitute and check how the test configuration routes calls to it."
+    }
+  },
+  "x-env-local-services": {
+    "fr": {
+      "pass": "Un fichier Compose ou un dispositif équivalent démarre tous les services dont dépend l’application, et la commande est documentée.",
+      "partial": "La commande documentée démarre PostgreSQL, mais il faut lancer Redis à part.",
+      "fail": "Chaque développeur installe et démarre les services à la main.",
+      "verify": "Dans un environnement local vierge, lancer la commande indiquée et comparer les services prêts à répondre aux dépendances de l’application.",
+      "na": "L’application ne dépend d’aucun service auxiliaire."
+    },
+    "en": {
+      "partial": "The documented command starts PostgreSQL, but Redis needs a separate step.",
+      "fail": "Each developer installs and starts the services by hand.",
+      "verify": "Run the documented command in a clean local environment and check that every service the app depends on responds."
+    }
+  },
+  "x-env-db-schema": {
+    "fr": {
+      "pass": "Les migrations figurent dans le dépôt, une commande les applique à une base vierge et des données initiales sont disponibles pour le travail en local. Sans données initiales, le résultat est partiel.",
+      "partial": "Les migrations créent les tables sur une base vide, mais aucun jeu de données initiales n’est fourni.",
+      "fail": "La seule façon de recréer les tables est de copier la base d’un collègue.",
+      "verify": "Appliquer les migrations du dépôt à une base locale vierge, charger les données fournies et retrouver un enregistrement attendu dans la table correspondante.",
+      "na": "L’application n’utilise pas de base de données."
+    },
+    "en": {
+      "partial": "Migrations create the tables in an empty database, but no seed data is provided.",
+      "fail": "The only way to recreate the tables is to copy a teammate’s database.",
+      "verify": "Apply the repository migrations to a fresh local database, load the seed data and look up an expected row in the corresponding table."
+    }
+  },
+  "loop-task-runner": {
+    "fr": {
+      "pass": "Une commande native ou une tâche du projet permet de construire, d’importer ou d’exécuter le livrable. Ce critère n’exige ni script intermédiaire sur mesure, ni lint, ni formatage, ni vérification des types. Résultat partiel si le point d’entrée nécessite une étape non documentée.",
+      "partial": "Le serveur démarre uniquement après une génération de fichiers que le guide ne mentionne pas.",
+      "fail": "La seule tâche démarre une démo et aucune commande ne permet de construire, d’importer ou de lancer le produit.",
+      "verify": "Depuis l’environnement préparé, suivre le point d’entrée indiqué et vérifier que le résultat est bien le livrable attendu, sans étape implicite."
+    },
+    "en": {
+      "partial": "The server starts only after a code generation step missing from the guide.",
+      "fail": "The only task launches a demo, and no command builds, imports or runs the product.",
+      "verify": "In the prepared environment, follow the stated entry point and confirm that it produces or loads the intended deliverable without hidden steps."
+    }
+  },
+  "loop-ci-local-parity": {
+    "fr": {
+      "pass": "Les tâches de CI lancent les mêmes commandes que les développeurs en local : les mêmes cibles de l’outil d’exécution des tâches ou les mêmes commandes de la chaîne d’outils que dans la documentation. Résultat partiel si la CI lance des commandes différentes ou supplémentaires qu’un développeur ne peut pas exécuter de la même façon. Sans CI, si la validation locale est le seul contrôle bloquant, ce critère ne s’applique pas : `ci-on-push` évalue cette validation.",
+      "partial": "La CI reprend les tests locaux, puis lance un contrôle supplémentaire réservé à son image privée.",
+      "fail": "La CI utilise exclusivement un outil interne inaccessible en local, sans commande commune avec le guide.",
+      "verify": "Comparer chaque étape de CI aux cibles et commandes locales documentées, en suivant les scripts appelés jusqu’aux options réellement utilisées.",
+      "na": "Le dépôt n’a pas de CI et aucune n’est attendue (dépôt entièrement consacré à la documentation)."
+    },
+    "en": {
+      "partial": "CI runs the local tests, then adds a check available only in its private image.",
+      "fail": "CI uses only an internal tool unavailable locally and shares no commands with the guide.",
+      "verify": "Match each CI step to a documented local target or command, following any scripts through to the actual options used."
+    }
+  },
+  "loop-single-test": {
+    "fr": {
+      "pass": "Une commande documentée cible un test, un fichier ou un scénario et identifie le comportement en échec. Un petit projet doté d’un seul contrôle ciblé satisfait ce critère. Résultat partiel si la sélection est possible mais non documentée, ou si les échecs sont ambigus. Consigner le temps de réponse séparément.",
+      "partial": "On peut isoler le scénario de remboursement, mais le rapport indique seulement « erreur ».",
+      "fail": "La suite ne peut s’exécuter qu’en bloc et renvoie un code d’échec sans nommer le scénario.",
+      "verify": "Reprendre la commande documentée sur un cas en échec connu et vérifier que la sortie désigne le comportement fautif ; relever la durée à part."
+    },
+    "en": {
+      "partial": "The refund scenario can run alone, but the report just says “error”.",
+      "fail": "The suite runs only as a whole and returns a failure code without naming the scenario.",
+      "verify": "Use the documented command on a known failing case and check that the output identifies the broken behavior; record elapsed time separately."
+    }
+  },
+  "loop-pre-commit-hooks": {
+    "fr": {
+      "pass": "Une commande locale ou un hook exécute les contrôles rapides avant le partage des modifications. Résultat partiel si ces contrôles sont incomplets.",
+      "partial": "Le hook vérifie le formatage, mais omet les tests rapides prévus avant partage.",
+      "fail": "Les contrôles rapides ne sont disponibles qu’en CI, après envoi des modifications.",
+      "verify": "Suivre les appels de la commande locale ou du hook et les comparer à la liste des contrôles rapides prévus avant partage."
+    },
+    "en": {
+      "partial": "The hook checks formatting but skips the quick tests intended to run before sharing.",
+      "fail": "Quick checks are available only in CI after the changes are pushed.",
+      "verify": "Trace the local command or hook and compare the checks it invokes with the project’s list of quick checks to run before sharing."
+    }
+  },
+  "loop-full-check-under-10min": {
+    "fr": {
+      "pass": "Sur une machine courante, l’exécution de tous les contrôles locaux, du début à la fin, prend moins de 10 minutes. Mesurer cette durée lorsque l’exécution est autorisée.",
+      "partial": "Le relevé indique six minutes pour les tests seuls, sans chronométrer la compilation ni les autres contrôles.",
+      "fail": "Sur un poste courant, la vérification locale complète prend douze minutes.",
+      "verify": "Si l’exécution est autorisée, chronométrer toute la séquence locale du premier lancement à la fin du dernier contrôle sur un poste courant ; sinon, chercher un relevé équivalent."
+    },
+    "en": {
+      "partial": "The report shows six minutes for tests alone, with no timing for the build or other checks.",
+      "fail": "The full local check takes twelve minutes on a typical workstation.",
+      "verify": "If execution is allowed, time the entire local sequence from the first launch to the last check finishing on a typical workstation; otherwise, look for an equivalent recorded run."
+    }
+  },
+  "x-loop-monorepo-orchestration": {
+    "fr": {
+      "pass": "Les contrôles ciblent les composants modifiés et leurs dépendants ou réutilisent des résultats dont les entrées sont identiques.",
+      "partial": "Les paquets partagent un espace de travail, mais chaque build les recompile tous sans cache.",
+      "fail": "Chaque application se compile séparément, sans espace de travail ni cache.",
+      "verify": "Dans une copie locale, compiler deux fois puis modifier une seule application et recompiler. Repérer les résultats réutilisés et vérifier que les paquets indépendants ne sont pas recompilés.",
+      "na": "Le dépôt ne contient qu’une seule application."
+    },
+    "en": {
+      "partial": "Packages share a workspace, but every build recompiles them all without caching.",
+      "fail": "Each app builds separately with no workspace or cache.",
+      "verify": "Build twice in a local copy, then change one app and build again. Look for reused results and check that unrelated packages are not rebuilt."
+    }
+  },
+  "x-loop-agent-hooks": {
+    "fr": {
+      "pass": "Une configuration versionnée de l’agent déclenche des contrôles déterministes à chaque modification ou à l’arrêt, sans que l’agent puisse les omettre.",
+      "partial": "Le hook versionné propose le contrôle de lint, mais l’agent peut le décliner.",
+      "fail": "Seul un rappel dans le README invite à lancer le lint.",
+      "verify": "Repérer le déclencheur versionné, puis introduire une faute de lint dans une copie locale et vérifier que le hook la signale automatiquement à la modification ou à l’arrêt, sans confirmation."
+    },
+    "en": {
+      "partial": "The versioned hook offers to run lint, but the agent can decline.",
+      "fail": "A README reminder is the only prompt to run lint.",
+      "verify": "Locate the versioned trigger, then introduce a lint error in a local copy and check that the hook reports it on edit or stop without asking for confirmation."
+    }
+  },
+  "tests-unit": {
+    "fr": {
+      "pass": "Une commande locale vérifie un comportement essentiel au moyen d’assertions reproductibles, sans service réel. Examiner les assertions, pas seulement la liste des tests détectés. Un contrôle de la sortie d’un script ou une assertion sur un plan peut suffire. Résultat partiel si la couverture est superficielle ou peu fiable. Échec en l’absence de contrôle ou si les tests sont vides ou vérifient des tautologies.",
+      "partial": "Le test vérifie que le total est positif, mais pas que la remise est correctement déduite.",
+      "fail": "Le test compare le total calculé à lui-même et réussit donc toujours.",
+      "verify": "Repérer le montant attendu pour un panier fixe, puis rejouer le contrôle hors ligne et confirmer qu’un total erroné ferait échouer l’assertion."
+    },
+    "en": {
+      "partial": "The test checks that the total is positive but not that the discount was deducted correctly.",
+      "fail": "The test compares the calculated total with itself, so it always passes.",
+      "verify": "Find the expected amount for a fixed basket, rerun the check offline and confirm that an incorrect total would fail the assertion."
+    }
+  },
+  "tests-integration-e2e": {
+    "fr": {
+      "pass": "Des tests automatisés d’intégration ou de bout en bout couvrent les principaux parcours utilisateur ou API et s’exécutent dans le cadre de la validation bloquante.",
+      "partial": "La validation teste la création d’une commande de bout en bout, mais pas son annulation, pourtant essentielle.",
+      "fail": "Les tests isolent le panier et le paiement sans jamais vérifier leur enchaînement.",
+      "verify": "Associer chaque parcours principal à un scénario automatisé, lire son assertion finale et retrouver son exécution dans la validation bloquante."
+    },
+    "en": {
+      "partial": "The gate tests order creation end to end but skips cancellation, another critical path.",
+      "fail": "Tests cover the cart and payment in isolation without ever checking how they work together.",
+      "verify": "Map each main path to an automated scenario, read its final assertion and confirm that the gate runs it."
+    }
+  },
+  "tests-contract": {
+    "fr": {
+      "pass": "Des tests de contrat ou de schéma vérifient les interfaces entre services (Pact, validation par rapport à un schéma OpenAPI ou protobuf).",
+      "partial": "Les tests valident le contrat de facturation, mais pas celui du service de livraison.",
+      "fail": "Les tests acceptent toute réponse HTTP 200, même si un champ obligatoire manque.",
+      "verify": "Pour chaque interface, retrouver le contrat utilisé par le test et vérifier qu’un exemple local privé d’un champ obligatoire est rejeté.",
+      "na": "L’application n’expose ni ne consomme d’interface de service relevant d’une autre équipe ou d’un autre service."
+    },
+    "en": {
+      "partial": "Tests validate the billing contract but not the shipping service contract.",
+      "fail": "Tests accept any HTTP 200 response, even when a required field is missing.",
+      "verify": "For each interface, locate the contract used by the test and confirm that it rejects a local sample missing a required field."
+    }
+  },
+  "tests-flaky-tracked": {
+    "fr": {
+      "pass": "Un dispositif détecte les tests instables (rapports de relance, tableaux de bord dédiés), les met en quarantaine et assure leur suivi dans des tickets.",
+      "partial": "La CI signale les tests qui réussissent à la relance, mais aucun ticket ne suit leur correction.",
+      "fail": "La CI relance silencieusement les échecs et ne conserve que le dernier résultat.",
+      "verify": "À partir d’un échec suivi d’une réussite sur la même révision, retrouver le signalement du test, sa mise en quarantaine et le ticket associé."
+    },
+    "en": {
+      "partial": "CI flags tests that pass on retry, but no ticket tracks the fix.",
+      "fail": "CI silently retries failures and keeps only the final result.",
+      "verify": "Start with a failure followed by a pass on the same revision and trace the test to its flaky report, quarantine entry and tracking ticket."
+    }
+  },
+  "x-tests-isolation": {
+    "fr": {
+      "pass": "Les tests ne partagent aucun état mutable (une base par processus de test, ports aléatoires, répertoires temporaires) et réussissent en parallèle ou dans un ordre aléatoire.",
+      "partial": "Chaque processus a sa propre base, mais deux tests écrasent le même fichier temporaire.",
+      "fail": "La suite échoue dès que le test de lecture précède celui qui crée le compte partagé.",
+      "verify": "Lancer la suite en parallèle dans un environnement de test, comparer les bases, ports et répertoires attribués aux processus et vérifier que tous les tests passent."
+    },
+    "en": {
+      "partial": "Each worker has its own database, but two tests overwrite the same temporary file.",
+      "fail": "The suite fails whenever the read test runs before the test that creates the shared account.",
+      "verify": "Run the suite in parallel in a test environment, compare the databases, ports and directories assigned to each worker and check that all tests pass."
+    }
+  },
+  "quality-linter": {
+    "fr": {
+      "pass": "La validation locale échoue en cas de violation d’une règle pertinente du linter ou du compilateur pour les langages du code livré. Résultat partiel si les contrôles sont consultatifs ou ne couvrent pas tous ces langages. Aucun échantillon tiré de la forge n’est requis.",
+      "partial": "Le linter signale un import interdit, mais la commande locale renvoie un code de succès.",
+      "fail": "La commande locale lance uniquement les tests, sans contrôle du linter ni du compilateur.",
+      "verify": "Pour chaque langage livré, suivre une règle active jusqu’à la commande locale et vérifier sur un exemple non conforme que celle-ci renvoie un code d’échec."
+    },
+    "en": {
+      "partial": "The linter flags a forbidden import, but the local command returns a success code.",
+      "fail": "The local command runs only tests, with no lint or compiler checks.",
+      "verify": "For each shipped language, trace an active rule to the local command and use a noncompliant sample to confirm that the command returns a failure code."
+    }
+  },
+  "quality-formatter": {
+    "fr": {
+      "pass": "Un outil de formatage est configuré et appliqué par un hook, une tâche ou un contrôle de CI. Le formateur intégré à un langage convient dès lors que son utilisation est imposée.",
+      "partial": "Le dépôt contient la configuration du formateur, mais seul un réglage personnel de l’éditeur l’active.",
+      "fail": "L’équipe corrige les retraits à la main en revue, sans outil de formatage.",
+      "verify": "Sur une copie mal indentée d’un fichier, vérifier que le hook, la tâche ou le contrôle de CI corrige ou signale l’écart selon la configuration du projet."
+    },
+    "en": {
+      "partial": "The repository contains formatter settings, but only a personal editor preference activates them.",
+      "fail": "Reviewers correct indentation by hand without a formatter.",
+      "verify": "Use a misindented copy of a file to confirm that the hook, task or CI check fixes or flags the discrepancy according to the project settings."
+    }
+  },
+  "quality-strict-types": {
+    "fr": {
+      "pass": "Le vérificateur de types s’exécute en mode strict dans la validation bloquante. Pour les langages compilés à typage statique, le critère est satisfait si les avertissements du compilateur sont traités comme des erreurs. Résultat partiel si la vérification des types est active sans être stricte.",
+      "partial": "La validation lance TypeScript, mais autorise les paramètres dont le type implicite est `any`.",
+      "fail": "Le projet transpile le TypeScript sans jamais vérifier les types.",
+      "verify": "Examiner les options effectives de la validation et confirmer qu’une erreur propre au mode strict, ou un avertissement du compilateur traité comme une erreur, la fait échouer.",
+      "na": "Le langage ne dispose d’aucun vérificateur de types statique utilisable."
+    },
+    "en": {
+      "partial": "The gate runs TypeScript but allows parameters with an implicit `any` type.",
+      "fail": "The project transpiles TypeScript without ever checking types.",
+      "verify": "Inspect the gate’s effective options and confirm that a strict-mode violation, or a compiler warning treated as an error, fails the gate."
+    }
+  },
+  "quality-arch-rules": {
+    "fr": {
+      "pass": "Un outil (dependency-cruiser, Import Linter, ArchUnit ou règle de lint sur les frontières entre modules) fait échouer la construction du projet en cas de dépendance interdite.",
+      "partial": "L’outil signale un import de la couche métier vers l’interface, mais la construction réussit.",
+      "fail": "Seul un schéma décrit les dépendances interdites et aucun outil ne contrôle les imports.",
+      "verify": "Dans une copie de travail isolée, introduire un import interdit par une règle existante et vérifier que la construction échoue en citant cette dépendance.",
+      "na": "L’application est trop petite pour comporter des couches ou des modules (un seul paquet)."
+    },
+    "en": {
+      "partial": "The tool flags the domain layer’s dependency on the UI layer, but the build succeeds.",
+      "fail": "Only a diagram describes forbidden dependencies, and no tool checks imports.",
+      "verify": "In an isolated working copy, add an import forbidden by an existing rule and confirm that the build fails and names that dependency."
+    }
+  },
+  "x-quality-perf-guards": {
+    "fr": {
+      "pass": "La CI exécute au moins un contrôle automatisé adapté au type d’application : détection des requêtes N+1, budget de taille du bundle ou comparaison de benchmarks.",
+      "partial": "La CI affiche la taille du bundle sans la comparer au budget prévu.",
+      "fail": "Aucun outil ne mesure la taille du bundle ni ne détecte d’autre régression de performance.",
+      "verify": "Dans un rapport de CI du front-end, retrouver la taille mesurée, le budget configuré et le verdict de la comparaison.",
+      "na": "L’application ne comporte aucun chemin d’exécution sensible aux performances."
+    },
+    "en": {
+      "partial": "CI prints the bundle size but never compares it to the budget.",
+      "fail": "No tool measures bundle size or detects any other performance regression.",
+      "verify": "In a front-end CI report, locate the measured size, the configured budget and the comparison result."
+    }
+  },
+  "sec-secret-scanning": {
+    "fr": {
+      "pass": "Le contrôle local détecte un témoin dans l’index et dans les commits sortants. Un contrôle indépendant bloque aussi la fuite côté serveur. Un seul côté vérifié donne un résultat partiel.",
+      "partial": "La CI bloque les secrets, mais aucun hook ne les recherche en local.",
+      "fail": "Ni les hooks locaux, ni la forge, ni la CI ne contrôlent les secrets.",
+      "verify": "Vérifier que l’installation active le hook et que celui-ci lance le détecteur, puis relever la règle de blocage de la forge ou un résultat bloquant de la CI, sans afficher de secret."
+    },
+    "en": {
+      "partial": "CI blocks secrets, but no local hook scans for them.",
+      "fail": "Local hooks, the forge and CI all lack secret checks.",
+      "verify": "Verify staged content and outgoing history on the normal developer path, plus an independent blocking server check. One side alone earns partial credit."
+    }
+  },
+  "sec-sast": {
+    "fr": {
+      "pass": "Un outil de SAST (Semgrep, CodeQL ou équivalent) s’exécute sur les pull requests et ses alertes bloquent la fusion ou font l’objet d’un tri.",
+      "partial": "Semgrep publie ses alertes sur chaque PR, mais personne ne les trie et elles ne bloquent pas la fusion.",
+      "fail": "Les PR ne passent qu’un contrôle de formatage, sans analyse de sécurité.",
+      "verify": "Repérer le déclencheur sur les PR, puis suivre une alerte récente jusqu’au blocage de la fusion ou à la décision de tri consignée."
+    },
+    "en": {
+      "partial": "Semgrep reports findings on every PR, but nobody triages them and they do not block merges.",
+      "fail": "PRs only get a formatting check, with no security analysis.",
+      "verify": "Locate the PR trigger, then trace a recent finding to a blocked merge or a recorded triage decision."
+    }
+  },
+  "sec-deps-scanned-pinned-updated": {
+    "fr": {
+      "pass": "Une analyse des vulnérabilités s’exécute, le code tiers de la CI (actions, composants, fichiers inclus, images) est épinglé à une référence immuable comme un SHA de commit ou une empreinte, et un robot de mise à jour est configuré. Résultat partiel si l’un des trois éléments manque.",
+      "partial": "L’analyse et Renovate fonctionnent, mais la CI utilise une image référencée par le tag latest sans verrouillage.",
+      "fail": "La CI utilise des tags flottants sans verrouillage, sans analyse des vulnérabilités ni robot de mise à jour.",
+      "verify": "Retrouver un rapport d’analyse et la configuration du robot, puis suivre les références tierces de la CI jusqu’aux SHA ou empreintes, y compris via les fichiers de verrouillage réellement utilisés."
+    },
+    "en": {
+      "partial": "Scanning and Renovate work, but CI pulls an image by the latest tag without a lock.",
+      "fail": "CI uses unlocked floating tags, with no vulnerability scanning or update bot.",
+      "verify": "Locate a scan report and the bot configuration, then trace third-party CI references to SHAs or digests, including through any lockfiles the workflow actually uses."
+    }
+  },
+  "sec-agent-permissions": {
+    "fr": {
+      "pass": "Un refus observé confirme que la règle limite bien le processus qui pilote la tâche. Une restriction du seul processus enfant ne suffit pas.",
+      "partial": "Les écritures sont limitées au dépôt mais un accès réseau inutile reste autorisé.",
+      "fail": "L’agent dispose de droits sans restriction malgré les limites écrites dans le guide.",
+      "verify": "Vérifier les restrictions effectives du profil actif dans le dépôt ou dans l’environnement administré."
+    },
+    "en": {
+      "partial": "Writes are restricted to the repository but unnecessary network access remains enabled.",
+      "fail": "The agent has unrestricted access despite limits in the guide.",
+      "verify": "Verify an enforced limit with an observed denial for the controlling agent. A restricted child alone does not establish this."
+    }
+  },
+  "sec-sbom-provenance": {
+    "fr": {
+      "pass": "La chaîne de publication génère un SBOM et une attestation de provenance signée. Résultat partiel si elle ne produit que l’un des deux.",
+      "partial": "La dernière version contient un SBOM, mais aucune attestation de provenance signée.",
+      "fail": "La chaîne ne publie que l’archive du logiciel, sans SBOM ni attestation.",
+      "verify": "Pour une version existante, retrouver les deux sorties de la chaîne, vérifier la signature de l’attestation et comparer l’empreinte qu’elle indique à celle de l’artefact publié.",
+      "na": "Aucun artefact n’est construit ni publié à partir de ce dépôt."
+    },
+    "en": {
+      "partial": "The latest release includes an SBOM but no signed provenance attestation.",
+      "fail": "The pipeline publishes only the software archive, with neither an SBOM nor an attestation.",
+      "verify": "For an existing release, locate both pipeline outputs, verify the attestation signature and compare its subject digest with the released artifact’s digest."
+    }
+  },
+  "sec-gitignore": {
+    "fr": {
+      "pass": "Les règles d’exclusion couvrent les secrets et les fichiers locaux que le projet peut produire. Vérifier séparément les fichiers suivis par Git. Résultat partiel s’il manque des exclusions pertinentes. Signaler immédiatement toute exposition confirmée, quel que soit le niveau.",
+      "partial": "Les secrets et les sorties de compilation sont exclus, mais pas les fichiers locaux de l’éditeur utilisé par l’équipe.",
+      "fail": "Ni les fichiers d’environnement locaux ni les sorties de compilation du projet ne sont exclus.",
+      "verify": "Comparer les chemins des secrets locaux, des sorties générées et des fichiers d’éditeur ou du système aux exclusions puis à l’index Git, en distinguant les modèles documentés. Signaler toute exposition confirmée par son chemin, sans afficher la valeur."
+    },
+    "en": {
+      "partial": "Secrets and build outputs are ignored, but local files from the team’s editor are not.",
+      "fail": "Neither local environment files nor the project’s build outputs are ignored.",
+      "verify": "Compare local secret paths, generated outputs and editor or OS files against ignore rules and then the Git index, distinguishing documented templates. Report confirmed exposure by path without displaying values."
+    }
+  },
+  "sec-log-scrubbing": {
+    "fr": {
+      "pass": "La configuration de journalisation masque les champs sensibles (liste de masquage, filtre ou outil de nettoyage), et un test ou une règle de lint veille au maintien de ce masquage.",
+      "partial": "Le filtre masque les champs sensibles, mais aucun test ni règle de lint ne protège ce comportement.",
+      "fail": "Le journal de test contient en clair le mot de passe fictif envoyé au service.",
+      "verify": "Pour chaque application concernée, suivre le filtre jusqu’au journal utilisé et vérifier que le test exclut les valeurs fictives de la sortie ou que le lint signale une journalisation non filtrée.",
+      "na": "L’application n’écrit aucun journal ou ne traite aucune donnée sensible."
+    },
+    "en": {
+      "partial": "The filter masks sensitive fields, but no test or lint rule protects that behavior.",
+      "fail": "The test log shows the dummy password sent to the service in plain text.",
+      "verify": "For each applicable app, trace the filter to the active logger and verify that a test asserts dummy values are absent from output or that lint flags unfiltered logging."
+    }
+  },
+  "x-sec-secrets-management": {
+    "fr": {
+      "pass": "Aucun secret n’est versionné et la procédure documentée pour obtenir les secrets passe par un gestionnaire de secrets ou le coffre de la CI.",
+      "partial": "Le dépôt ne contient que des valeurs fictives, mais le guide ne dit pas où obtenir les secrets.",
+      "fail": "Un fichier de configuration versionné contient une véritable clé d’API.",
+      "verify": "Examiner le rapport masqué de détection des secrets sur le dépôt et suivre dans la documentation le parcours d’un identifiant jusqu’au coffre, sans en lire la valeur.",
+      "na": "Aucun secret n’est nécessaire au développement ni aux contrôles."
+    },
+    "en": {
+      "partial": "The repository contains only placeholders, but the guide never says where to get the secrets.",
+      "fail": "A tracked configuration file contains a live API key.",
+      "verify": "Review the repository’s redacted secret scan report and trace a credential name through the documented steps to the secret store without reading its value."
+    }
+  },
+  "x-sec-ci-hardening": {
+    "fr": {
+      "pass": "Les tâches de CI reçoivent des identifiants aux droits minimaux (permissions des jetons, listes d’autorisation des jetons de tâche, variables protégées) et évitent d’exécuter des entrées non fiables en présence de secrets. Un linter vérifie la configuration de la CI.",
+      "partial": "Les tests des PR externes tournent en lecture seule et sans secrets, mais aucun linter ne vérifie les workflows.",
+      "fail": "Les PR externes exécutent leur code avec les secrets de publication et un jeton en écriture.",
+      "verify": "Comparer les droits de chaque tâche à ses opérations, vérifier que les chemins exécutant du code non fiable excluent les secrets et retrouver le résultat du linter de CI.",
+      "na": "Le dépôt n’a pas de CI."
+    },
+    "en": {
+      "partial": "External PR tests run read-only without secrets, but no linter checks the workflows.",
+      "fail": "External PRs run their code with publishing secrets and a write token.",
+      "verify": "Compare each job’s permissions to its operations, confirm that paths running untrusted code exclude secrets and locate the CI configuration linter’s result."
+    }
+  },
+  "x-sec-personal-data": {
+    "fr": {
+      "pass": "Le dépôt décrit les champs contenant des données personnelles, leurs règles de traitement et leur durée de conservation à un endroit que l’agent consulte.",
+      "partial": "Le guide précise comment masquer les adresses e-mail, mais pas combien de temps les conserver.",
+      "fail": "Le schéma contient des numéros de téléphone sans aucune consigne de traitement dans le dépôt.",
+      "verify": "Depuis les instructions de l’agent, retrouver l’inventaire, le comparer aux champs du schéma et faire confirmer par l’équipe les règles de traitement et de conservation associées.",
+      "na": "L’application ne traite aucune donnée personnelle."
+    },
+    "en": {
+      "partial": "The guide explains how to mask email addresses but not how long to keep them.",
+      "fail": "The schema includes phone numbers, but the repository gives no handling instructions.",
+      "verify": "Start from the agent instructions, match the inventory to the schema fields and ask the team to confirm the corresponding handling and retention rules."
+    }
+  },
+  "ci-on-push": {
+    "fr": {
+      "pass": "Sur au moins 16 des 20 derniers changements, la compilation et les tests applicables ont réussi sur la bonne révision avant son intégration. Distinguez les résultats obtenus après l’envoi.",
+      "partial": "Sur les 20 derniers changements, 13 ont passé tous les contrôles requis et 7 ont été intégrés sans tests.",
+      "fail": "Aucun des 20 changements n’est passé par une CI ou un contrôle local obligatoire.",
+      "verify": "Sur les 20 derniers changements intégrés, compter chaque PR une fois et les commits directs séparément. Pour chaque application touchée, chercher les résultats des contrôles requis sur la révision intégrée ou la preuve du contrôle local obligatoire. Il faut 16 passages sur 20 ; de 10 à 15, le résultat est partiel. Distinguer une trace inaccessible d’un contrôle omis."
+    },
+    "en": {
+      "partial": "Of the last 20 changes, 13 passed all required checks and 7 landed without tests.",
+      "fail": "None of the 20 changes went through CI or a required local gate.",
+      "verify": "Show that all applicable builds and tests finished successfully on the right revision before integration on at least 16 of 20 changes. Count later feedback separately."
+    }
+  },
+  "ci-under-10min": {
+    "fr": {
+      "pass": "La durée médiane des contrôles obligatoires sur les exécutions récentes est inférieure à 10 minutes. Résultat partiel entre 10 et 20 minutes. Sans CI, ce critère ne s’applique pas : `loop-full-check-under-10min` mesure déjà la durée du contrôle local.",
+      "partial": "Sur les 20 derniers changements, le verdict médian arrive en 14 minutes.",
+      "fail": "Même hors temps d’attente, la durée médiane des contrôles requis atteint 27 minutes.",
+      "verify": "Pour chacun des 20 derniers changements, mesurer du début du premier contrôle requis à la fin du dernier, hors attente en file et attente d’approbation. En cas de file de fusion, utiliser son exécution. Calculer la médiane des durées. Sans CI, marquer ce critère sans objet et mesurer le contrôle local séparément.",
+      "na": "Le dépôt n’utilise pas de CI."
+    },
+    "en": {
+      "partial": "Across the last 20 changes, the median time to verdict is 14 minutes.",
+      "fail": "Even excluding waits, required checks take a median of 27 minutes.",
+      "verify": "For each of the last 20 changes, measure from the start of the first required check to the end of the last, excluding queue and approval waits. Use the merge queue run where applicable. Take the median of those durations. Without CI, mark this criterion not applicable and time the local check separately."
+    }
+  },
+  "ci-branch-protection": {
+    "fr": {
+      "pass": "La forge impose les contrôles avant toute intégration sur la branche par défaut (contrôles de statut obligatoires, file ou train de fusion), interdit les envois forcés et la suppression de la branche, et applique des règles de revue conformes à la politique de l’équipe. Les envois directs sur le tronc sont acceptés si ces mêmes contrôles peuvent les bloquer : les équipes qui travaillent sur le tronc ne sont pas tenues d’utiliser des pull requests.",
+      "partial": "La forge impose les tests et la revue prévue, mais autorise encore les envois forcés.",
+      "fail": "La forge accepte les changements sur la branche par défaut même quand les tests échouent, sans aucun contrôle obligatoire.",
+      "verify": "Sur la branche par défaut, croiser les protections classiques et les jeux de règles actifs, y compris les dérogations. Vérifier les contrôles bloquants sur chaque voie d’intégration, les interdictions de suppression et d’envoi forcé et la conformité des revues à la politique de l’équipe."
+    },
+    "en": {
+      "partial": "The forge requires tests and the agreed review but still allows force pushes.",
+      "fail": "The forge accepts changes on the default branch even when tests fail, with no required checks.",
+      "verify": "Compare classic protection and active rulesets on the default branch, including bypasses. Check blocking controls on each integration path, bans on deletion and force pushes, and review requirements against team policy."
+    }
+  },
+  "ci-small-prs": {
+    "fr": {
+      "pass": "La taille médiane des changements intégrés à la branche par défaut, PR fusionnées ou commits directs, reste faible (quelques centaines de lignes modifiées au plus, hors fichiers générés et fichiers de verrouillage), et les refactorisations sont séparées des nouvelles fonctionnalités. Résultat partiel si la médiane reste faible mais que les gros changements sont fréquents, environ un sur cinq ou davantage.",
+      "partial": "La médiane est de 90 lignes, mais 6 des 20 derniers changements de l’équipe dépassent 400 lignes.",
+      "fail": "La médiane atteint 900 lignes et les nouvelles fonctionnalités sont mêlées à des refactorisations.",
+      "verify": "Sur les 20 derniers changements de l’équipe, PR et commits directs, exclure fichiers générés, fichiers de verrouillage, instantanés, renommages purs et suppressions. Calculer la médiane et compter les changements dépassant environ 400 lignes ; lire les diffs pour repérer les refactorisations mêlées aux fonctionnalités. Présenter aussi les chiffres avec les robots de dépendances, en comptant les agents de code dans l’équipe. Pour la fréquence, 4 gros changements sur 20 restent acceptés. À partir de 5, même une petite médiane donne un résultat partiel."
+    },
+    "en": {
+      "partial": "The median is 90 lines, but 6 of the last 20 team changes exceed 400 lines.",
+      "fail": "The median reaches 900 lines and features are mixed with refactorings.",
+      "verify": "For the last 20 team changes, including PRs and direct commits, exclude generated files, lockfiles, snapshots, pure renames and deletions. Calculate the median, count changes over roughly 400 lines and inspect diffs for refactorings mixed with features. Also report figures including dependency bots, counting coding agents as team members throughout. For the frequency check, up to 4 large changes out of 20 are allowed; 5 or more make an otherwise small median partial."
+    }
+  },
+  "ci-rollback": {
+    "fr": {
+      "pass": "Il existe une procédure de retour arrière documentée et testée (annulation du changement suivie d’un redéploiement ou remise en service de la version précédente), et l’équipe l’a déjà utilisée.",
+      "partial": "La procédure décrit comment rétablir la version précédente, mais l’équipe confirme ne l’avoir jamais essayée.",
+      "fail": "L’équipe confirme qu’elle improvise chaque retour arrière, sans procédure ni méthode éprouvée.",
+      "verify": "Demander à l’équipe un exemple daté d’exercice ou de retour arrière et comparer la procédure aux traces de déploiement qui identifient la version rétablie.",
+      "na": "Rien n’est déployé à partir de ce dépôt."
+    },
+    "en": {
+      "partial": "The runbook explains how to restore the previous release, but the team confirms it has never tried it.",
+      "fail": "The team confirms it improvises each rollback without a runbook or a tested method.",
+      "verify": "Ask the team for a dated drill or rollback example and compare the documented steps with deployment records identifying the restored version."
+    }
+  },
+  "ci-release-automation": {
+    "fr": {
+      "pass": "Un outil (release-please, Changesets, semantic-release ou équivalent) détermine les versions, génère le journal des modifications et assure la publication à partir de l’historique des commits.",
+      "partial": "L’outil calcule le numéro de version et rédige les notes, mais une personne publie le paquet à la main.",
+      "fail": "L’équipe choisit la version, rédige les notes et publie le paquet entièrement à la main.",
+      "verify": "À partir d’une publication existante, relier les commits depuis la version précédente au numéro et aux notes générés, puis retrouver dans le journal du workflow l’étape qui a effectivement publié cette version.",
+      "na": "Le dépôt ne publie rien de versionné (le critère reste applicable au déploiement continu d’un service unique sans notes de version)."
+    },
+    "en": {
+      "partial": "The tool calculates the version and writes the notes, but a person publishes the package manually.",
+      "fail": "The team picks the version, writes the notes and publishes the package entirely by hand.",
+      "verify": "For an existing release, trace the commits since the previous release to the generated version and notes, then locate the step that actually published that version in the workflow log."
+    }
+  },
+  "x-ci-preview-envs": {
+    "fr": {
+      "pass": "Les pull requests sont déployées dans un environnement éphémère ou de prévisualisation dont l’URL est publiée sur la PR.",
+      "partial": "La prévisualisation existe, mais son URL ne figure que dans les journaux de déploiement.",
+      "fail": "Aucune version de l’application n’est déployée avant la fusion.",
+      "verify": "Sur une PR ouverte, comparer l’URL publiée à celle du déploiement de prévisualisation et vérifier que le commit déployé correspond à celui de la PR.",
+      "na": "L’application n’est ni un service déployé ni un site déployé."
+    },
+    "en": {
+      "partial": "The preview exists, but its URL appears only in deployment logs.",
+      "fail": "No version of the app is deployed before merge.",
+      "verify": "On an open PR, match the posted URL to the preview deployment and check that the deployed commit belongs to that PR."
+    }
+  },
+  "ctx-readme-commands": {
+    "fr": {
+      "pass": "Le README ou un guide du projet facile à trouver donne les commandes à jour pour préparer l’environnement, compiler ou utiliser le projet et effectuer les vérifications. Suivre les liens explicites vers les guides de contribution et de test. Résultat partiel si une étape manque ou n’est plus à jour.",
+      "partial": "Le guide explique comment installer et lancer l’application, mais renvoie à une tâche de test supprimée.",
+      "fail": "Le README ne contient qu’une capture d’écran, sans commande ni lien vers un guide.",
+      "verify": "Pour chaque application, suivre les liens du README et comparer les commandes de préparation, de compilation ou d’utilisation et de vérification aux tâches ou points d’entrée actuels, en contrôlant le répertoire de départ."
+    },
+    "en": {
+      "partial": "The guide explains setup and startup but points to a test task that no longer exists.",
+      "fail": "The README contains only a screenshot, with no commands or links to a guide.",
+      "verify": "For each app, follow README links and match setup, build or usage, and check commands to current tasks or entry points, checking the working directory for each."
+    }
+  },
+  "ctx-agent-instructions": {
+    "fr": {
+      "pass": "Les consignes propres au dépôt indiquent les commandes exactes et les pièges à éviter. Les détails restent faciles à retrouver. Un texte générique ou incomplet vaut Partiel, un modèle vide vaut Non.",
+      "partial": "AGENTS.md signale que les tests doivent partir de la racine, mais ne donne pas la commande.",
+      "fail": "AGENTS.md ne contient que les rubriques vides du modèle.",
+      "verify": "Ouvrir le fichier réellement lu par l’agent, suivre les renvois et vérifier sa longueur. Comparer les commandes aux tâches de la CI et confirmer les pièges signalés dans le code ou auprès de l’équipe."
+    },
+    "en": {
+      "partial": "AGENTS.md warns that tests must run from the root but omits the command.",
+      "fail": "AGENTS.md contains only empty template headings.",
+      "verify": "Open the file the agent actually reads, follow references and check its length. Match commands against CI tasks and confirm the stated pitfalls in the code or with the team."
+    }
+  },
+  "ctx-ticket-acceptance": {
+    "fr": {
+      "pass": "Un échantillon de tickets récents présente des critères d’acceptation explicites et les tickets de bug indiquent les étapes de reproduction ou un test qui échoue.",
+      "partial": "Le ticket précise le total attendu sur la facture, mais ne donne ni étapes de reproduction ni test en échec.",
+      "fail": "Les tickets de bug se limitent à des titres comme « Corriger la facture », sans résultat attendu ni reproduction.",
+      "verify": "Dans l’outil où l’équipe rédige ses tickets, relever sur des tickets récents pris en charge les résultats vérifiables attendus et, pour chaque bug, les étapes de reproduction ou le test en échec. Lire les tickets remplis, pas seulement le modèle."
+    },
+    "en": {
+      "partial": "The ticket states the expected invoice total but gives neither steps to reproduce nor a failing test.",
+      "fail": "Bug tickets contain only titles like “Fix invoice,” with no expected outcome or reproduction details.",
+      "verify": "In the tracker where the team writes its tickets, inspect recent work the team accepted for observable outcomes and, for each bug, reproduction steps or a failing test. Read the actual tickets, not just the template."
+    }
+  },
+  "ctx-adr": {
+    "fr": {
+      "pass": "Un dossier consacré aux décisions contient des fiches datées pour les choix structurants, y compris les décisions récentes.",
+      "partial": "Les fiches datées expliquent le choix initial du stockage, mais pas la migration récente vers une autre base.",
+      "fail": "Le dossier des décisions ne contient qu’un modèle vierge.",
+      "verify": "Repérer des choix structurants récents dans les changements intégrés ou les confirmer avec l’équipe, puis retrouver dans le dossier la fiche datée correspondant à chacun."
+    },
+    "en": {
+      "partial": "Dated records cover the initial storage choice but not the recent move to a different database.",
+      "fail": "The decisions folder contains only a blank template.",
+      "verify": "Identify recent architectural choices in integrated changes or confirm them with the team, then locate the matching dated record for each in the decisions folder."
+    }
+  },
+  "ctx-doc-freshness-check": {
+    "fr": {
+      "pass": "La CI ou une tâche planifiée vérifie les liens et les chemins référencés dans la documentation et, en cas d’erreur, échoue ou ouvre un ticket.",
+      "partial": "La CI détecte les liens web morts, mais ignore les chemins des fichiers locaux cités dans le guide.",
+      "fail": "La CI ne vérifie que l’orthographe et aucune tâche planifiée ne contrôle les liens ou les chemins.",
+      "verify": "Examiner le déclencheur et le périmètre du contrôle, puis retrouver dans ses rapports un lien cassé et un chemin absent et vérifier que chaque erreur entraîne un échec ou l’ouverture d’un ticket."
+    },
+    "en": {
+      "partial": "CI catches dead web links but ignores local file paths referenced in the guide.",
+      "fail": "CI checks only spelling and no scheduled job checks links or paths.",
+      "verify": "Inspect the trigger and scope of the check, then locate a broken link and a missing path in its reports and confirm each caused a failure or a ticket."
+    }
+  },
+  "ctx-team-skills": {
+    "fr": {
+      "pass": "Les skills, commandes ou prompts utilisés par l’équipe sont conservés dans le dépôt et chacun désigne un responsable (entrée CODEOWNERS ou métadonnées). Résultat partiel s’ils sont versionnés sans responsable ou si seule une règle générale leur attribue un responsable par défaut.",
+      "partial": "Les prompts de revue sont versionnés, mais seule la règle globale de CODEOWNERS les couvre.",
+      "fail": "Les prompts partagés restent dans une conversation privée et ne figurent pas dans le dépôt.",
+      "verify": "Recenser les skills, commandes et prompts partagés, retrouver leurs fichiers suivis et vérifier pour chacun le responsable indiqué dans les métadonnées ou la règle CODEOWNERS qui s’applique effectivement, au-delà de la règle par défaut."
+    },
+    "en": {
+      "partial": "Review prompts are versioned, but only the catch-all CODEOWNERS rule covers them.",
+      "fail": "Shared prompts live in a private chat and are absent from the repository.",
+      "verify": "List shared skills, commands and prompts, locate their tracked files and check each for an owner in metadata or an effective CODEOWNERS rule more specific than the catch-all."
+    }
+  },
+  "ctx-api-docs-generated": {
+    "fr": {
+      "pass": "Un schéma d’API (OpenAPI, GraphQL, protobuf) est généré à partir du code ou comparé au code lors des contrôles obligatoires. Pour une bibliothèque, une documentation de référence générée à partir de son API publique et assortie d’un contrôle de compatibilité convient aussi.",
+      "partial": "Le contrôle compare le schéma OpenAPI au code des routes de lecture, mais ignore les routes d’écriture.",
+      "fail": "Le README décrit les routes à la main, sans schéma généré ni contrôle de conformité.",
+      "verify": "Dans une copie locale, renommer un champ public et vérifier que le schéma régénéré reflète le changement ou que le contrôle obligatoire signale l’écart. Pour une bibliothèque, vérifier aussi que le contrôle de compatibilité détecte la rupture.",
+      "na": "L’application n’expose aucune API."
+    },
+    "en": {
+      "partial": "The check compares the OpenAPI schema with read routes but skips write routes.",
+      "fail": "The README lists routes by hand, with no generated schema or consistency check.",
+      "verify": "Rename a public field in a local copy and check that the regenerated schema reflects the change or the gate flags the mismatch. For a library, also check that the compatibility check catches the breaking change."
+    }
+  },
+  "x-ctx-multi-agent-instructions": {
+    "fr": {
+      "pass": "Un seul fichier de référence (généralement AGENTS.md) contient les instructions et les fichiers propres aux outils se limitent à l’importer ou à y renvoyer.",
+      "partial": "Un outil importe AGENTS.md, mais un autre recopie ses consignes de test.",
+      "fail": "Deux agents reçoivent des commandes de test contradictoires dans des fichiers indépendants.",
+      "verify": "Suivre les imports et les liens de chaque fichier propre à un outil jusqu’à la même source et vérifier qu’aucun ne reprend de consigne en parallèle.",
+      "na": "Un seul point d’entrée pour les consignes, ou aucun."
+    },
+    "en": {
+      "partial": "One tool imports AGENTS.md, but another copies its test instructions.",
+      "fail": "Two agents get conflicting test commands from independent files.",
+      "verify": "Follow each tool file’s imports and links to the same source and check that none of the files repeats instructions."
+    }
+  },
+  "x-ctx-nested-instructions": {
+    "fr": {
+      "pass": "Chaque application ou composant majeur ayant ses propres commandes ou conventions dispose d’un fichier d’instructions local, et le fichier racine reste un guide d’orientation.",
+      "partial": "L’API a son guide local, mais les commandes propres au mobile restent enfouies dans le fichier racine.",
+      "fail": "Toutes les consignes des applications sont regroupées à la racine, sans aucun fichier local.",
+      "verify": "Recenser les composants dont les scripts ou conventions diffèrent, puis partir du guide racine pour retrouver leurs particularités dans chaque fichier local.",
+      "na": "Le dépôt ne contient qu’une petite application."
+    },
+    "en": {
+      "partial": "The API has a local guide, but mobile-specific commands are buried in the root file.",
+      "fail": "All app instructions sit in the root file with no local guides.",
+      "verify": "Identify components with distinct scripts or conventions, then use the root guide to find those differences in each local file."
+    }
+  },
+  "x-ctx-architecture-doc": {
+    "fr": {
+      "pass": "Une vue d’ensemble de l’architecture nomme les applications et services, décrit leurs échanges et indique où se trouve le code de chacun. Elle correspond à l’état du dépôt.",
+      "partial": "Le schéma montre les échanges entre l’API et le worker, sans indiquer où trouver leur code.",
+      "fail": "Le seul schéma décrit un monolithe supprimé depuis la séparation des services.",
+      "verify": "Comparer les chemins indiqués à l’arborescence actuelle et suivre un échange décrit, par exemple de la publication d’un message dans l’API à sa lecture par le worker."
+    },
+    "en": {
+      "partial": "The diagram shows how the API and worker communicate but gives no code locations.",
+      "fail": "The only diagram shows a monolith removed when the services split.",
+      "verify": "Compare the documented paths to the current tree and trace a documented exchange, such as a message published by the API and read by the worker."
+    }
+  },
+  "x-ctx-instructions-validated": {
+    "fr": {
+      "pass": "Un contrôle automatique valide les chemins et les commandes des consignes destinées aux agents. Le contrôle des liens de la documentation générale ne suffit pas.",
+      "partial": "Un contrôle automatique vérifie les chemins, mais pas les commandes.",
+      "fail": "La CI vérifie seulement la mise en forme du Markdown.",
+      "verify": "Dans une copie de test, remplacer un chemin et un nom de tâche par des références inexistantes et vérifier que le contrôle de CI ou la tâche planifiée signale les deux."
+    },
+    "en": {
+      "partial": "An automated check validates paths but not commands.",
+      "fail": "CI checks only Markdown formatting.",
+      "verify": "In a test copy, replace a path and a task name with nonexistent references and confirm that the CI or scheduled check reports both."
+    }
+  },
+  "obs-structured-logs": {
+    "fr": {
+      "pass": "L’application utilise un outil de journalisation structurée (paires clé-valeur ou JSON) et sa sortie est lisible en local. Le résultat est partiel si des appels à print et à l’outil de journalisation coexistent.",
+      "partial": "Les requêtes sont journalisées en JSON, mais les erreurs sont encore affichées avec print.",
+      "fail": "Le serveur affiche seulement des phrases libres dans le terminal.",
+      "verify": "Exécuter en local une requête valide puis une requête invalide et retrouver le chemin et le statut sous forme de champs distincts dans les deux sorties.",
+      "na": "L’application ne produit aucun journal à l’exécution (bibliothèque pure)."
+    },
+    "en": {
+      "partial": "Requests are logged as JSON, but errors still go through print.",
+      "fail": "The server prints only free-form messages to the terminal.",
+      "verify": "Send a valid request and an invalid one locally and look for separate path and status fields in both log entries."
+    }
+  },
+  "obs-traces-metrics-dev": {
+    "fr": {
+      "pass": "L’application est instrumentée (OpenTelemetry ou équivalent) et l’environnement de développement comprend un collecteur local ou un outil local de visualisation.",
+      "partial": "Le service émet des traces, mais le seul collecteur configuré est en production.",
+      "fail": "Le service ne mesure pas les appels et ne produit aucune trace.",
+      "verify": "Envoyer une requête de test en local et retrouver sa trace et la variation du compteur de requêtes dans le collecteur ou l’outil de visualisation local.",
+      "na": "L’application n’est pas un service en cours d’exécution."
+    },
+    "en": {
+      "partial": "The service emits traces, but the only configured collector is in production.",
+      "fail": "The service neither measures calls nor emits traces.",
+      "verify": "Send a local test request and find its trace and the change in the request counter in the local collector or viewer."
+    }
+  },
+  "obs-run-locally": {
+    "fr": {
+      "pass": "Une seule commande démarre l’application et ses dépendances en local, et un agent peut la piloter (automatisation du navigateur, ligne de commande, appels API). Le résultat est partiel si elle démarre sans que l’agent puisse la piloter.",
+      "partial": "L’application démarre, mais une connexion interactive réservée aux salariés bloque tout accès de l’agent.",
+      "fail": "Le serveur s’arrête au démarrage faute de base de données locale.",
+      "verify": "Lancer la commande de développement documentée, puis faire ouvrir à l’agent une fiche de test dans l’interface locale ou via l’API et comparer son contenu aux données de test.",
+      "na": "L’application est une bibliothèque sans composant à démarrer."
+    },
+    "en": {
+      "partial": "The app starts, but an employee-only interactive login blocks all agent access.",
+      "fail": "The server exits at startup because the local database is missing.",
+      "verify": "Run the documented development command, then have the agent open a test record through the local UI or API and compare its contents with the fixture."
+    }
+  },
+  "obs-error-tracking": {
+    "fr": {
+      "pass": "Un outil de suivi des erreurs est intégré et les événements indiquent la version livrée ainsi que le contexte de la requête ou de la trace.",
+      "partial": "Les exceptions sont regroupées par version, mais aucun événement ne renvoie à une requête ou à une trace.",
+      "fail": "Chaque exception apparaît seulement dans la console du serveur.",
+      "verify": "Déclencher deux fois la même exception dans un test isolé et vérifier dans l’outil de test que les occurrences regroupées portent la version et le contexte de requête ou de trace.",
+      "na": "L’application n’est ni un service en cours d’exécution ni un client distribué."
+    },
+    "en": {
+      "partial": "Exceptions are grouped by release, but no event links to a request or trace.",
+      "fail": "Exceptions appear only in the server console.",
+      "verify": "Trigger the same exception twice in an isolated test and check the grouped events in the test tracker for the release and request or trace context."
+    }
+  },
+  "obs-health-alerts": {
+    "fr": {
+      "pass": "Le service expose un point de terminaison de contrôle de santé et les règles d’alerte dirigent les notifications vers l’équipe responsable. Le résultat est partiel si seul le point de terminaison existe.",
+      "partial": "La route de santé répond en local, mais aucune règle ne surveille ses échecs.",
+      "fail": "Le service ne propose ni route de santé ni alerte en cas d’indisponibilité.",
+      "verify": "Interroger la route de santé en local, puis simuler une réponse en échec dans le test des règles et vérifier le destinataire prévu sans envoyer de notification.",
+      "na": "L’application n’est pas un service en cours d’exécution."
+    },
+    "en": {
+      "partial": "The health endpoint responds locally, but no rule monitors failures.",
+      "fail": "The service has neither a health endpoint nor an outage alert.",
+      "verify": "Query the local health endpoint, then simulate a failed response in the alert rule test and check the intended recipient without sending a notification."
+    }
+  },
+  "x-obs-runbooks": {
+    "fr": {
+      "pass": "Les procédures relatives aux incidents et opérations courants figurent dans le dépôt ou dans une source accessible à l’agent via un lien.",
+      "partial": "Le dépôt décrit la sauvegarde habituelle, mais pas la marche à suivre quand la file se bloque régulièrement.",
+      "fail": "Seule la personne d’astreinte sait comment traiter les incidents récurrents.",
+      "verify": "Comparer les incidents et opérations récurrents à l’index des procédures, puis ouvrir les fiches avec les droits de l’agent sans exécuter les interventions.",
+      "na": "L’équipe n’exploite aucun système depuis ce dépôt."
+    },
+    "en": {
+      "partial": "The repository covers routine backups but not the recurring queue stalls.",
+      "fail": "Only the on-call engineer knows how to handle recurring incidents.",
+      "verify": "Match recurring incidents and operations to the runbook index, then open the entries with the agent’s permissions without performing the procedures."
+    }
+  },
+  "x-obs-deploy-markers": {
+    "fr": {
+      "pass": "Les journaux, les traces et les erreurs indiquent la version livrée ou le commit, et les déploiements sont signalés dans les tableaux de bord.",
+      "partial": "Le commit figure dans les journaux, mais pas dans les traces ni les erreurs.",
+      "fail": "Aucun signal ne porte de version et le tableau de bord ne signale aucun déploiement.",
+      "verify": "Pour une livraison passée, retrouver son marqueur sur le tableau de bord et comparer sa version ou son commit aux valeurs d’un journal, d’une trace et d’une erreur de cette livraison.",
+      "na": "L’application n’est pas déployée."
+    },
+    "en": {
+      "partial": "Logs include the commit, but traces and errors do not.",
+      "fail": "No signal carries a version and the dashboard shows no deployment markers.",
+      "verify": "Find a past release’s dashboard marker and compare its version or commit to a log entry, a trace and an error from that release."
+    }
+  },
+  "obs-reproduce-failure": {
+    "en": {
+      "partial": "The report identifies the failing test and command, but no replay was recorded.",
+      "fail": "The check fails without identifying the scenario, command or inputs.",
+      "verify": "Compare the original failure with a replay on the same revision. Without a trace or permission to run, leave this unverified."
+    },
+    "fr": {
+      "pass": "Un échec observé, local ou en CI, désigne le scénario et les entrées utiles sans exposer de secret. Une trace montre que le même échec a été reproduit avec la commande indiquée. Un test de régression exécuté avant et après correction convient.",
+      "partial": "Le rapport nomme le test en échec et la commande, sans trace de reproduction.",
+      "fail": "Le contrôle échoue sans identifier le scénario, la commande ni les entrées.",
+      "verify": "Comparer un échec et sa reproduction sur la même révision. Sans trace et sans autorisation d’exécution, laisser non vérifié."
+    }
+  },
+  "gov-agent-prs-identified": {
+    "fr": {
+      "pass": "Les changements rédigés par un agent portent un marqueur (mention en fin de message de commit, étiquette, compte robot comme auteur) et sont soumis aux mêmes contrôles obligatoires et règles de revue que les autres.",
+      "partial": "Les PR du robot sont étiquetées, mais dispensées de l’approbation exigée pour les autres PR.",
+      "fail": "Les changements de l’agent passent sous un compte humain sans marqueur et échappent aux contrôles obligatoires.",
+      "verify": "Comparer deux PR de même périmètre sur la même branche cible, l’une humaine et l’autre créée par un agent : relever le marqueur et comparer les contrôles et approbations exigés."
+    },
+    "en": {
+      "partial": "Bot PRs are labeled but exempt from the approval required for other PRs.",
+      "fail": "Agent changes use an unmarked human account and bypass required checks.",
+      "verify": "Compare a human PR and an agent PR affecting the same area and targeting the same branch. Locate the agent marker and compare required checks and approvals."
+    }
+  },
+  "gov-maintenance-agents": {
+    "fr": {
+      "pass": "Des agents ou robots planifiés ouvrent de petites PR de maintenance qui vont au-delà des simples mises à jour de dépendances (documentation, code mort, écarts à corriger).",
+      "partial": "Un agent a corrigé un lien obsolète dans une petite PR, mais uniquement sur demande manuelle.",
+      "fail": "Le seul robot du dépôt se limite à mettre à jour les versions des dépendances.",
+      "verify": "Rapprocher les exécutions planifiées des PR ouvertes par le robot et examiner les lignes modifiées pour repérer des corrections ciblées hors mises à jour de dépendances."
+    },
+    "en": {
+      "partial": "An agent opened a small PR to fix a stale link, but only after a manual request.",
+      "fail": "The repository’s only bot does nothing beyond bumping dependency versions.",
+      "verify": "Match scheduled runs to PRs opened by the bot and inspect the diffs for focused fixes beyond dependency bumps."
+    }
+  },
+  "gov-readiness-tracked": {
+    "fr": {
+      "pass": "Une évaluation de la préparation aux agents (sur cette échelle ou une échelle équivalente) s’exécute à intervalles planifiés ou en intégration continue. Les résultats sont conservés et toute régression déclenche une alerte ou fait échouer un contrôle. Un tableau de notation de la sécurité ne suffit pas à mesurer la préparation aux agents.",
+      "partial": "La CI archive les évaluations, mais une baisse du score passe sans alerte ni échec.",
+      "fail": "Le seul rapport planifié note la sécurité des dépendances.",
+      "verify": "Retrouver deux évaluations archivées par la tâche planifiée ou la CI, puis rejouer localement la comparaison avec un résultat dégradé et constater l’échec ou l’alerte simulée."
+    },
+    "en": {
+      "partial": "CI archives assessments, but a score drop triggers neither an alert nor a failed check.",
+      "fail": "The only scheduled report scores dependency security.",
+      "verify": "Locate two assessments saved by the scheduled job or CI, then rerun the comparison locally with a lower result and check for a failure or simulated alert."
+    }
+  },
+  "gov-risk-based-review": {
+    "fr": {
+      "pass": "Une politique écrite définit la revue requise selon le type de changement ou les chemins concernés, et les règles de la forge l’appliquent.",
+      "partial": "La politique exige une revue des changements de paiement, mais la forge autorise leur fusion sans approbation.",
+      "fail": "Chacun décide au cas par cas si un changement de paiement mérite une revue, sans règle écrite ni contrôle de la forge.",
+      "verify": "Comparer les exigences écrites pour une correction de documentation et une modification des paiements aux approbations imposées par la forge sur les chemins correspondants."
+    },
+    "en": {
+      "partial": "The policy requires review for payment changes, but the forge allows them to merge without approval.",
+      "fail": "Authors decide case by case whether payment changes need review, with no written policy or forge rule.",
+      "verify": "Compare the written requirements for a documentation fix and a payment change with the approvals the forge enforces on the corresponding paths."
+    }
+  },
+  "x-gov-agent-usage-measured": {
+    "fr": {
+      "pass": "L’équipe examine des résultats attribuables aux interventions des agents, par exemple les changements acceptés ou repris. Des relevés agrégés suffisent.",
+      "partial": "L’équipe mesure le nombre de sessions mais pas leurs résultats.",
+      "fail": "Aucune revue des résultats des interventions n’a lieu.",
+      "verify": "Chercher un bilan des interventions et une décision prise à partir de ces résultats. Aucun contenu de session n’est nécessaire."
+    },
+    "en": {
+      "partial": "The team counts sessions without reviewing their outcomes.",
+      "fail": "No one reviews the outcomes of agent interventions.",
+      "verify": "Look for a review of outcomes and a decision based on them. Session contents are not required."
+    }
+  },
+  "tasks-issue-templates": {
+    "fr": {
+      "pass": "Le formulaire proposé à la création sur la branche par défaut ou dans le suivi des tickets demande le contexte, le résultat attendu et les étapes de reproduction.",
+      "partial": "Le formulaire de bug demande le contexte et le résultat attendu, mais pas les étapes pour reproduire le défaut.",
+      "fail": "Le formulaire de bug propose seulement un titre et une zone de texte vide.",
+      "verify": "Ouvrir un brouillon de signalement de bug sans le publier et repérer les invites pour le contexte, le résultat attendu et la suite d’actions qui reproduit le bug."
+    },
+    "en": {
+      "partial": "The bug form asks for context and the expected result but omits reproduction steps.",
+      "fail": "The bug form offers only a title and an empty text box.",
+      "verify": "Verify that the standard issue form on the default branch or tracker asks for context, expected result and reproduction steps."
+    }
+  },
+  "tasks-pr-template": {
+    "fr": {
+      "pass": "Le formulaire de PR demande automatiquement le ticket, le résumé et les preuves de vérification. Un modèle à sélectionner manuellement donne un résultat partiel.",
+      "partial": "Le modèle demande le numéro du ticket et un résumé, mais aucune preuve des tests effectués.",
+      "fail": "La description de la PR s’ouvre vide, sans modèle ni consigne.",
+      "verify": "Prévisualiser le modèle de PR et repérer où indiquer le ticket, résumer la modification et joindre une preuve comme un rapport de test."
+    },
+    "en": {
+      "partial": "The template asks for an issue number and a summary but no evidence of testing.",
+      "fail": "The PR description opens blank, with no template or prompts.",
+      "verify": "The default PR form automatically asks for the ticket, summary and verification evidence. A template that requires manual selection is partial."
+    }
+  },
+  "x-tasks-agent-dispatch": {
+    "fr": {
+      "pass": "Une étiquette, une assignation ou une mention lance un agent sur un ticket, et ce déclencheur est documenté.",
+      "partial": "Une mention lance bien l’agent, mais le guide ne précise pas laquelle utiliser.",
+      "fail": "L’étiquette sert uniquement à trier les tickets et personne ne peut lancer l’agent depuis le suivi des tickets.",
+      "verify": "Sur un ticket déjà traité, rapprocher le déclencheur documenté de l’événement enregistré et retrouver le démarrage de l’agent associé au même numéro de ticket."
+    },
+    "en": {
+      "partial": "A mention starts the agent, but the guide never says which mention to use.",
+      "fail": "The label only sorts tickets and nobody can start the agent from the tracker.",
+      "verify": "On a previously handled ticket, match the documented trigger to the recorded event and locate the agent run that started for that ticket number."
+    }
+  },
+  "product-error-to-ticket": {
+    "fr": {
+      "pass": "L’outil de suivi des erreurs crée automatiquement des tickets pour les erreurs nouvelles ou dont la fréquence augmente et les attribue au service responsable.",
+      "partial": "Une nouvelle erreur de paiement ouvre automatiquement un ticket dans la file générale, sans attribution au service de paiement.",
+      "fail": "L’équipe recopie manuellement chaque nouvelle erreur dans un ticket.",
+      "verify": "Dans un projet de test, simuler une nouvelle erreur puis une hausse des occurrences d’une autre erreur et vérifier pour chacune la création automatique du ticket et le service attribué.",
+      "na": "Le projet ne livre pas de service ni de client dont les erreurs sont collectées."
+    },
+    "en": {
+      "partial": "A new payment error automatically opens a ticket in the general queue without assigning it to the payment service.",
+      "fail": "The team manually copies each new error into a ticket.",
+      "verify": "In a test project, simulate a new error and a spike in a different error. For each, check that a ticket opens automatically and goes to the owning service."
+    }
+  }
+}

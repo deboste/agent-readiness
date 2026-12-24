@@ -107,12 +107,14 @@ def build(lang, work, check):
                     e["proof"] = "run"
         else:
             put(cid, f, v)
+    t.observations_for_fixture(d)
     (r / "findings.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
     hist, tmp = r / "history.jsonl", out / "tmp"
     tmp.mkdir()
     for date, sha, then in story.EARLIER:
         o = json.loads(json.dumps(d))
         o["repo"]["commit"] = sha + "0" * 33
+        t.observations_for_fixture(o)
         for cid, st in then.items():
             f = o["findings"][cid]
             for e in f["apps"].values() if "apps" in f else [f]:

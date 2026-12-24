@@ -1,6 +1,6 @@
-# agent-readiness
+# Atlas Agent Readiness
 
-An Agent Skill plus a Claude Code plugin. The skill is in `skills/agent-readiness/`.
+An Agent Skill plus a Claude Code plugin. The skill is in `skills/atlas-agent-readiness/`.
 
 ## Commands
 
@@ -15,7 +15,7 @@ Run from the root. See [Contributing](CONTRIBUTING.md) for tool versions and the
 - After a rubric change: `python3 tools/check_atlas.py /path/to/atlas-sdlc` (local checkouts, no network).
 - Plugin check: `claude plugin validate . --strict`
 - CI runs the tests on Python 3.12 and 3.13, and on 3.9 through uv (`.github/workflows/ci.yml`). Keep the syntax conservative: no dependency, no feature newer than Python 3.9.
-- Catalogue as Markdown: `python3 skills/agent-readiness/scripts/readiness.py catalogue --lang fr`
+- Catalogue as Markdown: `python3 skills/atlas-agent-readiness/scripts/readiness.py catalogue --lang fr`
 
 ## Rules
 
@@ -28,4 +28,5 @@ Use [the recovery guide](maintainers/operations.md) for a failed check or releas
 - Every criterion has `title` and `question` in English and French. The test suite checks it.
 - A signal is a lead, not a verdict. Keep patterns narrow; a false hit costs the assessor time.
 - `SKILL.md` stays under 500 lines. Detail goes in `references/`, one level deep.
+- Run `tools/sync_alias.py` with Python after editing the canonical skill. Never edit the legacy package directly.
 - Bump `VERSION` in the script, `metadata.version` in `SKILL.md`, both files in `.claude-plugin/` and `package.json` together.

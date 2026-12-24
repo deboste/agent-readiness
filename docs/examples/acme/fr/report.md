@@ -2,7 +2,7 @@
 
 **Niveau 2 sur 5, Vérifiable en local.** L’agent isole un test et vérifie sa correction avant de partager le code.
 
-Score global : 46 % des points sur 70 critères pris en compte. Niveau 3 (Encadré) : 38 % des points, pour un seuil de 80 %. Il manque 17 points. Il faut progresser sur au moins 12 critères. Prérequis : Permissions de l’agent fixées dans la configuration, Contrôles à l’intégration. La marge est inférieure à un point au niveau 2. Un résultat partiel de plus suffirait à repasser sous le seuil.
+Score global : 46 % des points sur 70 critères pris en compte. Niveau 3 (Encadré) : 38 % des points, pour un seuil de 80 %. Il manque 17 points. Il faut progresser sur au moins 12 critères. Prérequis : Permissions de l’agent fixées dans la configuration, Contrôles à l’intégration. La marge est inférieure à un point au niveau 2. Un résultat partiel de plus suffirait à repasser sous le seuil. Niveau 3 : 15/40.
 
 Évaluation réalisée par Claude Code (claude-opus-5-5) le 14 décembre 2026 au commit 7c3e9a14b2. Profil : Atlas. Accès : fichiers du dépôt, forge et exécution de commandes.
 
@@ -90,21 +90,21 @@ Le niveau reste à 2. Le score passe de 45 % à 46 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.19.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.19.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.19.1 |
-| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.19.1 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.19.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.20.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.20.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.20.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.20.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.20.0 |
 
 ## Niveaux
 
 | Niveau | Nom | Points | Seuil | Atteint | Critères |
 |---|---|---|---|---|---|
-| 1 | Exécutable (8 dans les fichiers, 2 en local) | 100 % | 80 % | oui | 5 |
-| 2 | Vérifiable en local (18 dans les fichiers, 2 en local) | 82 % | 80 % | oui | 15 |
-| 3 | Encadré (19 dans les fichiers, 5 sans confirmation) | 38 % | 80 % | non | 20 |
-| 4 | Rapide et observable (25 dans les fichiers, 4 sans confirmation) | 29 % | 80 % | non, provisoire | 20 |
-| 5 | Auto-entretenu (8 dans les fichiers, 2 sans confirmation) | 15 % | 80 % | non | 10 |
+| 1 | Exécutable (8 dans les fichiers, 2 en local) | 10/10 (100 %) | 80 % | oui | 5 |
+| 2 | Vérifiable en local (18 dans les fichiers, 2 en local) | 24.5/30 (82 %) | 80 % | oui | 15 |
+| 3 | Encadré (19 dans les fichiers, 5 sans confirmation) | 15/40 (38 %) | 80 % | non | 20 |
+| 4 | Rapide et observable (25 dans les fichiers, 4 sans confirmation) | 11.5/40 (29 %) | 80 % | non, provisoire | 20 |
+| 5 | Auto-entretenu (8 dans les fichiers, 2 sans confirmation) | 3/20 (15 %) | 80 % | non | 10 |
 
 ## Piliers
 
@@ -259,7 +259,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| Détection des secrets avant le commit `sec-secret-scanning` | 3 | Réussi | Le hook et la CI lancent tous deux gitleaks. (dans les fichiers) Preuve : `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
+| Détection des secrets avant le commit `sec-secret-scanning` | 3 | Réussi | Dans un clone de test, le témoin sain passe. Gitleaks bloque le marqueur dans l’index puis dans un commit sortant malgré sa suppression. La référence distante reste inchangée. La CI bloque aussi le changement. (dans les fichiers) Preuve : `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
 | SAST à chaque PR `sec-sast` | 4 | Échoué | La CI n’effectue aucune analyse statique de sécurité sur les pull requests. (dans les fichiers) Preuve : `.github/workflows/` ne contient que `ci.yml` |
 | Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | 3 | Partiel | Renovate propose les mises à jour. Les actions GitHub sont référencées par leur SHA, mais aucun outil ne recherche les vulnérabilités des dépendances. (dans les fichiers) Preuve : `renovate.json`, `.github/workflows/ci.yml:7` |
 | Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | 3 | Échoué | Malgré les consignes d’AGENTS.md, le profil actif donne un accès sans restriction. (dans les fichiers) Preuve : Profil actif : aucune restriction sur les fichiers, les commandes ou le réseau. |
@@ -347,8 +347,8 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| Modèles de tickets `tasks-issue-templates` | 3 | Réussi | Deux modèles, bug et évolution, demandent le contexte, le résultat attendu et les étapes de reproduction. (dans les fichiers) Preuve : `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml` |
-| Modèle de PR `tasks-pr-template` | 3 | Réussi | Le modèle de PR a les sections Ticket, Summary et Verification. (dans les fichiers) Preuve : `.github/pull_request_template.md` |
+| Modèles de tickets `tasks-issue-templates` | 3 | Réussi | Sur la branche par défaut, les formulaires de bug et d’évolution demandent le contexte, le résultat attendu et les étapes de reproduction. (dans les fichiers) Preuve : `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml` |
+| Modèle de PR `tasks-pr-template` | 3 | Réussi | Le formulaire de PR affiche automatiquement les sections Ticket, Summary et Verification. (dans les fichiers) Preuve : `.github/pull_request_template.md` |
 | Tickets assignables à un agent `x-tasks-agent-dispatch` | 5 | Échoué | Aucun workflow ne lance un agent depuis un ticket. (dans les fichiers) Preuve : `.github/workflows/` |
 
 ### Retours de production (0 %)
@@ -375,4 +375,4 @@ Chaque application doit satisfaire ses propres prérequis. Les prérequis commun
 
 Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) n’est pas une norme.
 
-[Agent Readiness](https://github.com/deboste/agent-readiness) 0.19.1. [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.20.0. [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) (CC BY 4.0)

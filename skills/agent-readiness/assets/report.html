@@ -824,7 +824,7 @@ function drawing(){
   return art+'</svg>';
 }
 var nextTitle=tr('Plan d’action','Action plan'),overview=tr('Synthèse','Overview'),detailsLabel=tr('Détails de l’évaluation','Assessment details');
-var brand='<a class="brand" href="__SKILL_URL__" target="_blank" rel="noopener noreferrer">'+stamp()+'Agent Readiness</a>';
+var brand='<a class="brand" href="__SKILL_URL__" target="_blank" rel="noopener noreferrer">'+stamp()+'Atlas Agent Readiness</a>';
 h.push('<header><div class="mast">'+brand+'<span class="sep">/</span><h1>'+svg('repo')+e(D.repo.name)+'</h1><div class="utilities">'+(D.repo.branch?'<span class="branch">'+svg('branch')+e(D.repo.branch)+'</span>':'')+'<span class="date">'+e(stampDate(D.generated))+'</span>'+tool('info',detailsLabel,'info')+tool('theme',tr('Changer de thème','Switch theme'),'moon')+tool('print',t.print_long,'print')+'</div></div></header><nav aria-label="'+e(t.on_page)+'"></nav>');
 var pages=[['overview',overview],['next',nextTitle],['criteria',tr('Critères','Criteria')],['since',tr('Évolution','History')],['method',t.method]];
 function statLink(id,label){return '<a class="text-link" href="#'+id+'">'+e(label)+svg('arrow')+'</a>';}
@@ -1077,7 +1077,7 @@ function record(rows){
 h.push('<article id="method" class="page"><h2>'+e(t.method)+'</h2>'+record(d.method)+
   '<section id="metadata"><h2>'+detailsLabel+'</h2>'+record(d.metadata)+gapNotes+
   (nx&&nx.close?'<p class="note">'+e(nx.close)+'</p>':'')+'</section></article><footer>'+
-  '<a href="__SKILL_URL__" target="_blank" rel="noopener noreferrer">Agent Readiness</a> '+e(D.skill_version)+' · '+
+  '<a href="__SKILL_URL__" target="_blank" rel="noopener noreferrer">Atlas Agent Readiness</a> '+e(D.skill_version)+' · '+
   '<a href="__ATLAS_URL__" target="_blank" rel="noopener noreferrer">Atlas AI SDLC</a> (CC BY 4.0)</footer>');
 app.innerHTML=h.join('');
 if(!brief){

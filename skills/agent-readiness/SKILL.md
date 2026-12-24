@@ -1,6 +1,7 @@
 ---
 name: agent-readiness
 description: >-
+  Compatibility name for Atlas Agent Readiness. Prefer atlas-agent-readiness if both are installed.
   Measure how ready a repository is for AI coding agents, on the Atlas AI SDLC scale
   (11 pillars, 6 levels, 70 criteria), then help close the gaps.
   Works on a single app, a monorepo with several apps, or a set of repositories, whatever
@@ -14,11 +15,12 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Without Python, give observations only, never a score. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf,svg] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.19.1"
+  internal: "true"
+  version: "0.20.0"
   model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
 ---
 
-# Agent readiness
+# Atlas Agent Readiness
 
 You assess a repository against a fixed catalogue of criteria, with evidence, then a script
 computes the level. You judge; the script counts. Never compute a level or a rate yourself.
@@ -93,6 +95,9 @@ Keep any helper files inside `<out>/work` after collection.
    and `fix` for confirmed gaps. Iterate `data["findings"].items()` (an object keyed by ID).
    Read [references/assessment.md](references/assessment.md) before assigning statuses. Work from
    the same revision, units and access throughout. Record observations before looking at points.
+   For new audits, follow [references/observations.md](references/observations.md) for the
+   five checks that require structured evidence in findings@4. Record the controlling process,
+   distinguish integration from publication and keep any redacted receipts private.
    For each entry with `basis_options`, choose the case that describes the facts, then use its
    listed status. Put `basis` beside `status` in each scored app or on the single finding.
    A combined lint/test command is not a focused invocation. A runtime matrix does not specify

@@ -2,18 +2,18 @@
   <img src="docs/assets/logo.svg" width="96" height="96" alt="">
 </p>
 
-<h1 align="center">agent-readiness</h1>
+<h1 align="center">Atlas Agent Readiness</h1>
 
 <p align="center">
-  Découvrez ce qu’un agent de code peut faire dans votre dépôt et ce qui lui manque pour aller plus loin.<br>
-  Un skill pour Claude Code, Codex, Cursor, Gemini CLI et les autres outils compatibles avec le format Agent Skills.
+  Votre dépôt est-il prêt pour les agents de code ? Ce skill open source évalue chaque application sur une échelle de 0 à 5 et propose des corrections à partir des preuves recueillies.<br>
+  Pour des agents comme Claude Code, Codex, Cursor ou Gemini CLI.
 </p>
 
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=version" alt="Dernière version"></a>
   <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html"><img src="docs/self-assessment/fr/badge.svg" alt="Auto-évaluation Agent Readiness : niveau 2/5"></a>
-  <a href="https://www.skills.sh/deboste/agent-readiness/agent-readiness"><img src="https://img.shields.io/badge/skills.sh-audits%20de%20s%C3%A9curit%C3%A9-45556c" alt="Audits de sécurité sur skills.sh"></a>
+  <a href="https://www.skills.sh/deboste/agent-readiness/atlas-agent-readiness"><img src="https://img.shields.io/badge/skills.sh-audits%20de%20s%C3%A9curit%C3%A9-45556c" alt="Audits de sécurité sur skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness?label=licence" alt="Licence MIT"></a>
 </p>
 
@@ -24,6 +24,20 @@
   <a href="https://sdlc.edebost.com/fr/agent-readiness/">Site</a> ·
   <a href="README.md">English</a>
 </p>
+
+## Installer
+
+Dans le dépôt à évaluer, avec Git, Python 3.9 ou plus récent et Node.js pour `npx` :
+
+```bash
+npx skills add deboste/agent-readiness --skill atlas-agent-readiness
+```
+
+Ouvrez votre agent et demandez-lui « Évalue ce dépôt avec Atlas Agent Readiness. Montre-moi ce qui bloque le niveau suivant et cite les preuves. »
+
+[Essayer le simulateur sans installation](https://deboste.github.io/agent-readiness/self-assessment/fr/report.html#next) · [Autres installations](#autres-installations) · [GitHub Action](ACTION.fr.md) · [Comparer 50 projets](https://deboste.github.io/agent-readiness/benchmark/fr/)
+
+Avec le [CLI skills](https://github.com/vercel-labs/skills), ajoutez `-g` pour tous vos projets ou `-a codex` pour cibler un agent.
 
 ## Modes
 
@@ -52,7 +66,9 @@ Les tests ont réussi avant chacune des 20 fusions examinées. Pour le niveau 3,
   </a>
 </p>
 
-## Installer
+## Autres installations
+
+**Vous utilisez déjà agent-readiness ?** L’ancienne commande `--skill agent-readiness` installe toujours le même moteur. Gardez une seule copie. Le plugin Claude Code conserve son nom. Vos fichiers `.agent-readiness.json`, rapports et historiques restent en place.
 
 ### Claude Code
 
@@ -63,25 +79,15 @@ Lancez ces deux commandes dans Claude Code :
 /plugin install agent-readiness@atlas-sdlc
 ```
 
-### Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot et les autres agents
-
-Avec [skills](https://github.com/vercel-labs/skills), une seule commande installe le skill pour les agents détectés dans le projet :
-
-```bash
-npx skills add deboste/agent-readiness --skill agent-readiness
-```
-
-Utilisez `-g` pour installer le skill dans tous vos projets. Pour cibler Codex, ajoutez `-a codex`. Remplacez `codex` par le nom de l’agent de votre choix.
-
 ### Télécharger
 
 Téléchargez l’archive ZIP de la [dernière version](https://github.com/deboste/agent-readiness/releases/latest). Vous trouverez son empreinte SHA-256 sur la même page. Décompressez l’archive dans le dossier des skills de votre agent :
 
 ```bash
-curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/agent-readiness.zip
-curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/agent-readiness.zip.sha256
-shasum -a 256 -c agent-readiness.zip.sha256
-mkdir -p .agents/skills && unzip -q agent-readiness.zip -d .agents/skills
+curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/atlas-agent-readiness.zip
+curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/atlas-agent-readiness.zip.sha256
+shasum -a 256 -c atlas-agent-readiness.zip.sha256
+mkdir -p .agents/skills && unzip -q atlas-agent-readiness.zip -d .agents/skills
 ```
 
 | Agent | Dossier du projet | Dossier pour tous les projets |
@@ -103,12 +109,12 @@ pi install git:github.com/deboste/agent-readiness
 ### Mettre à jour
 
 - Claude Code, dans un terminal : `claude plugin marketplace update atlas-sdlc`, puis `claude plugin update agent-readiness@atlas-sdlc`
-- CLI skills : `npx skills update agent-readiness`
+- CLI skills : `npx skills update atlas-agent-readiness`
 - Archive : supprimez l’ancien dossier, puis décompressez la dernière version :
 
   ```bash
-  rm -rf .agents/skills/agent-readiness
-  unzip -q agent-readiness.zip -d .agents/skills
+  rm -rf .agents/skills/atlas-agent-readiness
+  unzip -q atlas-agent-readiness.zip -d .agents/skills
   ```
 
 ## Utiliser
@@ -117,7 +123,7 @@ Après [l’installation](#installer), ouvrez votre agent dans le dépôt et dem
 
 **Par défaut, l’agent lit les fichiers et produit un rapport avec un plan d’action.** Il lui faut votre accord pour lancer les commandes du projet, consulter les résultats de CI ou modifier le code.
 
-Pour lancer directement le skill, utilisez `/agent-readiness:agent-readiness` dans Claude Code (plugin), `$agent-readiness` dans Codex ou `/skill:agent-readiness` dans Pi.
+Pour lancer directement le skill, utilisez `/agent-readiness:atlas-agent-readiness` dans Claude Code (plugin), `$atlas-agent-readiness` dans Codex ou `/skill:atlas-agent-readiness` dans Pi.
 
 ### Auditer
 
@@ -133,7 +139,7 @@ Par défaut, l’agent propose un plan pour atteindre le niveau suivant (`fix=pl
 
 ### Corriger
 
-Indiquez les problèmes à résoudre et [ce que vous attendez de l’agent](skills/agent-readiness/references/remediation.md) :
+Indiquez les problèmes à résoudre et [ce que vous attendez de l’agent](skills/atlas-agent-readiness/references/remediation.md) :
 
 - `fix=apply` applique les corrections choisies sur une branche, puis réévalue le dépôt. Pour les permissions, les hooks, la configuration MCP ou la CI, l’agent vous soumet le détail des modifications pour accord avant de les appliquer. Ajoutez `access=files,exec` pour autoriser les contrôles locaux.
 - `fix=tickets` prépare les tickets dans `tickets.json`. Vous choisissez lesquels publier et dans quel outil.
@@ -145,7 +151,7 @@ Conservez le dossier `.agent-readiness/` pour suivre les progrès et repérer le
 
 ## Ce que vous obtenez
 
-Le rapport HTML fonctionne hors ligne. Ouvrez un critère pour voir les preuves par application et la marche à suivre pour vérifier une correction. Utilisez `report=gaps` pour cibler les échecs, les résultats partiels et les points à vérifier. Les [rapports](skills/agent-readiness/references/reports.md) sont disponibles en français et en anglais, en HTML, Markdown, JSON ou PDF.
+Le rapport HTML fonctionne hors ligne. Ouvrez un critère pour voir les preuves par application et la marche à suivre pour vérifier une correction. Utilisez `report=gaps` pour cibler les échecs, les résultats partiels et les points à vérifier. Les [rapports](skills/atlas-agent-readiness/references/reports.md) sont disponibles en français et en anglais, en HTML, Markdown, JSON ou PDF.
 
 Pour partager un extrait, demandez `report=share` et précisez les groupes à inclure : niveau, répartition des statuts ou état des vérifications. L’agent crée une copie séparée en Markdown, HTML ou JSON, sans nom de dépôt, chemin ni extrait de preuve. `report=summary` reste une synthèse interne.
 
@@ -153,7 +159,7 @@ Pour partager un extrait, demandez `report=share` et précisez les groupes à in
 
 Demandez à votre agent : « Exporte le niveau obtenu sous forme de badge et de résumé Markdown (`report=share formats=md,svg`). Donne-moi le code Markdown pour rendre le badge cliquable. »
 
-Vérifiez `badge.svg` et `report.md` avant de les publier. Les deux fichiers sont générés hors ligne. Précisez la date et la révision évaluée pour situer le résultat. [Exemple en ligne de commande](skills/agent-readiness/references/reports.md)
+Vérifiez `badge.svg` et `report.md` avant de les publier. Les deux fichiers sont générés hors ligne. Précisez la date et la révision évaluée pour situer le résultat. [Exemple en ligne de commande](skills/atlas-agent-readiness/references/reports.md)
 
 ### Exemple Acme
 
@@ -206,7 +212,7 @@ Atlas répartit 70 critères sur cinq niveaux : 5, 15, 20, 20 et 10. Les migrati
 
 Les critères ajoutés par votre équipe apparaissent dans le rapport sans modifier le niveau.
 
-Dans `.agent-readiness.json`, votre équipe peut définir des options par défaut, imposer un statut ou ajouter ses propres critères. Voir le [guide de personnalisation](skills/agent-readiness/references/customization.md) (en anglais).
+Dans `.agent-readiness.json`, votre équipe peut définir des options par défaut, imposer un statut ou ajouter ses propres critères. Voir le [guide de personnalisation](skills/atlas-agent-readiness/references/customization.md) (en anglais).
 
 ## L’échelle
 
@@ -231,16 +237,18 @@ Les outils cités ne sont que des exemples. Un outil équivalent convient, même
 Vous pouvez aussi consulter une règle sans lancer d’audit. Depuis la racine du dépôt source du skill :
 
 ```bash
-python3 skills/agent-readiness/scripts/readiness.py explain loop-single-test --lang fr
+python3 skills/atlas-agent-readiness/scripts/readiness.py explain loop-single-test --lang fr
 ```
 
 Pour inclure les constats d’un audit, ajoutez `--results` suivi du chemin vers son fichier `.agent-readiness/results.json`.
 
-Pour treize critères, l’agent précise quel cas correspond aux preuves. Par exemple, si un outil permet de tester un seul fichier mais que la seule commande documentée lance aussi le linter, le critère du test ciblé n’est que partiellement satisfait. Le script [vérifie la cohérence du statut](skills/agent-readiness/references/assessment.md) avant de calculer le niveau. Deux agents peuvent encore interpréter les preuves différemment.
+Pour treize critères, l’agent précise quel cas correspond aux preuves. Par exemple, si un outil permet de tester un seul fichier mais que la seule commande documentée lance aussi le linter, le critère du test ciblé n’est que partiellement satisfait. Le script [vérifie la cohérence du statut](skills/atlas-agent-readiness/references/assessment.md) avant de calculer le niveau. Deux agents peuvent encore interpréter les preuves différemment.
 
-Vous pouvez [recalculer un ancien audit](skills/agent-readiness/references/reports.md#replaying-a-saved-assessment) à partir des constats enregistrés. Pour les audits réalisés à partir de la version 0.18, établissez une nouvelle référence.
+Vous pouvez [recalculer un ancien audit](skills/atlas-agent-readiness/references/reports.md#replaying-a-saved-assessment) à partir des constats enregistrés. Pour les audits réalisés à partir de la version 0.20, établissez une nouvelle référence.
 
 ## Contribuer
+
+Si le rapport vous a aidé, une étoile sur [GitHub](https://github.com/deboste/agent-readiness) aide d’autres équipes à trouver le skill.
 
 Vous avez repéré une erreur dans l’évaluation de votre dépôt ? Signalez-la en suivant les [consignes de contribution](CONTRIBUTING.md). Consultez aussi le [journal des versions](CHANGELOG.md) et la [politique de sécurité](SECURITY.md).
 

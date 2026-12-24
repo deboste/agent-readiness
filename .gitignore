@@ -7,6 +7,10 @@ __pycache__/
 .env
 .env.*
 !.env.example
+/atlas-agent-readiness.zip
+/atlas-agent-readiness.zip.sha256
+/skills/atlas-agent-readiness/LICENSE
+/skills/atlas-agent-readiness/NOTICE
 /agent-readiness.zip
 /agent-readiness.zip.sha256
 /notes.md

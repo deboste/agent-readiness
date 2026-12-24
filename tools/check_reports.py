@@ -11,7 +11,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/agent-readiness"
+SKILL = ROOT / "skills/atlas-agent-readiness"
 PROJECT = "private-project-8642"
 EVIDENCE = "private-evidence-9137"
 

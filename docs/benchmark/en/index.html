@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How do I run just one test? | Atlas Agent Readiness</title><meta name="description" content="46 of the 50 repositories configure GitHub Actions to run tests on pull requests. In 19 of those 46, the guides we reviewed never show how to select a test by name or file.">
+<meta property="og:title" content="How do I run just one test?"><meta property="og:description" content="46 of the 50 repositories configure GitHub Actions to run tests on pull requests. In 19 of those 46, the guides we reviewed never show how to select a test by name or file.">
+<link rel="alternate" hreflang="fr" href="../fr/"><link rel="stylesheet" href="../style.css">
+<script defer src="../study.js"></script></head>
+<body><header><a class="brand" href="https://github.com/deboste/agent-readiness"><img alt="" width="32" height="32" src="../../assets/logo.svg">Atlas Agent Readiness</a>
+<nav><a href="#method">Method</a><a href="../fr/" lang="fr">Français</a></nav></header>
+<main><section class="hero"><div><b>50 open source repositories · 24 December 2026</b>
+<h1>How do I run just one test?</h1><p>46 of the 50 repositories configure GitHub Actions to run tests on pull requests. In 19 of those 46, the guides we reviewed never show how to select a test by name or file.</p><a href="#results">See the 19 projects ↓</a></div>
+<aside><h2>Across 50 projects</h2><div class="metric"><span>PR tests</span><strong>46</strong></div><div class="rail"><i style="width:92%"></i></div><div class="metric"><span>Targeted test documented</span><strong>29</strong></div><div class="rail"><i style="width:58%"></i></div><div class="metric"><span>Specific toolchain build</span><strong>27</strong></div><div class="rail"><i style="width:54%"></i></div></aside></section>
+<section class="install"><div><h2>What about your repo?</h2>
+<p>Install the skill and ask your coding agent to find the command that runs a single test.</p></div><div><code>npx skills add deboste/agent-readiness --skill atlas-agent-readiness</code> <button id="copy">Copy</button><br><a href="https://github.com/deboste/agent-readiness#install">GitHub ↗</a> · <a href="../../examples/acme/en/report.html">Sample audit</a></div></section>
+<section id="results"><h2>Explore the evidence</h2>
+<p>Each observation covers the files reviewed. There are no scores or rankings.</p>
+<div class="filters"><input type="search" aria-label="GitHub" placeholder="GitHub · react, codex…">
+<select aria-label="Filter"><option value="all">All projects</option><option value="gap">PR tests, no targeted example found</option><option value="focus">Targeted example found</option><option value="env">Specific build</option></select>
+<output aria-live="polite"></output></div><div id="list"></div><noscript><a href="../data.json">JSON</a></noscript></section>
+<section id="method"><h2>Method and limits</h2><p>We selected 50 popular GitHub repositories, ten each in web, tools, backend, AI and infrastructure. One public revision per project. This sample does not represent all of GitHub. We ran no project code.</p><p>PR tests. We inspected .github/workflows for test commands triggered by pull_request. One test counts, even if conditional or limited to a single tool. We did not verify runs, outcomes or merge requirements. An unpinned external handoff remains inconclusive.</p><p>Targeted test. We reviewed 196 files including root READMEs, contribution guides, agent instructions, files in .github and selected linked guides. We counted instructions for choosing a test by name or file, including in an editor. Selecting an entire package alone does not qualify. Each entry lists the files checked.</p><p>Specific build. We looked for at least one runtime or compiler patch, dated build, revision or digest in version files, manifests and development containers. A recommended build counts. All 50 specify at least a compatible version. A range can satisfy the Atlas criterion.</p><a href="../data.json" download>Download observations (JSON)</a> · <a href="https://github.com/deboste/agent-readiness/issues/new">Report an error</a></section>
+</main><footer><a href="https://github.com/deboste/agent-readiness">Atlas Agent Readiness · GitHub ↗</a></footer></body></html>

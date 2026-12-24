@@ -233,7 +233,7 @@ STORY = {
     },
     "sec-secret-scanning": (
         P,
-        "Le hook et la CI lancent tous deux gitleaks.",
+        "Dans un clone de test, le témoin sain passe. Gitleaks bloque le marqueur dans l’index puis dans un commit sortant malgré sa suppression. La référence distante reste inchangée. La CI bloque aussi le changement.",
         "`lefthook.yml:6`, `.github/workflows/ci.yml:10`",
     ),
     "sec-deps-scanned-pinned-updated": (
@@ -282,12 +282,12 @@ STORY = {
     "gov-risk-based-review": (U, "Pratique d’équipe, non vérifiable dans les fichiers.", ""),
     "tasks-issue-templates": (
         P,
-        "Deux modèles, bug et évolution, demandent le contexte, le résultat attendu et les étapes de reproduction.",
+        "Sur la branche par défaut, les formulaires de bug et d’évolution demandent le contexte, le résultat attendu et les étapes de reproduction.",
         "`.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml`",
     ),
     "tasks-pr-template": (
         P,
-        "Le modèle de PR a les sections Ticket, Summary et Verification.",
+        "Le formulaire de PR affiche automatiquement les sections Ticket, Summary et Verification.",
         "`.github/pull_request_template.md`",
     ),
     "x-sec-ci-hardening": (

@@ -2,18 +2,18 @@
   <img src="docs/assets/logo.svg" width="96" height="96" alt="">
 </p>
 
-<h1 align="center">agent-readiness</h1>
+<h1 align="center">Atlas Agent Readiness</h1>
 
 <p align="center">
-  Find out what a coding agent can do in your repository and what’s holding it back.<br>
-  Works with Claude Code, Codex, Cursor, Gemini CLI and other tools that support Agent Skills.
+  How ready is your repo for coding agents? This open-source skill scores each app from 0 to 5, shows the evidence and suggests what to fix first.<br>
+  Works with coding agents like Claude Code, Codex, Cursor and Gemini CLI.
 </p>
 
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=release" alt="Latest release"></a>
   <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html"><img src="docs/self-assessment/en/badge.svg" alt="Agent Readiness self-assessment: Level 2/5"></a>
-  <a href="https://www.skills.sh/deboste/agent-readiness/agent-readiness"><img src="https://img.shields.io/badge/skills.sh-security%20audits-45556c" alt="Security audits on skills.sh"></a>
+  <a href="https://www.skills.sh/deboste/agent-readiness/atlas-agent-readiness"><img src="https://img.shields.io/badge/skills.sh-security%20audits-45556c" alt="Security audits on skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness" alt="MIT license"></a>
 </p>
 
@@ -24,6 +24,20 @@
   <a href="https://sdlc.edebost.com/en/agent-readiness/">Website</a> ·
   <a href="README.fr.md">Français</a>
 </p>
+
+## Install
+
+From the repo you want to assess, with Git, Python 3.9+ and Node.js for `npx`:
+
+```bash
+npx skills add deboste/agent-readiness --skill atlas-agent-readiness
+```
+
+Open your coding agent and ask “Use Atlas Agent Readiness to audit this repo. What blocks the next level? Show me the evidence.”
+
+[Try the simulator without installing](https://deboste.github.io/agent-readiness/self-assessment/en/report.html#next) · [Other install options](#other-install-options) · [GitHub Action](ACTION.md) · [Compare 50 projects](https://deboste.github.io/agent-readiness/benchmark/en/)
+
+With the [skills CLI](https://github.com/vercel-labs/skills), add `-g` for all projects or `-a codex` to target a specific agent.
 
 ## Modes
 
@@ -52,7 +66,9 @@ Tests passed before all 20 merges we checked. Level 3 requires 80% of its own po
   </a>
 </p>
 
-## Install
+## Other install options
+
+**Already using agent-readiness?** The old `--skill agent-readiness` command still installs the same engine. Keep just one copy. The Claude Code plugin keeps its name. Your `.agent-readiness.json`, reports and history stay in place.
 
 ### Claude Code
 
@@ -63,25 +79,15 @@ Run these two commands in Claude Code:
 /plugin install agent-readiness@atlas-sdlc
 ```
 
-### Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot and other agents
-
-The [skills CLI](https://github.com/vercel-labs/skills) detects which agents you use in this project and installs the skill for them:
-
-```bash
-npx skills add deboste/agent-readiness --skill agent-readiness
-```
-
-Use `-g` to install globally. To target a specific agent, pass `-a` followed by its name, for example `-a codex`.
-
 ### Download
 
 Download the ZIP file from the [latest release](https://github.com/deboste/agent-readiness/releases/latest). The SHA-256 checksum is on the same page. Extract the archive into your agent’s skills directory:
 
 ```bash
-curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/agent-readiness.zip
-curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/agent-readiness.zip.sha256
-shasum -a 256 -c agent-readiness.zip.sha256
-mkdir -p .agents/skills && unzip -q agent-readiness.zip -d .agents/skills
+curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/atlas-agent-readiness.zip
+curl -fsSLO https://github.com/deboste/agent-readiness/releases/latest/download/atlas-agent-readiness.zip.sha256
+shasum -a 256 -c atlas-agent-readiness.zip.sha256
+mkdir -p .agents/skills && unzip -q atlas-agent-readiness.zip -d .agents/skills
 ```
 
 | Agent | Project folder | Folder for all projects |
@@ -103,12 +109,12 @@ pi install git:github.com/deboste/agent-readiness
 ### Update
 
 - Claude Code, in a terminal: `claude plugin marketplace update atlas-sdlc`, then `claude plugin update agent-readiness@atlas-sdlc`
-- skills CLI: `npx skills update agent-readiness`
+- skills CLI: `npx skills update atlas-agent-readiness`
 - Download: remove the old folder, then unzip the latest release:
 
   ```bash
-  rm -rf .agents/skills/agent-readiness
-  unzip -q agent-readiness.zip -d .agents/skills
+  rm -rf .agents/skills/atlas-agent-readiness
+  unzip -q atlas-agent-readiness.zip -d .agents/skills
   ```
 
 ## Use
@@ -117,7 +123,7 @@ Once you’ve [installed the skill](#install), open your coding agent in the rep
 
 **By default, the agent reads files and writes a report and plan.** It needs your permission to run project commands, inspect CI results or change code.
 
-To invoke the skill directly, use `/agent-readiness:agent-readiness` in Claude Code (plugin), `$agent-readiness` in Codex or `/skill:agent-readiness` in Pi.
+To invoke the skill directly, use `/agent-readiness:atlas-agent-readiness` in Claude Code (plugin), `$atlas-agent-readiness` in Codex or `/skill:atlas-agent-readiness` in Pi.
 
 ### Audit
 
@@ -133,7 +139,7 @@ Every audit includes a plan for the next level (`fix=plan`). To aim for level 3 
 
 ### Fix
 
-Pick the findings you want to address and [tell the agent how to proceed](skills/agent-readiness/references/remediation.md):
+Pick the findings you want to address and [tell the agent how to proceed](skills/atlas-agent-readiness/references/remediation.md):
 
 - `fix=apply` makes the selected changes on a branch and reassesses the repository. Changes to permissions, hooks, MCP or CI require your approval of the exact patch. Add `access=files,exec` to let the agent run local checks.
 - `fix=tickets` drafts issues in `tickets.json`. You choose which ones to publish and where.
@@ -145,7 +151,7 @@ Keep `.agent-readiness/` between audits to track improvements and regressions. I
 
 ## What you get
 
-The HTML report works offline. Open a criterion to see the evidence for each app and how to verify a fix. Use `report=gaps` to focus on failed, partial and unverified checks. [Reports](skills/agent-readiness/references/reports.md) are available in English and French as HTML, Markdown, JSON or PDF.
+The HTML report works offline. Open a criterion to see the evidence for each app and how to verify a fix. Use `report=gaps` to focus on failed, partial and unverified checks. [Reports](skills/atlas-agent-readiness/references/reports.md) are available in English and French as HTML, Markdown, JSON or PDF.
 
 To share an excerpt, ask for `report=share` and choose what to include: level, status counts or verification results. The agent writes a separate copy in Markdown, HTML or JSON without repository names, paths or evidence excerpts. `report=summary` is for internal use.
 
@@ -153,7 +159,7 @@ To share an excerpt, ask for `report=share` and choose what to include: level, s
 
 Ask your agent: “Export my assessed level as a README badge and a Markdown summary (`report=share formats=md,svg`). Give me the Markdown to link them.”
 
-Review `badge.svg` and `report.md` before publishing. Both are generated offline. Add the date and revision so readers know what you assessed. [CLI example](skills/agent-readiness/references/reports.md)
+Review `badge.svg` and `report.md` before publishing. Both are generated offline. Add the date and revision so readers know what you assessed. [CLI example](skills/atlas-agent-readiness/references/reports.md)
 
 ### Acme example
 
@@ -206,7 +212,7 @@ Atlas covers 70 criteria across levels 1 to 5: 5, 15, 20, 20 and 10 respectively
 
 Team checks appear in the report without affecting the level.
 
-Use `.agent-readiness.json` to [set defaults, override findings or add your own criteria](skills/agent-readiness/references/customization.md).
+Use `.agent-readiness.json` to [set defaults, override findings or add your own criteria](skills/atlas-agent-readiness/references/customization.md).
 
 ## The scale
 
@@ -231,16 +237,18 @@ Tool names are examples. A newer or renamed tool qualifies if it does the same j
 You can also look up a rule without running an audit. From the root of this skill’s source repository:
 
 ```bash
-python3 skills/agent-readiness/scripts/readiness.py explain loop-single-test --lang en
+python3 skills/atlas-agent-readiness/scripts/readiness.py explain loop-single-test --lang en
 ```
 
 To include the findings from an audit, add `--results` followed by the path to its `.agent-readiness/results.json` file.
 
-For thirteen criteria the agent records which case the evidence supports. For example, a test runner may accept a file name even though the only documented command also runs lint. That counts as partial, not a focused test. The script [checks the status against the case](skills/agent-readiness/references/assessment.md) and calculates the level. Two agents can still interpret evidence differently.
+For thirteen criteria the agent records which case the evidence supports. For example, a test runner may accept a file name even though the only documented command also runs lint. That counts as partial, not a focused test. The script [checks the status against the case](skills/atlas-agent-readiness/references/assessment.md) and calculates the level. Two agents can still interpret evidence differently.
 
-[Replaying an older audit](skills/agent-readiness/references/reports.md#replaying-a-saved-assessment)? Saved findings still work. Start a new baseline for audits made with version 0.18 or later.
+[Replaying an older audit](skills/atlas-agent-readiness/references/reports.md#replaying-a-saved-assessment)? Saved findings still work. Start a new baseline for audits made with version 0.20 or later.
 
 ## Contribute
+
+If the report helped you, a [GitHub star](https://github.com/deboste/agent-readiness) helps other teams find the skill.
 
 If the agent got something wrong in your repository, [tell us what it missed](CONTRIBUTING.md). See also the [changelog](CHANGELOG.md) and [security policy](SECURITY.md).
 

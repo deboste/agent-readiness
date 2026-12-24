@@ -336,7 +336,7 @@
   },
   "sec-secret-scanning": {
     "fr": {
-      "pass": "Un détecteur de secrets s’exécute sur le poste de développement avant le partage du code (hook de commit ou de push), et une protection à l’envoi ou une analyse en CI bloque les fuites. Résultat partiel si un seul de ces deux dispositifs existe.",
+      "pass": "Le contrôle local détecte un témoin dans l’index et dans les commits sortants. Un contrôle indépendant bloque aussi la fuite côté serveur. Un seul côté vérifié donne un résultat partiel.",
       "partial": "La CI bloque les secrets, mais aucun hook ne les recherche en local.",
       "fail": "Ni les hooks locaux, ni la forge, ni la CI ne contrôlent les secrets.",
       "verify": "Vérifier que l’installation active le hook et que celui-ci lance le détecteur, puis relever la règle de blocage de la forge ou un résultat bloquant de la CI, sans afficher de secret."
@@ -344,7 +344,7 @@
     "en": {
       "partial": "CI blocks secrets, but no local hook scans for them.",
       "fail": "Local hooks, the forge and CI all lack secret checks.",
-      "verify": "Check that setup enables the hook and that the hook runs the scanner, then identify the forge’s blocking rule or a blocking CI result without displaying any secrets."
+      "verify": "Verify staged content and outgoing history on the normal developer path, plus an independent blocking server check. One side alone earns partial credit."
     }
   },
   "sec-sast": {
@@ -375,7 +375,7 @@
   },
   "sec-agent-permissions": {
     "fr": {
-      "pass": "Une règle versionnée ou une politique administrée vérifiable limite les fichiers, commandes ou accès réseau de l’agent pour la tâche. Une consigne seule ne suffit pas. Si les limites dépendent d’un environnement inaccessible, laisser non vérifié.",
+      "pass": "Un refus observé confirme que la règle limite bien le processus qui pilote la tâche. Une restriction du seul processus enfant ne suffit pas.",
       "partial": "Les écritures sont limitées au dépôt mais un accès réseau inutile reste autorisé.",
       "fail": "L’agent dispose de droits sans restriction malgré les limites écrites dans le guide.",
       "verify": "Vérifier les restrictions effectives du profil actif dans le dépôt ou dans l’environnement administré."
@@ -383,7 +383,7 @@
     "en": {
       "partial": "Writes are restricted to the repository but unnecessary network access remains enabled.",
       "fail": "The agent has unrestricted access despite limits in the guide.",
-      "verify": "Check the active profile’s enforced limits in the repository or managed environment."
+      "verify": "Verify an enforced limit with an observed denial for the controlling agent. A restricted child alone does not establish this."
     }
   },
   "sec-sbom-provenance": {
@@ -471,7 +471,7 @@
   },
   "ci-on-push": {
     "fr": {
-      "pass": "Pour chaque application, toutes les compilations et tous les tests applicables s’exécutent avant l’intégration. Vérifier les résultats réels de la CI ou le passage par un contrôle local obligatoire sur l’échantillon défini dans assessment.md. La configuration seule donne un résultat partiel et ne prouve pas que le contrôle est imposé.",
+      "pass": "Sur au moins 16 des 20 derniers changements, la compilation et les tests applicables ont réussi sur la bonne révision avant son intégration. Distinguez les résultats obtenus après l’envoi.",
       "partial": "Sur les 20 derniers changements, 13 ont passé tous les contrôles requis et 7 ont été intégrés sans tests.",
       "fail": "Aucun des 20 changements n’est passé par une CI ou un contrôle local obligatoire.",
       "verify": "Sur les 20 derniers changements intégrés, compter chaque PR une fois et les commits directs séparément. Pour chaque application touchée, chercher les résultats des contrôles requis sur la révision intégrée ou la preuve du contrôle local obligatoire. Il faut 16 passages sur 20 ; de 10 à 15, le résultat est partiel. Distinguer une trace inaccessible d’un contrôle omis."
@@ -479,7 +479,7 @@
     "en": {
       "partial": "Of the last 20 changes, 13 passed all required checks and 7 landed without tests.",
       "fail": "None of the 20 changes went through CI or a required local gate.",
-      "verify": "Count each PR once and direct commits separately over the last 20 integrations. Check required results on the integrated revision or evidence of the mandatory local check for each affected app. At least 16 of 20 must have gone through the gate; 10 to 15 is partial. Distinguish missing records from skipped checks."
+      "verify": "Show that all applicable builds and tests finished successfully on the right revision before integration on at least 16 of 20 changes. Count later feedback separately."
     }
   },
   "ci-under-10min": {
@@ -888,7 +888,7 @@
   },
   "tasks-issue-templates": {
     "fr": {
-      "pass": "Les modèles versionnés (ou ceux de l’outil de suivi) demandent le contexte, le résultat attendu et les étapes de reproduction.",
+      "pass": "Le formulaire proposé à la création sur la branche par défaut ou dans le suivi des tickets demande le contexte, le résultat attendu et les étapes de reproduction.",
       "partial": "Le formulaire de bug demande le contexte et le résultat attendu, mais pas les étapes pour reproduire le défaut.",
       "fail": "Le formulaire de bug propose seulement un titre et une zone de texte vide.",
       "verify": "Ouvrir un brouillon de signalement de bug sans le publier et repérer les invites pour le contexte, le résultat attendu et la suite d’actions qui reproduit le bug."
@@ -896,12 +896,12 @@
     "en": {
       "partial": "The bug form asks for context and the expected result but omits reproduction steps.",
       "fail": "The bug form offers only a title and an empty text box.",
-      "verify": "Open a draft bug report without submitting it and locate the prompts for context, expected result and the sequence of actions that reproduces the bug."
+      "verify": "Verify that the standard issue form on the default branch or tracker asks for context, expected result and reproduction steps."
     }
   },
   "tasks-pr-template": {
     "fr": {
-      "pass": "Un modèle de PR demande le ticket lié, le résumé du changement et les preuves de vérification.",
+      "pass": "Le formulaire de PR demande automatiquement le ticket, le résumé et les preuves de vérification. Un modèle à sélectionner manuellement donne un résultat partiel.",
       "partial": "Le modèle demande le numéro du ticket et un résumé, mais aucune preuve des tests effectués.",
       "fail": "La description de la PR s’ouvre vide, sans modèle ni consigne.",
       "verify": "Prévisualiser le modèle de PR et repérer où indiquer le ticket, résumer la modification et joindre une preuve comme un rapport de test."
@@ -909,7 +909,7 @@
     "en": {
       "partial": "The template asks for an issue number and a summary but no evidence of testing.",
       "fail": "The PR description opens blank, with no template or prompts.",
-      "verify": "Preview the PR template and locate the prompts to link the issue, summarize the change and provide evidence such as a test report."
+      "verify": "The default PR form automatically asks for the ticket, summary and verification evidence. A template that requires manual selection is partial."
     }
   },
   "x-tasks-agent-dispatch": {

@@ -25,7 +25,7 @@ that could disclose them. Missing ignore patterns alone do not prove an exposure
 
 Use one snapshot of each scored unit and its inherited configuration. Record the source,
 what it establishes and what remains unreadable. Do this before consulting earlier scores.
-In `findings@3`, thirteen criteria include `basis_options`. Copy one key to `basis` next to
+In `findings@4`, thirteen criteria include `basis_options`. Copy one key to `basis` next to
 `status` (per app where applicable). Use the most specific supported case. The validator
 checks the pair against the bundled rules, not the editable list. It cannot verify your reading.
 Use `insufficient_evidence` only for an unresolved fact without a more specific case;
@@ -364,6 +364,10 @@ not from the forge's list of merged requests, which is sorted by creation date:
 
 ### Did a change go through the gate?
 
+Use the [observation format](observations.md) for every verified sample. Match the tested
+revision and last required completion to the forge integration event. A trailer alone lacks
+that timeline. Distinguish required checks from successful optional checks.
+
 With CI, read the forge's record of that change, not its description:
 
 - It went through the gate when the required checks ran on it and were green (GitHub
@@ -377,8 +381,7 @@ With CI, read the forge's record of that change, not its description:
   the group's head.
 - Judge each change against the checks required at its merge. A check added later is not a
   bypass of older changes: the workflow file's history gives the date.
-- A job that runs only after merge (on push to the default branch) gates nothing. It counts for
-  `ci-on-push` only for direct commits.
+- A job run only after merge or after a direct push provides feedback only. Record it separately.
 - A change merged red, or pushed by someone allowed to skip the checks (an admin bypass), did
   not go through the gate. Before calling a red merge a bypass, check that the rule existed at
   that date (the ruleset's creation date).
@@ -388,7 +391,7 @@ With CI, read the forge's record of that change, not its description:
   jobs as passed can be emptied (by a label that skips the tests, for example): a change that
   used that path did not go through the gate, and `ci-branch-protection` notes it.
 - Forges delete run records after a retention period. A change whose record is gone is
-  `unknown`, not a failure: count it out of the 20 and say how many.
+  `unknown`, not a failure: keep its slot in the 20 and show the uncertainty.
 - When a change skips jobs because it touches only docs (path rules), that is fine if the rule
   only skips files the jobs do not check.
 
@@ -404,16 +407,17 @@ whole gate ran on that change and gives the result:
   once the task runner shows it includes the gate.
 - No change type is exempt: documentation and data changes report the gate too.
 - In a monorepo, a change reports the gate of every app it touches.
-- A versioned pre-push hook that runs the whole gate and that the setup command installs also
-  counts for direct commits.
+- For direct commits, require a dated receipt for the actual revision before the push.
+  Hook configuration alone cannot establish that it ran.
 
 A change can go through either: CI for some changes and a local report for others both count.
 
 ### Then count
 
 - 16 or more of 20 (80 %, the same threshold as a level): the gate counts.
-- 10 to 15: `partial`.
-- Fewer than 10: the gate does not count.
+- 10 to 15 confirmed: `partial`. Mention any missing runs that could change the band.
+- Fewer than 10 even including the unknowns: the gate does not count.
+- Otherwise the band is unresolved. Use configuration evidence only, or unknown when unavailable.
 
 When the evidence is only on the forge and `forge` is not available, the count cannot be
 checked: `partial` for a configured gate, `unknown` if even its existence is unresolved. Name the missing access. Quote the count and the changes that

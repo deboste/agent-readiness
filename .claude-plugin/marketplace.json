@@ -8,8 +8,8 @@
     {
       "name": "agent-readiness",
       "source": "./",
-      "description": "Measure how ready a repository is for AI coding agents, then close the gaps.",
-      "version": "0.19.1",
+      "description": "Atlas Agent Readiness measures how ready a repository is for AI coding agents, then shows what to fix first.",
+      "version": "0.20.0",
       "license": "MIT",
       "category": "development",
       "keywords": ["agent-readiness", "ai-sdlc", "audit"]
