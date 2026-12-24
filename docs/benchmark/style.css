@@ -1,52 +1,23 @@
-*{box-sizing:border-box}
-:root{--ink:#132c34;--teal:#026758;--line:#d6dedb;--muted:#455c60;--paper:#f8f9f5}
-body{margin:auto;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;width:min(1140px,92%)}
-a{color:var(--teal);text-underline-offset:.21em;font-weight:600}
-a:hover{color:#a34113}
-header,.brand,nav,.metric,.filters,h3{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-header,footer{padding:22px 0;border-bottom:1px solid var(--line)}
-.brand,h3 a{color:var(--ink);text-decoration:none;letter-spacing:-.03em;font-size:1.2rem;font-weight:750}
-nav{font-size:.9rem}
-.hero,.install{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:6%;padding:54px 0}
-b{font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--teal)}
-h1{font-size:clamp(2.7rem,5.3vw,4.65rem);line-height:1.03;letter-spacing:-.061em;margin:18px 0}
-.hero p{font-size:1.16rem;color:var(--muted);max-width:56ch}
-aside,article{border:1px solid var(--line);background:white;border-radius:16px;padding:26px}
-h2,h3,p{margin:0 0 14px}
-h2{line-height:1.15;letter-spacing:-.04em}
-.metric{margin:16px 0 4px;font-size:.94rem}
-.metric strong{font-size:1.3rem}
-.rail{background:#e4eee8;border-radius:10px}
-i{display:block;background:#108c73;height:10px;border-radius:inherit}
-.install{background:var(--ink);color:white;padding:24px 30px;grid-template-columns:.9fr 1.1fr;border-radius:16px;gap:4%;font-size:.95rem}
-.install p{margin:0;color:#dcece9}
-.install a{color:#91efd9;font-size:.88rem}
-code{overflow-wrap:anywhere}
-button,input,select{border:1px solid #9fafad;background:white;padding:10px 14px;border-radius:8px;color:var(--ink);font:inherit;max-width:100%}
-button,select,summary{cursor:pointer}
-button{background:#a5efcf;border:none;font-weight:650;padding:5px 12px;margin:4px}
-button:hover{background:white}
-button:active{transform:translateY(1px)}
-#results,#method{padding-top:46px}
-.filters{margin:22px 0;flex-wrap:wrap}
-input{flex:auto}
-output,small{font: .9rem monospace;color:var(--muted)}
-article{margin-bottom:16px;overflow-wrap:anywhere}
-article>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;border-top:1px solid var(--line);padding-top:16px}
-article b{display:block;color:var(--muted);font-size:.7rem}
-article strong{display:block;margin:4px 0}
-.yes{color:var(--teal)}
-.other{color:#884817}
-article p{font-size:.94rem;margin-bottom:6px}
-article div a,summary{font-size:.84rem;margin-right:12px;display:inline-block}
-summary{display:list-item;margin-top:6px}
-#method{max-width:78ch}
-@media(max-width:800px){
-.hero,.install,article>div{grid-template-columns:100%;gap:22px}
-.hero{padding:28px 0}
-aside,article,.install{padding:18px}
-header,.filters,h3{gap:8px;flex-wrap:wrap}
-.brand{font-size:1rem;gap:7px}
-nav{font-size:.82rem}
-select{font-size:.85rem}
+/* Only benchmark-specific layout. All shared components come from report.css. */
+#reports .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#reports .row>*{grid-area:auto}
+#reports .reading{align-items:center}
+#reports .reading strong{overflow-wrap:anywhere}
+#reports .reading .st{color:var(--accent);font-weight:var(--strong)}
+#install{margin:1em 0}
+#install code{display:block;padding:1em;line-height:1.6}
+#method p a,.observation a{color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+.observation{padding:1em 0;border-bottom:var(--hair) solid var(--line)}
+.observation a{display:inline-block;overflow-wrap:anywhere;max-width:100%;margin-right:1em}
+.observation p{margin:.45em 0;max-width:var(--measure)}
+.observation summary{padding:.6em 0}
+.observation>summary{font-weight:var(--strong)}
+#method section{margin-top:var(--block)}
+.utilities a{font-weight:var(--medium)}
+#reports .reading .st{white-space:nowrap}
+@media(max-width:760px){
+ #reports .row{grid-template-columns:minmax(0,1fr)}
+ .utilities #print{display:none}
+ .hero .level{max-width:75%}
 }
+#overview .hero-links .open svg{transform:none}

@@ -1,21 +1,84 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How do I run just one test? | Atlas Agent Readiness</title><meta name="description" content="46 of the 50 repositories configure GitHub Actions to run tests on pull requests. In 19 of those 46, the guides we reviewed never show how to select a test by name or file.">
-<meta property="og:title" content="How do I run just one test?"><meta property="og:description" content="46 of the 50 repositories configure GitHub Actions to run tests on pull requests. In 19 of those 46, the guides we reviewed never show how to select a test by name or file.">
-<link rel="alternate" hreflang="fr" href="../fr/"><link rel="stylesheet" href="../style.css">
-<script defer src="../study.js"></script></head>
-<body><header><a class="brand" href="https://github.com/deboste/agent-readiness"><img alt="" width="32" height="32" src="../../assets/logo.svg">Atlas Agent Readiness</a>
-<nav><a href="#method">Method</a><a href="../fr/" lang="fr">Français</a></nav></header>
-<main><section class="hero"><div><b>50 open source repositories · 24 December 2026</b>
-<h1>How do I run just one test?</h1><p>46 of the 50 repositories configure GitHub Actions to run tests on pull requests. In 19 of those 46, the guides we reviewed never show how to select a test by name or file.</p><a href="#results">See the 19 projects ↓</a></div>
-<aside><h2>Across 50 projects</h2><div class="metric"><span>PR tests</span><strong>46</strong></div><div class="rail"><i style="width:92%"></i></div><div class="metric"><span>Targeted test documented</span><strong>29</strong></div><div class="rail"><i style="width:58%"></i></div><div class="metric"><span>Specific toolchain build</span><strong>27</strong></div><div class="rail"><i style="width:54%"></i></div></aside></section>
-<section class="install"><div><h2>What about your repo?</h2>
-<p>Install the skill and ask your coding agent to find the command that runs a single test.</p></div><div><code>npx skills add deboste/agent-readiness --skill atlas-agent-readiness</code> <button id="copy">Copy</button><br><a href="https://github.com/deboste/agent-readiness#install">GitHub ↗</a> · <a href="../../examples/acme/en/report.html">Sample audit</a></div></section>
-<section id="results"><h2>Explore the evidence</h2>
-<p>Each observation covers the files reviewed. There are no scores or rankings.</p>
-<div class="filters"><input type="search" aria-label="GitHub" placeholder="GitHub · react, codex…">
-<select aria-label="Filter"><option value="all">All projects</option><option value="gap">PR tests, no targeted example found</option><option value="focus">Targeted example found</option><option value="env">Specific build</option></select>
-<output aria-live="polite"></output></div><div id="list"></div><noscript><a href="../data.json">JSON</a></noscript></section>
-<section id="method"><h2>Method and limits</h2><p>We selected 50 popular GitHub repositories, ten each in web, tools, backend, AI and infrastructure. One public revision per project. This sample does not represent all of GitHub. We ran no project code.</p><p>PR tests. We inspected .github/workflows for test commands triggered by pull_request. One test counts, even if conditional or limited to a single tool. We did not verify runs, outcomes or merge requirements. An unpinned external handoff remains inconclusive.</p><p>Targeted test. We reviewed 196 files including root READMEs, contribution guides, agent instructions, files in .github and selected linked guides. We counted instructions for choosing a test by name or file, including in an editor. Selecting an entire package alone does not qualify. Each entry lists the files checked.</p><p>Specific build. We looked for at least one runtime or compiler patch, dated build, revision or digest in version files, manifests and development containers. A recommended build counts. All 50 specify at least a compatible version. A range can satisfy the Atlas criterion.</p><a href="../data.json" download>Download observations (JSON)</a> · <a href="https://github.com/deboste/agent-readiness/issues/new">Report an error</a></section>
-</main><footer><a href="https://github.com/deboste/agent-readiness">Atlas Agent Readiness · GitHub ↗</a></footer></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>50 open source projects | Atlas Agent Readiness</title>
+<meta name="description" content="Atlas Agent Readiness checks what a coding agent can do in a repository and tells you what to fix first. Explore 50 reports and their sources.">
+<meta property="og:title" content="50 open source projects | Atlas Agent Readiness">
+<meta property="og:description" content="Atlas Agent Readiness checks what a coding agent can do in a repository and tells you what to fix first. Explore 50 reports and their sources.">
+<link rel="alternate" hreflang="fr" href="../fr/">
+<link rel="icon" href="../../assets/logo.svg">
+<link rel="stylesheet" href="../report.css">
+<link rel="stylesheet" href="../style.css">
+<script defer src="../art.js"></script>
+<script defer src="../study.js"></script>
+</head>
+<body>
+<main id="app">
+<header><div class="mast">
+<a class="brand" href="https://github.com/deboste/agent-readiness">Atlas Agent Readiness</a>
+<span class="sep">/</span><h1>50 open source projects</h1>
+<div class="utilities">
+<span class="date">24 December 2026</span>
+<a class="tool" lang="fr" hreflang="fr" href="../fr/">FR</a>
+<button class="tool" id="theme" aria-label="Switch theme"></button>
+<button class="tool" id="print" data-icon="print" aria-label="Print"></button>
+</div></div></header>
+<nav aria-label="Benchmark"><div class="rail">
+<a href="#overview" aria-current="page">Overview</a>
+<a href="#reports">Reports <span>50</span></a>
+<a href="#method">Method</a>
+</div></nav>
+<article class="page current" id="overview">
+<div class="hero"><div class="verdict">
+<div class="eyebrow level">Next.js · Level 1 of 5</div>
+<h2>How ready is Next.js for coding agents?</h2>
+<p class="summary">I ran the Atlas Agent Readiness skill on 50 public repos. For Next.js, 22 of the 70 checks need evidence beyond the files I reviewed. It earned 75% of the points for level 2. It needed 80%.</p>
+<div class="hero-links">
+<a class="text-link open" href="../reports/vercel/next.js/">Read the Next.js report <span data-icon="chev"></span></a>
+<a class="text-link" href="#reports">All 50 reports <span data-icon="arrow"></span></a>
+</div></div>
+<a class="drawing" href="../reports/vercel/next.js/" aria-label="Next.js report"></a></div>
+<div class="decision"><div class="attention">
+<h2>More reports</h2>
+<a class="reading jump" href="../reports/facebook/react/"><span class="signal" data-icon="repo"></span><span class="text"><strong>React</strong><span>React documents how to isolate one Jest case in a skill inside the repo.</span></span><span data-icon="chev"></span></a>
+<a class="reading jump" href="../reports/sveltejs/svelte/"><span class="signal" data-icon="repo"></span><span class="text"><strong>Svelte</strong><span>The contributor guide shows how to check one accessibility warning without running the whole suite.</span></span><span data-icon="chev"></span></a>
+<a class="reading jump" href="../reports/ollama/ollama/"><span class="signal" data-icon="repo"></span><span class="text"><strong>Ollama</strong><span>A test checks how Ollama handles message roles without loading a model.</span></span><span data-icon="chev"></span></a>
+</div><div class="goal">
+<h2>Check your own repo</h2>
+<p class="lead">Atlas Agent Readiness is an open-source skill. It checks whether a coding agent can set up your project, change the code and test its work. The report tells you what to fix first.</p>
+<div id="install"><code>npx skills add deboste/agent-readiness --skill atlas-agent-readiness</code></div>
+<div class="hero-links"><button class="primary" id="copy">Copy command</button><a class="text-link" href="https://github.com/deboste/agent-readiness">View on GitHub ↗</a></div>
+</div></div>
+<section><h2>What the repositories tell coding agents</h2>
+<a class="reading jump" href="#guidance"><span class="signal" data-icon="repo"></span><span class="text"><strong>28 guides pair a check with a project-specific pitfall</strong><span>Kubernetes tells agents which files to leave alone and how to test the kubelet.</span></span><span data-icon="chev"></span></a>
+<a class="reading jump" href="#single"><span class="signal" data-icon="autonomy"></span><span class="text"><strong>33 projects explain how to isolate a test</strong><span>We followed links to specialist guides and traced the command to the test it selects.</span></span><span data-icon="chev"></span></a>
+<a class="reading jump" href="#strict"><span class="signal" data-icon="scale"></span><span class="text"><strong>32 projects enforce strict types or treat warnings as errors</strong><span>Next.js enables strict mode in its main package and disables it for some tests and scripts.</span></span><span data-icon="chev"></span></a>
+</section></article>
+<article class="page" id="reports"><h2>All 50 reports</h2>
+<p class="lead">Each report examines 70 criteria using public files. Unknowns earn no points. A team with access to its own systems may be able to verify a higher level.</p>
+<div class="filters"><div class="row">
+<input class="ctl srch" type="search" placeholder="Find a repository" aria-label="Find a repository">
+<span class="sel"><select class="ctl" aria-label="Filter">
+<option value="all">All projects</option>
+<option value="guidance">Commands and pitfalls documented</option>
+<option value="single">Focused test example</option>
+<option value="strict">Strict type or compiler checks</option>
+<option value="gap">Initial study · 19 guides with no example</option>
+</select></span></div></div>
+<p class="count"><output aria-live="polite"></output><button class="linkbtn" id="reset">Clear filters</button></p>
+<div id="list"></div><noscript><a href="../scores.json">JSON</a></noscript></article>
+<article class="page" id="method"><h2>Method and limits</h2>
+<p class="lead">We selected 50 popular GitHub repositories, ten each in web, tools, backend, AI and infrastructure. One public revision per project. This sample does not represent all of GitHub. We ran no project code.</p>
+<p class="lead">We used all 70 criteria in Atlas Agent Readiness 0.20.0 for one contributor workflow per repository, starting at the root of each monorepo. An agent reviewed the files at the linked commit. The skill validated the findings and calculated the level.</p>
+<p class="lead">A pass earns two points and a partial result earns one. Failed and unknown checks earn zero. Inapplicable checks are excluded. Each level requires at least 80% of its points, every prerequisite and all previous levels.</p>
+<p class="note">Files cannot establish test outcomes, merge settings or team practices. These levels depend on the available evidence. They do not measure project quality.</p>
+<p><a href="../scores.json" download>Download results (JSON)</a> · <a href="https://github.com/deboste/agent-readiness/issues/new">Report an error</a></p>
+<section id="original"><h2>Original study of test guides</h2>
+<p class="lead">The initial review covered 196 files. Of 46 repositories with pull request tests in GitHub Actions, 19 had no focused test example in the guides we checked. The full reports cover additional guides, scripts and CI providers.</p>
+<p class="lead">PR tests. We inspected .github/workflows for test commands triggered by pull_request. One test counts, even if conditional or limited to a single tool. We did not verify runs, outcomes or merge requirements. An unpinned external handoff remains inconclusive.</p><p class="lead">Targeted test. We reviewed 196 files including root READMEs, contribution guides, agent instructions, files in .github and selected linked guides. We counted instructions for choosing a test by name or file, including in an editor. Selecting an entire package alone does not qualify. Each entry lists the files checked.</p><p class="lead">Specific build. We looked for at least one runtime or compiler patch, dated build, revision or digest in version files, manifests and development containers. A recommended build counts. All 50 specify at least a compatible version. A range can satisfy the Atlas criterion.</p>
+<p><a href="#gap">See the 19 projects</a> · <a href="../data.json" download>Original observations (JSON)</a></p>
+<div id="observations"></div></section></article>
+<footer><a href="https://github.com/deboste/agent-readiness">Atlas Agent Readiness</a> · 0.20.0</footer>
+</main></body></html>
