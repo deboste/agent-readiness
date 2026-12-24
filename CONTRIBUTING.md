@@ -77,9 +77,17 @@ or higher blocks). Ruff formatting applies to new Python files and changed range
 the common ancestor with main. See `pyproject.toml` for the lint selection. Type warnings
 fail the check; unannotated code is not guaranteed to be type-safe.
 
-Run `npm run check` in a clean checkout of the exact revision before sharing it. The metadata hooks do not run the full suite. The offline scanner checks the
+Run `npm run check` in a clean checkout of the exact revision before sharing it. The metadata hooks do not run the full suite.
+
+The offline scanner checks the
 working files, staged blobs and file revisions in commits not in `origin/main` (or `main`
 when no remote reference is available). Refresh `origin/main` before sharing. The secret scan excludes commit messages, unrelated refs or previous history on the base branch.
+The scanner checks the index before refusing partially staged files. Even when
+the working file looks clean, check what you staged and what earlier commits contain.
+The Python 3.13 CI job runs the same quick checks and the scanner's regression tests.
+On a PR it also checks commits since the base branch. On main, the working tree
+check still runs, but already integrated commits are outside that range.
+
 Review each secret alert locally. Never paste the value into a ticket or regenerate the
 baseline blindly. The reviewed exceptions cover the 50 public benchmark revisions, the Acme and self-assessment commit IDs, the rules
 fingerprint in generated examples and two pieces of help text. If you see a real credential, follow the [security policy](SECURITY.md).

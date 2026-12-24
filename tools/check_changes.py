@@ -112,9 +112,6 @@ def main() -> None:
             files.append(str(path))
     if not files:
         sys.exit("No files found. Run from the repository root.")
-    staged = set(git("diff", "--cached", "--no-renames", "--name-only", "-z").split(b"\0"))
-    if (staged & set(git("diff", "--no-renames", "--name-only", "-z").split(b"\0"))) - {b""}:
-        sys.exit("Partially staged files: verify the exact snapshot in a clean worktree before sharing.")
     refs = git("for-each-ref", "--format=%(refname)", "refs/heads/main", "refs/remotes/origin/main").splitlines()
     if not refs:
         sys.exit("Fetch origin/main before checking the branch diff.")
@@ -122,7 +119,11 @@ def main() -> None:
     if git("rev-parse", "--is-shallow-repository").strip() == b"true":
         sys.exit("Use a full clone to check the branch history.")
     base = git("merge-base", upstream, "HEAD").decode().strip()
+    # Inspect the index before the partial-staging guard can mask a finding.
     check_secrets(files, upstream)
+    staged = set(git("diff", "--cached", "--no-renames", "--name-only", "-z").split(b"\0"))
+    if (staged & set(git("diff", "--no-renames", "--name-only", "-z").split(b"\0"))) - {b""}:
+        sys.exit("Partially staged files: verify the exact snapshot in a clean worktree before sharing.")
     subprocess.run(["ruff", "check"], check=True)
     subprocess.run(["ty", "check", "--error-on-warning"], check=True)
     subprocess.run(["zizmor", "--offline", "--min-severity", "medium", ".github/workflows"], check=True)

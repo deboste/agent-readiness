@@ -51,6 +51,18 @@ class SecretChecks(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(reason, result.stderr)
 
+    def test_secret_only_in_index(self):
+        self.file.write_text('password = "' + self.marker + '"\n', encoding="utf-8")
+        self.git("add", "docs/notes.txt")
+        self.file.write_text("safe\n", encoding="utf-8")
+        self.rejects("Possible secret")
+
+    def test_clean_partial_staging_still_refused(self):
+        self.file.write_text("first change\n", encoding="utf-8")
+        self.git("add", "docs/notes.txt")
+        self.file.write_text("second change\n", encoding="utf-8")
+        self.rejects("Partially staged files")
+
     def test_removed_from_worktree_and_later_commit(self):
         self.file.write_text('password = "' + self.marker + '"\n', encoding="utf-8")
         self.git("commit", "-qam", "introduce synthetic value")
