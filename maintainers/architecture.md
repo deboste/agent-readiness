@@ -2,7 +2,7 @@
 
 One skill ships through several installers. The [plugin](../.claude-plugin/plugin.json),
 [marketplace](../.claude-plugin/marketplace.json) and [Pi package](../package.json) point
-at the same [skill](../skills/atlas-agent-readiness/SKILL.md). The legacy plugin ID stays stable. `tools/sync_alias.py` keeps the old skill folder installable without symlinks. Both release ZIPs add LICENSE and
+at the same [skill](../skills/atlas-agent-readiness/SKILL.md). The [compatibility decision](decisions/002-skill-compatibility.md) explains why the plugin ID stays stable. `tools/sync_alias.py` keeps the old skill folder installable without symlinks. Both release ZIPs add LICENSE and
 NOTICE. The developer tools, tests and example stories do not belong in that ZIP.
 
 1. [Atlas Foundations](https://sdlc.atlases.dev/en/foundations/) owns the questions,
