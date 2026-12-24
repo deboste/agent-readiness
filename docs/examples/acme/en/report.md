@@ -2,7 +2,7 @@
 
 **Level 2 of 5, Locally verifiable.** The agent isolates a test and checks its fix before sharing code.
 
-Overall score: 46% of the available points across 70 criteria. Level 3 (Guarded): 38% earned, 80% required. You need 17 more points. That means improving your score on at least 12 criteria. Required: Agent permissions enforced by configuration, Checks on merged changes. You cleared the threshold for level 2 by less than a point. One more partial result would put you below it.
+Overall score: 46% of the available points across 70 criteria. Level 3 (Guarded): 38% earned, 80% required. You need 17 more points. That means improving your score on at least 12 criteria. Required: Agent permissions enforced by configuration, Checks on merged changes. You cleared the threshold for level 2 by less than a point. One more partial result would put you below it. Level 3: 15/40.
 
 Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas. Access: repository files, Git hosting service and command execution.
 
@@ -90,21 +90,21 @@ Your level is unchanged (2). Your score changed from 45% to 46%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.19.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.19.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.19.1 |
-| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.19.1 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.19.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.20.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.20.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.20.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.20.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.20.0 |
 
 ## Levels
 
 | Level | Name | Points | Threshold | Reached | Criteria |
 |---|---|---|---|---|---|
-| 1 | Runnable (8 from files, 2 run locally) | 100% | 80% | yes | 5 |
-| 2 | Locally verifiable (18 from files, 2 run locally) | 82% | 80% | yes | 15 |
-| 3 | Guarded (19 from files, 5 unconfirmed) | 38% | 80% | no | 20 |
-| 4 | Fast and observable (25 from files, 4 unconfirmed) | 29% | 80% | no, provisional | 20 |
-| 5 | Self-maintaining (8 from files, 2 unconfirmed) | 15% | 80% | no | 10 |
+| 1 | Runnable (8 from files, 2 run locally) | 10/10 (100%) | 80% | yes | 5 |
+| 2 | Locally verifiable (18 from files, 2 run locally) | 24.5/30 (82%) | 80% | yes | 15 |
+| 3 | Guarded (19 from files, 5 unconfirmed) | 15/40 (38%) | 80% | no | 20 |
+| 4 | Fast and observable (25 from files, 4 unconfirmed) | 11.5/40 (29%) | 80% | no, provisional | 20 |
+| 5 | Self-maintaining (8 from files, 2 unconfirmed) | 3/20 (15%) | 80% | no | 10 |
 
 ## Pillars
 
@@ -259,7 +259,7 @@ Every other failed or partial criterion, grouped by level.
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
-| Secrets detected before commit `sec-secret-scanning` | 3 | Pass | gitleaks runs in the hook and in CI. (from files) Evidence: `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
+| Secrets detected before commit `sec-secret-scanning` | 3 | Pass | In a disposable clone the clean change passed. Gitleaks stopped a staged marker and a deleted marker in outgoing history. The ref stayed put. CI independently blocked the test change. (from files) Evidence: `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
 | SAST on every PR `sec-sast` | 4 | Fail | CI doesn’t run static security checks on pull requests. (from files) Evidence: `.github/workflows/` contains only `ci.yml` |
 | Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | 3 | Partial | Renovate proposes updates and GitHub Actions are pinned to commit SHAs, but nothing scans dependencies for vulnerabilities. (from files) Evidence: `renovate.json`, `.github/workflows/ci.yml:7` |
 | Agent permissions enforced by configuration `sec-agent-permissions` | 3 | Fail | The active profile grants unrestricted access despite the limits in AGENTS.md. (from files) Evidence: Active profile: no file, command or network restrictions. |
@@ -347,8 +347,8 @@ Every other failed or partial criterion, grouped by level.
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
-| Issue templates `tasks-issue-templates` | 3 | Pass | Two templates, bug and feature, ask for context, the expected result and steps to reproduce. (from files) Evidence: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml` |
-| PR template `tasks-pr-template` | 3 | Pass | The PR template has Ticket, Summary and Verification sections. (from files) Evidence: `.github/pull_request_template.md` |
+| Issue templates `tasks-issue-templates` | 3 | Pass | On the default branch the bug and feature forms ask for context, the expected result and steps to reproduce. (from files) Evidence: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml` |
+| PR template `tasks-pr-template` | 3 | Pass | The default PR form opens with Ticket, Summary and Verification sections. (from files) Evidence: `.github/pull_request_template.md` |
 | Tickets can be handed to an agent `x-tasks-agent-dispatch` | 5 | Fail | No workflow starts an agent from a ticket. (from files) Evidence: `.github/workflows/` |
 
 ### Production feedback (0%)
@@ -375,4 +375,4 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.
 
-[Agent Readiness](https://github.com/deboste/agent-readiness) 0.19.1. [Atlas AI SDLC](https://sdlc.edebost.com/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.20.0. [Atlas AI SDLC](https://sdlc.edebost.com/en/foundations/) (CC BY 4.0)

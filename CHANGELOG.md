@@ -2,6 +2,19 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## 0.20.0 - 2026-12-24
+
+**Atlas Agent Readiness** is the new name of the open-source skill that checks how ready a repository is for coding agents. Install it with
+
+```sh
+npx skills add deboste/agent-readiness --skill atlas-agent-readiness
+```
+
+- [Explore the study of 50 open source projects](https://deboste.github.io/agent-readiness/benchmark/en/). Of the 46 with PR test workflows, 19 had no example of selecting a test by name or file in the guides we checked.
+- [Compare two completed audits in GitHub Actions](https://github.com/deboste/agent-readiness/blob/v0.20.0/ACTION.md) and generate a level badge.
+- New audits distinguish tests completed before integration from feedback after a push. Five checks now require evidence tied to the assessed revision, including the actual controlling process and template availability.
+- Findings versions 1 through 3 still replay. Start a fresh baseline with findings@4. The repository URL, plugin ID, previous install command and agent-readiness.zip remain available.
+
 ## 0.19.1 - 2026-12-17
 
 ### Fixed

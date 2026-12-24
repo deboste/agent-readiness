@@ -126,7 +126,7 @@ def main() -> None:
     subprocess.run(["ruff", "check"], check=True)
     subprocess.run(["ty", "check", "--error-on-warning"], check=True)
     subprocess.run(["zizmor", "--offline", "--min-severity", "medium", ".github/workflows"], check=True)
-    reader = Path("skills/agent-readiness/assets/report.html").read_bytes()
+    reader = Path("skills/atlas-agent-readiness/assets/report.html").read_bytes()
     scripts = re.findall(rb"<script>(.*?)</script>", reader, re.S)
     if not scripts:
         sys.exit("No inline JavaScript found in the report template.")
@@ -138,6 +138,12 @@ def main() -> None:
         if Path(path).suffix != ".py":
             continue
         check = ["ruff", "format", "--check", "--quiet"]
+        # Treat the move to Atlas like a rename for range formatting. The old
+        # path remains in the distribution and must match byte for byte.
+        if path == "skills/atlas-agent-readiness/scripts/readiness.py":
+            legacy = "skills/agent-readiness/scripts/readiness.py"
+            if os.fsencode(legacy) in existing and Path(path).read_bytes() == Path(legacy).read_bytes():
+                continue
         if os.fsencode(path) not in existing:
             subprocess.run([*check, "--", path], check=True)
             continue

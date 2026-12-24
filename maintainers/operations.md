@@ -60,8 +60,8 @@ assessor when possible. Keep each run outside the checkout. With `before` and `a
 to the two private output directories:
 
 ```bash
-python3 skills/agent-readiness/scripts/readiness.py validate --findings "$after/work/findings.json"
-python3 skills/agent-readiness/scripts/readiness.py score --findings "$after/work/findings.json" --previous "$before/results.json" --out "$after" --fail-on-regression
+python3 skills/atlas-agent-readiness/scripts/readiness.py validate --findings "$after/work/findings.json"
+python3 skills/atlas-agent-readiness/scripts/readiness.py score --findings "$after/work/findings.json" --previous "$before/results.json" --out "$after" --fail-on-regression
 ```
 
 Exit 3 means a counted criterion lost points. Inspect the old and new evidence before
@@ -76,6 +76,6 @@ explanations. Rescore them and compare every verdict, prerequisite and total to 
 Do not publish internal reports, raw findings, history or forge responses. Inspect the embedded
 HTML data as well as the visible text before approval.
 
-Generate the [badge](../skills/agent-readiness/references/reports.md) from the assessed level.
+Generate the [badge](../skills/atlas-agent-readiness/references/reports.md) from the assessed level.
 Update `docs/self-assessment/{en,fr}/`, previews, README links, alt text and revision together.
 Verify both languages on Pages after merge. Keep Acme separate from this dated snapshot.

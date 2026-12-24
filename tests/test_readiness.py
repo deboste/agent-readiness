@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "skills" / "agent-readiness" / "scripts" / "readiness.py"
+SCRIPT = ROOT / "skills" / "atlas-agent-readiness" / "scripts" / "readiness.py"
 
 MONOREPO = {
     "package.json": '{"name":"acme","private":true,"workspaces":["apps/*","packages/*"],"packageManager":"pnpm@10.0.0","scripts":{"lint":"eslint .","test":"turbo test"}}',
@@ -120,6 +120,57 @@ def set_status(finding, unit, status):
                 finding.update(fix="", gate="file.txt", verify="Check the file.txt job before integration.")
 
 
+def observations_for_fixture(data):
+    import runpy
+
+    snapshot = runpy.run_path(str(SCRIPT.with_name("observations.py")))["snapshot"]
+    data["controller"] = "fixture"
+    if not data["repo"].get("git", True):
+        # Give successive non-checkout fixtures distinct synthetic revisions.
+        data["repo"]["commit"] = ("b" if data["repo"].get("commit") == "a" * 40 else "a") * 40
+    data["repo"]["default_branch"] = "main"
+    data["snapshot"] = snapshot(data["repo"], data["apps"])
+    changes = [
+        dict(
+            revision=f"{i:040x}",
+            tested_revision=f"{i:040x}",
+            reason="recent change",
+            source="test log",
+            result="success",
+            phase="before_integration",
+            all_required_passed=True,
+            run_id=str(i),
+            completed_at="2026-01-02T10:00:00Z",
+            integrated_at="2026-01-02T10:05:00Z",
+        )
+        for i in range(1, 21)
+    ]
+    for cid, details in {
+        "ci-on-push": dict(changes=changes),
+        "sec-secret-scanning": dict(
+            ordinary_path=True,
+            clean="accepted",
+            index="detected",
+            outgoing="detected",
+            ref_unchanged=True,
+            server="blocked",
+        ),
+        "sec-agent-permissions": dict(enforced=True, tested="denied"),
+        "tasks-issue-templates": dict(available=True, fields_checked=True, branch="main"),
+        "tasks-pr-template": dict(available=True, fields_checked=True, branch="main", automatic=True),
+    }.items():
+        f = data["findings"].get(cid)
+        if f is not None:
+            if f.get("basis") == "verified_sample_below_half":
+                for change in changes:
+                    change["result"] = "absent"
+            f["observation"] = (
+                dict(snapshot=data["snapshot"], source="fixture", subject="fixture", **details)
+                if f.get("status") == "pass" or f.get("basis") == "verified_sample_below_half"
+                else None
+            )
+
+
 def fill(findings_path, decide):
     data = json.loads(Path(findings_path).read_text(encoding="utf-8"))
     for cid, f in data["findings"].items():
@@ -129,13 +180,19 @@ def fill(findings_path, decide):
             set_status(f, entry, status)
             entry["rationale"] = "test rationale for %s" % cid
             entry["evidence"] = "" if status in ("na", "unknown") else "file.txt:1"
+    observations_for_fixture(data)
     Path(findings_path).write_text(json.dumps(data), encoding="utf-8")
     return data
 
 
 DECORATION = "—–→←↳▲▼✱·•⛔⚠✅❌🟡➖❔"
-CATALOGUE = [c for f in ("atlas.json",)
-             for c in json.loads((ROOT / "skills" / "agent-readiness" / "criteria" / f).read_text(encoding="utf-8"))["criteria"]]
+CATALOGUE = [
+    c
+    for f in ("atlas.json",)
+    for c in json.loads((ROOT / "skills" / "atlas-agent-readiness" / "criteria" / f).read_text(encoding="utf-8"))[
+        "criteria"
+    ]
+]
 
 
 def embedded(html, pattern):
@@ -507,7 +564,7 @@ class Monorepo(unittest.TestCase):
             self.assertEqual(list(out.iterdir()), [out / "badge.svg"])
             svg = (out / "badge.svg").read_text(encoding="utf-8")
             root = ET.fromstring(svg)
-            self.assertEqual(root.get("aria-label"), "Agent Readiness: " + label)
+            self.assertEqual(root.get("aria-label"), "Atlas Agent Readiness: " + label)
             self.assertIn(label, list(root.itertext()))
             for private in ("PRIVATE-31", "<script", "href=", "loop-single-test"):
                 self.assertNotIn(private, svg)
@@ -1370,7 +1427,12 @@ class Discovery(unittest.TestCase):
 
 class GateRule(unittest.TestCase):
     def test_integration_accepts_a_local_gate(self):
-        crits = {c["id"]: c for c in json.loads((ROOT / "skills/agent-readiness/criteria/atlas.json").read_text(encoding="utf-8"))["criteria"]}
+        crits = {
+            c["id"]: c
+            for c in json.loads(
+                (ROOT / "skills/atlas-agent-readiness/criteria/atlas.json").read_text(encoding="utf-8")
+            )["criteria"]
+        }
         self.assertIn("local gate", crits["ci-on-push"]["pass"])
         self.assertIn("local gate", crits["quality-linter"]["pass"])
         for c in crits.values():
@@ -1379,14 +1441,19 @@ class GateRule(unittest.TestCase):
                 self.assertNotRegex(c["title"]["en"], r"(?<!and )\bin CI\b", c["id"])
 
     def test_trunk_based_teams_are_not_penalised(self):
-        crits = {c["id"]: c for c in json.loads((ROOT / "skills/agent-readiness/criteria/atlas.json").read_text(encoding="utf-8"))["criteria"]}
+        crits = {
+            c["id"]: c
+            for c in json.loads(
+                (ROOT / "skills/atlas-agent-readiness/criteria/atlas.json").read_text(encoding="utf-8")
+            )["criteria"]
+        }
         self.assertIn("direct commit", crits["ci-small-prs"]["pass"])
         self.assertIn("trunk-based", crits["ci-branch-protection"]["pass"])
-        guide = (ROOT / "skills/agent-readiness/references/assessment.md").read_text(encoding="utf-8")
+        guide = (ROOT / "skills/atlas-agent-readiness/references/assessment.md").read_text(encoding="utf-8")
         self.assertIn("commit pushed straight to the default", guide)
 
     def test_ticket_criteria_wait_for_the_tracker(self):
-        guide = (ROOT / "skills/agent-readiness/references/access.md").read_text(encoding="utf-8")
+        guide = (ROOT / "skills/atlas-agent-readiness/references/access.md").read_text(encoding="utf-8")
         rule = guide[guide.index("Find out where tickets live"):]
         for cid in ("ctx-ticket-acceptance", "tasks-issue-templates", "x-tasks-agent-dispatch"):
             self.assertIn(cid, rule[:900])
@@ -1394,7 +1461,7 @@ class GateRule(unittest.TestCase):
         self.assertIn("Where does the team track its work", guide)
 
     def test_gate_sample_counts_changes_not_commits(self):
-        guide = (ROOT / "skills/agent-readiness/references/assessment.md").read_text(encoding="utf-8")
+        guide = (ROOT / "skills/atlas-agent-readiness/references/assessment.md").read_text(encoding="utf-8")
         self.assertNotIn("--first-parent -20", guide)  # 20 commits are not 20 changes when PRs are rebased
         self.assertIn("merged by rebase", guide)
         self.assertIn("commits/SHA/pulls", guide)
@@ -1402,12 +1469,12 @@ class GateRule(unittest.TestCase):
         self.assertIn("takes the gate's status as a ceiling", guide)
 
     def test_ci_is_held_to_the_same_bar_as_the_local_gate(self):
-        guide = (ROOT / "skills/agent-readiness/references/assessment.md").read_text(encoding="utf-8")
+        guide = (ROOT / "skills/atlas-agent-readiness/references/assessment.md").read_text(encoding="utf-8")
         gate = guide[guide.index("## The gate"):guide.index("## Monorepos")]
         for text in ("Both are held to the same bar", "only after merge", "admin bypass", "retention",
                      "cannot fail does not gate", "Leave out empty commits", "See merge request"):
             self.assertIn(text, gate)
-        access = (ROOT / "skills/agent-readiness/references/access.md").read_text(encoding="utf-8")
+        access = (ROOT / "skills/atlas-agent-readiness/references/access.md").read_text(encoding="utf-8")
         self.assertNotIn("a 404 means classic protection is off", access)
         self.assertIn("never \"off\"", access)
         self.assertIn("/api/v4/projects/", access)
@@ -1436,6 +1503,7 @@ class History(unittest.TestCase):
         for cid, f in data["findings"].items():
             set_status(f, f, status_of(cid))
             f["evidence"] = "file.txt:1"
+        observations_for_fixture(data)
         self.fp.write_text(json.dumps(data), encoding="utf-8")
 
     def test_old_findings_replay_but_do_not_share_a_baseline_with_new_decisions(self):
@@ -1458,6 +1526,9 @@ class History(unittest.TestCase):
         self.fp.write_text(json.dumps(self.data))
         self.assertNotEqual(run("validate", "--findings", self.fp, check=False).returncode, 0)
         findings = self.data["findings"]
+        self.data.pop("snapshot")
+        for f in findings.values():
+            f.pop("observation", None)
         findings["ci-on-push"].pop("gate")
         for cid in (
             "x-obs-runbooks",
@@ -1497,6 +1568,7 @@ class History(unittest.TestCase):
                 self.data["repo"]["remote"] = "https://example.org/other.git"
             elif n == 3:
                 self.data["access"] = ["files", "forge"]
+            observations_for_fixture(self.data)
             self.fp.write_text(json.dumps(self.data))
             run("score", "--findings", self.fp, "--out", self.out)
             self.assertEqual(len(self.lines()), n + 1)
@@ -1609,7 +1681,7 @@ class HtmlTemplate(unittest.TestCase):
     """The report page uses design tokens only, so light, dark and print stay consistent."""
 
     def setUp(self):
-        self.html = (ROOT / "skills" / "agent-readiness" / "assets" / "report.html").read_text(encoding="utf-8")
+        self.html = (ROOT / "skills" / "atlas-agent-readiness" / "assets" / "report.html").read_text(encoding="utf-8")
         self.css = embedded(self.html, r"<style>(.*?)</style>")
         self.js = embedded(self.html, r"<script>(.*?)</script>")
 
@@ -1653,7 +1725,7 @@ class Catalogue(unittest.TestCase):
                 self.assertNotEqual(guide[lang]["partial"], guide[lang]["fail"])
 
     def test_catalogue_is_consistent(self):
-        crit = ROOT / "skills" / "agent-readiness" / "criteria"
+        crit = ROOT / "skills" / "atlas-agent-readiness" / "criteria"
         signals = json.loads((crit / "signals.json").read_text(encoding="utf-8"))
         known = set(signals["signals"]) | set(signals["computed"])
         atlas = json.loads((crit / "atlas.json").read_text(encoding="utf-8"))["criteria"]
@@ -1682,7 +1754,7 @@ class Catalogue(unittest.TestCase):
 
     def test_criteria_name_outcomes_not_tools(self):
         # a criterion must still make sense when a tool is replaced; tool names only as examples
-        crit = ROOT / "skills" / "agent-readiness" / "criteria"
+        crit = ROOT / "skills" / "atlas-agent-readiness" / "criteria"
         tools = re.compile(r"\b(npm|pnpm|yarn|pip|poetry|uv|Docker|Renovate|Dependabot|CodeQL|Semgrep|ESLint|Prettier|Ruff|"
                            r"mypy|pytest|Jest|Vitest|Playwright|Sentry|Datadog|Codecov|SonarQube|Husky|lefthook|mise|asdf|nvm|"
                            r"Terraform|Kubernetes|Jira|Linear|GitHub|GitLab)\b")

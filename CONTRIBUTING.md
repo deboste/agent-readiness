@@ -45,7 +45,7 @@ working files, staged blobs and file revisions in commits not in `origin/main` (
 when no remote reference is available). Refresh `origin/main` before sharing. Checks do
 not cover commit messages, unrelated refs or previous history on the base branch.
 Review each secret alert locally. Never paste the value into a ticket or regenerate the
-baseline blindly. The reviewed exceptions cover the Acme and self-assessment commit IDs, the rules
+baseline blindly. The reviewed exceptions cover the 50 public benchmark revisions, the Acme and self-assessment commit IDs, the rules
 fingerprint in generated examples and two pieces of help text. If you see a real credential, follow the [security policy](SECURITY.md).
 
 GitHub runs the same test suite on Python 3.9, 3.12 and 3.13. To repeat a matrix job use
@@ -71,7 +71,7 @@ These are contributor guidelines, not automated merge restrictions.
 
 ## HTML reports
 
-`skills/agent-readiness/assets/report.html` owns both the interactive reader and
+`skills/atlas-agent-readiness/assets/report.html` owns both the interactive reader and
 its print layout. Keep colors and sizing in `:root`, including theme overrides.
 The overview links to evidence in place. Criteria, actions and history use the
 same status labels and controls. Keep the report offline, including its typeface.
@@ -99,6 +99,6 @@ with `LICENSE` and `NOTICE` included. The scanner is not a runtime dependency.
 
 1. Bump the version in `scripts/readiness.py`, `SKILL.md`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `package.json`.
 2. Add a section to `CHANGELOG.md`.
-3. Rebuild the example: `python3 tools/make_example.py`.
+3. Run `python3 tools/sync_alias.py` to refresh the standalone compatibility package. Rebuild the example: `python3 tools/make_example.py`.
 4. Run `npm run check` and verify the release contents.
-5. Tag `vX.Y.Z` and push the tag. The release workflow checks the versions, runs the tests and publishes `agent-readiness.zip`.
+5. Tag `vX.Y.Z` and push the tag. The release workflow checks the versions, runs the tests and publishes `atlas-agent-readiness.zip` and `agent-readiness.zip` with checksums.

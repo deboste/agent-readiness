@@ -1,0 +1,35 @@
+name: Atlas Agent Readiness
+description: Compare completed coding agent audits and generate a shareable level badge.
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  findings:
+    description: Current filled findings.json relative to the workspace
+    required: true
+  baseline:
+    description: Earlier filled findings.json from the same scope. Fail on any regression.
+    required: false
+  lang:
+    description: Badge language (en or fr)
+    default: en
+outputs:
+  badge:
+    description: Local path of the SVG badge on the runner
+    value: ${{ steps.audit.outputs.badge }}
+  level:
+    description: Assessed level or unknown
+    value: ${{ steps.audit.outputs.level }}
+  regressed:
+    description: true, false, or unchecked when there is no baseline
+    value: ${{ steps.audit.outputs.regressed }}
+runs:
+  using: composite
+  steps:
+    - id: audit
+      shell: bash
+      env:
+        AUDIT_CURRENT: ${{ inputs.findings }}
+        AUDIT_BASELINE: ${{ inputs.baseline }}
+        AUDIT_LANG: ${{ inputs.lang }}
+      run: python3 -I -S "$GITHUB_ACTION_PATH/tools/action.py"

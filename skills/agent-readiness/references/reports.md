@@ -139,7 +139,7 @@ RD score --findings <out>/work/findings.json --out <out> --fail-under 2 --fail-o
 
 Exit code 3 when the level is under `--fail-under` or when a counted Atlas criterion lost points
 since the previous assessment. Team checks are reported separately and never trigger this gate. The script only counts: a CI job needs a filled `findings.json`, so run
-the assessment with a headless agent in the job, or commit the findings and re-score them. A
+the assessment with a headless agent in the job, or supply private inputs to the comparison action. A
 level that moves because the judgment changed is noise: keep the same rubric, access and,
 when you can, the same model between runs. Name the agent and the model in `assessor` at the
 top of `findings.json`, e.g. `"assessor": {"agent": "name", "model": "version"}`.
@@ -148,7 +148,7 @@ Omit unknown fields. The report and history carry this information.
 For an archive without Git metadata, `collect` cannot identify a commit. If you have
 verified the source revision independently, record its full SHA in `repo.commit` in
 `findings.json` before scoring. Keep the archive checksum with the private evidence.
-A separate `snapshot` field is not used in reports. Leave the commit unset if uncertain.
+Refresh the [scope fingerprint](observations.md) before you record any observations. Leave the commit unset if uncertain.
 
 ## Replaying a saved assessment
 
@@ -176,3 +176,7 @@ run `portfolio` into the same directory each time and the report lists the earli
 
 Lead with the level and its meaning. Then the facts that explain it, the shortest path to the
 next level, what stays unverified, and the file links. Do not paste the report.
+
+Version 0.20 writes findings@4. Use [scoped observations](observations.md).
+Older findings (1 through 3) replay their recorded decisions. Never change a schema
+label to upgrade an audit. Start a new baseline when rules, profile, scope or access change.

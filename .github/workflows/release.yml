@@ -28,8 +28,8 @@ jobs:
           import json, re, sys
           v = sys.argv[1]
           found = {
-              "readiness.py": re.search(r'^VERSION = "([^"]+)"', open("skills/agent-readiness/scripts/readiness.py").read(), re.M).group(1),
-              "SKILL.md": re.search(r'^  version: "([^"]+)"', open("skills/agent-readiness/SKILL.md").read(), re.M).group(1),
+              "readiness.py": re.search(r'^VERSION = "([^"]+)"', open("skills/atlas-agent-readiness/scripts/readiness.py").read(), re.M).group(1),
+              "SKILL.md": re.search(r'^  version: "([^"]+)"', open("skills/atlas-agent-readiness/SKILL.md").read(), re.M).group(1),
               "plugin.json": json.load(open(".claude-plugin/plugin.json"))["version"],
               "marketplace.json": json.load(open(".claude-plugin/marketplace.json"))["plugins"][0]["version"],
               "package.json": json.load(open("package.json"))["version"],
@@ -40,12 +40,14 @@ jobs:
           EOF
       - name: Build the archive
         run: |
-          cp LICENSE NOTICE skills/agent-readiness/
-          cd skills && zip -qr ../agent-readiness.zip agent-readiness -x '*/__pycache__/*' && cd ..
-          sha256sum agent-readiness.zip > agent-readiness.zip.sha256
+          for skill in atlas-agent-readiness agent-readiness; do
+            cp LICENSE NOTICE "skills/$skill/"
+            (cd skills && zip -qr "../$skill.zip" "$skill" -x '*/__pycache__/*')
+            sha256sum "$skill.zip" > "$skill.zip.sha256"
+          done
           v="${GITHUB_REF_NAME#v}"
           awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" agent-readiness.zip agent-readiness.zip.sha256 --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" agent-readiness.zip agent-readiness.zip.sha256 atlas-agent-readiness.zip atlas-agent-readiness.zip.sha256 --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

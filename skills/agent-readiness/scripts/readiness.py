@@ -25,7 +25,10 @@ import sys
 from pathlib import Path
 from typing import TypedDict
 
-VERSION = "0.19.1"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import observations  # noqa: E402
+
+VERSION = "0.20.0"
 RUBRIC = "atlas-v3"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.edebost.com/en/foundations/", "fr": "https://sdlc.edebost.com/fr/fondations/"}
@@ -43,7 +46,8 @@ HISTORY_SHOWN = 24
 STALE_DAYS = 30
 
 
-FINDINGS = "agent-readiness/findings@3"
+FINDINGS = "agent-readiness/findings@4"
+V3 = "agent-readiness/findings@3"
 PREVIOUS_FINDINGS = "agent-readiness/findings@2"
 LEGACY_FINDINGS = "agent-readiness/findings@1"
 
@@ -142,7 +146,7 @@ CASES = {
         "no_sensitive_path": "na",
     },
 }
-CASE_SETS = {FINDINGS: CASES, PREVIOUS_FINDINGS: PREVIOUS_CASES, LEGACY_FINDINGS: {}}
+CASE_SETS = {FINDINGS: CASES, V3: CASES, PREVIOUS_FINDINGS: PREVIOUS_CASES, LEGACY_FINDINGS: {}}
 READ_ONLY_CASES = (
     "configuration_only",
     "local_verified_remote_unreadable",
@@ -459,7 +463,26 @@ def git_meta(repo):
     meta["dirty"] = bool((run(g + ["status", "--porcelain", "--ignore-submodules=dirty"]) or "").strip())
     remote = (run(g + ["config", "--get", "remote.origin.url"]) or "").strip()
     remote = re.sub(r"//[^/@]+@", "//", remote)
-    meta["remote"] = remote
+    meta["remote"] = remote.split("?", 1)[0].split("#", 1)[0]
+    meta["tools"] = {"git": (run(["git", "--version"]) or "").strip(), "python": sys.version.split()[0]}
+    if meta["dirty"]:
+        # Hash contents, including index-only and untracked changes. Never read symlink targets.
+        state = hashlib.sha256()
+        listing = run(g + ["ls-files", "-z", "-m", "-d", "-o", "--exclude-standard"])
+        staged = run(g + ["diff", "--cached", "--raw", "-z", "--no-abbrev", "--no-ext-diff", "--no-textconv"])
+        if listing is None or staged is None:
+            die("Cannot fingerprint the working tree")
+        state.update(staged.encode())
+        for name in sorted(set(listing.split("\0")) - {""}):
+            path = Path(repo) / name
+            state.update(name.encode() + b"\0")
+            if path.is_symlink():
+                state.update(os.fsencode(os.readlink(path)))
+            elif path.is_file() and path.resolve() == path.absolute():
+                with path.open("rb") as fh:
+                    for chunk in iter(lambda: fh.read(65536), b""):
+                        state.update(chunk)
+        meta["changes"] = state.hexdigest()
     head = (run(g + ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"]) or "").strip()
     meta["default_branch"] = head.split("/", 1)[1] if "/" in head else ""
     host = ""
@@ -942,6 +965,7 @@ def has_observations(path):
     if not path.exists():
         return False
     fields = (
+        "observation",
         "status",
         "basis",
         "gate",
@@ -1028,13 +1052,20 @@ def cmd_collect(args):
                      "evidence": [fmt_hit(h) for h in signals.get("template", {}).get("hits", [])[:4]]},
     }
     evidence = {
-        "schema": "agent-readiness/evidence@1", "skill_version": VERSION,
-        "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-        "repo": dict({"name": repo_name(repo, meta), "path": str(repo)}, **{k: v for k, v in meta.items() if k not in ("tracked_junk",)}),
+        "schema": "agent-readiness/evidence@1",
+        "skill_version": VERSION,
+        "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "repo": dict(
+            {"name": repo_name(repo, meta), "path": str(repo)},
+            **{k: v for k, v in meta.items() if k not in ("tracked_junk",)},
+        ),
         "files": {"count": len(files), "truncated": truncated, "content_groups_sampled": trunc_groups},
-        "monorepo": monorepo, "apps": apps, "stack": stack,
+        "monorepo": monorepo,
+        "apps": apps,
+        "stack": stack,
         "tools": {t: bool(shutil.which(t)) for t in TOOLS},
-        "signals": signals, "computed": computed,
+        "signals": signals,
+        "computed": computed,
         "config": {k: config[k] for k in config if k not in ("criteria", "signals")},
     }
     fpath = out / "findings.json"
@@ -1089,6 +1120,8 @@ def cmd_collect(args):
                 entry["gate"] = ""
             for unit in entry["apps"].values() if "apps" in entry else [entry]:
                 unit["basis"] = None
+        if c["id"] in observations.REQUIRED:
+            entry["observation"] = None
         findings[c["id"]] = entry
     template = {
         "schema": FINDINGS,
@@ -1100,8 +1133,10 @@ def cmd_collect(args):
         "For configuration_only, copy a job or command from evidence into gate and name it in verify. "
         "Leave fix empty for configuration_only. na and unknown need a `rationale`. For known gaps, fill `fix`: a specific next step "
         "in this repository (it replaces the generic hint in the action plan). Hints are leads to check, not verdicts. "
-        "Write evidence, rationale and fix in the report language. Extra keys are ignored.",
+        "For scoped observations see references/observations.md. Write prose in the report language.",
         "repo": evidence["repo"],
+        "controller": "",
+        "snapshot": observations.snapshot(evidence["repo"], apps),
         "generated": evidence["generated"],
         "access": ["files"],
         "assessor": {"agent": "", "model": ""},
@@ -1176,10 +1211,17 @@ def normalise_findings(data, crits, apps):
             and ("basis_options" in f or "basis" in f or any("basis" in app for app in (f.get("apps") or {}).values()))
         ):
             die("%s: decision cases do not match %s. Do not relabel an assessment." % (cid, schema))
-        if cid == "ci-on-push" and schema != FINDINGS and "gate" in f:
+        if cid == "ci-on-push" and schema not in (FINDINGS, V3) and "gate" in f:
             die("gate requires findings@3. Do not relabel an assessment.")
 
+    if schema != FINDINGS and ("snapshot" in data or any(f.get("observation") for f in raw.values())):
+        die("Scoped observations require findings@4. Do not relabel an assessment.")
+
     def check(where, f, options):
+        if schema == FINDINGS:
+            problem = observations.validate(where, f, data)
+            if problem:
+                problems.append(f"{where}: {problem}")
         st = f.get("status")
         proof = f.get("proof", "files")
         if proof not in ("files", "run", "ci") or (proof == "run" and "exec" not in data.get("access", [])):
@@ -1223,7 +1265,7 @@ def normalise_findings(data, crits, apps):
             missing = {"status": "unknown", "rationale": "Not assessed"}
             f = {"apps": {p: missing for p in scored}} if multi and c["scope"] == "app" else missing
         if (
-            schema == FINDINGS
+            schema in (FINDINGS, V3)
             and options
             and multi
             and c["scope"] == "app"
@@ -1269,7 +1311,7 @@ def normalise_findings(data, crits, apps):
                 problems.append("%s: fix needs a project-specific change" % c["id"])
                 investigate = True
             else:
-                if schema == FINDINGS and item.get("basis") == "configuration_only":
+                if schema in (FINDINGS, V3) and item.get("basis") == "configuration_only":
                     if item["fix"]:
                         problems.append("ci-on-push: leave fix empty until the gate results have been checked")
                     gate = f.get("gate")
@@ -1438,6 +1480,8 @@ def rules_fingerprint(crits, threshold, points, schema):
     """Changes when a rule that can move a score changes: catalogue, team overrides, threshold, points."""
     rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na", "minimum")] for c in crits]
     rules = [rows, threshold, points]
+    if schema == FINDINGS:
+        rules.append("scoped-observations-v1")
     if CASE_SETS[schema]:
         rules.append({cid: basis_options(cid, CASE_SETS[schema]) for cid in CASE_SETS[schema]})
     blob = json.dumps(rules, sort_keys=True, ensure_ascii=False, default=str)
@@ -1641,12 +1685,33 @@ def strategies(res, crits, assessed, apps, points, simulate):
     return projections
 
 
+# Preserve the original catalogue fingerprint and decision text when replaying saved audits.
+LEGACY_PASS = {
+    "sec-secret-scanning": "A secret scanner runs on the developer's machine before code is shared (a commit or push hook) and push protection or a CI scan blocks leaks. Partial when only one of the two exists.",
+    "sec-agent-permissions": "Versioned rules or a verified managed policy constrain the agent’s file, command or network access for the task. Instructions alone do not count. Use unknown if enforcement depends on an inaccessible environment.",
+    "ci-on-push": "Every applicable build and test runs before integration for every app. Verify actual CI outcomes or a required local gate on the sample in assessment.md. Configuration alone is partial, not proof of enforcement.",
+    "tasks-issue-templates": "Versioned templates (or the tracker's own templates) ask for context, expected result and reproduction steps.",
+    "tasks-pr-template": "A PR template asks for the linked ticket, the summary and the verification evidence.",
+}
+
+
+def cmd_snapshot(args):
+    data = load_json(args.findings)
+    if data.get("schema") != FINDINGS or any(f.get("observation") for f in data["findings"].values()):
+        die("Use a fresh findings@4 template before recording observations.")
+    print(observations.snapshot(data["repo"], data["apps"]))
+
+
 def cmd_score(args):
     data = load_json(args.findings)
     repo_meta = data.get("repo", {})
     repo = args.repo or repo_meta.get("path") or "."
     config = load_config(repo, args.config)
     model, crits = load_catalogue(config)
+    if data.get("schema") != FINDINGS:
+        for c in crits:
+            if c["id"] in LEGACY_PASS and c["origin"] == "atlas":
+                c["pass"] = LEGACY_PASS[c["id"]]
     profile = "atlas"
     threshold = model["threshold"]
     lang = args.lang or config.get("lang") or "en"
@@ -1900,6 +1965,13 @@ def cmd_score(args):
         },
     }
     out["scope_id"] = assessment_scope(repo_meta, scored_apps, results)
+    if data["schema"] == FINDINGS and not problems:
+        out["integration_sample"] = observations.notes(data)
+        if out["integration_sample"] is not None and out["integration_sample"]["total"] < 20:
+            out["level"]["provisional"] = True
+        out["observations"] = {
+            cid: identity(f["observation"]) for cid, f in data["findings"].items() if f.get("observation")
+        }
     guidance(out, crits)
     out["strategies"] = strategies(out, crits, assessed, scored_apps, points, args.simulate)
     dest = Path(args.out)
@@ -1989,7 +2061,7 @@ T = {
         "meta_dirty": " with local changes",
         "meta_by": " by {who}",
         "meta_core": "Level on the Atlas criteria alone: {n}.",
-        "provisional": "Provisional: a prerequisite or more than 20% of the points remain unverified.",
+        "provisional": "Provisional: check the missing prerequisites, evidence coverage and integration sample.",
         "next_title": "Next actions",
         "next_intro": "Here’s one way to reach level {n} in {k} steps.",
         "next_intro1": "This change could get you to level {n}.",
@@ -2105,7 +2177,7 @@ T = {
         "points_rule": "A pass earns 2 points, a partial result earns 1 and a failure earns 0.",
         "level_rule": "Each level requires at least {thr} of its available points, all its prerequisites and every lower level.",
         "assessment_rule": "A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.",
-        "footer": "agent-readiness {v}. {source}",
+        "footer": "Atlas Agent Readiness {v}. {source}",
         "lv_reached": "reached",
         "lv_not": "not reached",
         "lv_provisional": "provisional",
@@ -2176,7 +2248,7 @@ T = {
         "meta_dirty": " avec des modifications locales",
         "meta_by": " par {who}",
         "meta_core": "Niveau sur les seuls critères de l’Atlas : {n}.",
-        "provisional": "Provisoire : il reste à vérifier un prérequis ou plus de 20 % des points.",
+        "provisional": "Provisoire. Vérifiez les prérequis, la couverture et la taille de l’échantillon.",
         "next_title": "Prochaines actions",
         "next_intro": "Voici une façon d’atteindre le niveau {n} en {k} étapes.",
         "next_intro1": "Cette correction pourrait suffire pour atteindre le niveau {n}.",
@@ -2292,7 +2364,7 @@ T = {
         "points_rule": "Un critère rapporte 2 points s’il est satisfait, 1 s’il l’est en partie et 0 sinon.",
         "level_rule": "Pour atteindre un niveau, il faut obtenir au moins {thr} des points de ce niveau, satisfaire ses prérequis et avoir atteint tous les niveaux précédents.",
         "assessment_rule": "Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) n’est pas une norme.",
-        "footer": "agent-readiness {v}. {source}",
+        "footer": "Atlas Agent Readiness {v}. {source}",
         "lv_reached": "atteint",
         "lv_not": "non atteint",
         "lv_provisional": "provisoire",
@@ -2557,6 +2629,22 @@ def digest(res):
                      "still_title": t["next_still"].format(n=step["level"]), "still_note": t["next_still_note"]}
     if margin is not None and margin < 1:
         notes.append(t["margin_line"].format(n=lv["achieved"]))
+    if res.get("integration_sample"):
+        sample = res["integration_sample"]
+        line = (
+            "Intégration sur {total}/20 changements. Contrôles préalables confirmés pour {before}, "
+            "succès après envoi pour {after}. Borne haute pour les contrôles préalables : {upper}/20."
+            if lang == "fr"
+            else "Integration sample: {total}/20 changes. Verified before integration: {before}. "
+            "Passed after push: {after}. Upper bound for prior checks: {upper}/20."
+        )
+        notes.append(line.format(**sample))
+    if step:
+        goal = next(row for row in res["levels"] if row["level"] == step["level"])
+        points_line = ("Niveau" if lang == "fr" else "Level") + f" {goal['level']}: {goal['points']:g}/{goal['max']:g}."
+        notes.append(
+            points_line.replace(".", ",").replace(":", " :").rstrip(",") + "." if lang == "fr" else points_line
+        )
     d["gap_notes"] = [d["gap_line"]] + notes
     d["gap_line"] = " ".join(d["gap_notes"])
     commit = ""
@@ -2684,7 +2772,17 @@ def render_md(res, kind):
         reached = t[("yes" if l["reached"] else "no") + ("_provisional" if l["provisional"] else "")]
         sources = d.get("sources", {}).get(str(l["level"]))
         name = l["name"] + (" (%s)" % sources if sources else "")
-        L.append("| %d | %s | %s | %s | %s | %d |" % (l["level"], name, pct(l["rate"], lang), pct(res["threshold"], lang), reached, l["criteria"]))
+        L.append(
+            "| %d | %s | %s | %s | %s | %d |"
+            % (
+                l["level"],
+                name,
+                f"{l['points']:g}/{l['max']:g} ({pct(l['rate'], lang)})",
+                pct(res["threshold"], lang),
+                reached,
+                l["criteria"],
+            )
+        )
     keys = [k for k in ("pass", "partial", "fail", "na", "unknown") if k != "na" or any(p["counts"].get("na") for p in res["pillars"])]
     L += ["", "## " + t["pillars"], "", "| %s | %s | %s |" % (t["pillar"], t["rate_short"], " | ".join(st[k] for k in keys)), "|---|---|" + "---|" * len(keys)]
     for p in res["pillars"]:
@@ -2732,8 +2830,12 @@ def render_md(res, kind):
     L += ["", "## " + t["method"]]
     for heading, text in d["method"]:
         L += ["", "### " + heading, "", text]
-    L += ["", "[Agent Readiness](%s) %s. [Atlas AI SDLC](%s) (CC BY 4.0)" %
-          (SKILL_URL, res["skill_version"], ATLAS_URL[lang]), ""]
+    L += [
+        "",
+        "[Atlas Agent Readiness](%s) %s. [Atlas AI SDLC](%s) (CC BY 4.0)"
+        % (SKILL_URL, res["skill_version"], ATLAS_URL[lang]),
+        "",
+    ]
     return "\n".join(L)
 
 
@@ -2846,17 +2948,17 @@ def check_lines(checks, fr):
 
 def badge_svg(label):
     """Use only the fixed, localized share label, never project text or URLs."""
-    width = 128 + 16 + 6 * len(label)
-    title = f"Agent Readiness: {label}"
+    width = 158 + 16 + 6 * len(label)
+    title = f"Atlas Agent Readiness: {label}"
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20" role="img" aria-label="{title}">'
         f"<title>{title}</title>"
         f'<rect width="{width}" height="20" rx="3" fill="#1e3fa8"/>'
-        '<path fill="#303b50" d="M3 0H128V20H3Q0 20 0 17V3Q0 0 3 0Z"/>'
+        '<path fill="#303b50" d="M3 0H158V20H3Q0 20 0 17V3Q0 0 3 0Z"/>'
         '<path stroke="#fff" stroke-width="2" d="M7 16v-3m3 3v-5m3 5V9m3 7V7m3 9V4"/>'
         '<g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">'
-        '<text x="74" y="14">Agent Readiness</text>'
-        f'<text x="{(width + 128) // 2}" y="14">{label}</text></g></svg>\n'
+        '<text x="89" y="14">Atlas Agent Readiness</text>'
+        f'<text x="{(width + 158) // 2}" y="14">{label}</text></g></svg>\n'
     )
 
 
@@ -2910,8 +3012,10 @@ def render_share(res, args):
     if "html" in formats:
         template = (ASSETS / "report.html").read_text(encoding="utf-8")
         assets = "".join(re.findall(r'<link rel="icon" [^>]*href="data:image/png;base64,[A-Za-z0-9+/=]+">|<style>.*?</style>', template, re.S))
-        html = ('<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-                '<title>%s</title>%s<main><header><div class="share-head">Agent Readiness</div><h1>%s</h1></header><section class="scorecard">%s</section></main></html>')
+        html = (
+            '<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<title>%s</title>%s<main><header><div class="share-head">Atlas Agent Readiness</div><h1>%s</h1></header><section class="scorecard">%s</section></main></html>'
+        )
         body = ""
         if "level" in fields:
             body += '<p class="share-level">%s</p>' % label
@@ -3509,6 +3613,10 @@ def main(argv=None):
     p.add_argument("--history", default=None, help="history file (default: %s next to results.json)" % HISTORY_NAME)
     p.add_argument("--no-history", action="store_true", help="do not read or write the history file")
     p.set_defaults(fn=cmd_score)
+
+    p = sub.add_parser("snapshot", help="print the scope fingerprint before recording observations")
+    p.add_argument("--findings", required=True)
+    p.set_defaults(fn=cmd_snapshot)
 
     p = sub.add_parser("render", help="write the report in the requested formats")
     p.add_argument("--results", required=True)

@@ -10,8 +10,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "agent-readiness"
-CLI = "skills/agent-readiness/scripts/readiness.py"
+SKILL = ROOT / "skills" / "atlas-agent-readiness"
+CLI = "skills/atlas-agent-readiness/scripts/readiness.py"
 
 
 def read(path: Path) -> str:
@@ -34,8 +34,11 @@ class Distribution(unittest.TestCase):
         store = json.loads(read(ROOT / ".claude-plugin/marketplace.json"))
         package = json.loads(read(ROOT / "package.json"))
         (entry,) = store["plugins"]
-        self.assertEqual((ROOT / entry["source"] / "skills" / entry["name"]).resolve(), SKILL)
-        self.assertEqual((ROOT / package["pi"]["skills"][0] / plugin["name"]).resolve(), SKILL)
+        self.assertEqual(entry["name"], plugin["name"])
+        self.assertEqual(
+            (ROOT / entry["source"] / "skills" / entry["name"]).resolve(), SKILL.parent / "agent-readiness"
+        )
+        self.assertEqual((ROOT / package["pi"]["skills"][0] / SKILL.name).resolve(), SKILL)
         self.assertTrue((ROOT / plugin["icon"]).is_file())
         instructions = read(SKILL / "SKILL.md")
         self.assertLess(len(instructions.splitlines()), 500)
@@ -44,6 +47,16 @@ class Distribution(unittest.TestCase):
             self.assertEqual(manifest["version"], version)
         self.assertIn(f'  version: "{version}"', instructions.split("\n---\n", 1)[0].splitlines())
         self.assertIn(f"## {version} ", read(ROOT / "CHANGELOG.md"))
+
+    def test_legacy_installer(self):
+        import runpy
+
+        sync = runpy.run_path(str(ROOT / "tools/sync_alias.py"))
+        self.assertTrue(sync["package"](sync["ALIAS"]) == sync["expected_alias"](), "Run python3 tools/sync_alias.py")
+        self.assertEqual(json.loads(read(ROOT / "skills.sh.json"))["redirects"], {"agent-readiness": SKILL.name})
+        for name in ("agent-readiness", SKILL.name):
+            self.assertIn("name: " + name + "\n", read(SKILL.parent / name / "SKILL.md"))
+            self.assertEqual(python("skills/" + name + "/scripts/readiness.py", "--version"), python(CLI, "--version"))
 
     def test_local_references(self):
         for doc in [*ROOT.glob("*.md"), *SKILL.rglob("*.md"), *(ROOT / "maintainers").rglob("*.md")]:

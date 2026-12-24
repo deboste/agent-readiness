@@ -1,0 +1,1856 @@
+[
+  {
+    "repo": "Aider-AI/aider",
+    "revision": "5dc9490bb35f9729ef2c95d00a19ccd30c26339c",
+    "stars": 50581,
+    "group": "ai",
+    "focus": {
+      "value": true,
+      "path": "CONTRIBUTING.md",
+      "line": 184,
+      "en": "Aider shows how to select a pytest case by file, class and method.",
+      "fr": "Aider cible un test pytest en indiquant le fichier, la classe et la méthode.",
+      "checked": [
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ubuntu-tests.yml",
+      "line": 56,
+      "en": "The Ubuntu job invokes pytest.",
+      "fr": "La tâche Ubuntu lance pytest.",
+      "trigger": 13
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "pyproject.toml",
+      "line": 20,
+      "en": "Aider accepts Python 3.10 through 3.14.",
+      "fr": "Aider accepte les versions 3.10 à 3.14 de Python.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "angular/angular",
+    "revision": "70ea353a47673476d46724308220a7db1747e77d",
+    "stars": 101521,
+    "group": "web",
+    "focus": {
+      "value": false,
+      "path": "contributing-docs/building-and-testing-angular.md",
+      "line": 122,
+      "en": "The guide points to Bazel suites. Focusing a Karma test involves editing the test source.",
+      "fr": "Le guide renvoie aux suites Bazel. Pour isoler un test Karma, le guide propose de modifier le code du test.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "contributing-docs/building-and-testing-angular.md",
+        "contributing-docs/building-with-bazel.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/pr.yml",
+      "line": 60,
+      "en": "The PR workflow includes the Angular DevTools test command.",
+      "fr": "Le workflow des PR prévoit les tests d’Angular DevTools.",
+      "trigger": 4
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".nvmrc",
+      "line": 1,
+      "en": ".nvmrc selects Node.js 24.24.0.",
+      "fr": "Le fichier .nvmrc sélectionne Node.js 24.24.0.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "anomalyco/opencode",
+    "revision": "8d3fd1b49fa0bb8104e7e36d9cb8fdb79dac12dc",
+    "stars": 235704,
+    "group": "ai",
+    "focus": {
+      "value": false,
+      "path": "CONTRIBUTING.md",
+      "line": 75,
+      "en": "OpenCode runs tests per package. Its named terminal stories require manual interaction.",
+      "fr": "OpenCode lance les tests par paquet. Ses scénarios nommés dans le terminal demandent une intervention manuelle.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "packages/ai-rs/AGENTS.md",
+        "packages/ai/AGENTS.md",
+        "packages/desktop/AGENTS.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/check-test.yml",
+      "line": 117,
+      "en": "On non-draft PRs, Turbo selects tests for affected packages.",
+      "fr": "Pour les PR sorties du mode brouillon, Turbo cible les tests des paquets concernés.",
+      "trigger": 11
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "packages/cli-rs/rust-toolchain.toml",
+      "line": 5,
+      "en": "The CLI selects Rust 1.99.1.",
+      "fr": "La CLI sélectionne Rust 1.99.1.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "ansible/ansible",
+    "revision": "c27ae0968dfa143a908519e396b89db35d1a12bd",
+    "stars": 71973,
+    "group": "infra",
+    "focus": {
+      "value": true,
+      "path": "context/running-tests.md",
+      "line": 54,
+      "en": "Ansible names the ping integration target and specifies the container image.",
+      "fr": "Ansible cible le test d’intégration ping et précise l’image du conteneur.",
+      "checked": [
+        ".github/CONTRIBUTING.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "README.md",
+        "context/running-tests.md",
+        "context/writing-tests.md"
+      ]
+    },
+    "ci": {
+      "value": false,
+      "path": ".azure-pipelines/azure-pipelines.yml",
+      "line": 8,
+      "en": "The tree has no GitHub Actions workflows. Azure Pipelines defines its own PR trigger.",
+      "fr": "Cette révision ne contient aucun workflow GitHub Actions. Azure Pipelines définit son propre déclencheur pour les PR.",
+      "directory": ".github"
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "pyproject.toml",
+      "line": 6,
+      "en": "The manifest requires Python 3.13 or later.",
+      "fr": "Le manifeste exige Python 3.13 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "argoproj/argo-cd",
+    "revision": "d79cc7ed3b6f823db6c3b50c47bbc66a20c3d017",
+    "stars": 24912,
+    "group": "infra",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 103,
+      "en": "Argo CD uses a regular expression to select a sync window test.",
+      "fr": "Argo CD utilise une expression régulière pour cibler un test des fenêtres de synchronisation.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "docs/developer-guide/running-locally.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci-build.yaml",
+      "line": 351,
+      "en": "Backend changes select the Go job and its test-local target.",
+      "fr": "Un changement côté serveur déclenche la tâche Go et sa cible test-local.",
+      "trigger": 9
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "go.mod",
+      "line": 5,
+      "en": "The manifest requires Go 1.27.0 or later.",
+      "fr": "Le manifeste exige Go 1.27.0 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "astral-sh/ruff",
+    "revision": "c43b2afd786a3169a2dae50238f41932bfa81474",
+    "stars": 52073,
+    "group": "tools",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 91,
+      "en": "The nextest example selects one Markdown test file for the ty type checker.",
+      "fr": "L’exemple nextest cible un fichier de tests Markdown du vérificateur de types ty.",
+      "checked": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "crates/ty/CONTRIBUTING.md",
+        "crates/ty_test/README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yaml",
+      "line": 494,
+      "en": "Linux CI includes Rust documentation tests with all features enabled.",
+      "fr": "Sous Linux, la CI teste les exemples de la documentation Rust avec toutes les fonctionnalités activées.",
+      "trigger": 9
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "rust-toolchain.toml",
+      "line": 2,
+      "en": "The project selects Rust 1.100.0.",
+      "fr": "Le projet sélectionne Rust 1.100.0.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "astral-sh/uv",
+    "revision": "088beee13e32d7c6c15ec163c8df6bda1a120311",
+    "stars": 93731,
+    "group": "tools",
+    "focus": {
+      "value": true,
+      "path": "CONTRIBUTING.md",
+      "line": 70,
+      "en": "The uv guide gives a nextest expression for selecting a test by name.",
+      "fr": "Le guide d’uv donne une expression nextest pour choisir un test par son nom.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 193,
+      "en": "When the plan selects code tests, the reusable workflow invokes Nextest.",
+      "fr": "Quand le plan prévoit des tests du code, le workflow réutilisable lance Nextest.",
+      "trigger": 6,
+      "support": [
+        {
+          "path": ".github/workflows/test.yml",
+          "line": 120
+        }
+      ]
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "rust-toolchain.toml",
+      "line": 2,
+      "en": "The project selects Rust 1.100.0.",
+      "fr": "Le projet sélectionne Rust 1.100.0.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "biomejs/biome",
+    "revision": "fe187124fb362f8e52a74609199a9f3b736f55ec",
+    "stars": 26517,
+    "group": "tools",
+    "focus": {
+      "value": true,
+      "path": "CONTRIBUTING.md",
+      "line": 182,
+      "en": "Biome selects a formatter test by name and shows the expected runner output.",
+      "fr": "Biome cible un test du formateur par nom et montre le résultat attendu.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "crates/biome_analyze/CONTRIBUTING.md",
+        "crates/biome_formatter/CONTRIBUTING.md",
+        "crates/biome_parser/CONTRIBUTING.md",
+        "packages/@biomejs/biome/README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/pull_request.yml",
+      "line": 139,
+      "en": "Nextest runs the Rust workspace tests on Windows.",
+      "fr": "Sous Windows, Nextest lance les tests de l’espace de travail Rust.",
+      "trigger": 5
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "rust-toolchain.toml",
+      "line": 5,
+      "en": "The project selects Rust 1.100.1.",
+      "fr": "Le projet sélectionne Rust 1.100.1.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "caddyserver/caddy",
+    "revision": "5e8b49ad6fd12e6509f48b92b66b8c1416917f09",
+    "stars": 80416,
+    "group": "infra",
+    "focus": {
+      "value": false,
+      "path": "README.md",
+      "line": 140,
+      "en": "Caddy shows how to restrict the run to the HTTP tracing package.",
+      "fr": "Caddy indique comment limiter les tests au paquet de traçage HTTP.",
+      "checked": [
+        ".github/CONTRIBUTING.md",
+        "AGENTS.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 139,
+      "en": "The Go command runs short tests with the race detector enabled.",
+      "fr": "La commande Go lance les tests courts avec détection des accès concurrents.",
+      "trigger": 10
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "go.mod",
+      "line": 3,
+      "en": "The manifest requires Go 1.26.0 or later.",
+      "fr": "Le manifeste exige Go 1.26.0 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "cli/cli",
+    "revision": "0c8853fe5d5b5ec65e967daaf026b1f8ea130771",
+    "stars": 47763,
+    "group": "infra",
+    "focus": {
+      "value": true,
+      "path": "docs/testing.md",
+      "line": 18,
+      "en": "GitHub CLI uses an anchored expression to select one Go test by its exact name.",
+      "fr": "GitHub CLI utilise une expression régulière qui correspond au nom exact d’un test Go.",
+      "checked": [
+        ".github/CONTRIBUTING.md",
+        "AGENTS.md",
+        "README.md",
+        "docs/command-development.md",
+        "docs/testing.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/go.yml",
+      "line": 34,
+      "en": "The Go job enables the integration build tag and race detection.",
+      "fr": "La tâche Go active le marqueur de compilation integration et la détection des accès concurrents.",
+      "trigger": 6
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "go.mod",
+      "line": 5,
+      "en": "The module suggests Go 1.27.5. Newer toolchains can still run.",
+      "fr": "Le module recommande Go 1.27.5 et accepte les versions plus récentes.",
+      "kind": "preferred"
+    }
+  },
+  {
+    "repo": "cline/cline",
+    "revision": "9989d14323e87ca176c90916100e9437751b9129",
+    "stars": 72321,
+    "group": "ai",
+    "focus": {
+      "value": true,
+      "path": "apps/vscode/src/test/e2e/README.md",
+      "line": 69,
+      "en": "Cline shows how to run the authentication test file for the VS Code extension.",
+      "fr": "Cline montre comment lancer le fichier de tests d’authentification de l’extension VS Code.",
+      "checked": [
+        ".github/copilot-instructions.md",
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "apps/vscode/src/test/e2e/README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/desktop-test.yml",
+      "line": 97,
+      "en": "The desktop workflow includes tests for the Windows installer.",
+      "fr": "Le workflow de l’application de bureau teste le programme d’installation Windows.",
+      "trigger": 19
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".tool-versions",
+      "line": 2,
+      "en": "The tool manifest selects Bun 1.4.2.",
+      "fr": "Le manifeste des outils sélectionne Bun 1.4.2.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "continuedev/continue",
+    "revision": "5522c6f44ca0ac3528b37244818fbfa39b5af470",
+    "stars": 36726,
+    "group": "ai",
+    "focus": {
+      "value": false,
+      "path": "CONTRIBUTING.md",
+      "line": 221,
+      "en": "Continue describes checks on pull requests. The JetBrains guide gives commands for whole suites.",
+      "fr": "Continue décrit les contrôles sur les pull requests. Le guide JetBrains donne les commandes pour des suites entières.",
+      "checked": [
+        "CONTRIBUTING.md",
+        "README.md",
+        "extensions/intellij/CONTRIBUTING.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/cli-pr-checks.yml",
+      "line": 113,
+      "en": "The CLI job runs npm test from the extension directory.",
+      "fr": "La tâche de la CLI lance npm test depuis le dossier de l’extension.",
+      "trigger": 4
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".node-version",
+      "line": 1,
+      "en": ".node-version selects Node.js 20.20.1.",
+      "fr": "Le fichier .node-version sélectionne Node.js 20.20.1.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "denoland/deno",
+    "revision": "6f5e8eb1a04c12ef91d19ae31d4e1bd148302392",
+    "stars": 109074,
+    "group": "backend",
+    "focus": {
+      "value": true,
+      "path": ".github/CONTRIBUTING.md",
+      "line": 62,
+      "en": "The guide filters Cargo tests to a named Node.js compatibility check.",
+      "fr": "Le guide filtre les tests Cargo pour cibler une vérification de compatibilité avec Node.js.",
+      "checked": [
+        ".github/CONTRIBUTING.md",
+        ".github/copilot-instructions.md",
+        "CLAUDE.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.generated.yml",
+      "line": 616,
+      "en": "The macOS debug job selects a package and a test target with Cargo.",
+      "fr": "Sous macOS, la tâche de débogage cible un paquet et un test avec Cargo.",
+      "trigger": 10
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "rust-toolchain.toml",
+      "line": 2,
+      "en": "The project selects Rust 1.95.0.",
+      "fr": "Le projet sélectionne Rust 1.95.0.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "django/django",
+    "revision": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5",
+    "stars": 90205,
+    "group": "backend",
+    "focus": {
+      "value": true,
+      "path": "docs/internals/contributing/writing-code/unit-tests.txt",
+      "line": 236,
+      "en": "Django’s test runner takes a dotted path down to a method in a translation test class.",
+      "fr": "Django indique comment cibler une méthode de test de traduction à partir du module et de la classe.",
+      "checked": [
+        ".github/copilot-instructions.md",
+        "CONTRIBUTING.rst",
+        "README.rst",
+        "docs/internals/contributing/writing-code/unit-tests.txt"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/tests.yml",
+      "line": 49,
+      "en": "The Windows job calls Django’s test runner with Python warnings enabled.",
+      "fr": "Sous Windows, le lanceur de tests de Django active les avertissements Python.",
+      "trigger": 4
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "pyproject.toml",
+      "line": 8,
+      "en": "The manifest requires Python 3.12 or later.",
+      "fr": "Le manifeste exige Python 3.12 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "docker/compose",
+    "revision": "051fa5e1c71ba3e3e97d99b890c2620ef40b4f0c",
+    "stars": 39391,
+    "group": "infra",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 12,
+      "en": "Docker Compose shows how to filter Go tests by function name.",
+      "fr": "Docker Compose montre comment filtrer les tests Go par nom de fonction.",
+      "checked": [
+        "AGENTS.md",
+        "BUILDING.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 310,
+      "en": "The plugin job calls the Compose end-to-end test target.",
+      "fr": "En mode plugin, la CI lance les tests de bout en bout de Compose.",
+      "trigger": 16
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".go-version",
+      "line": 1,
+      "en": "The .go-version file selects Go 1.27.5.",
+      "fr": "Le fichier .go-version sélectionne Go 1.27.5.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "eslint/eslint",
+    "revision": "ba07225babaf4d73ec03047cef31279243411c90",
+    "stars": 27783,
+    "group": "tools",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 27,
+      "en": "The Mocha example runs the test file for the no-undef rule.",
+      "fr": "L’exemple Mocha lance le fichier de tests de la règle no-undef.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 90,
+      "en": "The Node.js job invokes Mocha through the project’s Makefile.",
+      "fr": "La tâche Node.js lance Mocha via le Makefile du projet.",
+      "trigger": 5
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "package.json",
+      "line": 241,
+      "en": "ESLint accepts Node.js 20.19+ within 20, 22.13+ within 22, or 24 and later.",
+      "fr": "ESLint accepte Node.js 20 dès 20.19, Node.js 22 dès 22.13 et toute version à partir de 24.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "expressjs/express",
+    "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "stars": 69804,
+    "group": "backend",
+    "focus": {
+      "value": false,
+      "path": "Readme.md",
+      "line": 174,
+      "en": "Express documents the npm command for the whole suite.",
+      "fr": "Express indique la commande npm qui lance tous les tests.",
+      "checked": [
+        "Readme.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 80,
+      "en": "The test job runs the test-ci script with npm.",
+      "fr": "La tâche de test appelle le script test-ci avec npm.",
+      "trigger": 13
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "package.json",
+      "line": 83,
+      "en": "The manifest requires Node.js 18 or later.",
+      "fr": "Le manifeste exige Node.js 18 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "facebook/react",
+    "revision": "dafdbf657cefa80ca8aac9979afdc2301773602e",
+    "stars": 251488,
+    "group": "web",
+    "focus": {
+      "value": false,
+      "path": "CONTRIBUTING.md",
+      "line": 18,
+      "en": "The local checks cover development and production builds. Neither example specifies a test.",
+      "fr": "Les exemples couvrent les versions de développement et de production sans cibler de test.",
+      "checked": [
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/runtime_build_and_test.yml",
+      "line": 272,
+      "en": "The runtime splits its Yarn test suite across jobs.",
+      "fr": "La CI répartit les tests du moteur React entre plusieurs tâches Yarn.",
+      "trigger": 13
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".nvmrc",
+      "line": 1,
+      "en": ".nvmrc selects Node.js 26.15.1.",
+      "fr": "Le fichier .nvmrc sélectionne Node.js 26.15.1.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "fastapi/fastapi",
+    "revision": "7cc661ea2f63568045e62e654fb1f5dc7beabc71",
+    "stars": 105567,
+    "group": "backend",
+    "focus": {
+      "value": false,
+      "path": "README.md",
+      "line": 436,
+      "en": "The README mentions testing FastAPI apps with HTTPX and pytest. It gives no selector for FastAPI’s own tests.",
+      "fr": "Le README évoque les tests des applications FastAPI avec HTTPX et pytest, sans sélecteur pour les tests du projet lui-même.",
+      "checked": [
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/test.yml",
+      "line": 155,
+      "en": "For relevant source changes, uv invokes the test coverage script.",
+      "fr": "Pour les changements de code concernés, uv lance le script de mesure de la couverture des tests.",
+      "trigger": 7
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": ".python-version",
+      "line": 1,
+      "en": "The project selects Python 3.11 without specifying a patch.",
+      "fr": "Le projet choisit Python 3.11 sans préciser le correctif.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "gin-gonic/gin",
+    "revision": "fb80bbdcf8d22f4e2fdc49adaae49ea2b58509f7",
+    "stars": 89833,
+    "group": "backend",
+    "focus": {
+      "value": false,
+      "path": "CONTRIBUTING.md",
+      "line": 36,
+      "en": "Gin asks contributors to cover changes and pass CI. The guide gives no targeted command.",
+      "fr": "Gin demande de couvrir les changements par des tests et de valider la CI, sans préciser de commande ciblée.",
+      "checked": [
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/gin.yml",
+      "line": 81,
+      "en": "The Go matrix calls the project’s make test target.",
+      "fr": "La matrice Go appelle la cible make test du projet.",
+      "trigger": 7
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "go.mod",
+      "line": 3,
+      "en": "The manifest requires Go 1.26.0 or later.",
+      "fr": "Le manifeste exige Go 1.26.0 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "google-gemini/gemini-cli",
+    "revision": "65067659da4db7a7f354379b7aa118b3cf2b749a",
+    "stars": 110211,
+    "group": "ai",
+    "focus": {
+      "value": true,
+      "path": "GEMINI.md",
+      "line": 54,
+      "en": "Gemini CLI shows how to select a routing test file by its path within the npm workspace.",
+      "fr": "Gemini CLI cible un fichier de tests du routage par son chemin dans l’espace de travail npm.",
+      "checked": [
+        "CONTRIBUTING.md",
+        "GEMINI.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 197,
+      "en": "Linux CI calls the test script for the Gemini CLI workspace.",
+      "fr": "Sous Linux, la CI lance le script de test de Gemini CLI.",
+      "trigger": 8
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": ".nvmrc",
+      "line": 1,
+      "en": "The .nvmrc file selects the Node.js 20 series.",
+      "fr": "Le fichier .nvmrc désigne la série 20 de Node.js.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "grafana/grafana",
+    "revision": "377c1a81724a1a9033056708e914593a3427a0cc",
+    "stars": 78561,
+    "group": "infra",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 67,
+      "en": "Grafana shows a Go test name filter alongside frontend file and name selectors.",
+      "fr": "Grafana montre comment cibler un test Go par nom et un test de l’interface par fichier ou par nom.",
+      "checked": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "contribute/developer-guide.md",
+        "contribute/style-guides/testing.md",
+        "docs/AGENTS.md",
+        "packages/grafana-ui/AGENTS.md",
+        "pkg/operators/AGENTS.md",
+        "pkg/storage/unified/AGENTS.md",
+        "public/app/core/journeys/AGENTS.md",
+        "public/app/features/alerting/unified/AGENTS.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/backend-unit-tests.yml",
+      "line": 69,
+      "en": "For relevant PRs from forks, the backend job splits Go tests across runners.",
+      "fr": "Pour certaines PR issues de forks, la CI distribue les tests Go du serveur entre plusieurs machines.",
+      "trigger": 4
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".nvmrc",
+      "line": 1,
+      "en": ".nvmrc selects Node.js 26.13.0.",
+      "fr": "Le fichier .nvmrc sélectionne Node.js 26.13.0.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "helix-editor/helix",
+    "revision": "ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4",
+    "stars": 47398,
+    "group": "tools",
+    "focus": {
+      "value": false,
+      "path": "docs/CONTRIBUTING.md",
+      "line": 48,
+      "en": "Helix gives separate commands for the workspace and terminal integration tests.",
+      "fr": "Helix distingue les tests de tout l’espace de travail de ceux qui vérifient l’intégration du terminal.",
+      "checked": [
+        "README.md",
+        "docs/CONTRIBUTING.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/build.yml",
+      "line": 60,
+      "en": "Cargo runs tests across the Rust workspace.",
+      "fr": "Cargo lance les tests de l’espace de travail Rust.",
+      "trigger": 3
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "rust-toolchain.toml",
+      "line": 2,
+      "en": "The project selects Rust 1.90.0.",
+      "fr": "Le projet sélectionne Rust 1.90.0.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "huggingface/transformers",
+    "revision": "c23aa74ff04364e6fcf88e97c5a4a256f0bbeb70",
+    "stars": 170184,
+    "group": "ai",
+    "focus": {
+      "value": true,
+      "path": "docs/source/en/testing.md",
+      "line": 28,
+      "en": "Transformers shows how to select one model test method with pytest.",
+      "fr": "Transformers montre comment sélectionner une méthode de test d’un modèle avec pytest.",
+      "checked": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "GEMINI.md",
+        "README.md",
+        "docs/source/en/testing.md"
+      ]
+    },
+    "ci": {
+      "value": null,
+      "path": ".github/workflows/pr-ci-caller.yml",
+      "line": 52,
+      "en": "The PR workflow delegates to the main branch of another repository. The pinned tree alone cannot establish which tests it runs.",
+      "fr": "Le workflow des PR appelle la branche main d’un autre dépôt. La révision examinée ne permet pas d’identifier les tests lancés.",
+      "trigger": 4,
+      "directory": ".github"
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": ".python-version",
+      "line": 1,
+      "en": "The .python-version file selects Python 3.11 without specifying a patch.",
+      "fr": "Le fichier .python-version indique Python 3.11 sans préciser le correctif.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "kubernetes/kubernetes",
+    "revision": "f5597849039484551ac478246d165f7dacd77bc2",
+    "stars": 127793,
+    "group": "infra",
+    "focus": {
+      "value": false,
+      "path": "AGENTS.md",
+      "line": 31,
+      "en": "The Kubernetes examples select the kubelet package and the scheduler integration suite.",
+      "fr": "Les exemples de Kubernetes ciblent le paquet kubelet et la suite d’intégration de l’ordonnanceur.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": false,
+      "path": "AGENTS.md",
+      "line": 31,
+      "en": "The tree has no GitHub Actions workflows. The agent guide documents local tests for individual packages.",
+      "fr": "Cette révision ne contient aucun workflow GitHub Actions. Le guide des agents explique comment tester un paquet en local.",
+      "directory": ".github"
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".go-version",
+      "line": 1,
+      "en": "The .go-version file selects Go 1.27.5.",
+      "fr": "Le fichier .go-version sélectionne Go 1.27.5.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "langchain-ai/langchain",
+    "revision": "1583a3f1ac9d2344bf2a8be01e7952879154de0b",
+    "stars": 151124,
+    "group": "ai",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 62,
+      "en": "LangChain passes a unit test file path to pytest through uv.",
+      "fr": "LangChain indique le chemin d’un fichier de tests unitaires à pytest via uv.",
+      "checked": [
+        "AGENTS.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/check_diffs.yml",
+      "line": 97,
+      "en": "The change detector passes selected packages to a reusable unit test workflow.",
+      "fr": "La détection des changements fournit au workflow de tests unitaires la liste des paquets concernés.",
+      "trigger": 19,
+      "support": [
+        {
+          "path": ".github/workflows/_test.yml",
+          "line": 53
+        }
+      ]
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "libs/core/pyproject.toml",
+      "line": 25,
+      "en": "LangChain Core accepts Python 3 from 3.11.0 onward.",
+      "fr": "LangChain Core accepte Python 3 à partir de la version 3.11.0.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "laravel/framework",
+    "revision": "140cabc12ca4dacf61c87e63390694dafa89ff8f",
+    "stars": 35432,
+    "group": "backend",
+    "focus": {
+      "value": false,
+      "path": ".github/CONTRIBUTING.md",
+      "line": 3,
+      "en": "Laravel links to the contribution guide on its documentation site.",
+      "fr": "Laravel renvoie au guide de contribution sur son site de documentation.",
+      "checked": [
+        ".github/CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/databases.yml",
+      "line": 44,
+      "en": "PHPUnit targets the database integration tests in the MySQL job.",
+      "fr": "Pour MySQL, PHPUnit cible les tests d’intégration des bases de données.",
+      "trigger": 8
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "composer.json",
+      "line": 21,
+      "en": "Composer accepts PHP versions from 8.3 up to, but excluding, 9.0.",
+      "fr": "Composer accepte PHP 8 à partir de la version 8.3.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "microsoft/vscode",
+    "revision": "dd131e0a25ea0aba8eff7aeb305bde323beeed40",
+    "stars": 194566,
+    "group": "tools",
+    "focus": {
+      "value": true,
+      "path": ".github/copilot-instructions.md",
+      "line": 69,
+      "en": "VS Code names the test scripts and recommends the grep flag to narrow a run.",
+      "fr": "VS Code indique quels scripts lancer et recommande l’option grep pour cibler les tests.",
+      "checked": [
+        ".github/copilot-instructions.md",
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/pr.yml",
+      "line": 979,
+      "en": "The Linux job tests the Copilot extension with Vitest.",
+      "fr": "Sous Linux, la CI prévoit des tests Vitest pour l’extension Copilot.",
+      "trigger": 4
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".nvmrc",
+      "line": 1,
+      "en": ".nvmrc selects Node.js 24.23.0.",
+      "fr": "Le fichier .nvmrc sélectionne Node.js 24.23.0.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "neovim/neovim",
+    "revision": "7ed629d0ab3e51d25b57b3e06816dbfd5f5cae36",
+    "stars": 104456,
+    "group": "tools",
+    "focus": {
+      "value": true,
+      "path": "BUILD.md",
+      "line": 568,
+      "en": "Neovim shows how to run one Lua test file with Zig.",
+      "fr": "Neovim montre comment lancer un seul fichier de tests Lua avec Zig.",
+      "checked": [
+        "AGENTS.md",
+        "BUILD.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "runtime/doc/dev_test.txt",
+        "test/README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/test.yml",
+      "line": 224,
+      "en": "CMake builds the unittest target in the POSIX matrix.",
+      "fr": "La matrice POSIX appelle la cible unittest de CMake.",
+      "trigger": 7
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "cmake.deps/deps.txt",
+      "line": 5,
+      "en": "The bundled LuaJIT runtime comes from commit b82d612f.",
+      "fr": "Le projet fixe la révision b82d612f de LuaJIT pour la compilation avec le moteur intégré.",
+      "kind": "revision"
+    }
+  },
+  {
+    "repo": "nestjs/nest",
+    "revision": "4f555bf9f80a5ca229f84780bdea7d0196f8d514",
+    "stars": 77383,
+    "group": "backend",
+    "focus": {
+      "value": false,
+      "path": "CONTRIBUTING.md",
+      "line": 196,
+      "en": "Nest lists separate scripts for unit and integration tests.",
+      "fr": "Nest fournit des scripts distincts pour les tests unitaires et les tests d’intégration.",
+      "checked": [
+        "CONTRIBUTING.md",
+        "Readme.md"
+      ]
+    },
+    "ci": {
+      "value": false,
+      "path": ".github/workflows/pr-content-guard.yml",
+      "line": 31,
+      "en": "The two PR workflows cover CodeQL and a content check. Neither invokes a software test suite.",
+      "fr": "Les deux workflows des PR couvrent CodeQL et le contrôle du contenu. Aucun des deux ne lance de tests logiciels.",
+      "trigger": 13,
+      "support": [
+        {
+          "path": ".github/workflows/codeql-analysis.yml",
+          "line": 52
+        }
+      ],
+      "directory": ".github"
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "package.json",
+      "line": 162,
+      "en": "The manifest requires Node.js 20 or later.",
+      "fr": "Le manifeste exige Node.js 20 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "nuxt/nuxt",
+    "revision": "013ad372c99b2619de7f0d43ad15584d1e131e80",
+    "stars": 61172,
+    "group": "web",
+    "focus": {
+      "value": true,
+      "path": "ARCHITECTURE.md",
+      "line": 114,
+      "en": "Nuxt maps the bundle test command to one file that checks bundle size and tree shaking.",
+      "fr": "Nuxt associe une commande à un fichier qui vérifie la taille du code produit et l’élimination du code inutilisé.",
+      "checked": [
+        "AGENTS.md",
+        "ARCHITECTURE.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 351,
+      "en": "When source changes qualify, Turbo runs the unit tests.",
+      "fr": "Pour les changements de code concernés, Turbo lance les tests unitaires.",
+      "trigger": 9
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".devcontainer/Dockerfile",
+      "line": 1,
+      "en": "The dev container selects a specific Node.js LTS image by digest.",
+      "fr": "Le conteneur de développement désigne une image Node.js LTS par son empreinte.",
+      "kind": "digest"
+    }
+  },
+  {
+    "repo": "ollama/ollama",
+    "revision": "3446ba3fe637efbf449393ff65d6b4a3fe2568ca",
+    "stars": 191219,
+    "group": "ai",
+    "focus": {
+      "value": false,
+      "path": "docs/development.md",
+      "line": 175,
+      "en": "The development guide runs Go tests recursively across packages.",
+      "fr": "Le guide de développement lance les tests Go dans tous les paquets.",
+      "checked": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "docs/development.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/test.yaml",
+      "line": 490,
+      "en": "Outside macOS, the Go test step targets all packages.",
+      "fr": "Hors macOS, la commande de test Go cible tous les paquets.",
+      "trigger": 9
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "go.mod",
+      "line": 3,
+      "en": "The manifest requires Go 1.26.12 or later.",
+      "fr": "Le manifeste exige Go 1.26.12 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "openai/codex",
+    "revision": "c38deaad741577294d6fc4769532ec6c3d07dc79",
+    "stars": 139803,
+    "group": "ai",
+    "focus": {
+      "value": false,
+      "path": "docs/contributing.md",
+      "line": 21,
+      "en": "Codex asks for reproduction steps and expected results in issue reports. This guide gives no test selector.",
+      "fr": "Codex demande les étapes de reproduction et le résultat attendu dans les tickets. Le guide ne donne aucun sélecteur de test.",
+      "checked": [
+        "README.md",
+        "docs/contributing.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/blocking-ci.yml",
+      "line": 57,
+      "en": "The Rust workflow includes Cargo tests for the argument comment linter.",
+      "fr": "Le workflow Rust inclut les tests Cargo de l’outil qui vérifie les commentaires des arguments.",
+      "trigger": 6,
+      "support": [
+        {
+          "path": ".github/workflows/rust-ci.yml",
+          "line": 160
+        }
+      ]
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "codex-rs/rust-toolchain.toml",
+      "line": 2,
+      "en": "The Rust workspace selects Rust 1.99.1.",
+      "fr": "L’espace de travail Rust sélectionne Rust 1.99.1.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "OpenHands/OpenHands",
+    "revision": "c7815b7b0e35dc63bbd06a5812d14b1ff29e4a3b",
+    "stars": 96221,
+    "group": "ai",
+    "focus": {
+      "value": true,
+      "path": "docs/DEVELOPMENT.md",
+      "line": 282,
+      "en": "OpenHands passes explicit file paths to the test script. Its launcher example selects two files.",
+      "fr": "OpenHands passe les chemins des fichiers au script de test. L’exemple du lanceur en sélectionne deux.",
+      "checked": [
+        "AGENTS.md",
+        "README.md",
+        "docs/DEVELOPMENT.md",
+        "src/api/mars/AGENTS.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 87,
+      "en": "The matrix runs npm test for entries that request the full checks.",
+      "fr": "La matrice lance npm test pour les configurations qui prévoient tous les contrôles.",
+      "trigger": 4
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "package.json",
+      "line": 192,
+      "en": "Volta selects Node.js 24.22.1.",
+      "fr": "Volta sélectionne Node.js 24.22.1.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "opentofu/opentofu",
+    "revision": "4a6a490e3ab964a68823cbfe683bc022bf2fbaeb",
+    "stars": 31342,
+    "group": "infra",
+    "focus": {
+      "value": true,
+      "path": "contributing/DEVELOPING.md",
+      "line": 112,
+      "en": "The VS Code launch configuration passes a named Go subtest to the debugger.",
+      "fr": "La configuration de lancement de VS Code transmet le nom d’un sous-test Go au débogueur.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "contributing/DEVELOPING.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/checks.yml",
+      "line": 77,
+      "en": "Changes to Go files trigger the unit test job across packages.",
+      "fr": "Les changements de fichiers Go déclenchent les tests unitaires des paquets.",
+      "trigger": 19
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "go.mod",
+      "line": 3,
+      "en": "The manifest requires Go 1.27.5 or later.",
+      "fr": "Le manifeste exige Go 1.27.5 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "pallets/flask",
+    "revision": "49943b5a94413a530761350f04e896f76e8d620e",
+    "stars": 73618,
+    "group": "backend",
+    "focus": {
+      "value": false,
+      "path": "README.md",
+      "line": 53,
+      "en": "Flask links to the shared Pallets contribution site for instructions.",
+      "fr": "Flask renvoie au site commun des projets Pallets pour les consignes de contribution.",
+      "checked": [
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/tests.yaml",
+      "line": 43,
+      "en": "The Python matrix uses tox through uv.",
+      "fr": "La matrice des versions de Python lance tox avec uv.",
+      "trigger": 3
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "pyproject.toml",
+      "line": 22,
+      "en": "The manifest requires Python 3.11 or later.",
+      "fr": "Le manifeste exige Python 3.11 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "pnpm/pnpm",
+    "revision": "7b81c3489d21f79a7984e20706c3c6c085a72739",
+    "stars": 37345,
+    "group": "tools",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 71,
+      "en": "pnpm shows how to run the version bump script’s test file with Node.js.",
+      "fr": "pnpm montre comment lancer avec Node.js le fichier de tests du script de mise à jour des versions.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "pnpm/AGENTS.md",
+        "pnpm/CONTRIBUTING.md",
+        "pnpr/AGENTS.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 140,
+      "en": "Node’s test runner targets the pnpr package.",
+      "fr": "Le lanceur de tests de Node cible le paquet pnpr.",
+      "trigger": 15
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "rust-toolchain.toml",
+      "line": 2,
+      "en": "The project selects Rust 1.100.1.",
+      "fr": "Le projet sélectionne Rust 1.100.1.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "prettier/prettier",
+    "revision": "0dc40a86039a312696190cf948cbe79fdc1c5845",
+    "stars": 52852,
+    "group": "tools",
+    "focus": {
+      "value": false,
+      "path": "CONTRIBUTING.md",
+      "line": 12,
+      "en": "Prettier explains how to update Jest snapshots and organize test files. It gives no command to select one.",
+      "fr": "Prettier explique comment actualiser les instantanés Jest et organiser les fichiers de tests, sans indiquer comment en exécuter un seul.",
+      "checked": [
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/dev-test.yml",
+      "line": 67,
+      "en": "The development suite runs via Yarn, with a separate coverage variant.",
+      "fr": "Yarn lance les tests de développement, avec une variante qui mesure la couverture.",
+      "trigger": 11
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "package.json",
+      "line": 36,
+      "en": "The manifest requires Node.js 22 or later.",
+      "fr": "Le manifeste exige Node.js 22 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "prometheus/prometheus",
+    "revision": "3633f9285bfd15eb22404b45e8875e5a92dae9fa",
+    "stars": 68424,
+    "group": "infra",
+    "focus": {
+      "value": false,
+      "path": "CONTRIBUTING.md",
+      "line": 42,
+      "en": "The build instructions run the suite with Make. The separate benchmark example measures performance.",
+      "fr": "Les consignes de compilation lancent la suite avec Make. L’exemple distinct de mesure des performances concerne les benchmarks.",
+      "checked": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 29,
+      "en": "Go tests cover the time series database with isolation disabled.",
+      "fr": "La CI prévoit des tests Go de la base de séries temporelles avec l’isolation désactivée.",
+      "trigger": 4
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "go.mod",
+      "line": 3,
+      "en": "The manifest requires Go 1.26.10 or later.",
+      "fr": "Le manifeste exige Go 1.26.10 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "rails/rails",
+    "revision": "8818f605b27ed782490cfa974e7cc047a46a9a64",
+    "stars": 59174,
+    "group": "backend",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 46,
+      "en": "Rails shows how to run a test by line number in an Action View file.",
+      "fr": "Rails montre comment lancer un test à partir de son numéro de ligne dans un fichier d’Action View.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/rails_releaser_tests.yml",
+      "line": 28,
+      "en": "Changes to the release tool trigger Rake’s default test task.",
+      "fr": "Les modifications de l’outil de publication déclenchent la tâche de test par défaut de Rake.",
+      "trigger": 4,
+      "support": [
+        {
+          "path": "tools/releaser/Rakefile",
+          "line": 7
+        }
+      ]
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".devcontainer/Dockerfile",
+      "line": 4,
+      "en": "The dev container defaults to Ruby 4.0.10.",
+      "fr": "Le conteneur de développement utilise Ruby 4.0.10 par défaut.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "remix-run/react-router",
+    "revision": "be57755bccfb62233f3dbf456317a30ceadbe2b0",
+    "stars": 56675,
+    "group": "web",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 48,
+      "en": "React Router shows how to run the fetchers test file and how to filter Jest tests by name.",
+      "fr": "React Router montre comment lancer le fichier de test des fetchers et filtrer les tests Jest par nom.",
+      "checked": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "docs/community/contributing.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/test-unit.yml",
+      "line": 100,
+      "en": "The unit test workflow invokes pnpm test.",
+      "fr": "Le workflow des tests unitaires lance pnpm test.",
+      "trigger": 12
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": ".nvmrc",
+      "line": 1,
+      "en": "The .nvmrc file selects Node.js 24 and leaves the patch open.",
+      "fr": "Le fichier .nvmrc indique Node.js 24 sans préciser le correctif.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "spring-projects/spring-boot",
+    "revision": "4f153f065644f55e201867b43911c63b482cc8ea",
+    "stars": 82049,
+    "group": "backend",
+    "focus": {
+      "value": false,
+      "path": "CONTRIBUTING.adoc",
+      "line": 54,
+      "en": "The documented Gradle task runs tests and Checkstyle together.",
+      "fr": "La tâche Gradle indiquée exécute les tests et Checkstyle ensemble.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.adoc",
+        "README.adoc"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/build-pull-request.yml",
+      "line": 15,
+      "en": "The local build action calls Gradle’s build task, which includes the test checks.",
+      "fr": "L’action locale de compilation appelle la tâche build de Gradle, qui inclut les tests.",
+      "trigger": 2,
+      "support": [
+        {
+          "path": ".github/actions/build/action.yml",
+          "line": 102
+        },
+        {
+          "path": "README.adoc",
+          "line": 103
+        },
+        {
+          "path": "CONTRIBUTING.adoc",
+          "line": 54
+        }
+      ]
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".sdkmanrc",
+      "line": 3,
+      "en": "SDKMAN selects Java 25.0.5.1+5-librca.",
+      "fr": "SDKMAN sélectionne Java 25.0.5.1+5-librca.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "sveltejs/svelte",
+    "revision": "2185d00b751f361ddbd42311bad75888785100e1",
+    "stars": 90247,
+    "group": "web",
+    "focus": {
+      "value": true,
+      "path": "CONTRIBUTING.md",
+      "line": 111,
+      "en": "Svelte shows how to isolate an accessibility check in the validator suite.",
+      "fr": "Svelte montre comment isoler un contrôle d’accessibilité dans les tests du validateur.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 58,
+      "en": "One job runs the runtime-runes tests without async support.",
+      "fr": "Une tâche lance les tests runtime-runes sans prise en charge du mode asynchrone.",
+      "trigger": 5
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "packages/svelte/package.json",
+      "line": 9,
+      "en": "The manifest requires Node.js 18 or later.",
+      "fr": "Le manifeste exige Node.js 18 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "tailwindlabs/tailwindcss",
+    "revision": "4a74dde2ee972de7f58548ac6f8b626ffc19f002",
+    "stars": 99169,
+    "group": "web",
+    "focus": {
+      "value": false,
+      "path": ".github/CONTRIBUTING.md",
+      "line": 70,
+      "en": "The guide separates the main suite, integration tests and browser tests. It gives no file selector.",
+      "fr": "Le guide distingue la suite principale, les tests d’intégration et les tests dans le navigateur, sans préciser comment cibler un fichier.",
+      "checked": [
+        ".github/CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/integration-tests.yml",
+      "line": 114,
+      "en": "Each integration in the matrix gets its own test command.",
+      "fr": "Chaque intégration de la matrice a sa propre commande de test.",
+      "trigger": 6
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "rust-toolchain.toml",
+      "line": 2,
+      "en": "The project selects Rust 1.95.0.",
+      "fr": "Le projet sélectionne Rust 1.95.0.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "traefik/traefik",
+    "revision": "65afa7ef5788e1bbbb4f2185d05ab6d473f06ee5",
+    "stars": 66149,
+    "group": "infra",
+    "focus": {
+      "value": true,
+      "path": "docs/content/contributing/building-testing.md",
+      "line": 116,
+      "en": "Traefik passes a method filter to the integration suite for access logs.",
+      "fr": "Traefik filtre les méthodes de la suite d’intégration des journaux d’accès.",
+      "checked": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "docs/content/contributing/building-testing.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/test-integration.yaml",
+      "line": 166,
+      "en": "The integration workflow splits the suite and runs it with gotestsum.",
+      "fr": "Le workflow répartit les tests d’intégration en lots et les lance avec gotestsum.",
+      "trigger": 8
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "go.mod",
+      "line": 5,
+      "en": "The module suggests Go 1.27.5. Newer toolchains can still run.",
+      "fr": "Le module recommande Go 1.27.5 et accepte les versions plus récentes.",
+      "kind": "preferred"
+    }
+  },
+  {
+    "repo": "vercel/next.js",
+    "revision": "f4e2a0146342763467ae273d4413cf6896e30f71",
+    "stars": 143998,
+    "group": "web",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 90,
+      "en": "The Turbopack test command takes a TypeScript file path.",
+      "fr": "La commande de test pour Turbopack accepte le chemin d’un fichier TypeScript.",
+      "checked": [
+        "AGENTS.md",
+        "contributing.md",
+        "contributing/core/testing.md",
+        "packages/next/README.md",
+        "readme.md",
+        "test/AGENTS.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/build_and_test.yml",
+      "line": 291,
+      "en": "The Turbopack job selects development and end-to-end tests.",
+      "fr": "La tâche Turbopack sélectionne les tests de développement et de bout en bout.",
+      "trigger": 13
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "rust-toolchain.toml",
+      "line": 4,
+      "en": "Next.js selects the December 13, 2026 Rust nightly build.",
+      "fr": "Next.js utilise la version de développement de Rust du 13 décembre 2026.",
+      "kind": "dated"
+    }
+  },
+  {
+    "repo": "vitejs/vite",
+    "revision": "715c7caf8738f7d7f16398617724e1da2a0d8c88",
+    "stars": 84997,
+    "group": "web",
+    "focus": {
+      "value": false,
+      "path": "CONTRIBUTING.md",
+      "line": 159,
+      "en": "The example matches two playground packages with one filter.",
+      "fr": "Dans l’exemple, le filtre sélectionne deux paquets du répertoire playground.",
+      "checked": [
+        ".github/copilot-instructions.md",
+        "CONTRIBUTING.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 130,
+      "en": "The test job invokes the unit suite with pnpm.",
+      "fr": "La tâche de test lance les tests unitaires avec pnpm.",
+      "trigger": 26
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "package.json",
+      "line": 6,
+      "en": "Vite accepts Node.js 20 from 20.19.0, or 22.12.0 and later.",
+      "fr": "Vite accepte Node.js 20 à partir de la version 20.19.0, ou toute version à partir de 22.12.0.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "vuejs/core",
+    "revision": "88c2c4e25e0f55dae020f55d410bae430c2b8d4a",
+    "stars": 55382,
+    "group": "web",
+    "focus": {
+      "value": true,
+      "path": ".github/contributing.md",
+      "line": 227,
+      "en": "Vue combines a file pattern with a Vitest test name filter.",
+      "fr": "Vue combine un motif de nom de fichier et un filtre sur le nom du test Vitest.",
+      "checked": [
+        ".github/contributing.md",
+        "README.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 23,
+      "en": "For PRs from forks, CI calls a workflow that runs the unit tests.",
+      "fr": "Pour les PR issues d’un fork, la CI appelle le workflow des tests unitaires.",
+      "trigger": 8,
+      "support": [
+        {
+          "path": ".github/workflows/test.yml",
+          "line": 30
+        }
+      ]
+    },
+    "env": {
+      "value": false,
+      "compatible": true,
+      "path": "package.json",
+      "line": 62,
+      "en": "The manifest requires Node.js 20.0.0 or later.",
+      "fr": "Le manifeste exige Node.js 20.0.0 ou une version ultérieure.",
+      "kind": "range"
+    }
+  },
+  {
+    "repo": "withastro/astro",
+    "revision": "0101b4b7a77f747cfa61b72d4dcbe4b5ec2fd74d",
+    "stars": 64843,
+    "group": "web",
+    "focus": {
+      "value": true,
+      "path": "AGENTS.md",
+      "line": 115,
+      "en": "The Astro test script takes the path to one file within a package.",
+      "fr": "Le script de test d’Astro accepte le chemin d’un fichier dans un paquet.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "packages/language-tools/CONTRIBUTING.md",
+        "reference/unit-testing.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/ci.yml",
+      "line": 211,
+      "en": "The matrix selects either Astro’s own suite or the integration tests.",
+      "fr": "La matrice distingue les tests d’Astro et ceux des intégrations.",
+      "trigger": 9,
+      "support": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 165
+        }
+      ]
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": ".nvmrc",
+      "line": 1,
+      "en": ".nvmrc selects Node.js 26.15.0.",
+      "fr": "Le fichier .nvmrc sélectionne Node.js 26.15.0.",
+      "kind": "release"
+    }
+  },
+  {
+    "repo": "zed-industries/zed",
+    "revision": "61d40031a8a0ff4e5ed3cdecdcdc406c4a4336c5",
+    "stars": 97512,
+    "group": "tools",
+    "focus": {
+      "value": false,
+      "path": "docs/src/development/linux.md",
+      "line": 37,
+      "en": "The Linux build guide runs Cargo tests across the workspace.",
+      "fr": "Le guide de compilation sous Linux lance les tests Cargo dans tout l’espace de travail.",
+      "checked": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "docs/src/development/freebsd.md",
+        "docs/src/development/linux.md",
+        "docs/src/development/macos.md",
+        "docs/src/development/windows.md"
+      ]
+    },
+    "ci": {
+      "value": true,
+      "path": ".github/workflows/run_tests.yml",
+      "line": 363,
+      "en": "The Windows job uses Nextest and can filter by changed package.",
+      "fr": "Sous Windows, Nextest peut cibler les paquets modifiés.",
+      "trigger": 10
+    },
+    "env": {
+      "value": true,
+      "compatible": true,
+      "path": "rust-toolchain.toml",
+      "line": 2,
+      "en": "The project selects Rust 1.100.0.",
+      "fr": "Le projet sélectionne Rust 1.100.0.",
+      "kind": "release"
+    }
+  }
+]
