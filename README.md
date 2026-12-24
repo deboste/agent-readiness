@@ -21,7 +21,7 @@
   <a href="#install">Install</a> ·
   <a href="#use">Use</a> ·
   <a href="https://deboste.github.io/agent-readiness/examples/acme/en/report.html">Example report</a> ·
-  <a href="https://sdlc.edebost.com/en/agent-readiness/">Website</a> ·
+  <a href="https://sdlc.atlases.dev/en/agent-readiness/">Website</a> ·
   <a href="README.fr.md">Français</a>
 </p>
 
@@ -206,7 +206,7 @@ Access levels:
 - `external`: uses connected tools to read issues, telemetry and usage analytics.
 - `interview`: asks about team practices the agent can’t verify from files.
 
-The [Atlas AI SDLC scale](https://sdlc.edebost.com/en/foundations/) covers 11 pillars. To reach a level, you need at least 80% of the points at that level and each earlier one, plus all prerequisites. Each application must meet its own prerequisites. Shared checks apply to the repository.
+The [Atlas AI SDLC scale](https://sdlc.atlases.dev/en/foundations/) covers 11 pillars. To reach a level, you need at least 80% of the points at that level and each earlier one, plus all prerequisites. Each application must meet its own prerequisites. Shared checks apply to the repository.
 
 Atlas covers 70 criteria across levels 1 to 5: 5, 15, 20, 20 and 10 respectively. Only criteria that don’t apply are excluded from the score. For example, a project without a database doesn’t need migrations. Unverified criteria still count but earn no points.
 
@@ -225,7 +225,7 @@ Use `.agent-readiness.json` to [set defaults, override findings or add your own 
 | 4 | Fast and observable | run all local checks in under ten minutes and reproduce failures. |
 | 5 | Self-maintaining | routinely propose maintenance changes using instructions that are checked automatically. |
 
-Tool names are examples. A newer or renamed tool qualifies if it does the same job. Checks can run in CI or locally, as long as they’re mandatory and report a result for each change before it’s merged. Atlas AI SDLC provides an assessment framework, not a standard or certification. [Browse the pillars and questions](https://sdlc.edebost.com/en/foundations/).
+Tool names are examples. A newer or renamed tool qualifies if it does the same job. Checks can run in CI or locally, as long as they’re mandatory and report a result for each change before it’s merged. Atlas AI SDLC provides an assessment framework, not a standard or certification. [Browse the pillars and questions](https://sdlc.atlases.dev/en/foundations/).
 
 ## How it works
 
@@ -260,6 +260,6 @@ For the complete local checks, see [Contributing](CONTRIBUTING.md#change-the-cod
 
 ## Credits and licence
 
-Code under the [MIT license](LICENSE). The Atlas criteria come from [sdlc.edebost.com](https://sdlc.edebost.com) under CC BY 4.0 (see [NOTICE](NOTICE)).
+Code under the [MIT license](LICENSE). The Atlas criteria come from [sdlc.atlases.dev](https://sdlc.atlases.dev) under CC BY 4.0 (see [NOTICE](NOTICE)).
 
 Ideas borrowed from Factory Agent Readiness (repository and application scopes, 80% gate), the Red Hat Developer Hub agent-readiness skill (review before fixing, new assessment as proof), agent-next/agent-ready and the OpenHands readiness report.

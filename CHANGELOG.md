@@ -2,6 +2,11 @@
 
 All notable changes to agent-readiness. Versions follow [semantic versioning](https://semver.org/). Each release on GitHub ships the skill as `agent-readiness.zip`.
 
+## Unreleased
+
+### Changed
+- Links to Atlas AI SDLC use its new domain, [sdlc.atlases.dev](https://sdlc.atlases.dev/en/). Links in earlier reports redirect to it.
+
 ## 0.20.0 - 2026-12-24
 
 **Atlas Agent Readiness** is the new name of the open-source skill that checks how ready a repository is for coding agents. Install it with

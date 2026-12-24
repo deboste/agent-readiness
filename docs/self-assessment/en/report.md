@@ -248,6 +248,6 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 ### Assessment
 
-A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.
+A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.atlases.dev, CC BY 4.0) is a proposal, not a standard.
 
-[Agent Readiness](https://github.com/deboste/agent-readiness) 0.18.0. [Atlas AI SDLC](https://sdlc.edebost.com/en/foundations/) (CC BY 4.0)
+[Agent Readiness](https://github.com/deboste/agent-readiness) 0.18.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
