@@ -5,7 +5,7 @@
   "author": {
     "name": "Etienne Debost"
   },
-  "homepage": "https://sdlc.edebost.com/en/agent-readiness/",
+  "homepage": "https://sdlc.atlases.dev/en/agent-readiness/",
   "repository": "https://github.com/deboste/agent-readiness",
   "license": "MIT",
   "icon": "./docs/assets/logo.svg",

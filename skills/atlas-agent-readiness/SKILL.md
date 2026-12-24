@@ -15,7 +15,7 @@ compatibility: Needs git and Python 3 for the bundled script (no dependency, no 
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf,svg] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
   version: "0.20.0"
-  model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
+  model: "Atlas AI SDLC foundations, https://sdlc.atlases.dev/fr/fondations/"
 ---
 
 # Atlas Agent Readiness

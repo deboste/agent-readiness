@@ -5,7 +5,7 @@ One skill ships through several installers. The [plugin](../.claude-plugin/plugi
 at the same [skill](../skills/atlas-agent-readiness/SKILL.md). The legacy plugin ID stays stable. `tools/sync_alias.py` keeps the old skill folder installable without symlinks. Both release ZIPs add LICENSE and
 NOTICE. The developer tools, tests and example stories do not belong in that ZIP.
 
-1. [Atlas Foundations](https://sdlc.edebost.com/en/foundations/) owns the questions,
+1. [Atlas Foundations](https://sdlc.atlases.dev/en/foundations/) owns the questions,
    levels and prerequisites. [check_atlas.py](../tools/check_atlas.py) compares both
    languages against a local checkout. The [catalogue](../skills/atlas-agent-readiness/criteria/atlas.json)
    and [signals](../skills/atlas-agent-readiness/criteria/signals.json) are separate: a file

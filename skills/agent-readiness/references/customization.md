@@ -86,4 +86,4 @@ A signal is a lead for the assessor, never a verdict.
 
 Forking is possible: `criteria/atlas.json` and `criteria/model.json`
 are plain JSON. A fork loses comparison with the Atlas scale and with the self-assessment
-on sdlc.edebost.com. Use team checks for local conventions.
+on sdlc.atlases.dev. Use team checks for local conventions.

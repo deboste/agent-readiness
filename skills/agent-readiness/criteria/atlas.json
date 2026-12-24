@@ -1,7 +1,7 @@
 {
   "schema": "agent-readiness/criteria@1",
   "origin": "atlas",
-  "source": "Self-assessment questions of https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0). French wording is the site's own.",
+  "source": "Self-assessment questions of https://sdlc.atlases.dev/fr/fondations/ (CC BY 4.0). French wording is the site's own.",
   "criteria": [
     { "id": "env-tool-versions", "pillar": "env", "level": 1, "minimum": 1, "scope": "app", "needs": "files",
       "title": { "en": "Compatible tool versions", "fr": "Versions compatibles" },

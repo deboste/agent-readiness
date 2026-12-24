@@ -21,7 +21,7 @@
   <a href="#installer">Installer</a> ·
   <a href="#utiliser">Utiliser</a> ·
   <a href="https://deboste.github.io/agent-readiness/examples/acme/fr/report.html">Exemple de rapport</a> ·
-  <a href="https://sdlc.edebost.com/fr/agent-readiness/">Site</a> ·
+  <a href="https://sdlc.atlases.dev/fr/agent-readiness/">Site</a> ·
   <a href="README.md">English</a>
 </p>
 
@@ -206,7 +206,7 @@ Niveaux d’accès :
 - `external` : consulte les tickets, les données de supervision et les statistiques d’usage via les outils disponibles dans la session.
 - `interview` : vous interroge sur les pratiques que les fichiers ne permettent pas de vérifier.
 
-La grille [Atlas AI SDLC](https://sdlc.edebost.com/fr/fondations/) couvre 11 piliers. Pour atteindre un niveau, il faut obtenir au moins 80 % des points à chaque palier jusqu’à celui-ci et satisfaire tous les prérequis. Chaque application doit remplir les siens. Les contrôles communs s’appliquent au dépôt.
+La grille [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) couvre 11 piliers. Pour atteindre un niveau, il faut obtenir au moins 80 % des points à chaque palier jusqu’à celui-ci et satisfaire tous les prérequis. Chaque application doit remplir les siens. Les contrôles communs s’appliquent au dépôt.
 
 Atlas répartit 70 critères sur cinq niveaux : 5, 15, 20, 20 et 10. Les migrations, par exemple, sont sans objet pour un projet sans base de données. Seuls les critères sans objet sont exclus du calcul. Faute de preuve, un critère reste à vérifier et ne rapporte aucun point.
 
@@ -225,7 +225,7 @@ Dans `.agent-readiness.json`, votre équipe peut définir des options par défau
 | 4 | Rapide et observable | exécuter tous les contrôles locaux en moins de dix minutes et reproduire un échec. |
 | 5 | Auto-entretenu | proposer régulièrement des mises à jour de maintenance en suivant des consignes vérifiées automatiquement. |
 
-Les outils cités ne sont que des exemples. Un outil équivalent convient, même s’il est plus récent ou a changé de nom. Les contrôles peuvent s’exécuter en CI ou en local, à condition d’être obligatoires et de fournir un résultat pour chaque modification avant son intégration. L’échelle proposée par Atlas AI SDLC n’est ni une norme ni une certification. [Consulter les piliers et les questions](https://sdlc.edebost.com/fr/fondations/).
+Les outils cités ne sont que des exemples. Un outil équivalent convient, même s’il est plus récent ou a changé de nom. Les contrôles peuvent s’exécuter en CI ou en local, à condition d’être obligatoires et de fournir un résultat pour chaque modification avant son intégration. L’échelle proposée par Atlas AI SDLC n’est ni une norme ni une certification. [Consulter les piliers et les questions](https://sdlc.atlases.dev/fr/fondations/).
 
 ## Fonctionnement
 
@@ -260,6 +260,6 @@ Le [guide de contribution](CONTRIBUTING.md#change-the-code) détaille les contr�
 
 ## Crédits et licence
 
-Code sous [licence MIT](LICENSE). Les critères Atlas viennent de [sdlc.edebost.com](https://sdlc.edebost.com), sous licence CC BY 4.0 (voir [NOTICE](NOTICE)).
+Code sous [licence MIT](LICENSE). Les critères Atlas viennent de [sdlc.atlases.dev](https://sdlc.atlases.dev), sous licence CC BY 4.0 (voir [NOTICE](NOTICE)).
 
 Idées reprises de Factory Agent Readiness (périmètres dépôt et application, seuil de 80 %), du skill agent-readiness de Red Hat Developer Hub (relire avant de corriger, nouvelle mesure comme preuve), d’agent-next/agent-ready et du rapport de préparation d’OpenHands.

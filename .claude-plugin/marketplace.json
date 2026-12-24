@@ -2,7 +2,7 @@
   "name": "atlas-sdlc",
   "owner": { "name": "Etienne Debost" },
   "metadata": {
-    "description": "Skills of the Atlas AI SDLC model (sdlc.edebost.com)."
+    "description": "Skills of the Atlas AI SDLC model (sdlc.atlases.dev)."
   },
   "plugins": [
     {

@@ -1,6 +1,6 @@
 {
   "schema": "agent-readiness/explain@1",
-  "source": "Pillar reasons, sources and level marks from https://sdlc.edebost.com (CC BY 4.0). French wording is the site's own.",
+  "source": "Pillar reasons, sources and level marks from https://sdlc.atlases.dev (CC BY 4.0). French wording is the site's own.",
   "pillars": {
     "env": {
       "why": {

@@ -17,7 +17,7 @@ argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full
 metadata:
   internal: "true"
   version: "0.20.0"
-  model: "Atlas AI SDLC foundations, https://sdlc.edebost.com/fr/fondations/"
+  model: "Atlas AI SDLC foundations, https://sdlc.atlases.dev/fr/fondations/"
 ---
 
 # Atlas Agent Readiness

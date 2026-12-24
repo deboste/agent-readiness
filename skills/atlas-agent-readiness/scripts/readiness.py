@@ -31,7 +31,7 @@ import observations  # noqa: E402
 VERSION = "0.20.0"
 RUBRIC = "atlas-v3"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
-ATLAS_URL = {"en": "https://sdlc.edebost.com/en/foundations/", "fr": "https://sdlc.edebost.com/fr/fondations/"}
+ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRIT_DIR = SKILL_DIR / "criteria"
 ASSETS = SKILL_DIR / "assets"
@@ -2176,7 +2176,7 @@ T = {
         "strict": "Inapplicable criteria are excluded; unverified criteria score zero.",
         "points_rule": "A pass earns 2 points, a partial result earns 1 and a failure earns 0.",
         "level_rule": "Each level requires at least {thr} of its available points, all its prerequisites and every lower level.",
-        "assessment_rule": "A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.",
+        "assessment_rule": "A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.atlases.dev, CC BY 4.0) is a proposal, not a standard.",
         "footer": "Atlas Agent Readiness {v}. {source}",
         "lv_reached": "reached",
         "lv_not": "not reached",
@@ -2363,7 +2363,7 @@ T = {
         "strict": "Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point.",
         "points_rule": "Un critère rapporte 2 points s’il est satisfait, 1 s’il l’est en partie et 0 sinon.",
         "level_rule": "Pour atteindre un niveau, il faut obtenir au moins {thr} des points de ce niveau, satisfaire ses prérequis et avoir atteint tous les niveaux précédents.",
-        "assessment_rule": "Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.edebost.com, CC BY 4.0) n’est pas une norme.",
+        "assessment_rule": "Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.atlases.dev, CC BY 4.0) n’est pas une norme.",
         "footer": "Atlas Agent Readiness {v}. {source}",
         "lv_reached": "atteint",
         "lv_not": "non atteint",
