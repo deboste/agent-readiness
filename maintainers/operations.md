@@ -127,3 +127,29 @@ Check the source revision against the reviewed tag. Compare the signed predicate
 with the downloaded inventory before relying on it. Each inventory covers files
 in one ZIP and the archive hash. The Python interpreter and developer tools
 are external to the package. Stop on any mismatch. Retain the last verified version.
+
+## Solo maintainer review
+
+Use the following commands when they would change a decision. They run locally on demand.
+They add no merge checks, external requests, background jobs or steps for skill users.
+
+- Before merging, `python3 tools/review.py --diff origin/main HEAD` lists sensitive paths in
+  the committed diff, including deletions and both sides of renames. Check the actual hunks.
+  An edit to help text can share a file with scoring. A path alone cannot approve or reject a PR.
+  Keep routine corrections automatic. For a change to scoring, access, export privacy or publishing,
+  check the affected boundary and record the test and any risk accepted in the PR. Seek a separate
+  review when available. Self-review is not independent review. Required checks still apply.
+- At a release, pass the private results of the comparison above to
+  `python3 tools/review.py --assessment "$after/results.json"`. If the scope changed, start a new
+  baseline. For a drop, record the cause, decision and closure evidence in a private JSON object
+  keyed by criterion ID. Pass it with `--decisions "$after/decisions.json"` to see outstanding
+  decisions. An explanation never restores a point.
+- When evaluating agent work, keep a private JSON array outside Git, one row per assignment.
+  An example row is `{"id":"guide","status":"open","handoffs":false,"planned":false,"evidence":"task note"}`.
+  Change the status to `accepted` or `abandoned` at the agreed stopping point. Flag technical takeovers
+  separately from planned decisions. Include work that never became a PR. Run
+  `python3 tools/review.py --missions "$after/missions.json"` to count each category. Record one
+  decision the evidence supports, then check its effect next time. Keep user data and transcripts out.
+- Use the PR description for small requests. For a real issue, include a reproduction or test,
+  an expected outcome and what must stay unchanged. Split independent changes when each can be
+  reviewed and reverted alone. Keep a fix, its tests and both package names together.
