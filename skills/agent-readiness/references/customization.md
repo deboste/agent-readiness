@@ -7,6 +7,42 @@ The skill's own files stay untouched, so updates of the skill keep working.
 
 An omitted Atlas check stays unverified. Only a documented `na` excludes an optional check. Team checks appear outside the score and cannot set prerequisites.
 
+## Components
+
+Use one scored root when several parts serve the same workflow. Give each part a unique
+ID, a repository-relative path, a role and the reason it belongs to its scored parent.
+Specify `app` explicitly when several apps share the repository. Keep distinct IDs for
+shared components reviewed under different applications.
+
+```json
+{
+  "apps": [{"path": "."}],
+  "components": [
+    {"id": "api", "app": ".", "path": "api", "role": "Orders API", "reason": "Stores the orders placed in the shop."},
+    {"id": "shop", "app": ".", "path": "web", "role": "Storefront", "reason": "Uses the orders API for checkout."}
+  ]
+}
+```
+
+After collection, optionally record observations in each component's `findings` map
+in `findings.json`. Only assessed Atlas application criteria are valid. Use the same
+status vocabulary as the parent, a rationale and evidence (optional for unknown or
+inapplicable checks). Use `files`, `ci` or `run` according to the access used.
+
+```json
+{
+  "loop-single-test": {
+    "status": "partial",
+    "rationale": "The guide explains how to test the entire storefront. It omits how to target checkout.",
+    "evidence": "web/README.md lines 30-40",
+    "proof": "files"
+  }
+}
+```
+
+The application still needs its own finding. Without components, existing configurations
+keep their declared applications and scoring rules.
+
 ## Example
 
 ```json

@@ -860,6 +860,21 @@ if(step&&step.rate!=null){
  else if(!brief)h.push(jump('level',step.level,tr('Voir les écarts','See gaps')));
 }else h.push('<h2>'+e(t.levels)+'</h2>'+gapNotes+statLink('method',t.method));
 h.push('</div></div>');
+if(D.components&&D.components.length){
+ h.push('<section id="components"><h2>'+tr('Composants','Components')+'</h2>');
+ D.components.forEach(function(part){
+  var keys=Object.keys(part.findings);
+  h.push('<details class="distribution"><summary>'+CHV+e(part.id)+' · '+e(part.role)+'</summary>');
+  h.push('<p class="lead">'+e(part.reason)+'</p><p class="note">'+tr('Application','Application')+' <code>'+e(part.app)+'</code> / <code>'+e(part.path)+'</code></p>');
+  if(!keys.length)h.push('<p>'+tr('Non évalué','Not assessed')+'</p>');
+  keys.forEach(function(key){
+   var detail=part.findings[key];
+   h.push('<p><strong>'+e(title[key]||key)+'</strong> '+stat(detail.status)+'</p><p class="note">'+e(detail.rationale)+' '+e(detail.evidence)+'</p>');
+  });
+  h.push('</details>');
+ });
+ h.push('</section>');
+}
 if(D.questions&&D.questions.length){
  h.push('<details class="distribution"><summary>'+CHV+tr('Questions avant de déléguer','Before you delegate')+'</summary>');
  D.questions.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});

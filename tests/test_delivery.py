@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_readiness import SCRIPT, fill, make_repo, run
+from test_readiness import MONOREPO, SCRIPT, fill, make_repo, run
 
 engine = runpy.run_path(str(SCRIPT))
 obs = engine["observations"]
@@ -145,3 +145,73 @@ class Delivery(unittest.TestCase):
         record = {"kind": "release", "result": "yes", "unit": "a"}
         data = dict(lang="en", apps=[{"path": "a"}, {"path": "b"}], delivery_evidence={"records": [record]})
         self.assertIn("partial coverage", delivery.operation_summary(data))
+
+    def test_one_product_with_four_parts_is_assessed_once(self):
+        make_repo(self.repo, {**MONOREPO, "worker/wrangler.toml": "", "admin/index.html": "Admin"})
+        config = self.root / "config.json"
+        parts = [
+            dict(path=path, id=path.split("/")[-1], role="PRIVATEROLE", reason="Shared checkout")
+            for path in ("apps/api", "apps/web", "admin", "worker")
+        ]
+        config.write_text(json.dumps({"apps": [{"path": "."}], "components": parts}))
+        computed = self.collect("--config", config)
+        self.assertIn("apps/api", {c["path"] for c in computed["delivery_candidates"]})
+        fp = self.out / "findings.json"
+        data = fill(fp, lambda *_: "pass")
+        self.assertEqual(data["unit_review"], [])
+        self.assertEqual(len(data["apps"]), 1)
+        self.assertEqual(data["findings"]["loop-single-test"]["coverage"], "representative")
+        result = self.out / "results.json"
+        args = ("score", "--findings", fp, "--config", config, "--out", self.out, "--no-history")
+        run(*args)
+        before = json.loads(result.read_text())
+        note = dict(status="partial", rationale="PRIVATENOTE <b>**", evidence="worker/readme")
+        data["components"][-1]["findings"] = {"loop-single-test": note, "sec-log-scrubbing": note}
+        fp.write_text(json.dumps(data))
+        run(*args)
+        after = json.loads(result.read_text())
+        for key in ("rules", "scope_id", "level", "totals", "mandate_id", "apps"):
+            self.assertEqual(after[key], before[key])
+        self.assertEqual(len(after["components"]), 4)
+        self.assertFalse(any("level" in part for part in after["components"]))
+        self.assertEqual({g["coverage"] for g in after["components"][-1]["gaps"]}, {"representative", "surface"})
+        for mode in ("full", "gaps", "summary"):
+            run("render", "--results", result, "--out", self.out, "--formats", "html,md,json", "--report", mode)
+            for ext in ("md", "html", "json"):
+                text = (self.out / ("report." + ext)).read_text()
+                self.assertEqual("PRIVATENOTE" in text, mode != "summary")
+                self.assertEqual("PRIVATEROLE" in text, mode != "summary")
+                if ext == "md":
+                    self.assertNotIn("<b>", text)
+        del data["components"]
+        fp.write_text(json.dumps(data))
+        run(*args)
+        legacy = json.loads(result.read_text())
+        self.assertEqual(legacy["level"], after["level"])
+        self.assertNotIn("components", legacy)
+
+    def test_component_validation_and_correct_parent(self):
+        mod = engine["components"]
+        apps = ["first", "second"]
+        key = "tests-unit"
+        criteria = [dict(id=key, scope="app", origin="atlas", coverage="representative")]
+        parent = {key: dict(apps={"first": dict(status="fail"), "second": dict(status="pass")})}
+        row: dict = dict(id="jobs", path="common/jobs", app="second", role="Queue", reason="Processes orders")
+        data = dict(components=[row], findings=parent)
+        entry = dict(status="fail", rationale="No test", evidence="tests/")
+        row["findings"] = {key: entry}
+        self.assertFalse(mod.validate(data, apps, criteria))
+        self.assertTrue(mod.diagnostics(data, criteria, parent)[0]["gaps"])
+        row["app"] = "first"
+        self.assertFalse(mod.diagnostics(data, criteria, parent)[0]["gaps"])
+        for changes in (
+            dict(app="other"),
+            dict(path="../outside"),
+            dict(reason=""),
+            dict(level=1),
+            dict(findings={"ci-on-push": entry}),
+            dict(findings={key: dict(entry, proof="run")}),
+            dict(findings={key: dict(entry, evidence=None)}),
+        ):
+            self.assertTrue(mod.validate(dict(data, components=[dict(row, **changes)]), apps, criteria))
+        self.assertTrue(mod.validate(dict(data, components=[row, row]), apps, criteria))

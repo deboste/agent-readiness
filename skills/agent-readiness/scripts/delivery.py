@@ -196,16 +196,16 @@ def lines(res):
     if info.get("unresolved"):
         n = info["unresolved"]
         rows.append(
-            f"Unités de livraison à confirmer : {n}. Les résultats ne couvrent que le périmètre évalué."
+            f"Périmètres à confirmer : {n}. Les résultats ne couvrent que le périmètre évalué."
             if fr
-            else f"Delivery units to confirm: {n}. Results cover only the assessed scope."
+            else f"Application boundaries to review: {n}. Results cover only the assessed scope."
         )
     if len(apps) > 1 and all("level_name" in a for a in apps):
         weakest = min(apps, key=lambda a: (a.get("level", 0), a.get("rate") or 0))
         rows.append(
-            f"{len(apps)} unités évaluées. À examiner en premier : {weakest['path']} ({weakest['level_name']})."
+            f"{len(apps)} applications évaluées. À examiner en premier : {weakest['path']} ({weakest['level_name']})."
             if fr
-            else f"{len(apps)} units assessed. Check {weakest['path']} first ({weakest['level_name']})."
+            else f"{len(apps)} applications assessed. Check {weakest['path']} first ({weakest['level_name']})."
         )
     if res.get("delivery_evidence", {}).get("records") or res.get("delegation", {}).get("task"):
         rows.append(operation_summary(res))

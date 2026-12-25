@@ -4,6 +4,12 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.23.0 - 2026-12-25
+
+### Changes since v0.22.0
+- Assess applications by independent use. Track separately deployed components under their parent application without giving them scores or levels.
+- Inspect component evidence and coverage gaps in full HTML, Markdown and JSON reports. Existing application declarations, scores, badges and earlier assessment formats remain supported.
+
 ## 0.22.0 - 2026-12-25
 
 ### Changes since v0.21.1
