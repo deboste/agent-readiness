@@ -266,6 +266,13 @@ def component_reader(page):
     expect(page.locator(".part-gap code")).to_have_text(["web", "console"])
     expect(page.locator(".part-name strong").first).to_have_text("Web <b>client</b>")
     expect(page.locator(".part-empty")).to_be_visible()
+    expect(page.locator(".part-print")).not_to_be_visible()
+    page.emulate_media(media="print")
+    expect(page.locator(".part-print tbody tr")).to_have_count(3)
+    expect(page.locator(".part-print tbody tr").first.locator("td")).to_have_text(["1", "1", "0", "0", "0"])
+    expect(page.locator(".part-print")).to_be_visible()
+    expect(page.locator(".part-head")).not_to_be_visible()
+    page.emulate_media(media="screen")
     counts = page.locator(".part").first.locator(".part-value")
     assert counts.evaluate_all("xs => xs.map(x => x.lastChild.textContent)") == ["1", "1", "0", "0", "0"]
     toggle(page, ".part", leave_open=True)

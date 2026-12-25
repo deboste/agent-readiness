@@ -203,10 +203,14 @@ if(D.components&&D.components.length){
  h.push('<div class="part-grid part-head" aria-hidden="true"><span>'+tr('Composant','Component')+'</span>'+states.map(function(s,i){
   return '<span>'+mark(s)+labels[i]+'</span>';
  }).join('')+'</div>');
+ var printRows=[];
+ var printIndex=h.push('')-1;
  D.components.forEach(function(part){
   var rows=Object.keys(part.findings);
   var counts={pass:0,partial:0,fail:0,unknown:0,na:0};
   rows.forEach(function(key){counts[part.findings[key].status]++;});
+  var cells=rows.length?states.map(function(s){return '<td>'+counts[s]+'</td>';}).join(''):'<td colspan="5">'+tr('Non évalué','Not assessed')+'</td>';
+  printRows.push('<tr><th scope="row">'+e(part.role)+' <code>'+e(part.id)+'</code></th>'+cells+'</tr>');
   var gaps=new Map();
   (part.gaps||[]).forEach(function(gap){
    gaps.set(gap.id,gap.coverage);
@@ -234,6 +238,9 @@ if(D.components&&D.components.length){
   });
   h.push('</div></details>');
  });
+ h[printIndex]='<table class="part-print"><thead><tr><th scope="col">'+tr('Composant','Component')+'</th>'+labels.map(function(label){
+  return '<th scope="col">'+label+'</th>';
+ }).join('')+'</tr></thead><tbody>'+printRows.join('')+'</tbody></table>';
  coverage.forEach(function(group,key){
   var names=group.parts.map(function(id){return '<code>'+e(id)+'</code>';});
   var last=names.pop();

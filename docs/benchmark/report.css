@@ -556,14 +556,17 @@ details.c>summary{grid-template-columns:minmax(0,1fr) auto 1em;grid-template-are
  .review-answer{display:grid;gap:.3em;padding:.55em 0}
  .review-answer .st{grid-area:auto}
 }
+.part-print{display:none}
 @media print{
- :root{--part-col:5.8rem;--part-pad:.65em;--part-indent:0}
+ :root{--part-pad:.8em;--part-indent:0}
+ #components{break-before:page}
  .part-check,.part-gap,.review-row,.review-record,.review-ops{break-inside:avoid}
- .part-head{display:none}
- .part-grid{display:flex;flex-wrap:wrap;gap:.4em 1em}
- .part-name{width:100%}
- .part-value{font-size:var(--label)}
- .part-value .sr{position:static;clip-path:none;width:auto;height:auto;color:var(--sub)}
+ .part-head,.part-value,.part-empty{display:none}
+ .part-print{display:table;margin-bottom:1em}
+ .part-print :is(th,td){padding:.6em .35em;text-align:center}
+ .part-print th:first-child{text-align:left;white-space:normal;padding-left:0}
+ .part-print tbody th{color:var(--ink)}
+ .part>.part-grid{display:flex;font-size:var(--large)}
  .part-check>summary{padding-inline:0}
 }
 
