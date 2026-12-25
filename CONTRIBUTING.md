@@ -24,7 +24,8 @@ for bugs, wrong results, feature requests and maintenance. Report vulnerabilitie
    The GitHub CLI replaces the template when you supply a body, so start your
    body file from that template. State the agent's role or write “None”.
 4. Submit a PR even as a maintainer. GitHub rechecks metadata after edits.
-   Wait for the required checks and squash with the PR title. Keep the prefix
+   Wait for the [six required checks](#what-the-six-pull-request-checks-do)
+   and squash with the PR title. Keep the prefix
    in the final commit. Close and reopen the PR if you need to rerun metadata
    validation after a branch rename.
 
@@ -40,6 +41,10 @@ Keep the bot's release notes. If its description lacks the four required heading
 append the [PR template](.github/pull_request_template.md) and fill it in with the
 actual checks, risk and author. Editing the description reruns the conventions job.
 The usual PR checks and squash rules still apply.
+
+When reviewing updates, also check the versions of [uv](.github/workflows/ci.yml)
+and [Cisco Skill Scanner](.github/workflows/skill-scan.yml). Both are installed with
+pip directly in workflows, outside the manifests that Dependabot monitors.
 
 ### Local feedback
 
@@ -134,9 +139,32 @@ Review each secret alert locally. Never paste the value into a ticket or regener
 baseline blindly. The reviewed exceptions cover the 50 public benchmark revisions, the Acme and self-assessment commit IDs, the rules
 fingerprint in generated examples and two pieces of help text. If you see a real credential, follow the [security policy](SECURITY.md).
 
-GitHub runs the same test suite on Python 3.9, 3.12 and 3.13. To repeat a matrix job use
-`uv run --no-project --python 3.9 python -m unittest discover -s tests -v`, changing the
-version as needed. CI also scans the skill separately. For packaging changes run
+### What the six pull request checks do
+
+GitHub can run all six checks in parallel. The [test workflow](.github/workflows/ci.yml)
+runs the same suite on three Python versions and tests the GitHub Action that other
+repositories can install. If only one Python job fails, try that version locally.
+
+| GitHub check | What it verifies |
+| --- | --- |
+| `conventions` | Checks the branch name, each commit message, the PR title and the four sections of the description. |
+| `test (3.12)` | Runs the full suite on Python 3.12 to catch differences between Python versions. |
+| `test (3.13)` | Runs the suite on Python 3.13. Also checks code quality, types and workflows, scans for secrets and tests the local checks. |
+| `test-oldest` | Runs the full suite on Python 3.9, the oldest version the skill supports. Python 3.12 only installs uv for this job. |
+| `action` | Runs [our GitHub Action](action.yml) on a sample audit. Comparing it with itself must produce a nonempty badge and report no regression. |
+| `scan` | Scans both the current and legacy skill packages with [Cisco Skill Scanner](.github/workflows/skill-scan.yml). A finding of medium severity or higher blocks the merge. |
+
+To reproduce a test failure, run
+`uv run --no-project --python 3.9 python -m unittest discover -s tests -v`
+with the Python version shown in the failed job. Use `npm run check` for the extra
+code quality checks.
+
+A pull request never publishes a release. The [release workflow](.github/workflows/release.yml)
+runs separately when a maintainer pushes a version tag.
+It checks that the commit belongs to main, verifies the version and tests, and publishes
+both ZIPs with their checksums and attestations.
+
+For packaging changes run
 `claude plugin validate . --strict` with Claude Code, and check the ZIP in a fresh directory.
 See [architecture](maintainers/architecture.md) and [failure replay and recovery](maintainers/operations.md).
 
