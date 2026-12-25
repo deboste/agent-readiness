@@ -8,13 +8,21 @@ Score global : 47 % des points sur 72 critères pris en compte. Niveau 3 (Encadr
 
 2 unités évaluées. À examiner en premier : apps/api (Exécutable).
 
-Préparation : correction vérifiée · Fusion : non vérifiée · Publication : non vérifiée. Ces constats ne donnent aucun droit.
+Préparation : correction vérifiée / Fusion : non vérifiée / Publication : non vérifiée. Ces constats ne donnent aucun droit.
 
 Acme (contributeur, copie isolée) / Mission : corriger le total de commande / Point d’arrêt : correctif vérifié
 
 Accès nécessaires : réussi / Limites techniques : échoué / Livraison : réussi
 
 Mission livrée en 1 tentative, sans reprise technique.
+
+La demande est-elle claire ? Tickets avec critères d’acceptation : non vérifié / Fichier d’instructions court : réussi
+
+Comment vérifier le changement ? Vérification ciblée : réussi / Contrôle local du comportement : réussi
+
+Où l’agent doit-il s’arrêter ? Limites effectives de la mission : échoué / Branche principale protégée : réussi
+
+Comment corriger un échec ? Reproduire un échec : non vérifié / Retour arrière simple et pratiqué : non vérifié
 
 **État des vérifications**
 

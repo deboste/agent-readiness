@@ -860,8 +860,13 @@ if(step&&step.rate!=null){
  else if(!brief)h.push(jump('level',step.level,tr('Voir les écarts','See gaps')));
 }else h.push('<h2>'+e(t.levels)+'</h2>'+gapNotes+statLink('method',t.method));
 h.push('</div></div>');
+if(D.questions&&D.questions.length){
+ h.push('<details class="distribution"><summary>'+CHV+tr('Questions avant de déléguer','Before you delegate')+'</summary>');
+ D.questions.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
+ h.push('</details>');
+}
 if(D.delivery_rows&&D.delivery_rows.length){
- h.push('<details class="distribution"><summary>'+CHV+tr('Preuves par unité','Evidence by unit')+'</summary>');
+ h.push('<details class="distribution"><summary>'+CHV+tr('Détail des preuves','Evidence details')+'</summary>');
  D.delivery_rows.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
  h.push('</details>');
 }

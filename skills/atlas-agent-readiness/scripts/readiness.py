@@ -1632,7 +1632,37 @@ def describe_difference(before, after):
             changes[cid] = "verdict_changed"
         elif row.get("proof") != old.get("proof"):
             changes[cid] = "proof_changed"
-    return dict(state="incomparable", reasons=reasons or ["scope"], criteria=changes)
+    result: dict = dict(state="incomparable", reasons=reasons or ["scope"], criteria=changes)
+    # A changed task suspends level comparison. Keep direct technical observations
+    # separate, only for a known repository with identical units and proof methods.
+    source = after.get("repo", {}).get("remote")
+    if (
+        source
+        and source == before.get("repo", {}).get("remote")
+        and "mandate_id" in reasons
+        and not set(reasons) - {"scope", "mandate_id"}
+        and before.get("rules")
+        and before.get("mandate_id")
+        and after.get("mandate_id")
+    ):
+        technical = []
+        for row in after["criteria"]:
+            old = previous.get(row["id"])
+            if not old or row.get("pillar") not in ("tests", "quality", "env"):
+                continue
+            if not row.get("counted") or not old.get("counted") or row.get("scope") != old.get("scope"):
+                continue
+            earlier, later = old.get("apps") or {"": old}, row.get("apps") or {"": row}
+            if earlier.keys() != later.keys() or not all(
+                v.get("proof") in ("run", "ci", "files")
+                and v["proof"] == earlier[name].get("proof")
+                and {v["status"], earlier[name]["status"]} <= {"pass", "partial", "fail"}
+                for name, v in later.items()
+            ):
+                continue
+            technical.append({"id": row["id"], "before": old["status"], "after": row["status"]})
+        result["technical"] = technical
+    return result
 
 
 def same_state(a, b):
@@ -2908,6 +2938,8 @@ def render_md(res, kind):
     if kind != "summary":
         for line in delegation_lines(res) + delivery.receipts(res):
             L.extend(["", cell(re.sub(r"([\\[\]*_<>!`])", r"\\\1", line))])
+    for line in delivery.questions(res):
+        L += ["", cell(line)]
     if d.get("proof"):
         L += ["", "**" + d["proof"] + "**", ""] + ["- " + line for line in d["check_lines"]]
     if d.get("risk"):
@@ -3085,6 +3117,7 @@ def render_html(res, kind):
         payload["delegation_lines"] = delegation_lines(res)
         payload["delivery_rows"] = delivery.receipts(res)
         payload["tips"] = {a["id"]: advice(a, t) for a in res["actions"]}
+    payload["questions"] = delivery.questions(res)
     if kind != "summary" and res.get("rubric") == RUBRIC:
         payload["simulation"] = simulation_rows(res)
         cards = study_cards(payload["d"]["lang"])

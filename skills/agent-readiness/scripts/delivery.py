@@ -223,11 +223,17 @@ def lines(res):
         )
     if "changes" in info:
         count, causes = info["changes"], info["causes"]
-        period = " – ".join(info.get("period", []))
+        period = (" au " if fr else " to ").join(info.get("period", []))
         if fr:
             rows.append(f"Maintenance : {count} interventions, {causes} causes. " + (period or "Période non vérifiée."))
         else:
             rows.append(f"Maintenance: {count} changes, {causes} causes. " + (period or "Time span unverified."))
+        if period and info["period"][0] == info["period"][1]:
+            rows.append(
+                "Une seule journée observée. La régularité reste à vérifier."
+                if fr
+                else "Only one day observed. Consistency over time is unverified."
+            )
     return rows
 
 
@@ -235,8 +241,10 @@ def operation_summary(res):
     fr = res["lang"] == "fr"
     records = res.get("delivery_evidence", {}).get("records", [])
     parts = []
+    units = {a["path"] for a in res["apps"] if a.get("scored", True)}
     for key in OPERATIONS:
-        values = {r["result"] for r in records if r["kind"] == key}
+        evidence = [r for r in records if r["kind"] == key]
+        values = {r["result"] for r in evidence}
         if not values and key == "prepare" and res.get("delegation", {}).get("delivery") == "pass":
             state = "correction vérifiée" if fr else "verified fix"
         elif not values:
@@ -247,8 +255,10 @@ def operation_summary(res):
             state = "observée" if fr else "observed"
         else:
             state = "refus observé" if fr else "denial observed"
+        if evidence and units - {r["unit"] for r in evidence}:
+            state += " (périmètre partiel)" if fr else " (partial coverage)"
         parts.append(labels(fr)[key] + (" : " if fr else ": ") + state)
-    return " · ".join(parts) + (
+    return " / ".join(parts) + (
         ". Ces constats ne donnent aucun droit." if fr else ". Observations grant no permissions."
     )
 
@@ -258,5 +268,40 @@ def receipts(res):
     rows = []
     for row in res.get("delivery_evidence", {}).get("records", []):
         answer = ("oui" if fr else "yes") if row["result"] == "yes" else ("non" if fr else "no")
-        rows.append(" · ".join((row["unit"], labels(fr)[row["kind"]], answer, row["date"], row["revision"][:10])))
+        rows.append(" / ".join((row["unit"], labels(fr)[row["kind"]], answer, row["date"], row["revision"][:10])))
+    for item in res.get("comparison", {}).get("technical", []):
+        statuses = res["model"]["statuses"]
+        label = "Même méthode de vérification" if fr else "Same verification method"
+        rows.append(
+            f"{label} ({item['id']}) / {statuses[item['before']]} {'puis' if fr else 'then'} {statuses[item['after']]}"
+        )
+    return rows
+
+
+def questions(res):
+    """Use only published criterion labels and verdicts, never raw observations."""
+    if res.get("rubric") != "atlas-v4":
+        return []
+    fr = res["lang"] == "fr"
+    criteria = {c["id"]: c for c in res["criteria"] if c["counted"]}
+    groups = [
+        ("La demande est-elle claire ?", "Is the request clear?", ("ctx-ticket-acceptance", "ctx-agent-instructions")),
+        ("Comment vérifier le changement ?", "How can the agent verify a change?", ("loop-single-test", "tests-unit")),
+        (
+            "Où l’agent doit-il s’arrêter ?",
+            "Where must the agent stop?",
+            ("sec-agent-permissions", "ci-branch-protection"),
+        ),
+        ("Comment corriger un échec ?", "How can the agent recover?", ("obs-reproduce-failure", "ci-rollback")),
+    ]
+    rows = []
+    for french, english, keys in groups:
+        parts = []
+        for key in keys:
+            if key in criteria:
+                row = criteria[key]
+                verdict = res["model"]["statuses"][row["status"]]
+                parts.append(row["title"] + (" : " if fr else ": ") + verdict.lower())
+        if parts:
+            rows.append((french if fr else english) + " " + " / ".join(parts))
     return rows

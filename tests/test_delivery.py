@@ -126,3 +126,22 @@ class Delivery(unittest.TestCase):
         self.assertNotIn("20/20", line)
         agg = engine["aggregate"]({}, {"apps": {"a": {"status": "pass"}}}, ["a", "b"], {"pass": 2})
         self.assertEqual((agg["points"], agg["unverified"], agg["denominator"]), (1, 1, 2))
+
+    def test_task_change_keeps_only_technical_facts_with_matching_methods(self):
+        row = dict(id="tests-unit", counted=True, scope="app", pillar="tests", proof="run", status="pass")
+        old = dict(rules="stable", repo={"remote": "example.org/team/product"}, mandate_id="previous", criteria=[row])
+        current = dict(old, mandate_id="new", criteria=[dict(row, status="fail")])
+        diff = engine["describe_difference"]
+        result = diff(old, current)
+        self.assertEqual(result["state"], "incomparable")
+        self.assertEqual(result["technical"], [{"id": "tests-unit", "before": "pass", "after": "fail"}])
+        for change in (
+            dict(repo={}),
+            dict(apps=[{"path": "other"}]),
+            dict(rules="new"),
+            dict(criteria=[dict(row, proof="ci")]),
+        ):
+            self.assertFalse(diff(old, dict(current, **change)).get("technical"))
+        record = {"kind": "release", "result": "yes", "unit": "a"}
+        data = dict(lang="en", apps=[{"path": "a"}, {"path": "b"}], delivery_evidence={"records": [record]})
+        self.assertIn("partial coverage", delivery.operation_summary(data))

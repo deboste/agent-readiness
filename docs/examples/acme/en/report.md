@@ -8,13 +8,21 @@ Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14
 
 2 units assessed. Check apps/api first (Runnable).
 
-Preparation: verified fix · Merge: unverified · Release: unverified. Observations grant no permissions.
+Preparation: verified fix / Merge: unverified / Release: unverified. Observations grant no permissions.
 
 Acme (developer, isolated clone) was assigned the following task: Fix order totals. Expected delivery: verified diff.
 
 Task access: pass / Boundaries: fail / Delivery: pass
 
 Task delivered in 1 attempt with no technical handoffs.
+
+Is the request clear? Tickets carry acceptance criteria: not verified / Short agent instruction file: pass
+
+How can the agent verify a change? Focused behavior check: pass / Local behavior check: pass
+
+Where must the agent stop? Enforced task boundaries: fail / Main branch protected: pass
+
+How can the agent recover? Reproducing a failure: not verified / Rollback is simple and routine: not verified
 
 **Verification status**
 
