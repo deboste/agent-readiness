@@ -239,6 +239,20 @@
       "verify": "Find the expected amount for a fixed basket, rerun the check offline and confirm that an incorrect total would fail the assertion."
     }
   },
+  "critical-journeys": {
+    "fr": {
+      "partial": "Il manque une assertion sur un cas d’erreur important.",
+      "fail": "Les tests parcourent les chemins critiques sans vérifier leur résultat.",
+      "verify": "Relier chaque parcours essentiel aux assertions sur le résultat, la sortie ou les effets persistés.",
+      "pass": "Des assertions vérifient le succès et l’échec de chaque parcours essentiel, y compris les commandes et les bibliothèques.",
+      "na": "Aucun comportement exécutable, par exemple une collection de références statiques."
+    },
+    "en": {
+      "partial": "One important error path lacks an assertion.",
+      "fail": "Tests execute critical paths without checking their outcomes.",
+      "verify": "Map critical workflows to assertions on returned values, output or persisted effects."
+    }
+  },
   "tests-integration-e2e": {
     "fr": {
       "pass": "Des tests automatisés d’intégration ou de bout en bout couvrent les principaux parcours utilisateur ou API et s’exécutent dans le cadre de la validation bloquante.",
@@ -250,6 +264,20 @@
       "partial": "The gate tests order creation end to end but skips cancellation, another critical path.",
       "fail": "Tests cover the cart and payment in isolation without ever checking how they work together.",
       "verify": "Map each main path to an automated scenario, read its final assertion and confirm that the gate runs it."
+    }
+  },
+  "remote-failure": {
+    "fr": {
+      "partial": "Un test contrôle l’erreur mais ignore le délai.",
+      "fail": "Les tests simulent uniquement les réponses positives.",
+      "verify": "Repérer les assertions sur le délai et le résultat avec une dépendance simulée.",
+      "pass": "Un test local simule une panne et vérifie le délai maximal et le résultat pour l’appelant.",
+      "na": "Aucun appel à un autre service à l’exécution."
+    },
+    "en": {
+      "partial": "A test checks the error but ignores the time limit.",
+      "fail": "Only successful remote responses are tested.",
+      "verify": "Read timeout and outcome assertions in a test with a fake upstream."
     }
   },
   "tests-contract": {
@@ -318,18 +346,32 @@
       "verify": "Use a misindented copy of a file to confirm that the hook, task or CI check fixes or flags the discrepancy according to the project settings."
     }
   },
-  "quality-strict-types": {
+  "types-checked": {
     "fr": {
-      "pass": "Le vérificateur de types s’exécute en mode strict dans la validation bloquante. Pour les langages compilés à typage statique, le critère est satisfait si les avertissements du compilateur sont traités comme des erreurs. Résultat partiel si la vérification des types est active sans être stricte.",
-      "partial": "La validation lance TypeScript, mais autorise les paramètres dont le type implicite est `any`.",
-      "fail": "Le projet transpile le TypeScript sans jamais vérifier les types.",
-      "verify": "Examiner les options effectives de la validation et confirmer qu’une erreur propre au mode strict, ou un avertissement du compilateur traité comme une erreur, la fait échouer.",
-      "na": "Le langage ne dispose d’aucun vérificateur de types statique utilisable."
+      "partial": "La commande ne couvre que certains paquets.",
+      "fail": "La commande ignore le vérificateur ou son code de sortie.",
+      "verify": "Suivre la commande documentée jusqu’aux fichiers vérifiés et examiner le traitement des erreurs.",
+      "pass": "La commande habituelle vérifie les types du code modifié et signale tout échec.",
+      "na": "Le langage ne dispose d’aucun vérificateur de types."
     },
     "en": {
-      "partial": "The gate runs TypeScript but allows parameters with an implicit `any` type.",
-      "fail": "The project transpiles TypeScript without ever checking types.",
-      "verify": "Inspect the gate’s effective options and confirm that a strict-mode violation, or a compiler warning treated as an error, fails the gate."
+      "partial": "Only a subset of packages runs the check.",
+      "fail": "The default command skips the checker or swallows its exit code.",
+      "verify": "Follow the documented check to the files it covers and inspect failure handling."
+    }
+  },
+  "types-strict": {
+    "fr": {
+      "partial": "Le mode strict exclut un paquet ou une catégorie entière d’erreurs.",
+      "fail": "La configuration effective désactive partout le mode strict.",
+      "verify": "Vérifier les options héritées et les exclusions sur des fichiers représentatifs.",
+      "pass": "Le mode strict couvre les sources concernées sans dérogation générale.",
+      "na": "Le langage ne permet pas de régler la sévérité."
+    },
+    "en": {
+      "partial": "Strict mode omits a package or a broad class of errors.",
+      "fail": "The effective settings disable strict checking throughout.",
+      "verify": "Resolve inherited settings and exclusions for representative source files."
     }
   },
   "quality-arch-rules": {
@@ -384,6 +426,20 @@
       "partial": "Semgrep reports findings on every PR, but nobody triages them and they do not block merges.",
       "fail": "PRs only get a formatting check, with no security analysis.",
       "verify": "Locate the PR trigger, then trace a recent finding to a blocked merge or a recorded triage decision."
+    }
+  },
+  "web-runtime-check": {
+    "fr": {
+      "partial": "Il manque la révision ou une partie des routes.",
+      "fail": "L’équipe confirme avoir omis ces contrôles. Un rapport inaccessible reste non vérifié.",
+      "verify": "Lire uniquement les preuves existantes autorisées. Ne lancer aucune requête de contrôle ni analyse active.",
+      "pass": "Un rapport de sécurité daté relie la révision en service aux routes couvertes et aux résultats.",
+      "na": "Aucun service web exposé."
+    },
+    "en": {
+      "partial": "The report omits the revision or part of the route scope.",
+      "fail": "The responsible team confirms runtime checks were skipped. An inaccessible report is unknown.",
+      "verify": "Read authorized existing records only. Never probe a service or start a scan."
     }
   },
   "sec-deps-scanned-pinned-updated": {
@@ -560,6 +616,34 @@
       "partial": "The runbook explains how to restore the previous release, but the team confirms it has never tried it.",
       "fail": "The team confirms it improvises each rollback without a runbook or a tested method.",
       "verify": "Ask the team for a dated drill or rollback example and compare the documented steps with deployment records identifying the restored version."
+    }
+  },
+  "controlled-rollout": {
+    "fr": {
+      "partial": "Le déploiement cible un groupe mais le retour exige un nouveau déploiement.",
+      "fail": "Tous les utilisateurs reçoivent la nouveauté en même temps sans moyen de la couper.",
+      "verify": "Lire les étapes de ciblage et de désactivation dans la configuration ou un compte rendu.",
+      "pass": "Le mécanisme cible un groupe et permet de désactiver la nouveauté sans redéployer.",
+      "na": "Aucune diffusion pilotée où limiter le public réduirait le risque."
+    },
+    "en": {
+      "partial": "Exposure can be limited but stopping it requires another deployment.",
+      "fail": "All users receive the change at once and no switch exists.",
+      "verify": "Review the targeting and disable steps in a release record or configuration."
+    }
+  },
+  "flag-retirement": {
+    "fr": {
+      "partial": "Certains n’ont ni échéance ni condition de retrait.",
+      "fail": "Aucun responsable ni critère de retrait ne figure dans le registre.",
+      "verify": "Rapprocher chaque option temporaire de son responsable et de sa condition de retrait. Écarter les paramètres permanents.",
+      "pass": "Chaque feature flag temporaire a un responsable et une condition de retrait vérifiable.",
+      "na": "Aucun feature flag temporaire."
+    },
+    "en": {
+      "partial": "Some flags lack a removal date or condition.",
+      "fail": "Temporary flags have neither owners nor removal conditions.",
+      "verify": "Match active temporary flags to owners and removal conditions. Exclude permanent settings."
     }
   },
   "ci-release-automation": {
@@ -750,18 +834,32 @@
       "verify": "Send a valid request and an invalid one locally and look for separate path and status fields in both log entries."
     }
   },
-  "obs-traces-metrics-dev": {
+  "dev-traces": {
     "fr": {
-      "pass": "L’application est instrumentée (OpenTelemetry ou équivalent) et l’environnement de développement comprend un collecteur local ou un outil local de visualisation.",
-      "partial": "Le service émet des traces, mais le seul collecteur configuré est en production.",
-      "fail": "Le service ne mesure pas les appels et ne produit aucune trace.",
-      "verify": "Envoyer une requête de test en local et retrouver sa trace et la variation du compteur de requêtes dans le collecteur ou l’outil de visualisation local.",
-      "na": "L’application n’est pas un service en cours d’exécution."
+      "partial": "Le deuxième service perd l’identifiant.",
+      "fail": "Aucun lien ne relie les identifiants des services.",
+      "verify": "Suivre une requête de test enregistrée et rapprocher les identifiants à chaque étape.",
+      "pass": "On retrouve une requête de développement à chaque passage entre services.",
+      "na": "Aucun parcours ne traverse plusieurs services."
     },
     "en": {
-      "partial": "The service emits traces, but the only configured collector is in production.",
-      "fail": "The service neither measures calls nor emits traces.",
-      "verify": "Send a local test request and find its trace and the change in the request counter in the local collector or viewer."
+      "partial": "The identifier disappears after the first hop.",
+      "fail": "The services use unrelated identifiers with no correlation.",
+      "verify": "Trace a recorded test request across each boundary and compare identifiers."
+    }
+  },
+  "dev-metrics": {
+    "fr": {
+      "partial": "Seules les erreurs ou la durée sont visibles.",
+      "fail": "Les mesures ne fonctionnent qu’en production.",
+      "verify": "Retrouver la durée et le nombre d’erreurs de la même opération dans les sorties locales.",
+      "pass": "Les mesures locales indiquent la durée et les erreurs d’une opération de test.",
+      "na": "Aucun service ne tourne en développement."
+    },
+    "en": {
+      "partial": "Only latency or errors can be inspected.",
+      "fail": "Measurements are disabled outside production.",
+      "verify": "Locate the duration and error count for the same test operation in local output."
     }
   },
   "obs-run-locally": {
@@ -792,18 +890,32 @@
       "verify": "Trigger the same exception twice in an isolated test and check the grouped events in the test tracker for the release and request or trace context."
     }
   },
-  "obs-health-alerts": {
+  "service-health": {
     "fr": {
-      "pass": "Le service expose un point de terminaison de contrôle de santé et les règles d’alerte dirigent les notifications vers l’équipe responsable. Le résultat est partiel si seul le point de terminaison existe.",
-      "partial": "La route de santé répond en local, mais aucune règle ne surveille ses échecs.",
-      "fail": "Le service ne propose ni route de santé ni alerte en cas d’indisponibilité.",
-      "verify": "Interroger la route de santé en local, puis simuler une réponse en échec dans le test des règles et vérifier le destinataire prévu sans envoyer de notification.",
-      "na": "L’application n’est pas un service en cours d’exécution."
+      "partial": "La sonde vérifie seulement que le processus tourne.",
+      "fail": "Aucune sonde ne détecte l’indisponibilité.",
+      "verify": "Comparer les réponses de la sonde dans les tests de disponibilité et de panne.",
+      "pass": "Une sonde distingue un service prêt d’un processus vivant incapable de servir les requêtes.",
+      "na": "Aucun service ne tourne en continu."
     },
     "en": {
-      "partial": "The health endpoint responds locally, but no rule monitors failures.",
-      "fail": "The service has neither a health endpoint nor an outage alert.",
-      "verify": "Query the local health endpoint, then simulate a failed response in the alert rule test and check the intended recipient without sending a notification."
+      "partial": "The probe only checks that the process is alive.",
+      "fail": "No probe detects an unavailable service.",
+      "verify": "Compare the probe response in healthy and unavailable test cases."
+    }
+  },
+  "alert-routing": {
+    "fr": {
+      "partial": "Une règle existe mais la réception reste à confirmer.",
+      "fail": "Un exercice montre que l’alerte arrive au mauvais destinataire.",
+      "verify": "Lire la règle et le reçu correspondant sans déclencher d’alerte.",
+      "pass": "Un exercice ou incident daté confirme que la personne de garde a reçu l’alerte.",
+      "na": "Une panne ne nécessite aucune intervention humaine."
+    },
+    "en": {
+      "partial": "A route is configured but delivery remains unconfirmed.",
+      "fail": "An exercise shows that alerts go to the wrong destination.",
+      "verify": "Read the routing rule and a matching delivery record. Do not trigger a page."
     }
   },
   "x-obs-runbooks": {

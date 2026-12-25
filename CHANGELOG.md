@@ -4,6 +4,13 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.25.0 - 2026-12-25
+
+### Changes since v0.24.0
+- Atlas v5 scores 80 criteria. Type checking, strict mode, development traces, metrics, service health and alert delivery each have their own verdict. Each pair retains its previous maximum of two points.
+- The assessment now checks critical workflows, upstream outages, staged rollout, temporary flag removal and existing runtime security reports where applicable. No active scans run.
+- Start a fresh baseline for v5. Reports and assessments from v3 and v4 still work. Use `collect --rubric atlas-v4` to continue an existing series. The 50 public benchmark assessments retain their original evidence and scores.
+
 ## 0.24.0 - 2026-12-25
 
 ### Changes since v0.23.2

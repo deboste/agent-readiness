@@ -1,8 +1,8 @@
-// Reader from Atlas Agent Readiness 0.24.0, with the shared catalogue loaded separately.
+// Reader from Atlas Agent Readiness 0.25.0, with the shared catalogue loaded separately.
 
 (function(){
 var D=JSON.parse(document.getElementById('data').textContent);
-D.render_version="0.24.0";
+D.render_version="0.25.0";
 D.model=atlasCatalogue.model;
 D.guides=atlasCatalogue.guides;
 D.t=atlasCatalogue.t;
@@ -360,6 +360,7 @@ if(kind!=='summary'){
     }
     var b='<div class="case-grid">'+(facts?'<div class="facts">'+facts+'</div>':'')+
       (action?'<div class="remedy">'+action+'</div>':'')+'</div>';
+    if(c.weight===0.5)b+='<p class="minimum">'+(FR?'Ce critère vaut un point au maximum.':'This criterion is worth up to one point.')+'</p>';
     if(c.minimum)b+='<p class="minimum">'+e(t.level)+' '+c.level+' · '+e(t['min_'+c.minimum])+'</p>';
     b+='<details class="study"'+(printing?' open':'')+'><summary>'+CHV+e(guide?t.guide:tr('Détail du critère','Criterion details'))+'</summary>';
     b+='<div class="manual"><p class="q">'+code(c.question)+'</p>'+(c.why?'<p class="reason">'+code(c.why)+'</p>':'');

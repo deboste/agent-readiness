@@ -3,7 +3,7 @@ name: agent-readiness
 description: >-
   Compatibility name for Atlas Agent Readiness. Prefer atlas-agent-readiness if both are installed.
   Measure how ready a repository is for AI coding agents, on the Atlas AI SDLC scale
-  (11 pillars, 6 levels, 72 criteria), then help close the gaps.
+  (11 pillars, 6 levels, 80 criteria), then help close the gaps.
   Works on a single app, a monorepo with several apps, or a set of repositories, whatever
   the stack. Produces a report (Markdown, HTML, JSON, PDF) with evidence per criterion, a
   prioritised action plan, and on request fixes on a branch, tickets, or briefs for other
@@ -16,7 +16,7 @@ compatibility: Needs git and Python 3 for the bundled script (no dependency, no 
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf,svg] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
   internal: "true"
-  version: "0.24.0"
+  version: "0.25.0"
   model: "Atlas AI SDLC foundations, https://sdlc.atlases.dev/fr/fondations/"
 ---
 
@@ -104,6 +104,10 @@ Keep any helper files inside `<out>/work` after collection.
    merge and publication separate. Record only observed operations in `delivery_evidence`
    ([format](references/observations.md#delivery-evidence)). Never merge, release or provoke
    a refusal just to fill this section. A score grants no permission.
+   Score type checking separately from strictness, traces from metrics and service health
+   from alert delivery. Look for critical outcome assertions, upstream failure tests,
+   rollout controls, flag removal plans and existing web security reports where relevant.
+   Never trigger a scan, deployment or alert. Start a fresh baseline when changing rubrics.
    For maintenance concerns, `collect --diagnostics` adds optional unscored leads to evidence.json.
    Verify relevance to the observed task before advising a change. See the same reference.
    Fill `findings.json`, one pillar at a time: `status`, `evidence`, `rationale`,
@@ -243,7 +247,7 @@ To read the whole catalogue: `RD catalogue --lang fr`.
 
 ## Files
 
-- `criteria/atlas.json`: the 72 Atlas criteria, including context-specific checks. `criteria/model.json`: levels and pillars. `criteria/signals.json`: file and content patterns.
+- `criteria/atlas.json`: the 80 Atlas criteria, including context-specific checks. `criteria/model.json`: levels and pillars. `criteria/signals.json`: file and content patterns.
 - `scripts/readiness.py`: collect, validate, score, render, briefs, portfolio, history, catalogue, explain.
 - `criteria/guide.json`: French rules, bilingual examples and verification steps for all built-in criteria.
 - `criteria/explain.json`: why each pillar matters, with sources, and what each level allows (from the Atlas site).

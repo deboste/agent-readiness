@@ -212,7 +212,7 @@ Access levels:
 
 The [Atlas AI SDLC scale](https://sdlc.atlases.dev/en/foundations/) covers 11 pillars. To reach a level, you need at least 80% of the points at that level and each earlier one, plus all prerequisites. Each application must meet its own prerequisites. Shared checks apply to the repository.
 
-Atlas covers 72 criteria across levels 1 to 5: 5, 15, 21, 21 and 10 respectively. Only criteria that don’t apply are excluded from the score. For example, a project without a database doesn’t need migrations. Unverified criteria still count but earn no points.
+Atlas covers 80 criteria across levels 1 to 5 (5, 16, 23, 26 and 10 respectively). Type checking and strict mode each earn up to one point. So do development traces, metrics, service health and alert delivery. Each other criterion earns up to two points. Only criteria that don’t apply are excluded from the score. For example, a project without a database doesn’t need migrations. Unverified criteria still count but earn no points.
 
 Team checks appear in the report without affecting the level.
 
@@ -229,7 +229,9 @@ Use `.agent-readiness.json` to [set defaults, override findings or add your own 
 | 4 | Autonomous on a routine task | deliver a verified fix without a person taking over routine work. |
 | 5 | Sustained autonomy | repeatedly deliver verified maintenance changes beyond dependency updates. |
 
-Atlas v4 assesses one task and executor profile at a time. Planned human reviews are fine. The skill checks useful access separately from enforced limits. Saved audits keep their original rules. To continue a v3 series, use `collect --rubric atlas-v3`.
+New audits use Atlas v5. Start a new baseline when changing rubrics. Older reports retain their original scores. Use `collect --rubric atlas-v4` to continue an existing v4 series.
+
+Atlas assesses one task and executor profile at a time. Planned human reviews are fine. The skill checks useful access separately from enforced limits. Saved audits keep their original rules. To continue a v3 series, use `collect --rubric atlas-v3`.
 
 Tool names are examples. A newer or renamed tool qualifies if it does the same job. Checks can run in CI or locally, as long as they’re mandatory and report a result for each change before it’s merged. Atlas AI SDLC provides an assessment framework, not a standard or certification. [Browse the pillars and questions](https://sdlc.atlases.dev/en/foundations/).
 

@@ -133,17 +133,40 @@ STORY = {
         "api": (P, "`ruff format --check` fait partie du script `lint`.", "`apps/api/pyproject.toml:5`"),
         "web": (P, "`pnpm lint` vérifie la mise en forme avec Prettier.", "`apps/web/package.json`"),
     },
-    "quality-strict-types": {
+    "types-checked": {
+        "api": (
+            F,
+            "La commande de contrôle de l’API lance les tests sans vérifier les types.",
+            "`apps/api/pyproject.toml`",
+        ),
+        "web": (P, "La commande de lint lance tsc et signale les erreurs.", "`apps/web/package.json`"),
+    },
+    "types-strict": {
+        "api": (F, "L’API contient des annotations mais aucune configuration stricte.", "`apps/api/pyproject.toml`"),
+        "web": (P, "Le mode strict couvre le paiement.", "`apps/web/tsconfig.json:1`"),
+    },
+    "critical-journeys": {
         "api": (
             H,
-            "Le code contient des annotations de type, mais aucun outil ne les vérifie.",
-            "`apps/api/pyproject.toml`",
-            "Ajouter mypy en mode strict sur `app/`, avec un fichier de base pour les erreurs existantes.",
+            "Les tests vérifient le solde après paiement mais ignorent les erreurs de remboursement.",
+            "`apps/api/tests/integration/test_orders.py`",
         ),
         "web": (
             P,
-            "TypeScript est en mode strict. La commande `pnpm lint` lance `tsc --noEmit`.",
-            "`apps/web/tsconfig.json:1`",
+            "Les tests du paiement vérifient le reçu et le message de refus.",
+            "`apps/web/tests/checkout.spec.ts`",
+        ),
+    },
+    "remote-failure": {
+        "api": (
+            F,
+            "Le service de paiement simulé répond toujours immédiatement.",
+            "`apps/api/tests/integration/test_orders.py`",
+        ),
+        "web": (
+            H,
+            "Le test de délai dépassé vérifie le message sans fixer de durée maximale.",
+            "`apps/web/tests/checkout.spec.ts`",
         ),
     },
     "sec-gitignore": (
@@ -358,10 +381,12 @@ STORY = {
         ),
         "web": (H, "Le serveur Next écrit du texte libre avec `console.log`.", "`apps/web/src/lib/log.ts`"),
     },
-    "obs-traces-metrics-dev": {
-        "api": (F, "Aucune instrumentation OpenTelemetry.", "`apps/api/pyproject.toml:3`"),
-        "web": (F, "Aucune instrumentation OpenTelemetry.", "`apps/web/package.json`"),
-    },
+    "dev-traces": (
+        F,
+        "L’API remplace l’identifiant de requête du client web.",
+        "`apps/api/app/main.py`, `apps/web/src/api.ts`",
+    ),
+    "dev-metrics": (H, "Les journaux locaux indiquent les erreurs sans préciser les durées.", "`pnpm dev`"),
     "obs-run-locally": {
         "api": (
             H,
@@ -379,14 +404,22 @@ STORY = {
         ),
         "web": (F, "Aucun outil ne regroupe les erreurs.", "`apps/web/package.json`"),
     },
-    "obs-health-alerts": {
-        "api": (
-            H,
-            "`/healthz` existe et le conteneur le sonde. Aucune alerte n’est versionnée.",
-            "`apps/api/Dockerfile:2`, `apps/api/app/main.py:4`",
-        ),
-        "web": (F, "Ni point de santé ni alerte.", "`apps/web/src/`"),
+    "service-health": {
+        "api": (H, "La sonde répond positivement même quand la base est indisponible.", "`apps/api/app/main.py:4`"),
+        "web": (F, "Le serveur web ne fournit aucune sonde de disponibilité.", "`apps/web/src/`"),
     },
+    "alert-routing": (U, "Le journal des notifications de garde reste inaccessible.", "`docs/runbooks/`"),
+    "controlled-rollout": (
+        F,
+        "Les deux services activent le nouveau paiement pour tous les clients en même temps.",
+        "`.github/workflows/deploy.yml`",
+    ),
+    "flag-retirement": (N, "Le paiement ne comporte aucune option temporaire.", "`apps/api/app/`, `apps/web/src/`"),
+    "web-runtime-check": (
+        U,
+        "Aucun rapport daté sur les routes publiques de paiement n’était accessible.",
+        "`docs/security/`",
+    ),
     "x-loop-monorepo-orchestration": (
         H,
         "Turborepo lance les tâches, mais `turbo.json` est vide : ni cache ni exécution limitée au code touché.",
@@ -455,12 +488,50 @@ STORY = {
 }
 
 EARLIER = [
-    ("2026-09-14", "4f1c2ab", {"env-tool-versions": F, "ctx-readme-commands": H, "ctx-agent-instructions": F, "quality-formatter": F, "loop-ci-local-parity": F,
-                               "loop-single-test": H, "ci-branch-protection": F, "loop-pre-commit-hooks": F, "sec-secret-scanning": F,
-                               "tasks-pr-template": F, "tasks-issue-templates": F, "ci-small-prs": P, "ci-under-10min": F}),
-    ("2026-10-12", "9be07d3", {"loop-ci-local-parity": F, "loop-single-test": H, "ci-branch-protection": F, "loop-pre-commit-hooks": F,
-                               "sec-secret-scanning": F, "tasks-pr-template": F, "tasks-issue-templates": F, "ci-small-prs": P, "ci-under-10min": F}),
-    ("2026-11-09", "c27a91e", {"loop-pre-commit-hooks": F, "sec-secret-scanning": F, "tasks-pr-template": F, "tasks-issue-templates": F,
-                               "ci-small-prs": P}),
+    (
+        "2026-09-14",
+        "4f1c2ab",
+        {
+            "env-tool-versions": F,
+            "ctx-readme-commands": H,
+            "ctx-agent-instructions": F,
+            "quality-formatter": F,
+            "loop-ci-local-parity": F,
+            "loop-single-test": H,
+            "ci-branch-protection": F,
+            "loop-pre-commit-hooks": F,
+            "sec-secret-scanning": F,
+            "tasks-pr-template": F,
+            "tasks-issue-templates": F,
+            "ci-small-prs": P,
+            "ci-under-10min": F,
+        },
+    ),
+    (
+        "2026-10-12",
+        "9be07d3",
+        {
+            "loop-ci-local-parity": F,
+            "loop-single-test": H,
+            "ci-branch-protection": F,
+            "loop-pre-commit-hooks": F,
+            "sec-secret-scanning": F,
+            "tasks-pr-template": F,
+            "tasks-issue-templates": F,
+            "ci-small-prs": P,
+            "ci-under-10min": F,
+        },
+    ),
+    (
+        "2026-11-09",
+        "c27a91e",
+        {
+            "loop-pre-commit-hooks": F,
+            "sec-secret-scanning": F,
+            "tasks-pr-template": F,
+            "tasks-issue-templates": F,
+            "ci-small-prs": P,
+        },
+    ),
     ("2026-11-30", "71d4e58", {"tasks-issue-templates": F, "ci-small-prs": P}),
 ]

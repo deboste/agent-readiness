@@ -2,9 +2,9 @@
 
 **Level 2 of 5, Locally verifiable.** The agent isolates a test and checks its fix before sharing code.
 
-Overall score: 47% of the available points across 72 criteria. Level 3 (Guarded): 40% earned, 80% required. You need 16.6 more points. That means improving your score on at least 12 criteria. Required: Enforced task boundaries, Checks on merged changes. You cleared the threshold for level 2 by less than a point. One more partial result would put you below it. Level 3: 17/42.
+Overall score: 46% of the available points across 79 criteria. Level 3 (Guarded): 41% earned, 80% required. You need 17.8 more points. That means improving your score on at least 12 criteria. Required: Enforced task boundaries, Checks on merged changes. You cleared the threshold for level 2 by less than a point. One more partial result would put you below it. Level 3: 19/46.
 
-Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas v4. Access: repository files, Git hosting service and command execution.
+Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas v5. Access: repository files, Git hosting service and command execution.
 
 **Verification status**
 
@@ -27,12 +27,12 @@ Here’s one way to reach level 3 in 12 steps. You must meet all prerequisites. 
 | One way to reach the threshold: Architecture decision records `ctx-adr` | Create docs/adr/ with a template. Write the first records from decisions the team states; never invent a rationale. | agent with your input |
 | One way to reach the threshold: Component-level instructions `x-ctx-nested-instructions` | Add a short AGENTS.md per app with its own commands and pitfalls, and link them from the root file. | agent with your input |
 | One way to reach the threshold: Architecture overview `x-ctx-architecture-doc` | Map `apps/web`, `apps/api` and `packages/ui` in `ARCHITECTURE.md`. Trace checkout from the web app to the API using the documented paths. | agent with your input |
+| One way to reach the threshold: Dependency outages `remote-failure` | Simulate an outage locally and assert the time bound and fallback or error. | agent with your input |
 | One way to reach the threshold: Logs scrubbed of secrets and personal data `sec-log-scrubbing` | Configure the logger's redaction list for tokens, passwords and personal fields, with a test. | agent with your input |
 | One way to reach the threshold: Local stand-ins for external services `env-local-service-doubles` | Add emulators or recorded fixtures for each external service and make tests use them by default. | agent with your input |
 | One way to reach the threshold: Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | Add `pnpm audit --prod` and `uv run pip-audit` to the CI workflow. | agent after approval |
 | One way to reach the threshold: CI workflows hardened `x-sec-ci-hardening` | Add explicit least-privilege permissions to each workflow and run actionlint or zizmor in CI. | agent after approval |
 | One way to reach the threshold: Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | team or administrator |
-| One way to reach the threshold: Integration or end-to-end tests `tests-integration-e2e` | Extend `apps/api/tests/integration/test_orders.py` to cover refunds and exports. Run the API integration suite and confirm the refund balance and the exported order IDs. | agent with your input |
 
 Remaining checks for level 3: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review (`gov-risk-based-review`, interview). If any of these checks fail, the plan may fall short.
 
@@ -42,7 +42,7 @@ These projections assume the listed fixes work. Unverified criteria keep their c
 
 ### Reach the next level
 
-Level 2 to 3. L3: 40% to 81%.
+Level 2 to 3. L3: 41% to 80%.
 
 - Enforced task boundaries
 - Checks on merged changes
@@ -50,22 +50,22 @@ Level 2 to 3. L3: 40% to 81%.
 - Architecture decision records
 - Component-level instructions
 - Architecture overview
+- Dependency outages
 - Logs scrubbed of secrets and personal data
 - Local stand-ins for external services
 - Dependencies scanned, pinned and updated
 - CI workflows hardened
 - Small PRs
-- Integration or end-to-end tests
 
 ### What the agent can do on its own with your approval
 
-Level unchanged (2). L2: 82% to 83%.
+Level unchanged (2). L2: 80% to 82%.
 
 - Add `uv run ruff check` to the root `lint` script, which CI and the hook already run
 
 ### Unblock other work
 
-Level unchanged (2). L2: 82% to 85%.
+Level unchanged (2). L2: 80% to 83%.
 
 - One-command setup. End-to-end order tests need the API as well as the web app. Helps with: Integration or end-to-end tests
 
@@ -80,72 +80,80 @@ Ask your agent to explain a finding, check the evidence, propose a change on a b
 
 ## Since the assessment of 30 November 2026
 
-Your level is unchanged (2). Your score is unchanged at 47%.
+Your level is unchanged (2). Your score changed from 45% to 46%.
 
 - Improved: Issue templates (`tasks-issue-templates`)
 - Regressed: Small PRs (`ci-small-prs`)
-- Changes by pillar: Continuous integration and delivery, from 57% to 50%; Tickets and task discovery, from 33% to 67%
+- Changes by pillar: Continuous integration and delivery, from 50% to 44%; Tickets and task discovery, from 33% to 67%
 
 ### Assessment history
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.24.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 38% | 0.24.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 42% | 0.24.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 47% | 0.24.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 47% | 0.24.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 32% | 0.25.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 37% | 0.25.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.25.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.25.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.25.0 |
 
 ## Levels
 
 | Level | Name | Points | Threshold | Reached | Criteria |
 |---|---|---|---|---|---|
 | 1 | Runnable (8 from files, 2 run locally) | 10/10 (100%) | 80% | yes | 5 |
-| 2 | Locally verifiable (18 from files, 2 run locally) | 24.5/30 (82%) | 80% | yes | 15 |
-| 3 | Guarded (20 from files, 5 unconfirmed) | 17/42 (40%) | 80% | no | 21 |
-| 4 | Autonomous on a routine task (26 from files, 4 unconfirmed) | 13.5/42 (32%) | 80% | no, provisional | 21 |
+| 2 | Locally verifiable (20 from files, 2 run locally) | 24/30 (80%) | 80% | yes | 16 |
+| 3 | Guarded (24 from files, 5 unconfirmed) | 19/46 (41%) | 80% | no | 23 |
+| 4 | Autonomous on a routine task (30 from files, 8 unconfirmed) | 13.75/46 (30%) | 80% | no, provisional | 26 |
 | 5 | Repeated independent work (7 from files, 3 unconfirmed) | 3/20 (15%) | 80% | no, provisional | 10 |
 
 ## Pillars
 
-| Pillar | Points | Pass | Partial | Fail | Not verified |
-|---|---|---|---|---|---|
-| Reproducible environment | 61% | 4 | 3 | 1 | 1 |
-| Local feedback loop | 81% | 6 | 1 | 1 | 0 |
-| Tests | 50% | 1 | 2 | 2 | 0 |
-| Code quality and architecture | 50% | 1 | 2 | 2 | 0 |
-| Shift-left security | 42% | 3 | 3 | 3 | 1 |
-| Continuous integration and delivery | 50% | 2 | 3 | 1 | 1 |
-| Documentation and context | 36% | 4 | 0 | 6 | 1 |
-| Observability | 22% | 0 | 3 | 3 | 2 |
-| Governance and review | 30% | 1 | 1 | 0 | 3 |
-| Tickets and task discovery | 67% | 2 | 0 | 1 | 0 |
-| Feedback after release | 0% | 0 | 0 | 0 | 1 |
+| Pillar | Points | Pass | Partial | Fail | Not applicable | Not verified |
+|---|---|---|---|---|---|---|
+| Reproducible environment | 61% | 4 | 3 | 1 | 0 | 1 |
+| Local feedback loop | 81% | 6 | 1 | 1 | 0 | 0 |
+| Tests | 50% | 1 | 4 | 2 | 0 | 0 |
+| Code quality and architecture | 45% | 1 | 3 | 2 | 0 | 0 |
+| Shift-left security | 39% | 3 | 3 | 3 | 0 | 2 |
+| Continuous integration and delivery | 44% | 2 | 3 | 2 | 1 | 1 |
+| Documentation and context | 36% | 4 | 0 | 6 | 0 | 1 |
+| Observability | 23% | 0 | 4 | 3 | 0 | 3 |
+| Governance and review | 30% | 1 | 1 | 0 | 0 | 3 |
+| Tickets and task discovery | 67% | 2 | 0 | 1 | 0 | 0 |
+| Feedback after release | 0% | 0 | 0 | 0 | 0 | 1 |
 
 ## Applications
 
 | Application | Kind | Stack | Level | Points |
 |---|---|---|---|---|
-| `apps/api` | app | FastAPI, Python, SQL | 1, Runnable | 47% |
-| `apps/web` | app | Next.js, React, TypeScript, JavaScript | 2, Locally verifiable | 49% |
+| `apps/api` | app | FastAPI, Python, SQL | 1, Runnable | 44% |
+| `apps/web` | app | Next.js, React, TypeScript, JavaScript | 2, Locally verifiable | 48% |
 | `packages/ui` | lib | TypeScript | not scored |  |
 
 ## Other actions
 
 Every other failed or partial criterion, grouped by level.
 
-### Level 2 (6 actions)
+### Level 2 (7 actions)
 
 | Action | What to do | Who |
 |---|---|---|
 | Local services start with one command `x-env-local-services` | Add a compose file for the backing services and a task that starts them. | agent after approval |
+| Type checking `types-checked` | Include the checker in the usual check and propagate failures. | agent with your input |
+| Strict mode `types-strict` | Enable strict settings on the affected paths and narrow exemptions. | agent with your input |
 | One-command setup `env-one-command-setup` | Add a `setup` script that runs `pnpm install` then `uv sync`, and a `.env.example` at the root. | agent with your input |
 | Database schema and migrations versioned `x-env-db-schema` | Adopt a migration tool, commit the current schema as the baseline, and add a seed command. | agent with your input |
 | Tests isolated and parallelisable `x-tests-isolation` | Give each test worker its own database or schema and port, then enable parallel and random-order runs. | agent with your input |
 | Local quality checks `quality-linter` | Add `uv run ruff check` to the root `lint` script, which CI and the hook already run. | agent after approval |
-| Strict static typing `quality-strict-types` | Enable strict mode, baseline existing errors per file, and block new ones in the gate. | agent with your input |
 
-### Level 4 (14 actions)
+### Level 3 (2 actions)
+
+| Action | What to do | Who |
+|---|---|---|
+| Critical workflows `critical-journeys` | Add assertions for the expected result and a failure case on the missing path. | agent with your input |
+| Integration or end-to-end tests `tests-integration-e2e` | Extend `apps/api/tests/integration/test_orders.py` to cover refunds and exports. Run the API integration suite and confirm the refund balance and the exported order IDs. | agent with your input |
+
+### Level 4 (16 actions)
 
 | Action | What to do | Who |
 |---|---|---|
@@ -154,11 +162,13 @@ Every other failed or partial criterion, grouped by level.
 | Performance regressions caught by tooling `x-quality-perf-guards` | Add a query limit for the API order list and a bundle budget for checkout in the web build. In a test branch, exceed each limit separately and confirm the corresponding check fails. | agent with your input |
 | SAST on every PR `sec-sast` | Add a CodeQL workflow for JavaScript and Python, triggered on `pull_request`. | agent after approval |
 | SBOM and provenance `sec-sbom-provenance` | Have the image release job publish an SBOM and signed provenance for each digest. Check both documents against the same published digest and verify the signature. | agent after approval |
+| Staged rollout `controlled-rollout` | Document a small initial audience and a tested way to disable the change. | agent with your input |
 | Automated release notes and publishing `ci-release-automation` | Add release-please or Changesets and adopt a commit convention it can read. | agent after approval |
-| Traces and metrics in development `obs-traces-metrics-dev` | Add OpenTelemetry instrumentation and a local collector and viewer in the dev compose file. | agent with your input |
+| Development traces `dev-traces` | Propagate a correlation ID and document how to follow it locally. | agent with your input |
 | Errors grouped and tracked with context `obs-error-tracking` | Add an error tracker SDK with release and trace context. | agent with your input |
 | Runbooks `x-obs-runbooks` | Document how to roll back both services and recover interrupted orders in `docs/runbooks/`. Follow the steps in staging and confirm each order appears once. | agent with your input |
-| Health endpoint and alerts `obs-health-alerts` | Add a health endpoint and versioned alert rules routed to the owning team. | agent with your input |
+| Service health `service-health` | Test readiness with an unavailable dependency and after recovery. | agent with your input |
+| Development metrics `dev-metrics` | Expose duration and error counts in the local test environment. | agent with your input |
 | Monorepo orchestration and build cache `x-loop-monorepo-orchestration` | Add a workspace task runner with affected-only execution and caching, locally and in CI. | agent with your input |
 | Preview environment per PR `x-ci-preview-envs` | Enable preview deployments on pull requests and post the URL as a PR comment. | agent with your input |
 | Structured logs readable locally `obs-structured-logs` | Adopt a structured logger, replace print-style logging, and document how to read logs locally. | agent with your input |
@@ -225,9 +235,15 @@ Every other failed or partial criterion, grouped by level.
 | Local behavior check `tests-unit` | 1 | Pass (2 of 2 applications) |  |
 | `apps/api` |  | Pass | The offline suite checks that the API rejects invalid requests. (run locally) Evidence: `uv run pytest`: 42 passed, 6.1 s |
 | `apps/web` |  | Pass | Vitest checks the error message shown for invalid input. (run locally) Evidence: `pnpm --filter web test`: 118 passed, 9.3 s |
+| Critical workflows `critical-journeys` | 3 | Partial (1 of 2 applications) |  |
+| `apps/api` |  | Partial | Order tests verify the balance after payment but skip refund errors. (from files) Evidence: `apps/api/tests/integration/test_orders.py` |
+| `apps/web` |  | Pass | Checkout tests assert both the receipt and the declined payment message. (from files) Evidence: `apps/web/tests/checkout.spec.ts` |
 | Integration or end-to-end tests `tests-integration-e2e` | 3 | Partial (1 of 2 applications) |  |
 | `apps/api` |  | Partial | Three integration tests cover order creation. None cover refunds or exports. (from files) Evidence: `apps/api/tests/integration/` |
 | `apps/web` |  | Pass | CI run 418 exercised login, cart and checkout with Playwright before merge. (from files) Evidence: `apps/web/e2e/`, `.github/workflows/ci.yml:9` |
+| Dependency outages `remote-failure` | 3 | Partial (0 of 2 applications) |  |
+| `apps/api` |  | Fail | The payment stub always replies immediately. (from files) Evidence: `apps/api/tests/integration/test_orders.py` |
+| `apps/web` |  | Partial | The timeout test checks the message but sets no time limit. (from files) Evidence: `apps/web/tests/checkout.spec.ts` |
 | Contract tests `tests-contract` | 3 | Fail |  |
 | `apps/api` |  | Fail | Nothing checks that the API matches the schema the web app uses. (from files) Evidence: no schema test in `apps/api/tests/` |
 | `apps/web` |  | Not applicable | The web app publishes no interface that another service uses. |
@@ -236,7 +252,7 @@ Every other failed or partial criterion, grouped by level.
 | `apps/api` |  | Partial | The tests share a single SQLite database. They fail with `pytest -n 4`. (from files) Evidence: `uv run pytest -n 4`: 7 failed |
 | `apps/web` |  | Pass | Vitest isolates each file and runs in parallel. (from files) Evidence: `pnpm --filter web test`: 8 workers |
 
-### Code quality and architecture (50%)
+### Code quality and architecture (45%)
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
@@ -246,9 +262,12 @@ Every other failed or partial criterion, grouped by level.
 | Automatic formatting `quality-formatter` | 2 | Pass (2 of 2 applications) |  |
 | `apps/api` |  | Pass | `ruff format --check` is part of the `lint` script. (from files) Evidence: `apps/api/pyproject.toml:5` |
 | `apps/web` |  | Pass | `pnpm lint` checks Prettier formatting. (from files) Evidence: `apps/web/package.json` |
-| Strict static typing `quality-strict-types` | 2 | Partial (1 of 2 applications) |  |
-| `apps/api` |  | Partial | The code includes type annotations, but nothing checks them. (from files) Evidence: `apps/api/pyproject.toml` |
-| `apps/web` |  | Pass | TypeScript is in strict mode and `tsc --noEmit` runs in `pnpm lint`. (from files) Evidence: `apps/web/tsconfig.json:1` |
+| Type checking `types-checked` | 2 | Partial (1 of 2 applications) |  |
+| `apps/api` |  | Fail | The API check runs tests without a type checker. (from files) Evidence: `apps/api/pyproject.toml` |
+| `apps/web` |  | Pass | The lint command runs tsc and forwards errors. (from files) Evidence: `apps/web/package.json` |
+| Strict mode `types-strict` | 2 | Partial (1 of 2 applications) |  |
+| `apps/api` |  | Fail | The API has annotations but no strict configuration. (from files) Evidence: `apps/api/pyproject.toml` |
+| `apps/web` |  | Pass | Strict mode covers the checkout code. (from files) Evidence: `apps/web/tsconfig.json:1` |
 | Architecture rules enforced `quality-arch-rules` | 4 | Fail (0 of 2 applications) |  |
 | `apps/api` |  | Fail | Nothing stops `app/routes` from importing `app/db` directly. (from files) Evidence: `apps/api/pyproject.toml` |
 | `apps/web` |  | Fail | Nothing stops a component from importing server code. (from files) Evidence: `apps/web/eslint.config.js` |
@@ -256,12 +275,15 @@ Every other failed or partial criterion, grouped by level.
 | `apps/api` |  | Fail | Nothing detects N+1 queries. (from files) Evidence: `apps/api/pyproject.toml` |
 | `apps/web` |  | Fail | No bundle size budget. (from files) Evidence: `apps/web/package.json` |
 
-### Shift-left security (42%)
+### Shift-left security (39%)
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
 | Secrets detected before commit `sec-secret-scanning` | 3 | Pass | In a disposable clone the clean change passed. Gitleaks stopped a staged marker and a deleted marker in outgoing history. The ref stayed put. CI independently blocked the test change. (from files) Evidence: `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
 | SAST on every PR `sec-sast` | 4 | Fail | CI doesn’t run static security checks on pull requests. (from files) Evidence: `.github/workflows/` contains only `ci.yml` |
+| Runtime web checks `web-runtime-check` | 4 | Not verified (0 of 2 applications) | apps/api: No dated report for the exposed checkout routes was available to review.; apps/web: No dated report for the exposed checkout routes was available to review. |
+| `apps/api` |  | Not verified | No dated report for the exposed checkout routes was available to review. (from files) Evidence: `docs/security/` |
+| `apps/web` |  | Not verified | No dated report for the exposed checkout routes was available to review. (from files) Evidence: `docs/security/` |
 | Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | 3 | Partial | Renovate proposes updates and GitHub Actions are pinned to commit SHAs, but nothing scans dependencies for vulnerabilities. (from files) Evidence: `renovate.json`, `.github/workflows/ci.yml:7` |
 | Enforced task boundaries `sec-agent-permissions` | 3 | Fail | The active profile grants unrestricted access despite the limits in AGENTS.md. (from files) Evidence: Active profile: no file, command or network restrictions. |
 | SBOM and provenance `sec-sbom-provenance` | 4 | Fail | Images are published with no SBOM or attestation. (from files) Evidence: `.github/workflows/` |
@@ -275,7 +297,7 @@ Every other failed or partial criterion, grouped by level.
 | `apps/api` |  | Not verified | Ask the team. |
 | `apps/web` |  | Not verified | Ask the team. |
 
-### Continuous integration and delivery (50%)
+### Continuous integration and delivery (44%)
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
@@ -284,6 +306,12 @@ Every other failed or partial criterion, grouped by level.
 | Main branch protected `ci-branch-protection` | 3 | Pass | `main` blocks force pushes and deletion and requires the `test` check and a review. (from files) Evidence: `gh api repos/acme/acme/rules/branches/main` |
 | Small PRs `ci-small-prs` | 3 | Partial | The median PR changes 180 lines, but 6 of the last 30 changed more than 800. There’s no written guideline on PR size. (from files) Evidence: `gh pr list --state merged --limit 30 --json additions,deletions` |
 | Rollback is simple and routine `ci-rollback` | 4 | Not verified | No operating procedure describes how to roll back. Ask the team. |
+| Staged rollout `controlled-rollout` | 4 | Fail (0 of 2 applications) |  |
+| `apps/api` |  | Fail | Both services switch all customers to a new checkout at once. (from files) Evidence: `.github/workflows/deploy.yml` |
+| `apps/web` |  | Fail | Both services switch all customers to a new checkout at once. (from files) Evidence: `.github/workflows/deploy.yml` |
+| Flag retirement `flag-retirement` | 4 | Not applicable |  |
+| `apps/api` |  | Not applicable | Checkout has no temporary feature flags. (from files) Evidence: `apps/api/app/`, `apps/web/src/` |
+| `apps/web` |  | Not applicable | Checkout has no temporary feature flags. (from files) Evidence: `apps/api/app/`, `apps/web/src/` |
 | Automated release notes and publishing `ci-release-automation` | 4 | Fail | Versions and release notes are written by hand. (from files) Evidence: no `release-please` or `.changeset/` |
 | Preview environment per PR `x-ci-preview-envs` | 4 | Partial (1 of 2 applications) |  |
 | `apps/api` |  | Fail | No per-PR environment. (from files) Evidence: `.github/workflows/` |
@@ -309,25 +337,31 @@ Every other failed or partial criterion, grouped by level.
 | Architecture overview `x-ctx-architecture-doc` | 3 | Fail | The repository has no architecture overview. (from files) Evidence: `README.md` and `docs/` describe setup but not how the services interact. |
 | Instruction file validated automatically `x-ctx-instructions-validated` | 5 | Fail | Nothing checks the paths and commands cited in AGENTS.md. (from files) Evidence: `.github/workflows/ci.yml` |
 
-### Observability (22%)
+### Observability (23%)
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
 | Structured logs readable locally `obs-structured-logs` | 4 | Partial (1 of 2 applications) |  |
 | `apps/api` |  | Pass | structlog writes JSON, readable locally with `pnpm --filter api dev`. (from files) Evidence: `apps/api/app/main.py:1` |
 | `apps/web` |  | Partial | The Next server writes free text with `console.log`. (from files) Evidence: `apps/web/src/lib/log.ts` |
-| Traces and metrics in development `obs-traces-metrics-dev` | 4 | Fail (0 of 2 applications) |  |
-| `apps/api` |  | Fail | No OpenTelemetry instrumentation. (from files) Evidence: `apps/api/pyproject.toml:3` |
-| `apps/web` |  | Fail | No OpenTelemetry instrumentation. (from files) Evidence: `apps/web/package.json` |
+| Development traces `dev-traces` | 4 | Fail (0 of 2 applications) |  |
+| `apps/api` |  | Fail | The API replaces the request ID sent by the web client. (from files) Evidence: `apps/api/app/main.py`, `apps/web/src/api.ts` |
+| `apps/web` |  | Fail | The API replaces the request ID sent by the web client. (from files) Evidence: `apps/api/app/main.py`, `apps/web/src/api.ts` |
+| Development metrics `dev-metrics` | 4 | Partial (0 of 2 applications) |  |
+| `apps/api` |  | Partial | Local logs show errors but omit request durations. (from files) Evidence: `pnpm dev` |
+| `apps/web` |  | Partial | Local logs show errors but omit request durations. (from files) Evidence: `pnpm dev` |
 | App runnable and drivable locally `obs-run-locally` | 4 | Partial (1 of 2 applications) |  |
 | `apps/api` |  | Partial | The API starts locally, but you have to create the database by hand first. (from files) Evidence: `pnpm --filter api dev`: fails without a database |
 | `apps/web` |  | Pass | `pnpm --filter web dev` starts the app, and AGENTS.md gives the command. (from files) Evidence: `AGENTS.md:5` |
 | Errors grouped and tracked with context `obs-error-tracking` | 4 | Fail (0 of 2 applications) |  |
 | `apps/api` |  | Fail | No tool groups errors. (from files) Evidence: `apps/api/pyproject.toml:3` |
 | `apps/web` |  | Fail | No tool groups errors. (from files) Evidence: `apps/web/package.json` |
-| Health endpoint and alerts `obs-health-alerts` | 4 | Partial (0 of 2 applications) |  |
-| `apps/api` |  | Partial | `/healthz` exists and the container probes it. No alerts are committed. (from files) Evidence: `apps/api/Dockerfile:2`, `apps/api/app/main.py:4` |
-| `apps/web` |  | Fail | No health endpoint and no alerts. (from files) Evidence: `apps/web/src/` |
+| Service health `service-health` | 4 | Partial (0 of 2 applications) |  |
+| `apps/api` |  | Partial | The probe returns success even if the database is down. (from files) Evidence: `apps/api/app/main.py:4` |
+| `apps/web` |  | Fail | The web server exposes no readiness probe. (from files) Evidence: `apps/web/src/` |
+| Alert delivery `alert-routing` | 4 | Not verified (0 of 2 applications) | apps/api: The on-call delivery log is unavailable.; apps/web: The on-call delivery log is unavailable. |
+| `apps/api` |  | Not verified | The on-call delivery log is unavailable. (from files) Evidence: `docs/runbooks/` |
+| `apps/web` |  | Not verified | The on-call delivery log is unavailable. (from files) Evidence: `docs/runbooks/` |
 | Runbooks `x-obs-runbooks` | 4 | Fail | No runbooks. (from files) Evidence: `README.md` and `docs/` contain no recovery steps or links to operating procedures. |
 | Deployments visible in telemetry `x-obs-deploy-markers` | 4 | Not verified (0 of 2 applications) | apps/api: No access to telemetry.; apps/web: No access to telemetry. |
 | `apps/api` |  | Not verified | No access to telemetry. |
@@ -362,7 +396,7 @@ Every other failed or partial criterion, grouped by level.
 
 ### Points
 
-A pass earns 2 points, a partial result earns 1 and a failure earns 0. Inapplicable criteria are excluded; unverified criteria score zero.
+Each criterion is worth two points except the six marked as one point. Partial credit earns half. Inapplicable criteria are excluded; unverified criteria score zero.
 
 ### Levels
 
@@ -394,4 +428,4 @@ Where must the agent stop? Enforced task boundaries: fail / Main branch protecte
 
 How can the agent recover? Reproducing a failure: not verified / Rollback is simple and routine: not verified
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.24.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)

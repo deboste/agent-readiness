@@ -30,8 +30,8 @@ import components  # noqa: E402
 import delivery  # noqa: E402
 import observations  # noqa: E402
 
-VERSION = "0.24.0"
-RUBRIC = "atlas-v4"
+VERSION = "0.25.0"
+RUBRIC = "atlas-v5"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
 SKILL_DIR = Path(__file__).resolve().parent.parent
@@ -298,8 +298,20 @@ def load_config(repo, explicit=None):
 
 
 def catalogue_json(name):
-    """Restore the frozen v3 rules, including their original fingerprint and display text."""
+    """Rebuild historical catalogues in their original order, without inferring new verdicts."""
     current = load_json(CRIT_DIR / (name + ".json"))
+    if RUBRIC == "atlas-v5":
+        return current
+    v4 = load_json(CRIT_DIR / "legacy-v4.json")
+    if name == "model":
+        current["rubric"] = "atlas-v4"
+    if name == "atlas":
+        indexed = {c["id"]: c for c in current["criteria"]}
+        indexed.update(v4["criteria"])
+        current["criteria"] = [indexed[key] for key in v4["ids"]]
+    if name == "guide":
+        current.update(v4["guide"])
+        current = {key: current[key] for key in v4["ids"]}
     if RUBRIC != "atlas-v3":
         return current
     legacy = load_json(CRIT_DIR / "legacy-v3.json")
@@ -334,6 +346,7 @@ def load_catalogue(config=None):
         c = dict(c)
         c["origin"] = "custom"
         c.pop("minimum", None)
+        c.pop("weight", None)
         c.setdefault("scope", "repo")
         c.setdefault("needs", "files")
         c.setdefault("signals", [])
@@ -1135,6 +1148,14 @@ def cmd_collect(args):
     multi = len(scored) > 1
     findings = {}
     overrides = config.get("overrides", {})
+    if RUBRIC == "atlas-v5":
+        for retired, children in {
+            "quality-strict-types": "types-checked, types-strict",
+            "obs-traces-metrics-dev": "dev-traces, dev-metrics",
+            "obs-health-alerts": "service-health, alert-routing",
+        }.items():
+            if retired in overrides or retired in config.get("disable", []):
+                print(f"{retired} was split. Assess {children} separately or use --rubric atlas-v4.", file=sys.stderr)
     for c in crits:
         if wanted and c["pillar"] not in wanted:
             continue
@@ -1264,7 +1285,7 @@ def normalise_findings(data, crits, apps):
     if data.get("rubric") != RUBRIC:
         die("Incompatible findings. Run collect in a new directory.")
     schema = data.get("schema")
-    if schema not in CASE_SETS or (schema == V4_SCHEMA) != (RUBRIC == "atlas-v4"):
+    if schema not in CASE_SETS or (schema == V4_SCHEMA) != (RUBRIC in ("atlas-v4", "atlas-v5")):
         die("Unsupported findings schema. Run collect in a new directory.")
     assessor = data.get("assessor")
     if assessor is not None and (
@@ -1443,6 +1464,13 @@ def pts(status, points):
 
 
 def aggregate(c, f, scored_apps, points):
+    row = unweighted(f, scored_apps, points)
+    for key in ("points", "max", "unverified"):
+        row[key] *= c.get("weight", 1)
+    return row
+
+
+def unweighted(f, scored_apps, points):
     """Return dict(status, points, max, numerator, denominator, unverified, per_app)."""
     if "apps" in f:
         per, total, n, npass, napp, unver = {}, 0.0, 0, 0, 0, 0
@@ -1558,6 +1586,8 @@ def rules_fingerprint(crits, threshold, points, schema):
     """Changes when a rule that can move a score changes: catalogue, team overrides, threshold, points."""
     rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na", "minimum")] for c in crits]
     rules = [rows, threshold, points]
+    if any("weight" in c for c in crits):
+        rules.append([c.get("weight", 1) for c in crits])
     markers = {V3_SCHEMA: "scoped-observations-v1", V4_SCHEMA: "scoped-observations-v2"}
     if schema in markers:
         rules.append(markers[schema])
@@ -1887,9 +1917,10 @@ def cmd_score(args):
                     if not a or a["status"] == "na":
                         continue
                     if a["status"] == "unknown":
-                        app_rows[p].append((c["level"], 0.0, 2.0, 2.0))
+                        app_rows[p].append((c["level"], 0.0, agg["max"], agg["max"]))
                     else:
-                        app_rows[p].append((c["level"], float(points[a["status"]]), 2.0, 0.0))
+                        earned = float(points[a["status"]]) * c.get("weight", 1)
+                        app_rows[p].append((c["level"], earned, agg["max"], 0.0))
                 else:
                     app_rows[p].append(row)
         fix = c.get("fix", {})
@@ -1897,6 +1928,7 @@ def cmd_score(args):
         gain = agg["max"] - agg["points"] - agg["unverified"]
         results.append(
             {
+                **({"weight": c["weight"]} if "weight" in c else {}),
                 "gain": round(max(0, gain), 8),
                 "unverified_points": agg["unverified"],
                 "id": c["id"],
@@ -2138,7 +2170,7 @@ def cmd_score(args):
     target_file = dest if dest.suffix == ".json" else dest / "results.json"
     prev = load_json(args.previous) if args.previous else None
     if prev is not None and not comparable(prev, out):
-        if FINDINGS == V4_SCHEMA or prev.get("rubric") == "atlas-v4":
+        if FINDINGS == V4_SCHEMA or prev.get("rubric") in ("atlas-v4", "atlas-v5"):
             out["comparison"] = describe_difference(prev, out)
             print("Incomparable assessments. Keep separate baselines.", file=sys.stderr)
             prev = None
@@ -2876,8 +2908,14 @@ def digest(res):
     for g in d["rest"]:
         g["count"] = t["n_action1"] if len(g["actions"]) == 1 else t["n_actions"].format(k=len(g["actions"]))
     policy = "strict" if res.get("unknown_policy") == "fail" else "exclude"
-    d["method"] = [(t["rate_short"], t["points_rule"] + " " + t[policy]),
-                   (t["levels"], t["level_rule"].format(thr=pct(thr, lang)))]
+    rule = t["points_rule"]
+    if res.get("rubric") == "atlas-v5":
+        rule = (
+            "Chaque critère vaut deux points, sauf les six signalés à un point. Une réponse partielle vaut la moitié."
+            if lang == "fr"
+            else "Each criterion is worth two points except the six marked as one point. Partial credit earns half."
+        )
+    d["method"] = [(t["rate_short"], rule + " " + t[policy]), (t["levels"], t["level_rule"].format(thr=pct(thr, lang)))]
     if res.get("rubric") == RUBRIC:
         d["method"].append((t["required"],
                             "Chaque application doit satisfaire ses propres prérequis. Les prérequis communs s’appliquent au dépôt." if lang == "fr" else
@@ -3303,8 +3341,8 @@ def render_share(res, args):
         if provisional and not unknown:
             label += " (provisoire)" if fr else " (provisional)"
         badge_label = label
-        if res.get("rubric") == "atlas-v4":
-            label = "v4 · " + label
+        if res.get("rubric") in ("atlas-v4", "atlas-v5"):
+            label = res["rubric"][-2:] + " · " + label
         lines.append(label)
     if "coverage" in fields:
         totals = {k: res["totals"][k] for k in ("pass", "partial", "fail", "unknown", "na")}
@@ -3985,17 +4023,17 @@ def main(argv=None):
     p.set_defaults(fn=cmd_catalogue)
 
     for name in ("collect", "catalogue", "explain"):
-        sub.choices[name].add_argument("--rubric", choices=("atlas-v3", "atlas-v4"), default="atlas-v4")
+        sub.choices[name].add_argument("--rubric", choices=("atlas-v3", "atlas-v4", "atlas-v5"), default="atlas-v5")
     args = ap.parse_args(argv)
     global RUBRIC, FINDINGS
-    rubric = getattr(args, "rubric", "atlas-v4")
+    rubric = getattr(args, "rubric", "atlas-v5")
     path = getattr(args, "findings", None) or getattr(args, "results", None)
     if path and args.cmd != "portfolio":
         document = load_json(path)
         rubric = document.get("rubric", "atlas-v3" if document.get("schema") == V3_SCHEMA else None)
-    if rubric is not None and rubric not in ("atlas-v3", "atlas-v4"):
+    if rubric is not None and rubric not in ("atlas-v3", "atlas-v4", "atlas-v5"):
         die("Unsupported rubric. Use the version that generated this assessment.")
-    RUBRIC = "atlas-v3" if rubric == "atlas-v3" else "atlas-v4"
+    RUBRIC = rubric or "atlas-v4"
     FINDINGS = V3_SCHEMA if RUBRIC == "atlas-v3" else V4_SCHEMA
     if not getattr(args, "fn", None):
         ap.print_help()
