@@ -103,3 +103,25 @@ HTML data as well as the visible text before approval.
 Generate the [badge](../skills/atlas-agent-readiness/references/reports.md) from the assessed level.
 Update `docs/self-assessment/{en,fr}/`, previews, README links, alt text and revision together.
 Verify both languages on Pages after merge. Keep Acme separate from this dated snapshot.
+
+## Verify release attestations
+
+Starting with the first release built by the attestation workflow, download both
+ZIPs, checksums and inventories into a new directory. Check the hashes, then
+verify each ZIP against the expected repository and release workflow.
+
+```bash
+set -e
+repo=deboste/agent-readiness
+for name in atlas-agent-readiness agent-readiness; do
+  sha256sum -c "$name.zip.sha256"
+  gh attestation verify "$name.zip" --repo "$repo" --signer-workflow "$repo/.github/workflows/release.yml"
+  gh attestation verify "$name.zip" --repo "$repo" --signer-workflow "$repo/.github/workflows/release.yml" \
+    --predicate-type https://cyclonedx.org/bom
+done
+```
+
+Check the source revision against the reviewed tag. Compare the signed predicate
+with the downloaded inventory before relying on it. Each inventory covers files
+in one ZIP and the archive hash. The Python interpreter and developer tools
+are external to the package. Stop on any mismatch. Retain the last verified version.

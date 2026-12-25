@@ -175,8 +175,18 @@ with `LICENSE` and `NOTICE` included. The scanner is not a runtime dependency.
 
 ## Release
 
-1. Bump the version in `scripts/readiness.py`, `SKILL.md`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `package.json`.
-2. Add a section to `CHANGELOG.md`.
-3. Run `python3 tools/sync_alias.py` to refresh the standalone compatibility package. Rebuild the example: `python3 tools/make_example.py`.
-4. Run `npm run check` and verify the release contents.
-5. Tag `vX.Y.Z` and push the tag. The release workflow checks the versions, runs the tests and publishes `atlas-agent-readiness.zip` and `agent-readiness.zip` with checksums.
+1. Fetch tags. On a clean main, run `python3 tools/prepare_release.py` to preview
+   the next version and first-parent changes since the last release. Breaking
+   changes bump the major version, features the minor, other changes the patch.
+   Review legacy titles and decide whether a release is warranted.
+2. Create the proposed branch, e.g. `git switch -c release/v1.2.3`. Run
+   `python3 tools/prepare_release.py --apply` to update the five version fields,
+   refresh the alias and examples, and move pending notes under the new heading.
+   Edit the draft for users. Remove duplicates, internal details and untrusted markup.
+3. Review the diff, commit, run `npm run check` and preview the committed archives
+   with `python3 tools/build_release.py "$(mktemp -d)"`. Inspect each inventory.
+   Submit a PR and wait for the required checks and review before merging.
+4. Only the maintainer tags the reviewed main commit with `vX.Y.Z` and pushes
+   the tag. The [workflow](.github/workflows/release.yml) tests, builds, attests
+   and publishes both ZIPs with SHA-256 checksums and CycloneDX inventories.
+   Follow the [verification procedure](maintainers/operations.md#verify-release-attestations).
