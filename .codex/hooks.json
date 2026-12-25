@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -S -c 'import json,subprocess,sys\nif json.load(sys.stdin).get(\"stop_hook_active\"):\n    print(\"{}\")\n    sys.exit()\ncmd=[\"git\",\"-c\",\"core.fsmonitor=false\",\"diff\",\"--check\",\"--no-textconv\",\"--no-ext-diff\"]\nfailed=any(subprocess.run(cmd+extra,capture_output=True,timeout=5).returncode for extra in ([],[\"--cached\"]))\nprint(json.dumps({\"decision\":\"block\",\"reason\":\"Inspect git diff --check and git diff --cached --check. Fix only your changes or explain the blocker.\"} if failed else {}))'",
+            "timeout": 15,
+            "statusMessage": "Checking staged and unstaged changes"
+          }
+        ]
+      }
+    ]
+  }
+}

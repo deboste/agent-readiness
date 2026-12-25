@@ -53,6 +53,26 @@ branch deletions stay outside these naming checks. GitHub also checks PRs from
 forks and clones without hooks. To remove the local copies, delete only the
 two files printed by the installer after verifying their contents.
 
+To check the same PR metadata as GitHub, save the pull request event outside
+the checkout and run `GITHUB_EVENT_PATH=/path/to/event.json python3 tools/conventions.py pr`.
+The event needs `pull_request.title`, `body`, `head.ref`, `head.sha` and `base.sha`.
+Both commits must be in the clone. Use the original event when diagnosing a failure.
+
+### Codex in this checkout
+
+In a trusted clone, [project settings](.codex/config.toml) request workspace writes,
+network off for sandboxed commands and approval on request. Start a new session
+from the root with `codex --sandbox workspace-write --ask-for-approval on-request`.
+Check the effective policy in the session. Host overrides can change it.
+For an audit, follow [the read-only setup](SECURITY.md#restrict-an-assessment-session).
+Never infer a successful denial from a config file.
+
+Review [the Stop hook](.codex/hooks.json) in [Codex](https://developers.openai.com/codex/hooks/)
+with `/hooks` before trusting it. It checks staged and unstaged tracked changes
+with Git, including whitespace errors and conflict markers. A failure asks the agent
+to investigate once. The hook does not run repository scripts or change files.
+Use `/hooks` to disable it. No global configuration or installed skill is involved.
+
 ## Report a wrong result
 
 The most useful report is a criterion judged wrongly on a real repository. Open an issue with:
@@ -71,21 +91,21 @@ The skill needs Python 3.9+ and Git. The tests use Git 2.28+ (`git init -b`). Ru
 one scenario, use `python3 -m unittest tests.test_readiness.Monorepo.test_apps_discovered`.
 
 For the full local check, use a full Git clone with `main` or `origin/main`, Node.js
-22+ with npm, and [uv](https://docs.astral.sh/uv/) 0.13.x. From the repository root:
+22.13 LTS or 24 LTS with npm, and [uv](https://docs.astral.sh/uv/) 0.13.x. From the repository root:
 
 ```bash
-npm run setup   # install locked tools in .venv; uv can fetch Python 3.13
+npm run setup   # install locked tools in .venv and tools/js/node_modules
 npm run quick   # check working files without updating them
 npm run check   # quick checks and the complete Python suite
 ```
 
-The standard checks need no `.env`, credentials, extra services or npm dependencies.
-For these three commands, only setup needs a download on a fresh machine. Run it again after `uv.lock` changes.
+The standard checks need no `.env`, credentials or extra services.
+For these three commands, only setup needs a download on a fresh machine. Run it again after `uv.lock` or `tools/js/package-lock.json` changes.
 Keep tool updates separate: change the exact pin in `pyproject.toml`, run `uv lock --python 3.13`,
 review the lock diff and rerun setup and checks. The resolver excludes releases newer than seven days.
 
 `quick` checks for new secret candidates offline, runs Ruff and ty on Python, checks the
-reader’s JavaScript syntax with Node, and runs zizmor offline on GitHub Actions (medium
+reader’s JavaScript with Node and ESLint, and runs zizmor offline on GitHub Actions (medium
 or higher blocks). Ruff formatting applies to new Python files and changed ranges since
 the common ancestor with main. See `pyproject.toml` for the lint selection. Type warnings
 fail the check; unannotated code is not guaranteed to be type-safe.
@@ -136,6 +156,7 @@ same status labels and controls. Keep the report offline, including its typeface
 the selected, validated aggregates. Never hide internal findings with CSS to
 implement a restricted export.
 
+Run `npm --prefix tools/js test` after setup to lint the embedded script alone.
 Rebuild both languages with `python3 tools/make_example.py`. The suite regenerates them
 in temporary directories, compares all four files and limits each standalone HTML example
 to 512 KiB. For reader changes, install Chromium once after setup with
