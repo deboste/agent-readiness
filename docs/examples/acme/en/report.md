@@ -96,11 +96,11 @@ Your level is unchanged (2). Your score is unchanged at 47%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.21.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 38% | 0.21.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 42% | 0.21.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 47% | 0.21.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 47% | 0.21.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.21.1 |
+| 2026-10-12 | `9be07d3000` | 1 | 38% | 0.21.1 |
+| 2026-11-09 | `c27a91e000` | 1 | 42% | 0.21.1 |
+| 2026-11-30 | `71d4e58000` | 2 | 47% | 0.21.1 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 47% | 0.21.1 |
 
 ## Levels
 
@@ -382,4 +382,4 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.atlases.dev, CC BY 4.0) is a proposal, not a standard.
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.21.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.21.1. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)

@@ -630,6 +630,8 @@ class Monorepo(unittest.TestCase):
             ("fr", "met", 2, True, "Niveau 2/5 (provisoire)"),
             ("en", "unknown", 0, True, "Level unknown"),
             ("fr", "blocked", 0, False, "Niveau 0/5"),
+            ("fr", "unknown", 0, False, "Niveau indéterminé"),
+            ("en", "below", 1, True, "Level 1/5 (provisional)"),
         ):
             r["level"].update(achieved=n, state=state, provisional=provisional)
             result.write_text(json.dumps(r))
@@ -638,11 +640,40 @@ class Monorepo(unittest.TestCase):
             self.assertEqual(list(out.iterdir()), [out / "badge.svg"])
             svg = (out / "badge.svg").read_text(encoding="utf-8")
             root = ET.fromstring(svg)
-            label = "v4 · " + label
+            self.assertEqual(root.findtext("{*}title"), "Atlas Agent Readiness: " + label)
+            self.assertNotRegex(svg, r"\bv\d+")
             self.assertEqual(root.get("aria-label"), "Atlas Agent Readiness: " + label)
             self.assertIn(label, list(root.itertext()))
             for private in ("PRIVATE-31", "<script", "href=", "loop-single-test"):
                 self.assertNotIn(private, svg)
+
+    def test_badge_version_is_independent_of_the_companion_report(self):
+        result = self.score_atlas(lambda cid, app, f: "pass")
+        work = Path(self.tmp.name) / "atlas"
+        for rubric in ("atlas-v3", "atlas-v4"):
+            result["rubric"] = rubric
+            source = work / "results.json"
+            source.write_text(json.dumps(result))
+            dest = work / rubric
+            run(
+                "render",
+                "--results",
+                source,
+                "--out",
+                dest,
+                "--report",
+                "share",
+                "--include",
+                "level",
+                "--lang",
+                "en",
+                "--formats",
+                "md,html,svg",
+            )
+            prefix = "v4 · " if rubric == "atlas-v4" else ""
+            for ext in ("md", "html"):
+                self.assertIn(prefix + "Level 5/5", (dest / ("report." + ext)).read_text())
+        self.assertEqual((work / "atlas-v3/badge.svg").read_bytes(), (work / "atlas-v4/badge.svg").read_bytes())
 
     def test_shared_html_selects_only_requested_aggregates(self):
         self.score_atlas(lambda cid, app, f: "pass")

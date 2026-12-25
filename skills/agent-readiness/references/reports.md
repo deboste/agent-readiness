@@ -40,7 +40,8 @@ RD render --results <out>/results.json --out <new-directory> --report share --in
 ```
 
 This produces `report.md` and `badge.svg` offline. The badge shows the assessed level, including
-provisional or unknown status, never a simulation. It contains no links or project metadata.
+provisional or unknown status, never a simulation. The SVG omits the rubric version, links and project metadata.
+Check the rubric in the assessment report before comparing levels across releases.
 After review and approval, put both files in a public folder such as `docs/readiness/` and adapt
 this snippet to the published level and paths:
 
