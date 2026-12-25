@@ -1,8 +1,8 @@
-// Reader from Atlas Agent Readiness 0.25.0, with the shared catalogue loaded separately.
+// Reader from Atlas Agent Readiness 0.25.1, with the shared catalogue loaded separately.
 
 (function(){
 var D=JSON.parse(document.getElementById('data').textContent);
-D.render_version="0.25.0";
+D.render_version="0.25.1";
 D.model=atlasCatalogue.model;
 D.guides=atlasCatalogue.guides;
 D.t=atlasCatalogue.t;
@@ -45,6 +45,8 @@ function act(a){
 var step=D.path[0],nx=d.next,brief=kind==='summary',shown=L.state==='unknown'?'?':L.achieved;
 function tr(fr,en){return FR?fr:en;}
 var symbols={
+  questions:'M21 11a8 8 0 0 1-8 8H8l-5 3 1.3-6A8.5 8.5 0 1 1 21 11ZM9.5 8.5a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.3 1-1.3 1.9M12 15.5h.01',
+  receipts:'M5 3h10l4 4v14H5zM14 3v5h5M9 14l2 2 4-5',
   print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1',
   moon:'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
   arrow:'M4 12h16m-7-7 7 7-7 7',close:'M5 5l14 14M19 5 5 19',
@@ -193,30 +195,96 @@ D.pillars.forEach(function(p){var line='<span class="label">'+e(p.name)+'</span>
  h.push(brief?'<div class="trait">'+line+'</div>':'<button class="trait jump" data-pillar="'+e(p.id)+'">'+line+svg('chev')+'</button>');});
 h.push('</div></details></section>');
 if(D.components&&D.components.length){
- h.push('<section id="components"><h2>'+tr('Composants','Components')+'</h2>');
- (D.component_notes||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
+ var states=['pass','partial','fail','unknown','na'];
+ var labels=tr(['Validés','Partiels','Échecs','À vérifier','Sans objet'],['Passed','Partial','Failed','Unverified','N/A']);
+ var coverage=new Map();
+ h.push('<section id="components" aria-labelledby="components-h"><h2 id="components-h">'+tr('Composants','Components')+' <span class="tag">'+D.components.length+'</span></h2>');
+ h.push('<p class="caption">'+tr('Le niveau s’applique à l’ensemble de l’application.','The level applies to the whole application.')+'</p>');
+ h.push('<div class="part-grid part-head" aria-hidden="true"><span>'+tr('Composant','Component')+'</span>'+states.map(function(s,i){
+  return '<span>'+mark(s)+labels[i]+'</span>';
+ }).join('')+'</div>');
+ var printRows=[];
+ var printIndex=h.push('')-1;
  D.components.forEach(function(part){
-  var keys=Object.keys(part.findings);
-  h.push('<details class="distribution"><summary>'+CHV+e(part.id)+' · '+e(part.role)+'</summary>');
-  h.push('<p class="lead">'+e(part.reason)+'</p><p class="note">'+tr('Application','Application')+' <code>'+e(part.app)+'</code> / <code>'+e(part.path)+'</code></p>');
-  if(!keys.length)h.push('<p>'+tr('Non évalué','Not assessed')+'</p>');
-  keys.forEach(function(key){
-   var detail=part.findings[key];
-   h.push('<p><strong>'+e(title[key]||key)+'</strong> '+stat(detail.status)+'</p><p class="note">'+e(detail.rationale)+' '+e(detail.evidence)+'</p>');
+  var rows=Object.keys(part.findings);
+  var counts={pass:0,partial:0,fail:0,unknown:0,na:0};
+  rows.forEach(function(key){counts[part.findings[key].status]++;});
+  var cells=rows.length?states.map(function(s){return '<td>'+counts[s]+'</td>';}).join(''):'<td colspan="5">'+tr('Non évalué','Not assessed')+'</td>';
+  printRows.push('<tr><th scope="row">'+e(part.role)+' <code>'+e(part.id)+'</code></th>'+cells+'</tr>');
+  var gaps=new Map();
+  (part.gaps||[]).forEach(function(gap){
+   gaps.set(gap.id,gap.coverage);
+   if(!coverage.has(gap.id))coverage.set(gap.id,{kind:gap.coverage,parts:[]});
+   coverage.get(gap.id).parts.push(part.id);
   });
-  h.push('</details>');
+  var path=part.path===part.id?'':part.path;
+  h.push('<details class="part"><summary class="part-grid"><span class="part-name"><strong>'+e(part.role)+'</strong> <code>'+e(part.id)+'</code></span>');
+  if(rows.length){
+   states.forEach(function(s,i){
+    h.push('<span class="part-value'+(counts[s]?'':' zero')+'">'+mark(s)+'<span class="sr">'+labels[i]+' </span>'+counts[s]+'</span>');
+   });
+  }else h.push('<span class="part-empty">'+tr('Non évalué','Not assessed')+'</span>');
+  h.push(CHV+'</summary><div class="part-content"><p>'+e(part.reason)+'</p>');
+  if(path||part.app!=='.')h.push('<p class="part-path">'+(part.app!=='.'?'Application <code>'+e(part.app)+'</code> ':'')+(path?tr('Dossier','Directory')+' <code>'+e(path)+'</code>':'')+'</p>');
+  var order=['fail','partial','unknown','pass','na'];
+  function priority(key){return gaps.has(key)?-1:order.indexOf(part.findings[key].status);}
+  rows.sort(function(a,b){return priority(a)-priority(b);}).forEach(function(key){
+   var item=part.findings[key];
+   h.push('<details class="part-check"><summary>'+CHV+'<span>'+e(title[key]||key)+'</span>'+stat(item.status)+'</summary><div>');
+   if(gaps.has(key))h.push('<strong>'+tr(gaps.get(key)==='surface'?'Verdict de l’application à revoir':'Limite du parcours testé',gaps.get(key)==='surface'?'Review the application verdict':'Workflow coverage gap')+'</strong>');
+   h.push('<p>'+code(item.rationale)+'</p>');
+   if(item.evidence)h.push('<p class="part-source">'+tr('Preuve','Evidence')+e(t.colon)+' '+code(item.evidence)+'</p>');
+   h.push('</div></details>');
+  });
+  h.push('</div></details>');
+ });
+ h[printIndex]='<table class="part-print"><thead><tr><th scope="col">'+tr('Composant','Component')+'</th>'+labels.map(function(label){
+  return '<th scope="col">'+label+'</th>';
+ }).join('')+'</tr></thead><tbody>'+printRows.join('')+'</tbody></table>';
+ coverage.forEach(function(group,key){
+  var names=group.parts.map(function(id){return '<code>'+e(id)+'</code>';});
+  var last=names.pop();
+  var list=names.length?names.join(', ')+tr(' et ',' and ')+last:last;
+  var message=group.kind==='surface'?tr('Revoir le verdict de l’application pour ','Review the application verdict for '):tr('Le test de l’application ne suffit pas à valider ','The tested workflow does not establish coverage for ');
+  h.push('<div class="part-gap">'+svg('info')+'<p><strong>'+e(title[key]||key)+'</strong> '+message+list+'.</p></div>');
  });
  h.push('</section>');
 }
-if(D.questions&&D.questions.length){
- h.push('<details class="distribution"><summary>'+CHV+tr('Questions avant de déléguer','Before you delegate')+'</summary>');
- D.questions.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
- h.push('</details>');
-}
-if(D.delivery_rows&&D.delivery_rows.length){
- h.push('<details class="distribution"><summary>'+CHV+tr('Détail des preuves','Evidence details')+'</summary>');
- D.delivery_rows.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
- h.push('</details>');
+if((D.questions&&D.questions.length)||D.delivery_rows){
+ h.push('<div class="review-list">');
+ if(D.questions&&D.questions.length){
+  h.push('<details class="review"><summary>'+svg('questions')+tr('Questions avant de déléguer','Before you delegate')+CHV+'</summary>');
+  D.questions.forEach(function(group){
+   h.push('<div class="review-row"><strong>'+e(group[0])+'</strong><div>');
+   group[1].forEach(function(row){
+    h.push('<div class="review-answer"><span>'+e(row[0])+'</span>'+stat(row[1])+'</div>');
+   });
+   h.push('</div></div>');
+  });
+  h.push('</details>');
+ }
+ if(D.delivery_rows){
+  var proof=D.delivery_rows;
+  h.push('<details class="review"><summary>'+svg('receipts')+tr('Détail des preuves','Evidence details')+CHV+'</summary>');
+  if(proof.operations.length){
+   h.push('<dl class="review-ops">');
+   proof.operations.forEach(function(row){h.push('<div><dt>'+e(row[0])+'</dt><dd>'+e(cap(row[1]))+'</dd></div>');});
+   h.push('</dl><p class="part-source">'+tr('Ces constats ne donnent aucun droit.','Observations grant no permissions.')+'</p>');
+  }
+  if(proof.records.length){
+   var headings=tr(['Preuve','Résultat','Application','Date','Révision'],['Evidence','Result','Application','Date','Revision']);
+   h.push('<div class="review-record head" aria-hidden="true">'+headings.map(function(label){return '<span>'+label+'</span>';}).join('')+'</div>');
+   proof.records.forEach(function(row){
+    var fields=[e(row[1]),e(cap(row[2])),e(row[0]==='.'?D.repo.name:row[0]),'<time>'+e(row[3])+'</time>','<code>'+e(row[4])+'</code>'];
+    h.push('<div class="review-record">'+fields.map(function(value,i){
+     return '<span><span class="sr">'+headings[i]+e(t.colon)+' </span>'+(i?value:'<strong>'+value+'</strong>')+'</span>';
+    }).join('')+'</div>');
+   });
+  }
+  proof.comparisons.forEach(function(line){h.push('<p class="review-change">'+e(line)+'</p>');});
+  h.push('</details>');
+ }
+ h.push('</div>');
 }
 if(leaders.length&&checks.length){h.push('<section class="proof"><h2>'+e(d.proof)+'</h2><dl class="checks">');
  checks.forEach(function(s){

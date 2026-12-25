@@ -92,24 +92,34 @@ def diagnostics(data, criteria, findings):
     return rows
 
 
-def overview(res):
+def overview(res, escape):
+    """Render the same status counts and shared coverage limits in Markdown."""
     fr = res["lang"] == "fr"
-    items = res.get("components", [])
-    if not items:
-        return []
-    names = {c["id"]: c["title"] for c in res["criteria"]}
-    count = len(items)
-    lines = [
-        f"Composants inclus : {count}. Seules les applications reçoivent un niveau."
+    states = ("pass", "partial", "fail", "unknown", "na")
+    headings = (
+        ("Composant", "Validés", "Partiels", "Échecs", "À vérifier", "Sans objet")
         if fr
-        else f"Components in scope: {count}. Only applications receive a level."
+        else ("Component", "Passed", "Partial", "Failed", "Unverified", "N/A")
+    )
+    lines = [
+        "Le niveau s’applique à l’ensemble de l’application." if fr else "The level applies to the whole application.",
+        "",
+        "| " + " | ".join(headings) + " |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for item in items:
-        for kind, label in (
-            ("surface", "Verdict de l’application à revoir" if fr else "Review the application verdict"),
-            ("representative", "Limite du parcours testé" if fr else "Workflow coverage gap"),
-        ):
-            gaps = [names[g["id"]] for g in item["gaps"] if g["coverage"] == kind]
-            if gaps:
-                lines.append(f"{item['id']} / {label} / " + ", ".join(gaps))
+    groups = {}
+    for part in res["components"]:
+        statuses = [item["status"] for item in part["findings"].values()]
+        cells = [escape(part["role"]) + " `" + part["id"] + "`"]
+        cells.extend(str(statuses.count(state)) if statuses else "-" for state in states)
+        lines.append("| " + " | ".join(cells) + " |")
+        for gap in part["gaps"]:
+            groups.setdefault((gap["coverage"], gap["id"]), []).append("`" + part["id"] + "`")
+    names = {c["id"]: c["title"] for c in res["criteria"]}
+    for (kind, key), ids in groups.items():
+        if kind == "surface":
+            label = "Verdict de l’application à revoir" if fr else "Review the application verdict"
+        else:
+            label = "Limite du parcours testé" if fr else "Workflow coverage gap"
+        lines.extend(["", "**" + escape(names.get(key, key)) + "** · " + label + " (" + ", ".join(ids) + ")"])
     return lines

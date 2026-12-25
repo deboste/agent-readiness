@@ -30,7 +30,7 @@ import components  # noqa: E402
 import delivery  # noqa: E402
 import observations  # noqa: E402
 
-VERSION = "0.25.0"
+VERSION = "0.25.1"
 RUBRIC = "atlas-v5"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
@@ -3043,15 +3043,21 @@ def render_md(res, kind):
 
     if kind != "summary" and res.get("components"):
         L += ["", "## " + ("Composants" if lang == "fr" else "Components")]
-        for line in components.overview(res):
-            L.extend(["", escape_note(line)])
+        L += [""] + components.overview(res, escape_note)
         for part in res["components"]:
-            L += ["", "### " + part["id"], ""]
-            for value in (part["app"] + " / " + part["path"], part["role"], part["reason"]):
-                L += [escape_note(value), ""]
-            for key, detail in part["findings"].items():
-                description = " ".join((detail["rationale"], detail.get("evidence", ""))).strip()
-                L.append("- " + titles[key] + " / " + st[detail["status"]] + " / " + escape_note(description))
+            L += ["", "### " + escape_note(part["role"]) + " `" + part["id"] + "`", "", escape_note(part["reason"]), ""]
+            if part["app"] != "." or part["path"] != part["id"]:
+                L += ["Application `" + escape_note(part["app"]) + "` · `" + escape_note(part["path"]) + "`", ""]
+            gaps = {gap["id"] for gap in part["gaps"]}
+            order = ("fail", "partial", "unknown", "pass", "na")
+            rows = sorted(
+                part["findings"].items(), key=lambda pair: (pair[0] not in gaps, order.index(pair[1]["status"]))
+            )
+            for key, detail in rows:
+                L.append("- **" + escape_note(titles.get(key, key)) + "** · " + st[detail["status"]])
+                L.append("  " + escape_note(detail["rationale"]))
+                if detail.get("evidence"):
+                    L.append("  " + ("Preuve : " if lang == "fr" else "Evidence: ") + escape_note(detail["evidence"]))
             if not part["findings"]:
                 L.append("Non évalué" if lang == "fr" else "Not assessed")
 
@@ -3239,12 +3245,11 @@ def render_html(res, kind):
         payload = dict(res, t=t, report_kind=kind, d=details)
         payload.pop("delegation_lines", None)
         payload["criterion_notes"] = criterion_notes(res)
-        payload["component_notes"] = components.overview(res)
         payload["warnings"] = delivery.lines(res)
-        payload["delivery_rows"] = delivery.receipts(res)
+        payload["delivery_rows"] = delivery.receipt_details(res)
         payload["tips"] = {a["id"]: advice(a, t) for a in res["actions"]}
     payload["render_version"] = VERSION
-    payload["questions"] = delivery.questions(res)
+    payload["questions"] = delivery.question_groups(res)
     if kind != "summary" and res.get("rubric") == RUBRIC:
         payload["simulation"] = simulation_rows(res)
         cards = study_cards(payload["d"]["lang"])

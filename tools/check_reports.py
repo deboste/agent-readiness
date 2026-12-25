@@ -28,6 +28,26 @@ def render(work, lang):
     data["rubric"] = json.loads((SKILL / "criteria/model.json").read_text(encoding="utf-8"))["rubric"]
     data["repo"]["name"] = PROJECT
     data["criteria"][0]["evidence"] = EVIDENCE
+    # Exercise the component reader without publishing private fixtures.
+    gap = {"id": "loop-single-test", "coverage": "representative"}
+    part = dict(
+        role="Web <b>client</b>",
+        app=data["apps"][0]["path"],
+        reason="Part of one application",
+        findings={
+            "tests-unit": dict(status="pass", rationale="Unit checks"),
+            "loop-single-test": dict(status="partial", rationale="Limited coverage", evidence=EVIDENCE),
+        },
+        gaps=[gap],
+    )
+    data["components"] = [
+        dict(part, id="web", path="src/web"),
+        dict(part, id="console", path="console", role="Console"),
+        dict(part, id="empty", path="empty", findings={}, gaps=[]),
+    ]
+    data["delivery_evidence"] = dict(
+        records=[dict(kind="executed", unit=".", result="yes", date="2026-01-01", revision="a" * 40)]
+    )
     results = work / "results.json"
     results.write_text(json.dumps(data), encoding="utf-8")
     for kind in ("full", "summary", "share"):
@@ -240,6 +260,30 @@ def overview(page):
         )
 
 
+def component_reader(page):
+    expect(page.locator("#components .part")).to_have_count(3)
+    expect(page.locator("#components .part-gap")).to_have_count(1)
+    expect(page.locator(".part-gap code")).to_have_text(["web", "console"])
+    expect(page.locator(".part-name strong").first).to_have_text("Web <b>client</b>")
+    expect(page.locator(".part-empty")).to_be_visible()
+    expect(page.locator(".part-print")).not_to_be_visible()
+    page.emulate_media(media="print")
+    expect(page.locator(".part-print tbody tr")).to_have_count(3)
+    expect(page.locator(".part-print tbody tr").first.locator("td")).to_have_text(["1", "1", "0", "0", "0"])
+    expect(page.locator(".part-print")).to_be_visible()
+    expect(page.locator(".part-head")).not_to_be_visible()
+    page.emulate_media(media="screen")
+    counts = page.locator(".part").first.locator(".part-value")
+    assert counts.evaluate_all("xs => xs.map(x => x.lastChild.textContent)") == ["1", "1", "0", "0", "0"]
+    toggle(page, ".part", leave_open=True)
+    toggle(page, ".part-check", leave_open=True)
+    expect(page.locator(".part-check .part-source").first).to_contain_text(EVIDENCE)
+    page.locator(".part > summary").first.press("Enter")
+    expect(page.locator(".part-check").first).not_to_be_visible()
+    toggle(page, ".review")
+    toggle(page, ".review:last-child")
+
+
 def exercise(page, work, lang, rows, mobile):
     page.goto((ROOT / "docs/self-assessment" / lang / "report.html").as_uri())
     overview(page)
@@ -271,6 +315,7 @@ def exercise(page, work, lang, rows, mobile):
         if kind != "full":
             expect(page.locator("#simulate")).to_have_count(0)
         fits(page)
+    component_reader(page)
     drawer(page, "#levels")
     drawer(page, "#info")
     drawer(page, "#overview button[data-criterion]")

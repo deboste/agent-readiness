@@ -487,6 +487,95 @@ details.c>summary{grid-template-columns:minmax(0,1fr) auto 1em;grid-template-are
 .utilities .tool{width:var(--target)}
 }
 
+/* Component observations are counts, never application scores. */
+:root{--part-col:clamp(5.35rem,10vw,8.5rem);--part-pad:.96em;--part-indent:2.06rem;--part-mobile:.75rem;--part-toggle:1.5rem;--part-edge:.3rem}
+#components h2{display:flex;gap:.5em;align-items:center;margin-bottom:.22em}
+#components .tag{letter-spacing:0;font-weight:var(--medium);font-size:var(--label)}
+.part-grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,var(--part-col)) var(--part-toggle);align-items:center;gap:0;padding:var(--part-pad) var(--part-edge) var(--part-pad) 0}
+.part-head{border-bottom:var(--hair) solid var(--line);font-size:var(--label);color:var(--sub);font-weight:var(--medium);padding-block:.65em}
+.part-head span:not(:first-child),.part-value{display:flex;align-items:center;justify-content:center;gap:.48em}
+.part-name{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25em .7em;min-width:0}
+.part-name strong{letter-spacing:-.016em}
+.part-name code{font-size:var(--small);color:var(--sub);background:transparent;padding:0}
+.part-value{font-weight:var(--medium)}
+.part-value .m{display:none}
+.part-value.zero,.part-empty{color:var(--sub);font-weight:var(--thin)}
+.part-empty{grid-column:2/7;text-align:center;font-size:var(--label)}
+.part-grid .chv,.review>summary .chv{grid-area:auto;margin-left:auto;color:var(--accent);margin-right:.25em}
+.part[open]>.part-grid .part-name,.review[open]>summary,.part-check[open]>summary{color:var(--accent)}
+.part summary:hover,.review>summary:hover{background:var(--soft);color:var(--accent)}
+.part summary:active,.review>summary:active{background:var(--tint);color:var(--pressed)}
+.part-content{padding:0 0 .9em}
+.part-content>p,.part-source,.review-change{color:var(--sub);font-size:var(--label);line-height:1.55}
+.part-content>p{margin-bottom:.7em}
+.part-check{border:0;border-top:var(--hair) solid var(--faint)}
+.part-check>summary{font-weight:var(--medium);padding:.55em .4em;gap:.5em 1em}
+.part-check>summary .st{flex:none;margin-left:auto}
+.part-check>div{padding:0 0 1em var(--part-indent);max-width:var(--measure)}
+.part-check>div strong{display:block;margin-bottom:.35em;color:var(--partial);font-size:var(--label)}
+.part-source{margin-top:.4em}
+.part-gap{display:flex;align-items:baseline;gap:.75em;color:var(--sub);font-size:var(--label);margin-top:1.1em}
+.part-gap .ic{color:var(--accent);align-self:flex-start;margin-top:.13em}
+.part-gap strong{color:var(--ink);margin-right:.45em}
+.review-list{border-top:var(--hair) solid var(--line)}
+.review{border:none}
+.review+.review{border-top:var(--hair) solid var(--faint)}
+.review>summary{padding:.95em var(--part-edge) .95em 0;font-weight:var(--medium)}
+.review>summary .ic{color:var(--accent)}
+.review-row,.review-record,.review-ops,.review-change{display:grid;align-items:baseline;gap:1em;margin-left:var(--part-indent);padding:.85em 0;border-top:var(--hair) solid var(--faint)}
+.review-row{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.review-answer{display:flex;gap:1em;justify-content:space-between;padding:.18em 0}
+.review-answer .st{flex:none}
+.review-ops{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:0}
+.review-ops dt,.review-record{font-size:var(--label);color:var(--sub)}
+.review-ops dd{font-weight:var(--medium)}
+.review-record{grid-template-columns:1.3fr .5fr 1.5fr 1fr auto;align-items:center}
+.review-record strong{color:var(--ink)}
+.review-record.head{font-weight:var(--medium);padding-bottom:.5em}
+.review-record .sr{font-size:var(--small)}
+.review>.part-source{margin:.65em 0 1em var(--part-indent)}
+@media screen and (max-width:800px){
+ .part-name{flex-direction:column}
+ .part-head{font-size:var(--small)}
+ .review-row{grid-template-columns:1fr;gap:.5em}
+ .review-ops{grid-template-columns:1fr;gap:.5em}
+ .review-ops>div{display:flex;justify-content:space-between;gap:1em}
+ .review-row,.review-ops,.review-record,.review>.part-source,.review-change{margin-left:0}
+ .review-record{display:flex;flex-wrap:wrap;gap:.35em 1.2em}
+ .review-record span{display:flex;align-items:baseline;gap:.35em}
+ .review-record .sr{position:static;clip-path:none;width:auto;height:auto}
+ .review-record.head{display:none}
+}
+@media screen and (max-width:680px){
+ .part-grid{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:.55em;position:relative;padding-inline:0}
+ .part-head{font-size:var(--part-mobile);letter-spacing:-.025em;line-height:1.25}
+ .part-head>span:first-child,.part-head .m{display:none}
+ .part-value .m{display:inline-block;width:.52em;height:.52em}
+ .part-value{font-size:var(--label);gap:.3em}
+ .part-name{grid-column:1/6;flex-direction:row;padding-right:1.5em}
+ .part-value{grid-row:2}
+ .part-empty{grid-column:1/6;grid-row:2;text-align:left}
+ .part-grid .chv{position:absolute;right:.3em;top:1.3em}
+ .part-check>summary{display:grid;grid-template-areas:'v name' 'v s';grid-template-columns:1em 1fr;gap:.32em .6em}
+ .part-check>summary .st{margin:0}
+ .part-check>div{padding-left:0}
+ .review-answer{display:grid;gap:.3em;padding:.55em 0}
+ .review-answer .st{grid-area:auto}
+}
+.part-print{display:none}
+@media print{
+ :root{--part-pad:.8em;--part-indent:0}
+ #components{break-before:page}
+ .part-check,.part-gap,.review-row,.review-record,.review-ops{break-inside:avoid}
+ .part-head,.part-value,.part-empty{display:none}
+ .part-print{display:table;margin-bottom:1em}
+ .part-print :is(th,td){padding:.6em .35em;text-align:center}
+ .part-print th:first-child{text-align:left;white-space:normal;padding-left:0}
+ .part-print tbody th{color:var(--ink)}
+ .part>.part-grid{display:flex;font-size:var(--large)}
+ .part-check>summary{padding-inline:0}
+}
+
 /* Score bars show points. Stacked segments show criterion counts, not points. */
 :root{--plot:35rem;--plot-label:1.04rem;--plot-value:1.16rem;--profile-gap:clamp(1rem,3vw,3rem)}
 #pillars h2{margin-bottom:.22em}
@@ -798,6 +887,8 @@ function act(a){
 var step=D.path[0],nx=d.next,brief=kind==='summary',shown=L.state==='unknown'?'?':L.achieved;
 function tr(fr,en){return FR?fr:en;}
 var symbols={
+  questions:'M21 11a8 8 0 0 1-8 8H8l-5 3 1.3-6A8.5 8.5 0 1 1 21 11ZM9.5 8.5a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.3 1-1.3 1.9M12 15.5h.01',
+  receipts:'M5 3h10l4 4v14H5zM14 3v5h5M9 14l2 2 4-5',
   print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1',
   moon:'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
   arrow:'M4 12h16m-7-7 7 7-7 7',close:'M5 5l14 14M19 5 5 19',
@@ -946,30 +1037,96 @@ D.pillars.forEach(function(p){var line='<span class="label">'+e(p.name)+'</span>
  h.push(brief?'<div class="trait">'+line+'</div>':'<button class="trait jump" data-pillar="'+e(p.id)+'">'+line+svg('chev')+'</button>');});
 h.push('</div></details></section>');
 if(D.components&&D.components.length){
- h.push('<section id="components"><h2>'+tr('Composants','Components')+'</h2>');
- (D.component_notes||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
+ var states=['pass','partial','fail','unknown','na'];
+ var labels=tr(['Validés','Partiels','Échecs','À vérifier','Sans objet'],['Passed','Partial','Failed','Unverified','N/A']);
+ var coverage=new Map();
+ h.push('<section id="components" aria-labelledby="components-h"><h2 id="components-h">'+tr('Composants','Components')+' <span class="tag">'+D.components.length+'</span></h2>');
+ h.push('<p class="caption">'+tr('Le niveau s’applique à l’ensemble de l’application.','The level applies to the whole application.')+'</p>');
+ h.push('<div class="part-grid part-head" aria-hidden="true"><span>'+tr('Composant','Component')+'</span>'+states.map(function(s,i){
+  return '<span>'+mark(s)+labels[i]+'</span>';
+ }).join('')+'</div>');
+ var printRows=[];
+ var printIndex=h.push('')-1;
  D.components.forEach(function(part){
-  var keys=Object.keys(part.findings);
-  h.push('<details class="distribution"><summary>'+CHV+e(part.id)+' · '+e(part.role)+'</summary>');
-  h.push('<p class="lead">'+e(part.reason)+'</p><p class="note">'+tr('Application','Application')+' <code>'+e(part.app)+'</code> / <code>'+e(part.path)+'</code></p>');
-  if(!keys.length)h.push('<p>'+tr('Non évalué','Not assessed')+'</p>');
-  keys.forEach(function(key){
-   var detail=part.findings[key];
-   h.push('<p><strong>'+e(title[key]||key)+'</strong> '+stat(detail.status)+'</p><p class="note">'+e(detail.rationale)+' '+e(detail.evidence)+'</p>');
+  var rows=Object.keys(part.findings);
+  var counts={pass:0,partial:0,fail:0,unknown:0,na:0};
+  rows.forEach(function(key){counts[part.findings[key].status]++;});
+  var cells=rows.length?states.map(function(s){return '<td>'+counts[s]+'</td>';}).join(''):'<td colspan="5">'+tr('Non évalué','Not assessed')+'</td>';
+  printRows.push('<tr><th scope="row">'+e(part.role)+' <code>'+e(part.id)+'</code></th>'+cells+'</tr>');
+  var gaps=new Map();
+  (part.gaps||[]).forEach(function(gap){
+   gaps.set(gap.id,gap.coverage);
+   if(!coverage.has(gap.id))coverage.set(gap.id,{kind:gap.coverage,parts:[]});
+   coverage.get(gap.id).parts.push(part.id);
   });
-  h.push('</details>');
+  var path=part.path===part.id?'':part.path;
+  h.push('<details class="part"><summary class="part-grid"><span class="part-name"><strong>'+e(part.role)+'</strong> <code>'+e(part.id)+'</code></span>');
+  if(rows.length){
+   states.forEach(function(s,i){
+    h.push('<span class="part-value'+(counts[s]?'':' zero')+'">'+mark(s)+'<span class="sr">'+labels[i]+' </span>'+counts[s]+'</span>');
+   });
+  }else h.push('<span class="part-empty">'+tr('Non évalué','Not assessed')+'</span>');
+  h.push(CHV+'</summary><div class="part-content"><p>'+e(part.reason)+'</p>');
+  if(path||part.app!=='.')h.push('<p class="part-path">'+(part.app!=='.'?'Application <code>'+e(part.app)+'</code> ':'')+(path?tr('Dossier','Directory')+' <code>'+e(path)+'</code>':'')+'</p>');
+  var order=['fail','partial','unknown','pass','na'];
+  function priority(key){return gaps.has(key)?-1:order.indexOf(part.findings[key].status);}
+  rows.sort(function(a,b){return priority(a)-priority(b);}).forEach(function(key){
+   var item=part.findings[key];
+   h.push('<details class="part-check"><summary>'+CHV+'<span>'+e(title[key]||key)+'</span>'+stat(item.status)+'</summary><div>');
+   if(gaps.has(key))h.push('<strong>'+tr(gaps.get(key)==='surface'?'Verdict de l’application à revoir':'Limite du parcours testé',gaps.get(key)==='surface'?'Review the application verdict':'Workflow coverage gap')+'</strong>');
+   h.push('<p>'+code(item.rationale)+'</p>');
+   if(item.evidence)h.push('<p class="part-source">'+tr('Preuve','Evidence')+e(t.colon)+' '+code(item.evidence)+'</p>');
+   h.push('</div></details>');
+  });
+  h.push('</div></details>');
+ });
+ h[printIndex]='<table class="part-print"><thead><tr><th scope="col">'+tr('Composant','Component')+'</th>'+labels.map(function(label){
+  return '<th scope="col">'+label+'</th>';
+ }).join('')+'</tr></thead><tbody>'+printRows.join('')+'</tbody></table>';
+ coverage.forEach(function(group,key){
+  var names=group.parts.map(function(id){return '<code>'+e(id)+'</code>';});
+  var last=names.pop();
+  var list=names.length?names.join(', ')+tr(' et ',' and ')+last:last;
+  var message=group.kind==='surface'?tr('Revoir le verdict de l’application pour ','Review the application verdict for '):tr('Le test de l’application ne suffit pas à valider ','The tested workflow does not establish coverage for ');
+  h.push('<div class="part-gap">'+svg('info')+'<p><strong>'+e(title[key]||key)+'</strong> '+message+list+'.</p></div>');
  });
  h.push('</section>');
 }
-if(D.questions&&D.questions.length){
- h.push('<details class="distribution"><summary>'+CHV+tr('Questions avant de déléguer','Before you delegate')+'</summary>');
- D.questions.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
- h.push('</details>');
-}
-if(D.delivery_rows&&D.delivery_rows.length){
- h.push('<details class="distribution"><summary>'+CHV+tr('Détail des preuves','Evidence details')+'</summary>');
- D.delivery_rows.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
- h.push('</details>');
+if((D.questions&&D.questions.length)||D.delivery_rows){
+ h.push('<div class="review-list">');
+ if(D.questions&&D.questions.length){
+  h.push('<details class="review"><summary>'+svg('questions')+tr('Questions avant de déléguer','Before you delegate')+CHV+'</summary>');
+  D.questions.forEach(function(group){
+   h.push('<div class="review-row"><strong>'+e(group[0])+'</strong><div>');
+   group[1].forEach(function(row){
+    h.push('<div class="review-answer"><span>'+e(row[0])+'</span>'+stat(row[1])+'</div>');
+   });
+   h.push('</div></div>');
+  });
+  h.push('</details>');
+ }
+ if(D.delivery_rows){
+  var proof=D.delivery_rows;
+  h.push('<details class="review"><summary>'+svg('receipts')+tr('Détail des preuves','Evidence details')+CHV+'</summary>');
+  if(proof.operations.length){
+   h.push('<dl class="review-ops">');
+   proof.operations.forEach(function(row){h.push('<div><dt>'+e(row[0])+'</dt><dd>'+e(cap(row[1]))+'</dd></div>');});
+   h.push('</dl><p class="part-source">'+tr('Ces constats ne donnent aucun droit.','Observations grant no permissions.')+'</p>');
+  }
+  if(proof.records.length){
+   var headings=tr(['Preuve','Résultat','Application','Date','Révision'],['Evidence','Result','Application','Date','Revision']);
+   h.push('<div class="review-record head" aria-hidden="true">'+headings.map(function(label){return '<span>'+label+'</span>';}).join('')+'</div>');
+   proof.records.forEach(function(row){
+    var fields=[e(row[1]),e(cap(row[2])),e(row[0]==='.'?D.repo.name:row[0]),'<time>'+e(row[3])+'</time>','<code>'+e(row[4])+'</code>'];
+    h.push('<div class="review-record">'+fields.map(function(value,i){
+     return '<span><span class="sr">'+headings[i]+e(t.colon)+' </span>'+(i?value:'<strong>'+value+'</strong>')+'</span>';
+    }).join('')+'</div>');
+   });
+  }
+  proof.comparisons.forEach(function(line){h.push('<p class="review-change">'+e(line)+'</p>');});
+  h.push('</details>');
+ }
+ h.push('</div>');
 }
 if(leaders.length&&checks.length){h.push('<section class="proof"><h2>'+e(d.proof)+'</h2><dl class="checks">');
  checks.forEach(function(s){

@@ -232,7 +232,7 @@ def maintenance(res):
     return " ".join(rows)
 
 
-def operation_summary(res):
+def operation_states(res):
     fr = res["lang"] == "fr"
     records = res.get("delivery_evidence", {}).get("records", [])
     parts = []
@@ -252,31 +252,47 @@ def operation_summary(res):
             state = "refus observé" if fr else "denial observed"
         if evidence and units - {r["unit"] for r in evidence}:
             state += " (périmètre partiel)" if fr else " (partial coverage)"
-        parts.append(labels(fr)[key] + (" : " if fr else ": ") + state)
+        parts.append((labels(fr)[key], state))
+    return parts
+
+
+def operation_summary(res):
+    fr = res["lang"] == "fr"
+    parts = [label + (" : " if fr else ": ") + state for label, state in operation_states(res)]
     return " / ".join(parts) + (
         ". Ces constats ne donnent aucun droit." if fr else ". Observations grant no permissions."
     )
 
 
-def receipts(res):
+def receipt_details(res):
     fr = res["lang"] == "fr"
     rows = []
     records = res.get("delivery_evidence", {}).get("records", [])
-    if records:
-        rows.append(operation_summary(res))
+    comparisons = []
     for row in records:
         answer = ("oui" if fr else "yes") if row["result"] == "yes" else ("non" if fr else "no")
-        rows.append(" / ".join((row["unit"], labels(fr)[row["kind"]], answer, row["date"], row["revision"][:10])))
+        rows.append((row["unit"], labels(fr)[row["kind"]], answer, row["date"], row["revision"][:10]))
     for item in res.get("comparison", {}).get("technical", []):
         statuses = res["model"]["statuses"]
         label = "Même méthode de vérification" if fr else "Same verification method"
-        rows.append(
+        comparisons.append(
             f"{label} ({item['id']}) / {statuses[item['before']]} {'puis' if fr else 'then'} {statuses[item['after']]}"
         )
-    return rows
+    if records or comparisons:
+        return dict(operations=operation_states(res) if records else [], records=rows, comparisons=comparisons)
+    return None
 
 
-def questions(res):
+def receipts(res):
+    details = receipt_details(res)
+    if not details:
+        return []
+    rows = [operation_summary(res)] if details["records"] else []
+    rows.extend(" / ".join(row) for row in details["records"])
+    return rows + details["comparisons"]
+
+
+def question_groups(res):
     """Use only published criterion labels and verdicts, never raw observations."""
     if res.get("rubric") not in ("atlas-v4", "atlas-v5"):
         return []
@@ -298,8 +314,17 @@ def questions(res):
         for key in keys:
             if key in criteria:
                 row = criteria[key]
-                verdict = res["model"]["statuses"][row["status"]]
-                parts.append(row["title"] + (" : " if fr else ": ") + verdict.lower())
+                parts.append((row["title"], row["status"]))
         if parts:
-            rows.append((french if fr else english) + " " + " / ".join(parts))
+            rows.append((french if fr else english, parts))
+    return rows
+
+
+def questions(res):
+    separator = " : " if res["lang"] == "fr" else ": "
+    statuses = res["model"]["statuses"]
+    rows = []
+    for question, parts in question_groups(res):
+        answers = [title + separator + statuses[status].lower() for title, status in parts]
+        rows.append(question + " " + " / ".join(answers))
     return rows
