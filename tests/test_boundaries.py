@@ -12,9 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ("atlas-agent-readiness", "agent-readiness")
 ALLOWED = {
+    "delivery.py": set("datetime hashlib json observations re".split()),
     "observations.py": set("datetime hashlib json re".split()),
     "readiness.py": set(
-        "argparse datetime hashlib json math observations os pathlib re shutil subprocess sys typing".split()
+        "argparse datetime delivery hashlib json math observations os pathlib re shutil subprocess sys typing".split()
     ),
 }
 

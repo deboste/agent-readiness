@@ -16,7 +16,7 @@ compatibility: Needs git and Python 3 for the bundled script (no dependency, no 
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf,svg] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
   internal: "true"
-  version: "0.21.1"
+  version: "0.22.0"
   model: "Atlas AI SDLC foundations, https://sdlc.atlases.dev/fr/fondations/"
 ---
 
@@ -83,7 +83,13 @@ Keep any helper files inside `<out>/work` after collection.
    `findings.json` template that holds, for every criterion, the question, when it passes,
    when it is not applicable, and the hints found. No Python available: follow
    "Without the script" in [references/assessment.md](references/assessment.md).
-2. **Confirm the units.** Check the app list printed by `collect`. In a monorepo, fix it if it
+2. **Confirm the units.** Inspect `computed.delivery_candidates` in evidence.json, including
+   nested manifests, release guides, deployment files and separately shipped targets. Confirm
+   what builds and ships together. Two environments for one artifact are one unit. Do not
+   double count compatibility aliases. Record a reason in `unit_review` for shared or excluded
+   paths. Leave unresolved paths under review and qualify the conclusion. For a separate unit
+   collect again with the corrected config before recording observations.
+   Check the app list printed by `collect`. In a monorepo, fix it if it
    is wrong: set `scored` in the `apps` list of `findings.json`, or declare `apps` in
    `.agent-readiness.json` and collect again. To leave the repository untouched, write that file
    elsewhere and pass `--config <file>` to `collect`, `validate` and `score`. Libraries are listed
@@ -91,7 +97,14 @@ Keep any helper files inside `<out>/work` after collection.
    Check what actually ships: follow a start script to its output, and a dependency to
    its runtime use. A preview, a docs site or an example may belong to another unit.
    More than about 8 scored apps: ask which ones matter, or score a representative sample and say so.
-3. **Assess.** Fill `findings.json`, one pillar at a time: `status`, `evidence`, `rationale`,
+3. **Assess.** For each unit distinguish a documented command, test discovery, a run with
+   assertions, enforcement on the tested revision and successful recovery. Keep preparation,
+   merge and publication separate. Record only observed operations in `delivery_evidence`
+   ([format](references/observations.md#delivery-evidence)). Never merge, release or provoke
+   a refusal just to fill this section. A score grants no permission.
+   For maintenance concerns, `collect --diagnostics` adds optional unscored leads to evidence.json.
+   Verify relevance to the observed task before advising a change. See the same reference.
+   Fill `findings.json`, one pillar at a time: `status`, `evidence`, `rationale`,
    and `fix` for confirmed gaps. Iterate `data["findings"].items()` (an object keyed by ID).
    Read [references/assessment.md](references/assessment.md) before assigning statuses. Work from
    the same revision, units and access throughout. Record observations before looking at points.

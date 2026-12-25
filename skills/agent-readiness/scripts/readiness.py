@@ -26,9 +26,10 @@ from pathlib import Path
 from typing import TypedDict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import delivery  # noqa: E402
 import observations  # noqa: E402
 
-VERSION = "0.21.1"
+VERSION = "0.22.0"
 RUBRIC = "atlas-v4"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
@@ -1005,7 +1006,9 @@ def has_observations(path):
     )
     try:
         data = load_json(path)
-        return any(
+        if any(item.get("reason") or item.get("decision") != "review" for item in data.get("unit_review", [])):
+            return True
+        return bool(data.get("delivery_evidence")) or any(
             row.get(key)
             for f in data["findings"].values()
             for row in (f, *(f.get("apps") or {}).values())
@@ -1074,6 +1077,15 @@ def cmd_collect(args):
         "template": {"likely": bool(signals.get("template", {}).get("count")),
                      "evidence": [fmt_hit(h) for h in signals.get("template", {}).get("hits", [])[:4]]},
     }
+    if FINDINGS == V4_SCHEMA:
+
+        def read_unit(path):
+            return read_text(repo, path)
+
+        candidates = delivery.candidates(files, apps, read_unit, set(MANIFESTS) | set(MANIFEST_SUFFIX))
+        computed["delivery_candidates"] = candidates
+        if args.diagnostics:
+            computed["diagnostics"] = delivery.diagnostics(files, read_unit)
     evidence = {
         "schema": "agent-readiness/evidence@1",
         "skill_version": VERSION,
@@ -1169,6 +1181,13 @@ def cmd_collect(args):
         "findings": findings,
     }
     if FINDINGS == V4_SCHEMA:
+        template["delivery_evidence"] = []
+        leads = [c for c in candidates if not c["scored"] and set(c["sources"]) - {"manifest"}]
+        template["unit_review"] = [{"path": c["path"], "decision": "review"} for c in leads]
+        if leads:
+            print("Check independently shipped units in computed.delivery_candidates before assessing:")
+            for candidate in leads[:20]:
+                print("  " + json.dumps(candidate, ensure_ascii=True))
         template["execution"] = dict(
             profile="", environment="", task="", operations=[], acceptance="", reserved="", stop=""
         )
@@ -1232,6 +1251,9 @@ def normalise_findings(data, crits, apps):
     problems, out = [], {}
     raw = data.get("findings", {})
     scored = [a["path"] for a in apps if a.get("scored", True)]
+    if schema == V4_SCHEMA:
+        problems.extend(delivery.check_units(data.get("unit_review", [])))
+        problems.extend(delivery.validate(data.get("delivery_evidence", []), data, scored))
     multi = len(scored) > 1
 
     for cid, f in raw.items():
@@ -1399,9 +1421,7 @@ def aggregate(c, f, scored_apps, points):
     if "apps" in f:
         per, total, n, npass, napp, unver = {}, 0.0, 0, 0, 0, 0
         for p in scored_apps:
-            a = f["apps"].get(p)
-            if not a:
-                continue
+            a = f["apps"].get(p) or {"status": "unknown", "rationale": "Unit not assessed"}
             st = a["status"]
             per[p] = a
             if st == "na":
@@ -1512,8 +1532,9 @@ def rules_fingerprint(crits, threshold, points, schema):
     """Changes when a rule that can move a score changes: catalogue, team overrides, threshold, points."""
     rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na", "minimum")] for c in crits]
     rules = [rows, threshold, points]
-    if schema == FINDINGS:
-        rules.append("scoped-observations-v2" if schema == V4_SCHEMA else "scoped-observations-v1")
+    markers = {V3_SCHEMA: "scoped-observations-v1", V4_SCHEMA: "scoped-observations-v2"}
+    if schema in markers:
+        rules.append(markers[schema])
     if CASE_SETS[schema]:
         rules.append({cid: basis_options(cid, CASE_SETS[schema]) for cid in CASE_SETS[schema]})
     blob = json.dumps(rules, sort_keys=True, ensure_ascii=False, default=str)
@@ -1592,6 +1613,10 @@ def describe_difference(before, after):
     ]
     if before.get("scope_id") != after.get("scope_id"):
         reasons.append("scope")
+    if {a["path"] for a in before.get("apps", []) if a.get("scored", True)} != {
+        a["path"] for a in after.get("apps", []) if a.get("scored", True)
+    }:
+        reasons.append("units")
     previous = {r["id"]: r for r in before["criteria"]}
     changes = {cid: "removed" for cid in previous.keys() - {r["id"] for r in after["criteria"]}}
     for row in after["criteria"]:
@@ -1753,7 +1778,11 @@ LEGACY_PASS = {
 
 def cmd_snapshot(args):
     data = load_json(args.findings)
-    if data.get("schema") != FINDINGS or any(f.get("observation") for f in data["findings"].values()):
+    if (
+        data.get("schema") != FINDINGS
+        or data.get("delivery_evidence")
+        or any(f.get("observation") for f in data["findings"].values())
+    ):
         die("Use a fresh findings template before recording observations.")
     snapshot = observations.snapshot(data["repo"], data["apps"])
     if FINDINGS == V4_SCHEMA:
@@ -2036,6 +2065,8 @@ def cmd_score(args):
         _, ceiling = level_table(optimistic, threshold, possible_gates)
         out["level"]["possible"] = max(achieved, ceiling)
         out["delegation"] = observations.delegation(data, plan, findings)
+        if not problems:
+            out["delivery_evidence"] = delivery.summary(data, findings)
     if data["schema"] == FINDINGS and not problems:
         out["integration_sample"] = observations.notes(data)
         if out["integration_sample"] is not None and out["integration_sample"]["total"] < 20:
@@ -2710,13 +2741,14 @@ def digest(res):
     if res.get("integration_sample"):
         sample = res["integration_sample"]
         line = (
-            "Intégration sur {total}/20 changements. Contrôles préalables confirmés pour {before}, "
-            "succès après envoi pour {after}. Borne haute pour les contrôles préalables : {upper}/20."
+            "Contrôles confirmés avant intégration pour {before} changements sur {total} examinés. "
+            "Succès après envoi : {after}. Non vérifiés : {unknown}. Autres résultats : {other}."
             if lang == "fr"
-            else "Integration sample: {total}/20 changes. Verified before integration: {before}. "
-            "Passed after push: {after}. Upper bound for prior checks: {upper}/20."
+            else "Checks confirmed before integration for {before} of {total} changes reviewed. "
+            "Passed after push: {after}. Unverified: {unknown}. Other outcomes: {other}."
         )
-        notes.append(line.format(**sample))
+        other = sample["total"] - sample["before"] - sample["after"] - sample["unknown"]
+        notes.append(line.format(**sample, other=other))
     if step:
         goal = next(row for row in res["levels"] if row["level"] == step["level"])
         points_line = ("Niveau" if lang == "fr" else "Level") + f" {goal['level']}: {goal['points']:g}/{goal['max']:g}."
@@ -2754,6 +2786,12 @@ def digest(res):
             if lang == "fr"
             else "Comparison suspended. Rules, scope or evidence differ."
         )
+        if "units" in res["comparison"].get("reasons", []):
+            note = (
+                "Comparaison suspendue. Les unités évaluées ont changé."
+                if lang == "fr"
+                else "Comparison suspended. The assessed units changed."
+            )
         d["provisional"] = (d["provisional"] + " " + note).strip()
     p = res.get("previous")
     if p:
@@ -2857,7 +2895,7 @@ def delegation_lines(res):
             if fr
             else f"If all missing checks pass, the level could reach {n}/5."
         )
-    return lines
+    return delivery.lines(res) + lines
 
 
 def render_md(res, kind):
@@ -2868,7 +2906,7 @@ def render_md(res, kind):
     code = lambda ids: t["list_sep"].join("%s (`%s`)" % (titles.get(i, i), i) for i in ids) or t["none_list"]
     L = ["# " + d["title"], "", ("**%s** %s" % (d["verdict"], d["summary"])).strip(), "", d["rate_line"] + " " + d["gap_line"], "", d["meta_line"]]
     if kind != "summary":
-        for line in delegation_lines(res):
+        for line in delegation_lines(res) + delivery.receipts(res):
             L.extend(["", cell(re.sub(r"([\\[\]*_<>!`])", r"\\\1", line))])
     if d.get("proof"):
         L += ["", "**" + d["proof"] + "**", ""] + ["- " + line for line in d["check_lines"]]
@@ -3045,6 +3083,7 @@ def render_html(res, kind):
     else:
         payload = dict(res, t=t, report_kind=kind, d=digest(res))
         payload["delegation_lines"] = delegation_lines(res)
+        payload["delivery_rows"] = delivery.receipts(res)
         payload["tips"] = {a["id"]: advice(a, t) for a in res["actions"]}
     if kind != "summary" and res.get("rubric") == RUBRIC:
         payload["simulation"] = simulation_rows(res)
@@ -3749,6 +3788,7 @@ def main(argv=None):
     p.add_argument("--out", required=True)
     p.add_argument("--pillars", default="", help="comma-separated pillar ids to restrict the template")
     p.add_argument("--force", action="store_true", help="overwrite an existing findings.json")
+    p.add_argument("--diagnostics", action="store_true", help="sample source files for unscored maintenance leads")
     p.set_defaults(fn=cmd_collect)
 
     p = sub.add_parser("validate", help="check a filled-in findings file")
@@ -3831,6 +3871,8 @@ def main(argv=None):
     if path and args.cmd != "portfolio":
         document = load_json(path)
         rubric = document.get("rubric", "atlas-v3" if document.get("schema") == V3_SCHEMA else None)
+    if rubric is not None and rubric not in ("atlas-v3", "atlas-v4"):
+        die("Unsupported rubric. Use the version that generated this assessment.")
     RUBRIC = "atlas-v3" if rubric == "atlas-v3" else "atlas-v4"
     FINDINGS = V3_SCHEMA if RUBRIC == "atlas-v3" else V4_SCHEMA
     if not getattr(args, "fn", None):

@@ -199,7 +199,14 @@ def profile(page):
     expect(radar).to_be_visible()
     expect(radar.locator("[data-spoke]")).to_have_count(11)
     pillars = json.loads(page.locator("script#data").text_content())["pillars"]
-    scored = sorted(p["id"] for p in pillars if p["rate"] is not None)
+    unknown = {
+        p["id"]
+        for p in pillars
+        if p["counts"]["unknown"] and p["counts"]["unknown"] == p["criteria"] - p["counts"]["na"]
+    }
+    for name in unknown:
+        expect(radar.locator(f'[data-spoke="{name}"] .value')).to_have_text("?")
+    scored = sorted(p["id"] for p in pillars if p["rate"] is not None and p["id"] not in unknown)
     plotted = radar.locator("[data-spoke]:has(circle)").evaluate_all("xs => xs.map(x => x.dataset.spoke).sort()")
     assert plotted == scored, (page.url, plotted, scored)
 

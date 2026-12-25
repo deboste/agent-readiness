@@ -163,3 +163,39 @@ causes and one non-dependency change. Example item
 `{"source":"PR-8","cause":"stale setup instructions","check":"clean setup","verified":true,"kind":"other","trigger":"request"}`.
 Use kind dependencies or other and trigger request, event or schedule. A trigger
 without a verified result earns nothing. Review the actual work and its outcome.
+
+## Delivery evidence
+
+Record an optional list in `delivery_evidence` after fixing the scope and running
+`snapshot`. Each row describes a single fact for the current revision, unit and mandate.
+Use the actual values printed by the command, not the placeholders below.
+
+```json
+{"unit":".","kind":"blocking","result":"yes","source":"required checks receipt, redacted",
+ "revision":"<full commit>","date":"2026-01-20","snapshot":"<snapshot>","mandate":"<mandate>"}
+```
+
+- Use `configured`, `executed`, `blocking` or `restored` for independent facts. Record
+  which check and release target the source covers. A configuration does not prove a run.
+  Test discovery does not execute assertions. Confirm recovery on the restored service.
+- Use `prepare`, `merge` or `release` for an observed action of the actual executor.
+  For operations, `yes` means completed and `no` means an observed policy refusal.
+  Omit unobserved operations. Never infer authority from a level, access token or successful build.
+  A shared source needs a reason for each covered unit. Record separate rows for each.
+- Keep sources redacted. Full results retain the scope and outcome, not the raw receipt.
+  Receipt references stay in findings. No row changes the grade or unlocks an operation.
+- Where available, attach a `date` (YYYY-MM-DD) to every verified maintenance intervention.
+  One burst of changes proves repetition only. State the observation window, accepted
+  attempts, abandonments and technical handoffs separately. Do not schedule activity.
+- Review actual recent requests across the entire sample, including local briefs. Do not
+  use a form as evidence of well-specified work. Keep acceptance, routing and template
+  evidence distinct. Record targeted latency separately from the full local check, including
+  machine and cache state. Keep the published minima for historical comparisons.
+
+The optional `--diagnostics` flag samples up to 300 source files (first 64,000 characters)
+and 50 package manifests. Each lead lists a category, file and line (or count for
+`unseen_imports`). Review size, branch density, duplicate blocks, single-use private
+Python names and missing static imports of npm dependencies. Check dynamic use, generated
+copies, entry points and actual build configuration. These heuristics can miss issues
+or flag valid code. They do not establish dead code or justify automatic deletion.
+No diagnostics field means this check did not run.
