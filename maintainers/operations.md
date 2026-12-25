@@ -100,7 +100,9 @@ explanations. Rescore them and compare every verdict, prerequisite and total to 
 Do not publish internal reports, raw findings, history or forge responses. Inspect the embedded
 HTML data as well as the visible text before approval.
 
-Generate the [badge](../skills/atlas-agent-readiness/references/reports.md) from the assessed level.
+After reviewing both public reports, generate this repository’s badges with
+`python3 -I tools/public_badges.py`. Keep the rubric version in the dated reports.
+The short labels require confirmed levels. Keep the full provisional label for an inconclusive run.
 Update `docs/self-assessment/{en,fr}/`, previews, README links, alt text and revision together.
 Verify both languages on Pages after merge. Keep Acme separate from this dated snapshot.
 

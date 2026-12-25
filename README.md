@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=release" alt="Latest release"></a>
-  <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html"><img src="docs/self-assessment/en/badge.svg" alt="Atlas Agent Readiness v4 self-assessment, level 5/5"></a>
+  <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html"><img src="docs/self-assessment/en/badge.svg" alt="Atlas Agent Readiness self-assessment, level 5/5"></a>
   <a href="https://www.skills.sh/deboste/agent-readiness/atlas-agent-readiness"><img src="https://img.shields.io/badge/skills.sh-security%20audits-45556c" alt="Security audits on skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness" alt="MIT license"></a>
 </p>
@@ -63,7 +63,7 @@ We cleared level 5 by less than a point. Of 72 criteria, 8 were partial and 2 re
   <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/self-assessment/en/preview-dark.webp">
-      <img src="docs/self-assessment/en/preview-light.webp" width="820" alt="Atlas Agent Readiness v4 self-assessment, level 5/5">
+      <img src="docs/self-assessment/en/preview-light.webp" width="820" alt="Atlas Agent Readiness self-assessment, level 5/5">
     </picture>
   </a>
 </p>
