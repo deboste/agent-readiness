@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=version" alt="Dernière version"></a>
-  <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html"><img src="docs/self-assessment/fr/badge.svg" alt="Auto-évaluation Atlas Agent Readiness v4, niveau 5/5"></a>
+  <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html"><img src="docs/self-assessment/fr/badge.svg" alt="Auto-évaluation Atlas Agent Readiness, niveau 5/5"></a>
   <a href="https://www.skills.sh/deboste/agent-readiness/atlas-agent-readiness"><img src="https://img.shields.io/badge/skills.sh-audits%20de%20s%C3%A9curit%C3%A9-45556c" alt="Audits de sécurité sur skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness?label=licence" alt="Licence MIT"></a>
 </p>
@@ -63,7 +63,7 @@ Le niveau 5 tient à moins d’un point. Sur les 72 critères, 8 restent partiel
   <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/self-assessment/fr/preview-dark.webp">
-      <img src="docs/self-assessment/fr/preview-light.webp" width="820" alt="Auto-évaluation Atlas Agent Readiness v4, niveau 5/5">
+      <img src="docs/self-assessment/fr/preview-light.webp" width="820" alt="Auto-évaluation Atlas Agent Readiness, niveau 5/5">
     </picture>
   </a>
 </p>
