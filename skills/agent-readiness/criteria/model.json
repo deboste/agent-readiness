@@ -92,12 +92,12 @@
     {
       "level": 5,
       "name": {
-        "en": "Sustained autonomy",
-        "fr": "Autonomie confirmée dans la durée"
+        "en": "Repeated independent work",
+        "fr": "Autonomie vérifiée sur plusieurs interventions"
       },
       "summary": {
-        "en": "Repeated work shows the team can delegate maintenance and spot where people still need to step in.",
-        "fr": "Des interventions répétées montrent que l’équipe peut déléguer la maintenance et repérer les reprises nécessaires."
+        "en": "The agent completed several maintenance tasks. Check how far back the evidence goes.",
+        "fr": "L’agent a effectué plusieurs opérations de maintenance. La période observée indique le recul dont on dispose."
       }
     }
   ],
@@ -185,8 +185,8 @@
     {
       "id": "product",
       "name": {
-        "en": "Production feedback",
-        "fr": "Retours de production"
+        "en": "Feedback after release",
+        "fr": "Retours après livraison"
       },
       "factory": "Product & Experimentation"
     }

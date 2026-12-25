@@ -4,6 +4,14 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.22.0 - 2026-12-25
+
+### Changes since v0.21.1
+- Review independently shipped units before assessing a repository, including delivery targets missed by package manifests.
+- Separate observed preparation, merge and release from configured checks, enforcement and recovery. Show when maintenance evidence was collected.
+- Distinguish unknowns from confirmed failures in the integration sample and the radar. Modernize level 5 wording without changing earned levels or thresholds.
+- Use `collect --diagnostics` for optional maintenance leads. Existing assessment formats and both installation names remain supported.
+
 ## 0.21.1 - 2026-12-25
 
 ### Fixed

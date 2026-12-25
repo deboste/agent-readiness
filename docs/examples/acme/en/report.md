@@ -6,11 +6,23 @@ Overall score: 47% of the available points across 72 criteria. Level 3 (Guarded)
 
 Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas v4. Access: repository files, Git hosting service and command execution.
 
+2 units assessed. Check apps/api first (Runnable).
+
+Preparation: verified fix / Merge: unverified / Release: unverified. Observations grant no permissions.
+
 Acme (developer, isolated clone) was assigned the following task: Fix order totals. Expected delivery: verified diff.
 
 Task access: pass / Boundaries: fail / Delivery: pass
 
 Task delivered in 1 attempt with no technical handoffs.
+
+Is the request clear? Tickets carry acceptance criteria: not verified / Short agent instruction file: pass
+
+How can the agent verify a change? Focused behavior check: pass / Local behavior check: pass
+
+Where must the agent stop? Enforced task boundaries: fail / Main branch protected: pass
+
+How can the agent recover? Reproducing a failure: not verified / Rollback is simple and routine: not verified
 
 **Verification status**
 
@@ -96,11 +108,11 @@ Your level is unchanged (2). Your score is unchanged at 47%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.21.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 38% | 0.21.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 42% | 0.21.1 |
-| 2026-11-30 | `71d4e58000` | 2 | 47% | 0.21.1 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 47% | 0.21.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.22.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 38% | 0.22.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 42% | 0.22.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 47% | 0.22.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 47% | 0.22.0 |
 
 ## Levels
 
@@ -110,7 +122,7 @@ Your level is unchanged (2). Your score is unchanged at 47%.
 | 2 | Locally verifiable (18 from files, 2 run locally) | 24.5/30 (82%) | 80% | yes | 15 |
 | 3 | Guarded (20 from files, 5 unconfirmed) | 17/42 (40%) | 80% | no | 21 |
 | 4 | Autonomous on a routine task (26 from files, 4 unconfirmed) | 13.5/42 (32%) | 80% | no, provisional | 21 |
-| 5 | Sustained autonomy (7 from files, 3 unconfirmed) | 3/20 (15%) | 80% | no, provisional | 10 |
+| 5 | Repeated independent work (7 from files, 3 unconfirmed) | 3/20 (15%) | 80% | no, provisional | 10 |
 
 ## Pillars
 
@@ -126,7 +138,7 @@ Your level is unchanged (2). Your score is unchanged at 47%.
 | Observability | 22% | 0 | 3 | 3 | 2 |
 | Governance and review | 30% | 1 | 1 | 0 | 3 |
 | Tickets and task discovery | 67% | 2 | 0 | 1 | 0 |
-| Production feedback | 0% | 0 | 0 | 0 | 1 |
+| Feedback after release | 0% | 0 | 0 | 0 | 1 |
 
 ## Applications
 
@@ -358,7 +370,7 @@ Every other failed or partial criterion, grouped by level.
 | PR template `tasks-pr-template` | 3 | Pass | The default PR form opens with Ticket, Summary and Verification sections. (from files) Evidence: `.github/pull_request_template.md` |
 | Traceable delegation `x-tasks-agent-dispatch` | 5 | Fail | No workflow starts an agent from a ticket. (from files) Evidence: `.github/workflows/` |
 
-### Production feedback (0%)
+### Feedback after release (0%)
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
@@ -382,4 +394,4 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.atlases.dev, CC BY 4.0) is a proposal, not a standard.
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.21.1. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.22.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
