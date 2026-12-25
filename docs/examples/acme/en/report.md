@@ -90,11 +90,11 @@ Your level is unchanged (2). Your score changed from 45% to 46%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 32% | 0.25.2 |
-| 2026-10-12 | `9be07d3000` | 1 | 37% | 0.25.2 |
-| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.25.2 |
-| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.25.2 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.25.2 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 32% | 0.25.3 |
+| 2026-10-12 | `9be07d3000` | 1 | 37% | 0.25.3 |
+| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.25.3 |
+| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.25.3 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.25.3 |
 
 ## Levels
 
@@ -428,4 +428,4 @@ Where must the agent stop? Enforced task boundaries: fail / Main branch protecte
 
 How can the agent recover? Reproducing a failure: not verified / Rollback is simple and routine: not verified
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.2. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.3. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
