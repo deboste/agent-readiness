@@ -215,3 +215,30 @@ class Delivery(unittest.TestCase):
         ):
             self.assertTrue(mod.validate(dict(data, components=[dict(row, **changes)]), apps, criteria))
         self.assertTrue(mod.validate(dict(data, components=[row, row]), apps, criteria))
+
+    def test_task_and_attempts_are_in_method_and_criterion_only(self):
+        make_repo(self.repo, {"lib.py": "pass"})
+        self.collect()
+        fp = self.out / "findings.json"
+        fill(fp, lambda *_: "pass")
+        run("score", "--findings", fp, "--out", self.out)
+        result = json.loads((self.out / "results.json").read_text())
+        result["delegation"]["task"] = "Check PRIVATETASK <b>"
+        original = json.dumps(result)
+        for kind in ("full", "gaps", "summary"):
+            html = engine["render_html"](result, kind)
+            data = json.loads(html.split('id="data"', 1)[1].split(">", 1)[1].split("</script>", 1)[0])
+            md = engine["render_md"](result, kind)
+            self.assertNotIn("delegation_lines", data)
+            self.assertNotIn("PRIVATETASK", md.split("## Method")[0])
+            self.assertNotIn("<b>", md)
+            if kind == "summary":
+                self.assertNotIn("PRIVATETASK", md + html)
+                self.assertNotIn("criterion_notes", data)
+            else:
+                self.assertIn("PRIVATETASK", md.split("## Method")[1])
+                self.assertIn(["Task", "Check PRIVATETASK <b>"], data["d"]["method"])
+                self.assertIn("1 attempt", data["criterion_notes"]["loop-independent-task"])
+                self.assertIn("Maintenance", data["criterion_notes"]["gov-maintenance-agents"])
+                self.assertEqual("1 attempt" in md, kind == "full")
+        self.assertEqual(json.dumps(result), original)

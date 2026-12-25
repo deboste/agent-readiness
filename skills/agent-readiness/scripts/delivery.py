@@ -192,7 +192,6 @@ def lines(res):
     info = res.get("delivery_evidence", {})
     status = {c["id"]: c["status"] for c in res["criteria"]}
     rows = []
-    apps = [a for a in res["apps"] if a.get("scored", True)]
     if info.get("unresolved"):
         n = info["unresolved"]
         rows.append(
@@ -200,27 +199,19 @@ def lines(res):
             if fr
             else f"Application boundaries to review: {n}. Results cover only the assessed scope."
         )
-    if len(apps) > 1 and all("level_name" in a for a in apps):
-        weakest = min(apps, key=lambda a: (a.get("level", 0), a.get("rate") or 0))
-        rows.append(
-            f"{len(apps)} applications évaluées. À examiner en premier : {weakest['path']} ({weakest['level_name']})."
-            if fr
-            else f"{len(apps)} applications assessed. Check {weakest['path']} first ({weakest['level_name']})."
-        )
-    if res.get("delivery_evidence", {}).get("records") or res.get("delegation", {}).get("task"):
-        rows.append(operation_summary(res))
-    if status.get("ci-branch-protection") != "pass":
+    if status.get("ci-branch-protection") in ("fail", "partial", "unknown"):
         rows.append(
             "Fusion autonome à vérifier. La protection complète de la branche n’est pas démontrée."
             if fr
             else "Check before merging autonomously. Full branch protection is unverified."
         )
-    if status.get("sec-secret-scanning") in ("partial", "fail"):
-        rows.append(
-            "Secrets : vérifier le blocage local et distant avant envoi."
-            if fr
-            else "Secrets: verify local and remote enforcement before pushing."
-        )
+    return rows
+
+
+def maintenance(res):
+    fr = res["lang"] == "fr"
+    info = res.get("delivery_evidence", {})
+    rows = []
     if "changes" in info:
         count, causes = info["changes"], info["causes"]
         period = (" au " if fr else " to ").join(info.get("period", []))
@@ -234,7 +225,7 @@ def lines(res):
                 if fr
                 else "Only one day observed. Consistency over time is unverified."
             )
-    return rows
+    return " ".join(rows)
 
 
 def operation_summary(res):
@@ -266,7 +257,10 @@ def operation_summary(res):
 def receipts(res):
     fr = res["lang"] == "fr"
     rows = []
-    for row in res.get("delivery_evidence", {}).get("records", []):
+    records = res.get("delivery_evidence", {}).get("records", [])
+    if records:
+        rows.append(operation_summary(res))
+    for row in records:
         answer = ("oui" if fr else "yes") if row["result"] == "yes" else ("non" if fr else "no")
         rows.append(" / ".join((row["unit"], labels(fr)[row["kind"]], answer, row["date"], row["revision"][:10])))
     for item in res.get("comparison", {}).get("technical", []):

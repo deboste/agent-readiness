@@ -211,8 +211,28 @@ def profile(page):
     assert plotted == scored, (page.url, plotted, scored)
 
 
+def overview(page):
+    # The next visible element after the level must be the decision, even on mobile.
+    assert page.locator("#overview > .hero").evaluate("""hero => {
+        let next = hero.nextElementSibling;
+        while (next && !next.getClientRects().length) next = next.nextElementSibling;
+        return !!next && next.classList.contains('decision');
+    }"""), page.url
+    payload = json.loads(page.locator("script#data").text_content())
+    assert "delegation_lines" not in payload
+    if payload.get("delegation", {}).get("task"):
+        task = payload["delegation"]["task"]
+        assert task in page.locator("#method").text_content()
+        assert task not in page.locator("#overview").text_content()
+    for key, note in payload.get("criterion_notes", {}).items():
+        assert "".join(note.split()) in "".join(
+            page.locator(f'details.c[data-id="{key}"] .body').text_content().split()
+        )
+
+
 def exercise(page, work, lang, rows, mobile):
     page.goto((ROOT / "docs/self-assessment" / lang / "report.html").as_uri())
+    overview(page)
     profile(page)
     fits(page)
     for kind in ("share", "summary", "full"):
@@ -223,6 +243,7 @@ def exercise(page, work, lang, rows, mobile):
             expect(page.locator("script, a[href]")).to_have_count(0)
         else:
             expect(page.locator("#overview")).to_be_visible()
+            overview(page)
             profile(page)
         if kind != "full":
             expect(page.locator("#simulate")).to_have_count(0)

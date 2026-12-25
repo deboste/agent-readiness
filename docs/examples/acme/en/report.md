@@ -6,24 +6,6 @@ Overall score: 47% of the available points across 72 criteria. Level 3 (Guarded)
 
 Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas v4. Access: repository files, Git hosting service and command execution.
 
-2 applications assessed. Check apps/api first (Runnable).
-
-Preparation: verified fix / Merge: unverified / Release: unverified. Observations grant no permissions.
-
-Acme (developer, isolated clone) was assigned the following task: Fix order totals. Expected delivery: verified diff.
-
-Task access: pass / Boundaries: fail / Delivery: pass
-
-Task delivered in 1 attempt with no technical handoffs.
-
-Is the request clear? Tickets carry acceptance criteria: not verified / Short agent instruction file: pass
-
-How can the agent verify a change? Focused behavior check: pass / Local behavior check: pass
-
-Where must the agent stop? Enforced task boundaries: fail / Main branch protected: pass
-
-How can the agent recover? Reproducing a failure: not verified / Rollback is simple and routine: not verified
-
 **Verification status**
 
 - Setup: not confirmed
@@ -108,11 +90,11 @@ Your level is unchanged (2). Your score is unchanged at 47%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.23.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 38% | 0.23.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 42% | 0.23.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 47% | 0.23.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 47% | 0.23.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.23.1 |
+| 2026-10-12 | `9be07d3000` | 1 | 38% | 0.23.1 |
+| 2026-11-09 | `c27a91e000` | 1 | 42% | 0.23.1 |
+| 2026-11-30 | `71d4e58000` | 2 | 47% | 0.23.1 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 47% | 0.23.1 |
 
 ## Levels
 
@@ -234,7 +216,7 @@ Every other failed or partial criterion, grouped by level.
 | Full local check under 10 minutes `loop-full-check-under-10min` | 4 | Pass | `pnpm check` passes in 4 min 12 s on a laptop with an empty Turborepo cache. (from files) Evidence: `time pnpm check`: 4 min 12 s |
 | Monorepo orchestration and build cache `x-loop-monorepo-orchestration` | 4 | Partial | Turborepo runs the tasks, but `turbo.json` is empty: no caching, and no way to run only what the change touched. (from files) Evidence: `turbo.json` |
 | Automatic feedback `x-loop-agent-hooks` | 5 | Fail | No agent hooks. (from files) Evidence: no `.claude/settings.json` |
-| Verified delivery without a takeover `loop-independent-task` | 4 | Pass | The agent delivered a verified fix. The team will decide whether to merge. (from files) Evidence: The order total test failed before the change and passed afterwards. |
+| Verified delivery without a takeover `loop-independent-task` | 4 | Pass | The agent delivered a verified fix. The team will decide whether to merge. (from files) Evidence: The order total test failed before the change and passed afterwards. Task delivered in 1 attempt with no technical handoffs. Preparation: verified fix / Merge: unverified / Release: unverified. Observations grant no permissions. |
 
 ### Tests (50%)
 
@@ -394,4 +376,22 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.atlases.dev, CC BY 4.0) is a proposal, not a standard.
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+**Executor** Acme
+
+**Executor profile** developer
+
+**Environment** isolated clone
+
+**Task** Fix order totals
+
+**Stopping point** verified diff
+
+Is the request clear? Tickets carry acceptance criteria: not verified / Short agent instruction file: pass
+
+How can the agent verify a change? Focused behavior check: pass / Local behavior check: pass
+
+Where must the agent stop? Enforced task boundaries: fail / Main branch protected: pass
+
+How can the agent recover? Reproducing a failure: not verified / Rollback is simple and routine: not verified
+
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.1. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)

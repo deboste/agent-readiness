@@ -1,4 +1,4 @@
-// Reader from Atlas Agent Readiness 0.20.0, with the shared catalogue loaded separately.
+// Reader from Atlas Agent Readiness 0.23.1, with the shared catalogue loaded separately.
 
 (function(){
 var D=JSON.parse(document.getElementById('data').textContent);
@@ -90,8 +90,9 @@ function reading(a,i){var risk=a.reason==='risk',valid=!brief&&!!title[a.id],bod
 var checks=d.check_lines||[];
 var actions=nx&&nx.actions||[],leaders=d.priorities.length?d.priorities:actions;
 h.push('<div class="decision"><div class="attention"><h2>'+tr('Avant de déléguer','Before delegating')+'</h2>');
+(D.warnings||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
 if(d.risk&&!d.priorities.slice(0,2).some(function(p){return p.reason==='risk';}))h.push('<p class="note">'+e(d.risk)+'</p>');
-if(leaders.length){h.push(leaders.slice(0,2).map(reading).join(''));if(brief||d.priorities.length>2)h.push(statLink(d.priorities.length?'priorities':'next',tr('Consulter les actions','View actions')));}
+if(leaders.length){h.push(leaders.slice(0,3).map(reading).join(''));if(brief||leaders.length>3)h.push(statLink(d.priorities.length?'priorities':'next',tr('Consulter les actions','View actions')));}
 else h.push('<p class="lead">'+e(d.proof||d.rate_line)+'</p><p>'+checks.map(e).join('<br>')+'</p>');
 h.push('</div><div class="goal">');
 if(step&&step.rate!=null){
@@ -106,6 +107,32 @@ if(step&&step.rate!=null){
  else if(!brief)h.push(jump('level',step.level,tr('Voir les écarts','See gaps')));
 }else h.push('<h2>'+e(t.levels)+'</h2>'+gapNotes+statLink('method',t.method));
 h.push('</div></div>');
+if(D.components&&D.components.length){
+ h.push('<section id="components"><h2>'+tr('Composants','Components')+'</h2>');
+ (D.component_notes||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
+ D.components.forEach(function(part){
+  var keys=Object.keys(part.findings);
+  h.push('<details class="distribution"><summary>'+CHV+e(part.id)+' · '+e(part.role)+'</summary>');
+  h.push('<p class="lead">'+e(part.reason)+'</p><p class="note">'+tr('Application','Application')+' <code>'+e(part.app)+'</code> / <code>'+e(part.path)+'</code></p>');
+  if(!keys.length)h.push('<p>'+tr('Non évalué','Not assessed')+'</p>');
+  keys.forEach(function(key){
+   var detail=part.findings[key];
+   h.push('<p><strong>'+e(title[key]||key)+'</strong> '+stat(detail.status)+'</p><p class="note">'+e(detail.rationale)+' '+e(detail.evidence)+'</p>');
+  });
+  h.push('</details>');
+ });
+ h.push('</section>');
+}
+if(D.questions&&D.questions.length){
+ h.push('<details class="distribution"><summary>'+CHV+tr('Questions avant de déléguer','Before you delegate')+'</summary>');
+ D.questions.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
+ h.push('</details>');
+}
+if(D.delivery_rows&&D.delivery_rows.length){
+ h.push('<details class="distribution"><summary>'+CHV+tr('Détail des preuves','Evidence details')+'</summary>');
+ D.delivery_rows.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
+ h.push('</details>');
+}
 if(leaders.length&&checks.length){h.push('<section class="proof"><h2>'+e(d.proof)+'</h2><dl class="checks">');
  checks.forEach(function(s){
    var pair=s.split(/\s*:\s*/),what=pair.shift();
@@ -123,7 +150,8 @@ function radar(pillars){
   var rows=Object.keys(axes).map(function(id){return pillars.find(function(p){return p.id===id;})||{id:id,rate:null};});
   function point(i,r){var a=i*2*Math.PI/rows.length;return [+(r*Math.sin(a)).toFixed(2),+(-r*Math.cos(a)).toFixed(2)];}
   function ring(radius){return rows.map(function(p,i){return point(i,radius).join(',');}).join(' ');}
-  var dots=rows.map(function(p,i){return p.rate==null?null:point(i,150*p.rate);});
+  function unverified(p){return p.counts&&p.counts.unknown&&p.counts.unknown===p.criteria-p.counts.na;}
+  var dots=rows.map(function(p,i){return p.rate==null||unverified(p)?null:point(i,150*p.rate);});
   var plot='<svg class="radar" viewBox="-255 -215 510 430" aria-hidden="true">';
   [1,.75,.5,.25].forEach(function(n){plot+='<polygon class="mesh" points="'+ring(150*n)+'"/>';});
   rows.forEach(function(p,i){plot+='<path class="spoke" d="M0 0L'+point(i,150).join(' ')+'"/>';});
@@ -143,12 +171,15 @@ function radar(pillars){
     if(y<0&&Math.abs(x)>140)x=Math.sign(x)*187;
     plot+='<g data-spoke="'+e(p.id)+'">';
     if(dot)plot+='<circle cx="'+dot[0]+'" cy="'+dot[1]+'" r="5"/>';
-    plot+='<text x="'+x+'" y="'+(y-3)+'">'+e(axes[p.id])+'</text><text class="value" x="'+x+'" y="'+(y+17)+'">'+pct(p.rate)+'</text></g>';
+    plot+='<text x="'+x+'" y="'+(y-3)+'">'+e(axes[p.id])+'</text><text class="value" x="'+x+'" y="'+(y+17)+'">'+(unverified(p)?'?':pct(p.rate))+'</text></g>';
   });
   return plot+'</svg>';
 }
 function rank(p){
-  var line='<span>'+e(p.name)+'</span>'+bar(p.rate,true,false)+'<b>'+pct(p.rate)+'</b>';
+  var count=p.criteria-p.counts.na;
+  var onlyUnknown=count&&count===p.counts.unknown;
+  var denominator=count+' '+tr(count===1?'applicable':'applicables','applicable')+' · '+p.counts.unknown+' '+tr('à vérifier','unverified');
+  var line='<span>'+e(p.name)+'<br><small>'+e(denominator)+'</small></span>'+bar(onlyUnknown?null:p.rate,true,false)+'<b>'+(onlyUnknown?'?':pct(p.rate))+'</b>';
   return brief?'<div class="rank">'+line+'</div>':'<button class="rank jump" data-pillar="'+e(p.id)+'">'+line+svg('chev')+'</button>';
 }
 var ranked=D.pillars.slice().sort(function(a,b){return (b.rate==null?-1:b.rate)-(a.rate==null?-1:a.rate);});
@@ -278,6 +309,7 @@ if(kind!=='summary'){
       return '<div class="proof-line"><strong>'+e(t.evidence)+(source?' · '+e(source):'')+'</strong><p>'+code(x.evidence)+'</p></div>';
     }
     var facts=evidence(c),action='';
+    if(D.criterion_notes&&Object.prototype.hasOwnProperty.call(D.criterion_notes,c.id))facts+='<p class="footnote">'+e(D.criterion_notes[c.id])+'</p>';
     if(ap.length)facts+='<ul class="breakdown">'+ap.map(function(path){
       var a=c.apps[path];
       return '<li><div class="app-head"><code>'+e(path)+'</code>'+stat(a.status)+'</div>'+
@@ -325,7 +357,7 @@ h.push('<article id="method" class="page"><h2>'+e(t.method)+'</h2>'+record(d.met
   '<section id="metadata"><h2>'+detailsLabel+'</h2>'+record(d.metadata)+gapNotes+
   (nx&&nx.close?'<p class="note">'+e(nx.close)+'</p>':'')+'</section></article><footer>'+
   '<a href="https://github.com/deboste/agent-readiness" target="_blank" rel="noopener noreferrer">Atlas Agent Readiness</a> '+e(D.skill_version)+' · '+
-  '<a href="https://sdlc.edebost.com/en/foundations/" target="_blank" rel="noopener noreferrer">Atlas AI SDLC</a> (CC BY 4.0)</footer>');
+  '<a href="https://sdlc.atlases.dev/en/foundations/" target="_blank" rel="noopener noreferrer">Atlas AI SDLC</a> (CC BY 4.0)</footer>');
 app.innerHTML=h.join('');
 if(!brief){
   var spokes=app.querySelectorAll('[data-spoke]');

@@ -1,0 +1,58 @@
+"""Rebuild the dated study's shared reader and HTML pages without rescoring any repository."""
+
+import json
+import re
+import runpy
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "skills" / "atlas-agent-readiness"
+STUDY = ROOT / "docs" / "benchmark"
+CATALOGUE = """D.model=atlasCatalogue.model;
+D.guides=atlasCatalogue.guides;
+D.t=atlasCatalogue.t;
+D.criteria=D.criteria.map(c=>Object.assign({},atlasCatalogue.fields[c.id],c));
+"""
+
+
+def refresh():
+    engine = runpy.run_path(str(SKILL / "scripts" / "readiness.py"))
+    version = engine["VERSION"]
+    source = (SKILL / "assets" / "report.html").read_text(encoding="utf-8")
+    source = source.replace("__SKILL_URL__", engine["SKILL_URL"]).replace("__ATLAS_URL__", engine["ATLAS_URL"]["en"])
+    (script,) = re.findall(r"<script>(.*?)</script>", source, re.S)
+    marker = "var D=JSON.parse(document.getElementById('data').textContent);\n"
+    if script.count(marker) != 1:
+        raise ValueError("Check the reader's data loader before refreshing the study")
+    script = script.replace(marker, marker + CATALOGUE)
+    css = "\n".join(re.findall(r"<style>(.*?)</style>", source, re.S))
+    pages = {}
+    for path in sorted((STUDY / "reports").glob("*/*/index.html")):
+        page = path.read_text(encoding="utf-8")
+        # Preserve the exact assessment, pinned sources and search metadata of the original study.
+        head, opening, body = page.partition('<script id="data" type="application/json">')
+        raw, closing, tail = body.partition("</script>")
+        if (
+            not opening
+            or not closing
+            or json.loads(raw)["repo"]["name"] != path.parent.relative_to(STUDY / "reports").as_posix()
+        ):
+            raise ValueError(f"Unexpected assessment in {path}")
+        head, styles = re.subn(r'report\.css(?:\?v=[0-9.]+)?"', f'report.css?v={version}"', head)
+        tail, scripts = re.subn(r'reader\.js(?:\?v=[0-9.]+)?"', f'reader.js?v={version}"', tail)
+        if styles != 1 or scripts != 1:
+            raise ValueError(f"Missing or duplicate reader assets in {path}")
+        pages[path] = head + opening + raw + closing + tail
+    if len(pages) != 50:
+        raise ValueError("Expected all 50 benchmark reports")
+    pages[STUDY / "reader.js"] = (
+        f"// Reader from Atlas Agent Readiness {version}, with the shared catalogue loaded separately.\n" + script
+    )
+    pages[STUDY / "report.css"] = f"/* Atlas Agent Readiness {version} · assets/report.html */\n" + css
+    for path, content in pages.items():
+        path.write_text(content, encoding="utf-8")
+    print(f"Refreshed {len(pages) - 2} benchmark reports with reader {version}")
+
+
+if __name__ == "__main__":
+    refresh()

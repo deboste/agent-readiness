@@ -4,6 +4,12 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.23.1 - 2026-12-25
+
+### Changes since v0.23.0
+- The overview goes straight from the level to the delegation decision. Find the task in Method, delivery details with the evidence, and maintenance history and handoffs under the relevant criteria.
+- Refreshed the public report reader, including the 50 benchmark reports. Scores and assessment rules are unchanged.
+
 ## 0.23.0 - 2026-12-25
 
 ### Changes since v0.22.0
