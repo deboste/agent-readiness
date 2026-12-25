@@ -228,7 +228,7 @@ def validate(cid, finding, data):
     """Return a problem for unsupported claims. Independent partial evidence remains usable."""
     claim = finding.get("observation")
     passed = finding.get("status") == "pass"
-    scoped = data.get("rubric") == "atlas-v4" and cid in SCOPED
+    scoped = data.get("rubric") in ("atlas-v4", "atlas-v5") and cid in SCOPED
     if scoped and claim is None and (passed or (cid in MISSION and finding.get("status") in ("fail", "partial"))):
         return "record a scoped observation for this verdict or mark it unknown"
     band = cid == "ci-on-push" and str(finding.get("basis")).startswith("verified_sample_")

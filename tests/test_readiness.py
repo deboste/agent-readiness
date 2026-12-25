@@ -170,7 +170,7 @@ def observations_for_fixture(data):
                 else None
             )
 
-    if data.get("rubric") == "atlas-v4":
+    if data.get("rubric") in ("atlas-v4", "atlas-v5"):
         plan = data["execution"] = dict(
             profile="developer",
             environment="isolated clone",
@@ -324,7 +324,7 @@ class Monorepo(unittest.TestCase):
 
     def test_template_shape(self):
         f = self.template["findings"]
-        self.assertEqual(len(f), 72)
+        self.assertEqual(len(f), 80)
         self.assertEqual(set(f["quality-linter"]["apps"]), {"apps/web", "apps/api"})
         self.assertIn("status", f["ci-on-push"])
         self.assertNotIn("apps", f["ci-on-push"])
@@ -721,13 +721,21 @@ class Monorepo(unittest.TestCase):
 
     def test_shortest_plan_and_project_priorities_are_distinct(self):
         # 22/30. One full two-point change beats two quick one-point changes.
-        statuses = {"x-tests-isolation": "partial", "sec-gitignore": "partial", "quality-linter": "partial", "quality-formatter": "partial", "loop-ci-local-parity": "partial",
-                    "ctx-agent-instructions": "partial", "quality-strict-types": "fail", "sec-secret-scanning": "fail"}
+        statuses = {
+            "x-tests-isolation": "partial",
+            "sec-gitignore": "partial",
+            "quality-linter": "partial",
+            "quality-formatter": "partial",
+            "loop-ci-local-parity": "partial",
+            "ctx-agent-instructions": "partial",
+            "env-devcontainer": "fail",
+            "sec-secret-scanning": "fail",
+        }
         r = self.score_atlas(lambda cid, app, f: statuses.get(cid, "pass"))
-        self.assertEqual(r["path"][0]["minimal_set"], ["quality-strict-types"])
+        self.assertEqual(r["path"][0]["minimal_set"], ["env-devcontainer"])
         self.assertFalse(r["priorities"])  # No project impact supplied: do not infer urgency.
         a = {x["id"]: x for x in r["actions"]}
-        self.assertEqual(a["quality-strict-types"]["role"], "threshold")
+        self.assertEqual(a["env-devcontainer"]["role"], "threshold")
         self.assertFalse(any(x["blocks_next_level"] for x in r["actions"]))
         self.assertNotEqual(a["sec-secret-scanning"]["mode"], "auto")
         work = Path(self.tmp.name) / "atlas"
@@ -975,7 +983,7 @@ class Monorepo(unittest.TestCase):
         self.assertTrue(set(step["still_failing"]).isdisjoint(step["minimal_set"]))
         self.assertTrue(all(c["status"] == "fail" for c in res["criteria"] if c["id"] in step["still_failing"]))
         self.assertEqual(step["fails"], sum(1 for c in res["criteria"] if c["level"] == 3 and c["counted"] and c["status"] == "fail"))
-        self.assertEqual(res["totals"]["criteria"], 72)
+        self.assertEqual(res["totals"]["criteria"], 80)
         self.assertEqual(res["totals"]["extra_criteria"], 0)
         self.assertEqual(res["path"][0]["level"], 3)
         self.assertTrue(res["path"][0]["minimal_set"])
@@ -1851,8 +1859,8 @@ class Catalogue(unittest.TestCase):
         signals = json.loads((crit / "signals.json").read_text(encoding="utf-8"))
         known = set(signals["signals"]) | set(signals["computed"])
         atlas = json.loads((crit / "atlas.json").read_text(encoding="utf-8"))["criteria"]
-        self.assertEqual(len(atlas), 72)
-        self.assertEqual([sum(c["level"] == n for c in atlas) for n in range(1, 6)], [5, 15, 21, 21, 10])
+        self.assertEqual(len(atlas), 80)
+        self.assertEqual([sum(c["level"] == n for c in atlas) for n in range(1, 6)], [5, 16, 23, 26, 10])
         self.assertEqual({c["id"] for c in atlas}, set(json.loads((crit / "guide.json").read_text())))
         self.assertEqual({c["pillar"] for c in atlas}, {p["id"] for p in json.loads((crit / "model.json").read_text())["pillars"]})
         for c in atlas:
@@ -1868,7 +1876,7 @@ class Catalogue(unittest.TestCase):
             for s in c["signals"]:
                 self.assertIn(s, known, "%s references unknown signal %s" % (c["id"], s))
         r = run("catalogue", "--lang", "fr")
-        self.assertIn("# Criteria (72)", r.stdout)
+        self.assertIn("# Criteria (80)", r.stdout)
         for topic, text in (("env-tool-versions", "Pourquoi c’est important pour un agent"), ("sec", "Sécurité en amont"),
                             ("3", "Niveau 3"), ("0", "Niveau 0")):
             self.assertIn(text, run("explain", topic, "--lang", "fr").stdout, topic)

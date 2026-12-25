@@ -9,7 +9,7 @@ récupérez-les dans le répertoire de travail sous les noms `audit/current.json
 avec Python 3.9 ou plus récent et la grille Atlas par défaut. Elle ne lance aucun
 agent et ne parcourt pas le dépôt.
 
-La version 0.20.0 de l’exemple lit les audits v3. Pour la v4, épinglez la révision de la version 0.21.0 ou ultérieure. Le code 4 signale une comparaison impossible.
+La version 0.20.0 de l’exemple lit les audits v3. Pour la v5, utilisez au minimum la version 0.25.0. Pour la v4, épinglez la révision de la version 0.21.0 ou ultérieure. Le code 4 signale une comparaison impossible.
 
 ```yaml
 # Dans jobs.<job>.steps, après récupération des deux fichiers privés
@@ -25,7 +25,7 @@ La version 0.20.0 de l’exemple lit les audits v3. Pour la v4, épinglez la ré
   run: test -s "$BADGE"
 ```
 
-Omettez `baseline` pour un seul audit. Utilisez des fichiers findings@5 (Atlas v4) ou findings@4 (Atlas v3) pour le
+Omettez `baseline` pour un seul audit. Utilisez des fichiers findings@5 (Atlas v4 ou v5) ou findings@4 (Atlas v3) pour le
 même dépôt, les mêmes applications, le même profil, les mêmes accès et la même
 couverture des preuves. Indiquez des chemins relatifs sans lien symbolique.
 La limite est de 32 Mio par fichier. L’action ne lit ni critères personnalisés ni

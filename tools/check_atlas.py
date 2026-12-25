@@ -28,6 +28,8 @@ def main():
         for (pillar, q), c in zip(questions, criteria):
             if q.get("coverage") != c.get("coverage") or (c["scope"] == "app") != bool(c.get("coverage")):
                 raise SystemExit("Evidence coverage mismatch: " + c["id"])
+            if q.get("weight", 1) != c.get("weight", 1):
+                raise SystemExit("Weight mismatch: " + c["id"])
             expected = (c["id"], c["pillar"], c["level"], c.get("minimum"), c["question"][lang])
             if (q["id"], pillar, q["lv"], q.get("min"), q["t"]) != expected:
                 raise SystemExit("Check %s: %s" % (lang, c["id"]))

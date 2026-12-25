@@ -244,7 +244,16 @@ The collector matches file names and a few patterns. Before passing a criterion,
 - **Tests** (`tests-unit`): count and read a sample. Only placeholders means `fail`. For `quality-linter`, verify local enforcement, not the merge sample. For `quality-formatter`, a lint step alone proves nothing about formatting. Identify the formatting rule and where it is enforced.
 - **Lockfile** (`env-deps-locked`): check it is committed and not ignored, and that the install command uses it (frozen or locked mode).
 - **Before sharing** (`loop-pre-commit-hooks`): a documented fast local command counts. For a hook, verify that setup installs it and it runs real checks.
-- **Strict typing** (`quality-strict-types`): look for the strict flag and for broad escapes (`any`-allowing options, large ignore lists).
+- **Type checking** (`types-checked`): trace the usual check through to the checker and its exit code.
+  **Strict mode** (`types-strict`) depends on effective compiler settings, inheritance and exclusions.
+  Score the two independently. Apply the same distinction to development traces and metrics,
+  and to readiness probes and alert delivery. Each of these six criteria has a maximum of one point.
+- **Conditional checks**: identify the relevant surfaces first. For critical workflows, inspect
+  assertions for success and failure. For runtime dependencies, read tests of a bounded timeout and
+  its visible outcome. Check rollout targeting separately from retirement of temporary flags.
+  A gradual deployment can work without flags. Exclude permanent settings from retirement checks.
+  For exposed web services, review only existing evidence for the running version and routes.
+  Missing access means unknown. Never probe, trigger alerts or deploy to produce evidence.
 - **Content hits** in dependency manifests show that a library is installed, not that it is used. Check one call site.
 
 ## Identify the product before assigning gaps

@@ -212,7 +212,7 @@ Niveaux d’accès :
 
 La grille [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) couvre 11 piliers. Pour atteindre un niveau, il faut obtenir au moins 80 % des points à chaque palier jusqu’à celui-ci et satisfaire tous les prérequis. Chaque application doit remplir les siens. Les contrôles communs s’appliquent au dépôt.
 
-Atlas répartit 72 critères sur cinq niveaux : 5, 15, 21, 21 et 10. Les migrations, par exemple, sont sans objet pour un projet sans base de données. Seuls les critères sans objet sont exclus du calcul. Faute de preuve, un critère reste à vérifier et ne rapporte aucun point.
+Atlas répartit 80 critères sur cinq niveaux (5, 16, 23, 26 et 10). La vérification des types et le mode strict valent chacun un point au maximum. Il en va de même pour les traces et les mesures en développement, l’état du service et la réception des alertes. Les autres critères valent chacun deux points au maximum. Les migrations, par exemple, sont sans objet pour un projet sans base de données. Seuls les critères sans objet sont exclus du calcul. Faute de preuve, un critère reste à vérifier et ne rapporte aucun point.
 
 Les critères ajoutés par votre équipe apparaissent dans le rapport sans modifier le niveau.
 
@@ -229,7 +229,9 @@ Dans `.agent-readiness.json`, votre équipe peut définir des options par défau
 | 4 | Autonome sur une tâche courante | livrer une correction vérifiée sans qu’une personne reprenne le travail technique. |
 | 5 | Autonomie confirmée dans la durée | réaliser régulièrement des corrections de maintenance vérifiées, y compris hors dépendances. |
 
-Avec Atlas v4, évaluez une mission et un profil à la fois. Une revue humaine prévue reste compatible avec l’autonomie. Le skill vérifie les droits utiles et les limites réelles séparément. Les anciens audits gardent leur barème. Pour prolonger une série v3, utilisez `collect --rubric atlas-v3`.
+Les nouveaux audits utilisent la grille Atlas v5. Commencez une nouvelle série si vous changez de grille. Les anciens rapports conservent leurs résultats. Pour poursuivre une série en v4, utilisez `collect --rubric atlas-v4`.
+
+Avec Atlas, évaluez une mission et un profil à la fois. Une revue humaine prévue reste compatible avec l’autonomie. Le skill vérifie les droits utiles et les limites réelles séparément. Les anciens audits gardent leur barème. Pour prolonger une série v3, utilisez `collect --rubric atlas-v3`.
 
 Les outils cités ne sont que des exemples. Un outil équivalent convient, même s’il est plus récent ou a changé de nom. Les contrôles peuvent s’exécuter en CI ou en local, à condition d’être obligatoires et de fournir un résultat pour chaque modification avant son intégration. L’échelle proposée par Atlas AI SDLC n’est ni une norme ni une certification. [Consulter les piliers et les questions](https://sdlc.atlases.dev/fr/fondations/).
 

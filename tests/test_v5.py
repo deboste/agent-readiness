@@ -1,0 +1,64 @@
+"""Atlas scoring and migration contracts."""
+
+import json
+import runpy
+import tempfile
+import unittest
+from pathlib import Path
+
+from test_readiness import SCRIPT, fill, make_repo, run
+
+
+class SplitCriteria(unittest.TestCase):
+    def test_independent_results_and_weighted_uncertainty(self):
+        engine = runpy.run_path(str(SCRIPT))
+        model, criteria = engine["load_catalogue"]()
+        weighted = {c["id"]: c for c in criteria if "weight" in c}
+        self.assertEqual(
+            set(weighted),
+            {"types-checked", "types-strict", "dev-traces", "dev-metrics", "service-health", "alert-routing"},
+        )
+        self.assertEqual(sum(c.get("weight", 1) for c in criteria), 77)
+        for key in weighted:
+            for state, expected in (("pass", 1), ("partial", 0.5), ("fail", 0), ("unknown", 0), ("na", 0)):
+                f = {"apps": {"a": {"status": "pass"}, "b": {"status": state}}}
+                result = engine["aggregate"](weighted[key], f, ["a", "b"], model["points"])
+                self.assertEqual(result["max"], 1)
+                self.assertEqual(result["points"], 1 if state == "na" else (1 + expected) / 2)
+                self.assertEqual(result["unverified"], 0.5 if state == "unknown" else 0)
+
+    def test_v4_replay_preserves_fingerprint_and_cannot_be_a_v5_baseline(self):
+        with tempfile.TemporaryDirectory() as root:
+            repo = Path(root) / "repo"
+            repo.mkdir()
+            make_repo(repo, {"app.py": "print(1)"})
+            for version in ("atlas-v4", "atlas-v5"):
+                path = Path(root) / version
+                args = ["--rubric", version] if version == "atlas-v4" else []
+                run("collect", "--repo", repo, "--out", path, *args)
+                src = path / "findings.json"
+                data = fill(src, lambda cid, *_: "partial" if cid == "types-strict" else "pass")
+                self.assertEqual(data["rubric"], version)
+                run("score", "--findings", src, "--out", path)
+                result = json.loads((path / "results.json").read_text())
+                self.assertEqual(result["level"]["achieved"], 5)
+                if version == "atlas-v4":
+                    self.assertEqual(result["rules"], "ac22145a0605")
+                    self.assertEqual(len(data["findings"]), 72)
+                    baseline = path / "results.json"
+                else:
+                    self.assertEqual(len(data["findings"]), 80)
+                    self.assertNotIn("quality-strict-types", data["findings"])
+                    self.assertEqual(result["levels"][1]["points"], 29.5)
+                    check = run(
+                        "score",
+                        "--findings",
+                        src,
+                        "--out",
+                        path,
+                        "--previous",
+                        baseline,
+                        "--fail-on-regression",
+                        check=False,
+                    )
+                    self.assertEqual(check.returncode, 4)

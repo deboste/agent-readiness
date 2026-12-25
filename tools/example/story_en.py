@@ -117,18 +117,29 @@ STORY = {
         "api": (P, "`ruff format --check` is part of the `lint` script.", "`apps/api/pyproject.toml:5`"),
         "web": (P, "`pnpm lint` checks Prettier formatting.", "`apps/web/package.json`"),
     },
-    "quality-strict-types": {
+    "types-checked": {
+        "api": (F, "The API check runs tests without a type checker.", "`apps/api/pyproject.toml`"),
+        "web": (P, "The lint command runs tsc and forwards errors.", "`apps/web/package.json`"),
+    },
+    "types-strict": {
+        "api": (F, "The API has annotations but no strict configuration.", "`apps/api/pyproject.toml`"),
+        "web": (P, "Strict mode covers the checkout code.", "`apps/web/tsconfig.json:1`"),
+    },
+    "critical-journeys": {
         "api": (
             H,
-            "The code includes type annotations, but nothing checks them.",
-            "`apps/api/pyproject.toml`",
-            "Add mypy in strict mode on `app/`, with a baseline file for the existing errors.",
+            "Order tests verify the balance after payment but skip refund errors.",
+            "`apps/api/tests/integration/test_orders.py`",
         ),
         "web": (
             P,
-            "TypeScript is in strict mode and `tsc --noEmit` runs in `pnpm lint`.",
-            "`apps/web/tsconfig.json:1`",
+            "Checkout tests assert both the receipt and the declined payment message.",
+            "`apps/web/tests/checkout.spec.ts`",
         ),
+    },
+    "remote-failure": {
+        "api": (F, "The payment stub always replies immediately.", "`apps/api/tests/integration/test_orders.py`"),
+        "web": (H, "The timeout test checks the message but sets no time limit.", "`apps/web/tests/checkout.spec.ts`"),
     },
     "sec-gitignore": (
         P,
@@ -319,10 +330,12 @@ STORY = {
         "api": (P, "structlog writes JSON, readable locally with `pnpm --filter api dev`.", "`apps/api/app/main.py:1`"),
         "web": (H, "The Next server writes free text with `console.log`.", "`apps/web/src/lib/log.ts`"),
     },
-    "obs-traces-metrics-dev": {
-        "api": (F, "No OpenTelemetry instrumentation.", "`apps/api/pyproject.toml:3`"),
-        "web": (F, "No OpenTelemetry instrumentation.", "`apps/web/package.json`"),
-    },
+    "dev-traces": (
+        F,
+        "The API replaces the request ID sent by the web client.",
+        "`apps/api/app/main.py`, `apps/web/src/api.ts`",
+    ),
+    "dev-metrics": (H, "Local logs show errors but omit request durations.", "`pnpm dev`"),
     "obs-run-locally": {
         "api": (
             H,
@@ -340,14 +353,22 @@ STORY = {
         ),
         "web": (F, "No tool groups errors.", "`apps/web/package.json`"),
     },
-    "obs-health-alerts": {
-        "api": (
-            H,
-            "`/healthz` exists and the container probes it. No alerts are committed.",
-            "`apps/api/Dockerfile:2`, `apps/api/app/main.py:4`",
-        ),
-        "web": (F, "No health endpoint and no alerts.", "`apps/web/src/`"),
+    "service-health": {
+        "api": (H, "The probe returns success even if the database is down.", "`apps/api/app/main.py:4`"),
+        "web": (F, "The web server exposes no readiness probe.", "`apps/web/src/`"),
     },
+    "alert-routing": (U, "The on-call delivery log is unavailable.", "`docs/runbooks/`"),
+    "controlled-rollout": (
+        F,
+        "Both services switch all customers to a new checkout at once.",
+        "`.github/workflows/deploy.yml`",
+    ),
+    "flag-retirement": (N, "Checkout has no temporary feature flags.", "`apps/api/app/`, `apps/web/src/`"),
+    "web-runtime-check": (
+        U,
+        "No dated report for the exposed checkout routes was available to review.",
+        "`docs/security/`",
+    ),
     "x-loop-monorepo-orchestration": (
         H,
         "Turborepo runs the tasks, but `turbo.json` is empty: no caching, and no way to run only what the change touched.",
@@ -405,12 +426,50 @@ STORY = {
 }
 
 EARLIER = [
-    ("2026-09-14", "4f1c2ab", {"env-tool-versions": F, "ctx-readme-commands": H, "ctx-agent-instructions": F, "quality-formatter": F, "loop-ci-local-parity": F,
-                               "loop-single-test": H, "ci-branch-protection": F, "loop-pre-commit-hooks": F, "sec-secret-scanning": F,
-                               "tasks-pr-template": F, "tasks-issue-templates": F, "ci-small-prs": P, "ci-under-10min": F}),
-    ("2026-10-12", "9be07d3", {"loop-ci-local-parity": F, "loop-single-test": H, "ci-branch-protection": F, "loop-pre-commit-hooks": F,
-                               "sec-secret-scanning": F, "tasks-pr-template": F, "tasks-issue-templates": F, "ci-small-prs": P, "ci-under-10min": F}),
-    ("2026-11-09", "c27a91e", {"loop-pre-commit-hooks": F, "sec-secret-scanning": F, "tasks-pr-template": F, "tasks-issue-templates": F,
-                               "ci-small-prs": P}),
+    (
+        "2026-09-14",
+        "4f1c2ab",
+        {
+            "env-tool-versions": F,
+            "ctx-readme-commands": H,
+            "ctx-agent-instructions": F,
+            "quality-formatter": F,
+            "loop-ci-local-parity": F,
+            "loop-single-test": H,
+            "ci-branch-protection": F,
+            "loop-pre-commit-hooks": F,
+            "sec-secret-scanning": F,
+            "tasks-pr-template": F,
+            "tasks-issue-templates": F,
+            "ci-small-prs": P,
+            "ci-under-10min": F,
+        },
+    ),
+    (
+        "2026-10-12",
+        "9be07d3",
+        {
+            "loop-ci-local-parity": F,
+            "loop-single-test": H,
+            "ci-branch-protection": F,
+            "loop-pre-commit-hooks": F,
+            "sec-secret-scanning": F,
+            "tasks-pr-template": F,
+            "tasks-issue-templates": F,
+            "ci-small-prs": P,
+            "ci-under-10min": F,
+        },
+    ),
+    (
+        "2026-11-09",
+        "c27a91e",
+        {
+            "loop-pre-commit-hooks": F,
+            "sec-secret-scanning": F,
+            "tasks-pr-template": F,
+            "tasks-issue-templates": F,
+            "ci-small-prs": P,
+        },
+    ),
     ("2026-11-30", "71d4e58", {"tasks-issue-templates": F, "ci-small-prs": P}),
 ]

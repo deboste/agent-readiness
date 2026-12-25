@@ -1,0 +1,221 @@
+{
+  "ids": [
+    "env-tool-versions",
+    "env-deps-locked",
+    "env-one-command-setup",
+    "env-isolated-from-prod",
+    "env-devcontainer",
+    "env-local-service-doubles",
+    "x-env-local-services",
+    "x-env-db-schema",
+    "env-task-access",
+    "loop-task-runner",
+    "loop-ci-local-parity",
+    "loop-single-test",
+    "loop-pre-commit-hooks",
+    "loop-full-check-under-10min",
+    "x-loop-monorepo-orchestration",
+    "x-loop-agent-hooks",
+    "loop-independent-task",
+    "tests-unit",
+    "tests-integration-e2e",
+    "tests-contract",
+    "tests-flaky-tracked",
+    "x-tests-isolation",
+    "quality-linter",
+    "quality-formatter",
+    "quality-strict-types",
+    "quality-arch-rules",
+    "x-quality-perf-guards",
+    "sec-secret-scanning",
+    "sec-sast",
+    "sec-deps-scanned-pinned-updated",
+    "sec-agent-permissions",
+    "sec-sbom-provenance",
+    "sec-gitignore",
+    "sec-log-scrubbing",
+    "x-sec-secrets-management",
+    "x-sec-ci-hardening",
+    "x-sec-personal-data",
+    "ci-on-push",
+    "ci-under-10min",
+    "ci-branch-protection",
+    "ci-small-prs",
+    "ci-rollback",
+    "ci-release-automation",
+    "x-ci-preview-envs",
+    "ctx-readme-commands",
+    "ctx-agent-instructions",
+    "ctx-ticket-acceptance",
+    "ctx-adr",
+    "ctx-doc-freshness-check",
+    "ctx-team-skills",
+    "ctx-api-docs-generated",
+    "x-ctx-multi-agent-instructions",
+    "x-ctx-nested-instructions",
+    "x-ctx-architecture-doc",
+    "x-ctx-instructions-validated",
+    "obs-structured-logs",
+    "obs-traces-metrics-dev",
+    "obs-run-locally",
+    "obs-error-tracking",
+    "obs-health-alerts",
+    "x-obs-runbooks",
+    "x-obs-deploy-markers",
+    "obs-reproduce-failure",
+    "gov-agent-prs-identified",
+    "gov-maintenance-agents",
+    "gov-readiness-tracked",
+    "gov-risk-based-review",
+    "x-gov-agent-usage-measured",
+    "tasks-issue-templates",
+    "tasks-pr-template",
+    "x-tasks-agent-dispatch",
+    "product-error-to-ticket"
+  ],
+  "criteria": {
+    "obs-health-alerts": {
+      "id": "obs-health-alerts",
+      "pillar": "obs",
+      "level": 4,
+      "scope": "app",
+      "coverage": "surface",
+      "needs": "files",
+      "title": {
+        "en": "Health endpoint and alerts",
+        "fr": "Contrôle de santé et alertes"
+      },
+      "question": {
+        "en": "Does each service expose a health check, with alerts that notify the owning team?",
+        "fr": "Chaque service expose-t-il un contrôle de santé, avec des alertes qui préviennent l’équipe responsable ?"
+      },
+      "why": {
+        "en": "A health endpoint and alerts tell the team quickly when a change breaks a service. Without them, users find the problem first.",
+        "fr": "Un contrôle de santé et des alertes préviennent vite l’équipe quand un changement casse un service. Sans eux, les utilisateurs trouvent le problème en premier."
+      },
+      "pass": "The service exposes a health endpoint and alert rules route to the owning team. Partial when only the endpoint exists.",
+      "na": "The app is not a running service.",
+      "signals": [
+        "health",
+        "alerts"
+      ],
+      "fix": {
+        "mode": "guided",
+        "hint": {
+          "en": "Add a health endpoint and versioned alert rules routed to the owning team.",
+          "fr": "Ajouter une route /health et des règles d’alerte versionnées, envoyées à l’équipe responsable."
+        }
+      }
+    },
+    "obs-traces-metrics-dev": {
+      "id": "obs-traces-metrics-dev",
+      "pillar": "obs",
+      "level": 4,
+      "scope": "app",
+      "coverage": "surface",
+      "needs": "files",
+      "title": {
+        "en": "Traces and metrics in development",
+        "fr": "Traces et métriques en local"
+      },
+      "question": {
+        "en": "Are traces and metrics available in development, not only in production?",
+        "fr": "Traces et métriques sont-elles disponibles en développement, pas seulement en production ?"
+      },
+      "why": {
+        "en": "Traces and metrics in development show where time goes and which call fails. The agent can diagnose before shipping.",
+        "fr": "Les traces et métriques en développement montrent où passe le temps et quel appel échoue. L’agent peut diagnostiquer avant de livrer."
+      },
+      "pass": "The app is instrumented (OpenTelemetry or equivalent) and a local collector or viewer is part of the dev setup.",
+      "na": "The app is not a running service.",
+      "signals": [
+        "otel",
+        "compose"
+      ],
+      "fix": {
+        "mode": "guided",
+        "hint": {
+          "en": "Add OpenTelemetry instrumentation and a local collector and viewer in the dev compose file.",
+          "fr": "Ajouter l’instrumentation OpenTelemetry, avec un collecteur et une interface de consultation (Jaeger ou équivalent) dans le fichier compose de dev."
+        }
+      }
+    },
+    "quality-strict-types": {
+      "id": "quality-strict-types",
+      "pillar": "quality",
+      "level": 2,
+      "scope": "app",
+      "coverage": "surface",
+      "needs": "files",
+      "title": {
+        "en": "Strict static typing",
+        "fr": "Typage statique strict"
+      },
+      "question": {
+        "en": "Is static typing on, in strict mode?",
+        "fr": "Le typage statique est-il activé en mode strict ?"
+      },
+      "why": {
+        "en": "Strict types catch wrong calls and missing cases at compile time. The agent learns about the error right away, not from a bug in production.",
+        "fr": "Un typage strict attrape les mauvais appels et les cas oubliés à la compilation. L’agent apprend l’erreur tout de suite, pas par un bug en production."
+      },
+      "pass": "The type checker runs in strict mode and in the gate. Statically typed compiled languages pass when the compiler's warnings are errors. Partial when typing is on but not strict.",
+      "na": "The language has no usable static type checker.",
+      "signals": [
+        "typecheck",
+        "typecheck_strict"
+      ],
+      "fix": {
+        "mode": "guided",
+        "hint": {
+          "en": "Enable strict mode, baseline existing errors per file, and block new ones in the gate.",
+          "fr": "Activer le mode strict, mettre les erreurs existantes en baseline fichier par fichier, et bloquer les nouvelles dans la gate."
+        }
+      }
+    }
+  },
+  "guide": {
+    "obs-health-alerts": {
+      "fr": {
+        "pass": "Le service expose un point de terminaison de contrôle de santé et les règles d’alerte dirigent les notifications vers l’équipe responsable. Le résultat est partiel si seul le point de terminaison existe.",
+        "partial": "La route de santé répond en local, mais aucune règle ne surveille ses échecs.",
+        "fail": "Le service ne propose ni route de santé ni alerte en cas d’indisponibilité.",
+        "verify": "Interroger la route de santé en local, puis simuler une réponse en échec dans le test des règles et vérifier le destinataire prévu sans envoyer de notification.",
+        "na": "L’application n’est pas un service en cours d’exécution."
+      },
+      "en": {
+        "partial": "The health endpoint responds locally, but no rule monitors failures.",
+        "fail": "The service has neither a health endpoint nor an outage alert.",
+        "verify": "Query the local health endpoint, then simulate a failed response in the alert rule test and check the intended recipient without sending a notification."
+      }
+    },
+    "obs-traces-metrics-dev": {
+      "fr": {
+        "pass": "L’application est instrumentée (OpenTelemetry ou équivalent) et l’environnement de développement comprend un collecteur local ou un outil local de visualisation.",
+        "partial": "Le service émet des traces, mais le seul collecteur configuré est en production.",
+        "fail": "Le service ne mesure pas les appels et ne produit aucune trace.",
+        "verify": "Envoyer une requête de test en local et retrouver sa trace et la variation du compteur de requêtes dans le collecteur ou l’outil de visualisation local.",
+        "na": "L’application n’est pas un service en cours d’exécution."
+      },
+      "en": {
+        "partial": "The service emits traces, but the only configured collector is in production.",
+        "fail": "The service neither measures calls nor emits traces.",
+        "verify": "Send a local test request and find its trace and the change in the request counter in the local collector or viewer."
+      }
+    },
+    "quality-strict-types": {
+      "fr": {
+        "pass": "Le vérificateur de types s’exécute en mode strict dans la validation bloquante. Pour les langages compilés à typage statique, le critère est satisfait si les avertissements du compilateur sont traités comme des erreurs. Résultat partiel si la vérification des types est active sans être stricte.",
+        "partial": "La validation lance TypeScript, mais autorise les paramètres dont le type implicite est `any`.",
+        "fail": "Le projet transpile le TypeScript sans jamais vérifier les types.",
+        "verify": "Examiner les options effectives de la validation et confirmer qu’une erreur propre au mode strict, ou un avertissement du compilateur traité comme une erreur, la fait échouer.",
+        "na": "Le langage ne dispose d’aucun vérificateur de types statique utilisable."
+      },
+      "en": {
+        "partial": "The gate runs TypeScript but allows parameters with an implicit `any` type.",
+        "fail": "The project transpiles TypeScript without ever checking types.",
+        "verify": "Inspect the gate’s effective options and confirm that a strict-mode violation, or a compiler warning treated as an error, fails the gate."
+      }
+    }
+  }
+}

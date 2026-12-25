@@ -13,7 +13,7 @@ Identify reused evidence, its date and original scope in the rationale.
 Keep the redacted receipt, its SHA-256, observation time, tool and version in the private
 work directory. In each finding include the usual evidence and rationale. Add an
 `observation` object with a redacted `source`, the checked `subject`, and `snapshot`.
-The original five passes and the v4 checks below require it. Replace placeholders with observed values. For example,
+The original five passes and the v4 and v5 checks below require it. Replace placeholders with observed values. For example,
 on a repository whose default branch is main, a PR form observation could be
 
 ```json
@@ -92,7 +92,7 @@ tenant isolation, entitlements, signed idempotent webhooks, export and erasure, 
 restore, minimal telemetry and separation of staging and production privileges. Name
 missing evidence. The development level alone cannot establish production autonomy.
 
-## Atlas v4 mission evidence
+## Atlas v4 and v5 mission evidence
 
 Keep `assessor` for the auditor. Set `controller` to a stable, redacted name for the
 actual executor. Record the following `execution` object before looking at results.
@@ -198,4 +198,7 @@ and 50 package manifests. Each lead lists a category, file and line (or count fo
 Python names and missing static imports of npm dependencies. Check dynamic use, generated
 copies, entry points and actual build configuration. These heuristics can miss issues
 or flag valid code. They do not establish dead code or justify automatic deletion.
+Only mention a lead after checking the call site or build path. Record the location,
+the effect on the task and one verification step in the private handoff. For example,
+compare a suspected duplicate against the generator before proposing changes.
 No diagnostics field means this check did not run.

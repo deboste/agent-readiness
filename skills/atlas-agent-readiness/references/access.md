@@ -103,7 +103,7 @@ GitHub or GitLab issues), observability (errors, alerts, dashboards), product an
 - `ctx-ticket-acceptance`: read ten recent tickets of the project.
 - `x-obs-deploy-markers`: look for a delivery dashboard and release tags in telemetry.
 - `product-error-to-ticket`: check the error tracker's ticket integration and one recent auto-created ticket.
-- `obs-error-tracking`, `obs-health-alerts`: confirm that events and alert rules exist for this service.
+- `obs-error-tracking`, `alert-routing`: confirm that events and alert rules exist for this service.
 
 Ask which project or workspace maps to the repository if it is not obvious. No tool available:
 `unknown`, with the tool that would answer.

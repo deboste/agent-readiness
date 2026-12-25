@@ -34,6 +34,7 @@ def refresh():
             "render_version",
         ):
             data.pop(key, None)
+        engine["render_html"].__globals__["RUBRIC"] = data["rubric"]
         outputs[folder / "report.html"] = engine["render_html"](data, "full")
         outputs[folder / "report.md"] = engine["render_md"](data, "full")
     for path, text in outputs.items():
