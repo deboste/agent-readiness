@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=version" alt="Dernière version"></a>
-  <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html"><img src="docs/self-assessment/fr/badge.svg" alt="Auto-évaluation Agent Readiness : niveau 2/5"></a>
+  <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html"><img src="docs/self-assessment/fr/badge.svg" alt="Auto-évaluation Atlas Agent Readiness v4, niveau 5/5"></a>
   <a href="https://www.skills.sh/deboste/agent-readiness/atlas-agent-readiness"><img src="https://img.shields.io/badge/skills.sh-audits%20de%20s%C3%A9curit%C3%A9-45556c" alt="Audits de sécurité sur skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness?label=licence" alt="Licence MIT"></a>
 </p>
@@ -51,9 +51,11 @@ Avec le [CLI skills](https://github.com/vercel-labs/skills), ajoutez `-g` pour t
 
 ## Auto-évaluation du dépôt
 
-Le 14 décembre 2026, nous avons évalué [le dépôt](https://github.com/deboste/agent-readiness/tree/7efd0f44fb29c4e51129d49d57eee92b5203673e) avec Agent Readiness v0.18.0. **Niveau 2/5, vérifiable en local.** Le dépôt obtient 72 % des points au total.
+**Niveau 5/5 pour le profil contributeur testé, avec 89 % des points.** Le 25 décembre 2026, nous avons évalué [la version 0.21.0](https://github.com/deboste/agent-readiness/tree/ac933d5fb49863a15ba1705e13b05d658ac76350) avec la grille Atlas v4.
 
-Les tests ont réussi avant chacune des 20 fusions examinées. Pour le niveau 3, le dépôt obtient 67 % des points possibles, sous le seuil de 80 %. Un prérequis reste à vérifier : les permissions effectives de l’agent.
+Dans un clone isolé, Codex CLI a corrigé le guide de contribution et vérifié le correctif sans intervention humaine. La même commande a pu écrire dans le projet et a été bloquée à l’extérieur. Les contrôles ont réussi avant chacune des 20 fusions examinées.
+
+Le niveau 5 tient à moins d’un point. Sur les 72 critères, 8 restent partiels et 2 restent à vérifier. Le résultat dépend des permissions et des contrôles du profil utilisé.
 
 [Explorer l’auto-évaluation](https://deboste.github.io/agent-readiness/self-assessment/fr/report.html) · [Lire le rapport Markdown](docs/self-assessment/fr/report.md)
 
@@ -61,7 +63,7 @@ Les tests ont réussi avant chacune des 20 fusions examinées. Pour le niveau 3,
   <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/self-assessment/fr/preview-dark.webp">
-      <img src="docs/self-assessment/fr/preview-light.webp" width="820" alt="Auto-évaluation Agent Readiness : niveau 2/5">
+      <img src="docs/self-assessment/fr/preview-light.webp" width="820" alt="Auto-évaluation Atlas Agent Readiness v4, niveau 5/5">
     </picture>
   </a>
 </p>
