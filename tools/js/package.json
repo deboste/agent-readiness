@@ -1,0 +1,11 @@
+{
+  "name": "atlas-reader-checks",
+  "private": true,
+  "scripts": {
+    "test": "node check.mjs"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "globals": "17.15.0"
+  }
+}

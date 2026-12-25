@@ -32,3 +32,19 @@ updates:
       actions-security:
         applies-to: security-updates
         patterns: ["*"]
+  - package-ecosystem: "npm"
+    directory: "/tools/js"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    pull-request-branch-name:
+      template: "chore/{name}"
+    groups:
+      reader-updates:
+        patterns: ["*"]
+      reader-security:
+        applies-to: security-updates
+        patterns: ["*"]
