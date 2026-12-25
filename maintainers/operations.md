@@ -13,8 +13,9 @@ gh api repos/deboste/agent-readiness --jq .squash_merge_commit_title
 
 Expect a PR with resolved threads, a current base, linear history, squash only,
 no force pushes or deletion, and the default squash title `PR_TITLE`.
-The required GitHub Actions checks are `conventions`, `test (3.12)`, `test (3.13)`,
-`test-oldest`, `action` and `scan`. No actor bypasses the rules. Routine changes
+See the [six required checks](../CONTRIBUTING.md#what-the-six-pull-request-checks-do)
+for the exact GitHub Actions names and the purpose of each job.
+No actor bypasses the rules. Routine changes
 can be self-reviewed. If renaming a check, publish the replacement alongside the
 old name, require the new check once it passes, then retire the old one.
 
