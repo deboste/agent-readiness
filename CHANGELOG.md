@@ -4,6 +4,12 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.21.1 - 2026-12-25
+
+### Fixed
+- README badges now show the assessed level without a rubric version in the visible text, title or accessible label. Provisional and unknown results keep their labels. Scoring and the accompanying reports are unchanged.
+- Claude Code loads contributor instructions from the project directory without a plugin validation warning.
+
 ## 0.21.0 - 2026-12-25
 
 ### Added

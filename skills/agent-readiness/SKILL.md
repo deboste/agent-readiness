@@ -16,7 +16,7 @@ compatibility: Needs git and Python 3 for the bundled script (no dependency, no 
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf,svg] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
   internal: "true"
-  version: "0.21.0"
+  version: "0.21.1"
   model: "Atlas AI SDLC foundations, https://sdlc.atlases.dev/fr/fondations/"
 ---
 

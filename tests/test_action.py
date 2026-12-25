@@ -51,6 +51,7 @@ class Action(unittest.TestCase):
             self.assertIn("regressed=true", out.read_text())
             badge = Path(out.read_text().splitlines()[0].split("=", 1)[1])
             self.assertIn("<svg", badge.read_text())
+            self.assertNotRegex(badge.read_text(), r"\bv\d+")
             self.assertNotIn(
                 "PRIVATE", out.read_text() + summary.read_text() + badge.read_text() + failed.stdout + failed.stderr
             )

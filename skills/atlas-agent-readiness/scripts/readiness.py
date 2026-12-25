@@ -28,7 +28,7 @@ from typing import TypedDict
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import observations  # noqa: E402
 
-VERSION = "0.21.0"
+VERSION = "0.21.1"
 RUBRIC = "atlas-v4"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
@@ -3141,6 +3141,7 @@ def render_share(res, args):
         label = ("Niveau indéterminé" if fr else "Level unknown") if unknown else ("Niveau %d/5" if fr else "Level %d/5") % n
         if provisional and not unknown:
             label += " (provisoire)" if fr else " (provisional)"
+        badge_label = label
         if res.get("rubric") == "atlas-v4":
             label = "v4 · " + label
         lines.append(label)
@@ -3162,7 +3163,7 @@ def render_share(res, args):
         die("Share requires a new output directory, separate from internal reports")
     dest.mkdir(parents=True, mode=0o700)
     if "svg" in formats:
-        (dest / "badge.svg").write_text(badge_svg(label), encoding="utf-8")
+        (dest / "badge.svg").write_text(badge_svg(badge_label), encoding="utf-8")
     if "json" in formats:
         write_json(dest / "report.json", data)
     if "md" in formats:
