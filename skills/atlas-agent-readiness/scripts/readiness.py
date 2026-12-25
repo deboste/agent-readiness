@@ -2254,7 +2254,7 @@ T = {
         "level_rate": "level {n} at {r}",
         "pts": "points",
         "pts1": "point",
-        "margin_line": "You cleared the threshold for level {n} by less than a point. One more partial result would put you below it.",
+        "margin_line": "You cleared the threshold for level {n} by less than a point. A single change could put you below it.",
         "meta_line": "Assessed{by} on {date}{commit}. Profile: {profile}. Access: {access}.",
         "meta_commit": " at commit {c}",
         "meta_dirty": " with local changes",
@@ -2267,7 +2267,7 @@ T = {
         "next_short": "These actions are not enough on their own. The criteria not verified at this level count too.",
         "next_none": "Verify the remaining criteria at this level before deciding what to change.",
         "next_verify": "Remaining checks for level {n}",
-        "next_verify_note": "If any of these checks fail, the plan may fall short.",
+        "next_verify_note": "Unverified checks earn no points. Confirm any outstanding prerequisites before counting this level.",
         "next_close": "No outright failures at this level. Partial results: {k}.",
         "next_risk": "This plan won’t address these failures: {items}.",
         "next_still": "Other gaps at level {n}",
@@ -2441,7 +2441,7 @@ T = {
         "level_rate": "niveau {n} à {r}",
         "pts": "points",
         "pts1": "point",
-        "margin_line": "La marge est inférieure à un point au niveau {n}. Un résultat partiel de plus suffirait à repasser sous le seuil.",
+        "margin_line": "La marge est inférieure à un point au niveau {n}. Un seul changement peut suffire à repasser sous le seuil.",
         "meta_line": "Évaluation réalisée{by} le {date}{commit}. Profil : {profile}. Accès : {access}.",
         "meta_commit": " au commit {c}",
         "meta_dirty": " avec des modifications locales",
@@ -2454,7 +2454,7 @@ T = {
         "next_short": "Ces actions ne suffisent pas à elles seules. Les critères non vérifiés de ce niveau comptent aussi.",
         "next_none": "Terminez les vérifications à ce niveau avant de choisir les corrections à apporter.",
         "next_verify": "Vérifications à faire pour le niveau {n}",
-        "next_verify_note": "Si l’un de ces contrôles échoue, le plan risque de ne plus suffire.",
+        "next_verify_note": "Les critères non vérifiés ne rapportent aucun point. Pour atteindre ce niveau, il faut aussi confirmer les prérequis.",
         "next_close": "Aucun échec à ce niveau. Critères partiellement satisfaits : {k}.",
         "next_risk": "Échecs que ce plan ne corrige pas : {items}.",
         "next_still": "Autres écarts au niveau {n}",
@@ -2946,10 +2946,11 @@ def report_digest(res, kind):
         )
     if risks == {"sec-secret-scanning"}:
         d["risk_id"] = "sec-secret-scanning"
-        d["risk"] = (
-            "Vérifiez que les secrets sont bloqués en local et sur le serveur avant tout envoi."
+        finding = next(c for c in res["criteria"] if c["id"] == d["risk_id"])
+        d["risk"] = finding.get("rationale") or (
+            "Vérifiez quels contrôles empêchent l’envoi de secrets."
             if res["lang"] == "fr"
-            else "Verify that local and server checks block secrets before pushing."
+            else "Check which safeguards prevent secrets from being pushed."
         )
     return d
 
@@ -3037,7 +3038,7 @@ def render_md(res, kind):
     if d.get("proof"):
         L += ["", "**" + d["proof"] + "**", ""] + ["- " + line for line in d["check_lines"]]
     if d.get("risk"):
-        L += ["", d["risk"]]
+        L += ["", escape_note(d["risk"])]
     if d["provisional"]:
         L += ["", "> " + d["provisional"]]
 
@@ -3112,12 +3113,15 @@ def render_md(res, kind):
         reached = t[("yes" if l["reached"] else "no") + ("_provisional" if l["provisional"] else "")]
         sources = d.get("sources", {}).get(str(l["level"]))
         name = l["name"] + (" (%s)" % sources if sources else "")
+        points = f"{l['points']:g}/{l['max']:g}"
+        if lang == "fr":
+            points = points.replace(".", ",")
         L.append(
             "| %d | %s | %s | %s | %s | %d |"
             % (
                 l["level"],
                 name,
-                f"{l['points']:g}/{l['max']:g} ({pct(l['rate'], lang)})",
+                f"{points} ({pct(l['rate'], lang)})",
                 pct(res["threshold"], lang),
                 reached,
                 l["criteria"],
@@ -3136,7 +3140,10 @@ def render_md(res, kind):
                      pct(a.get("rate"), lang) if a.get("level") is not None else ""))
     if kind != "summary":
         if d["rest"]:
-            L += ["", "## " + t["rest_plan"], "", t["rest_intro"]]
+            if nx or d["priorities"] or d["choices"]:
+                L += ["", "## " + t["rest_plan"], "", t["rest_intro"]]
+            else:
+                L += ["", "## " + ("Actions par niveau" if lang == "fr" else "Actions by level")]
             for g in d["rest"]:
                 L += ["", "### %s (%s)" % (g["title"], g["count"]), ""] + action_table(g["actions"])
 

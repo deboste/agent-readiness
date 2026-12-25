@@ -168,10 +168,12 @@ Review `badge.svg` and `report.md` before publishing. Both are generated offline
 See the example on a fictional monorepo (two apps, one library): HTML report in [English](https://deboste.github.io/agent-readiness/examples/acme/en/report.html) and [French](https://deboste.github.io/agent-readiness/examples/acme/fr/report.html), Markdown in [English](docs/examples/acme/en/report.md) and [French](docs/examples/acme/fr/report.md).
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-en-dark.png">
-    <img src="docs/assets/report-en-light.png" width="820" alt="HTML report of a fictional monorepo: level 2 of 5, Locally verifiable, with risks and prerequisites for the next level">
-  </picture>
+  <a href="https://deboste.github.io/agent-readiness/examples/acme/en/report.html">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-en-dark.png">
+      <img src="docs/assets/report-en-light.png" width="820" alt="HTML report of a fictional monorepo: level 2 of 5, Locally verifiable, with risks and prerequisites for the next level">
+    </picture>
+  </a>
 </p>
 
 ## Safe by default

@@ -2,7 +2,7 @@
 
 **Level 2 of 5, Locally verifiable.** The agent isolates a test and checks its fix before sharing code.
 
-Overall score: 46% of the available points across 79 criteria. Level 3 (Guarded): 41% earned, 80% required. You need 17.8 more points. That means improving your score on at least 12 criteria. Required: Enforced task boundaries, Checks on merged changes. You cleared the threshold for level 2 by less than a point. One more partial result would put you below it. Level 3: 19/46.
+Overall score: 46% of the available points across 79 criteria. Level 3 (Guarded): 41% earned, 80% required. You need 17.8 more points. That means improving your score on at least 12 criteria. Required: Enforced task boundaries, Checks on merged changes. You cleared the threshold for level 2 by less than a point. A single change could put you below it. Level 3: 19/46.
 
 Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas v5. Access: repository files, Git hosting service and command execution.
 
@@ -34,7 +34,7 @@ Here’s one way to reach level 3 in 12 steps. You must meet all prerequisites. 
 | One way to reach the threshold: CI workflows hardened `x-sec-ci-hardening` | Add explicit least-privilege permissions to each workflow and run actionlint or zizmor in CI. | agent after approval |
 | One way to reach the threshold: Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | team or administrator |
 
-Remaining checks for level 3: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review (`gov-risk-based-review`, interview). If any of these checks fail, the plan may fall short.
+Remaining checks for level 3: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review (`gov-risk-based-review`, interview). Unverified checks earn no points. Confirm any outstanding prerequisites before counting this level.
 
 ## Compare scenarios
 

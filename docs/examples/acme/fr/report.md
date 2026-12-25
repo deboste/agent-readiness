@@ -2,7 +2,7 @@
 
 **Niveau 2 sur 5, Vérifiable en local.** L’agent isole un test et vérifie sa correction avant de partager le code.
 
-Score global : 46 % des points sur 79 critères pris en compte. Niveau 3 (Encadré) : 41 % des points, pour un seuil de 80 %. Il manque 17,8 points. Il faut progresser sur au moins 12 critères. Prérequis : Limites effectives de la mission, Contrôles à l’intégration. La marge est inférieure à un point au niveau 2. Un résultat partiel de plus suffirait à repasser sous le seuil. Niveau 3 : 19/46.
+Score global : 46 % des points sur 79 critères pris en compte. Niveau 3 (Encadré) : 41 % des points, pour un seuil de 80 %. Il manque 17,8 points. Il faut progresser sur au moins 12 critères. Prérequis : Limites effectives de la mission, Contrôles à l’intégration. La marge est inférieure à un point au niveau 2. Un seul changement peut suffire à repasser sous le seuil. Niveau 3 : 19/46.
 
 Évaluation réalisée par Claude Code (claude-opus-5-5) le 14 décembre 2026 au commit 7c3e9a14b2. Profil : Atlas v5. Accès : fichiers du dépôt, forge et exécution de commandes.
 
@@ -34,7 +34,7 @@ Voici une façon d’atteindre le niveau 3 en 12 étapes. Tous les prérequis do
 | Option pour atteindre le seuil : Workflows de CI durcis `x-sec-ci-hardening` | Déclarer des permissions minimales explicites dans chaque workflow et lancer actionlint ou zizmor en CI. | agent après accord |
 | Option pour atteindre le seuil : Petites PR `ci-small-prs` | Écrire dans AGENTS.md et CONTRIBUTING.md une limite de 400 lignes par PR, et ajouter une étiquette de taille. | équipe ou administrateur |
 
-Vérifications à faire pour le niveau 3 : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Traitement des données personnelles documenté (`x-sec-personal-data`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Revue selon le risque (`gov-risk-based-review`, entretien). Si l’un de ces contrôles échoue, le plan risque de ne plus suffire.
+Vérifications à faire pour le niveau 3 : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Traitement des données personnelles documenté (`x-sec-personal-data`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Revue selon le risque (`gov-risk-based-review`, entretien). Les critères non vérifiés ne rapportent aucun point. Pour atteindre ce niveau, il faut aussi confirmer les prérequis.
 
 ## Comparer les scénarios
 
@@ -103,7 +103,7 @@ Le niveau reste à 2. Le score passe de 45 % à 46 %.
 | 1 | Exécutable (8 dans les fichiers, 2 en local) | 10/10 (100 %) | 80 % | oui | 5 |
 | 2 | Vérifiable en local (20 dans les fichiers, 2 en local) | 24/30 (80 %) | 80 % | oui | 16 |
 | 3 | Encadré (24 dans les fichiers, 5 sans confirmation) | 19/46 (41 %) | 80 % | non | 23 |
-| 4 | Autonome sur une tâche courante (30 dans les fichiers, 8 sans confirmation) | 13.75/46 (30 %) | 80 % | non, provisoire | 26 |
+| 4 | Autonome sur une tâche courante (30 dans les fichiers, 8 sans confirmation) | 13,75/46 (30 %) | 80 % | non, provisoire | 26 |
 | 5 | Autonomie vérifiée sur plusieurs interventions (7 dans les fichiers, 3 sans confirmation) | 3/20 (15 %) | 80 % | non, provisoire | 10 |
 
 ## Piliers
