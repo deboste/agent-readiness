@@ -1,8 +1,8 @@
-// Reader from Atlas Agent Readiness 0.25.3, with the shared catalogue loaded separately.
+// Reader from Atlas Agent Readiness 0.26.0, with the shared catalogue loaded separately.
 
 (function(){
 var D=JSON.parse(document.getElementById('data').textContent);
-D.render_version="0.25.3";
+D.render_version="0.26.0";
 D.model=atlasCatalogue.model;
 D.guides=atlasCatalogue.guides;
 D.t=Object.assign({},atlasCatalogue.t,{"next_verify_note": "Unverified checks earn no points. Confirm any outstanding prerequisites before counting this level."});

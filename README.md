@@ -231,7 +231,7 @@ Use `.agent-readiness.json` to [set defaults, override findings or add your own 
 | 4 | Autonomous on a routine task | deliver a verified fix without a person taking over routine work. |
 | 5 | Sustained autonomy | repeatedly deliver verified maintenance changes beyond dependency updates. |
 
-New audits use Atlas v5. Start a new baseline when changing rubrics. Older reports retain their original scores. Use `collect --rubric atlas-v4` to continue an existing v4 series.
+New audits use Atlas v6. Start a new baseline when changing rubrics. Older reports retain their original scores. Use `collect --rubric atlas-v5` to continue an existing v5 series. V3 and v4 remain available.
 
 Atlas assesses one task and executor profile at a time. Planned human reviews are fine. The skill checks useful access separately from enforced limits. Saved audits keep their original rules. To continue a v3 series, use `collect --rubric atlas-v3`.
 

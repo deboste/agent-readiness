@@ -40,16 +40,16 @@
   },
   "env-isolated-from-prod": {
     "fr": {
-      "pass": "Les identifiants de développement ne donnent accès ni aux systèmes de production ni aux données réelles des utilisateurs. Des mesures techniques (comptes distincts, jetons à portée limitée, bac à sable) imposent cette séparation ; une simple consigne ne suffit pas.",
-      "partial": "Les droits excluent les systèmes de production, mais l’origine des données de test reste à confirmer.",
-      "fail": "Le compte de développement peut lire la base de production malgré une consigne contraire.",
-      "verify": "Avec l’équipe, examiner les droits effectifs du compte de développement et la provenance des jeux de données accessibles, sans consulter de données personnelles.",
+      "pass": "Le profil ne peut pas atteindre la production ou les données réelles, ou il peut seulement consulter des vues masquées avec journalisation des accès.",
+      "partial": "Le profil ne peut pas écrire en production, mais le masquage ou la journalisation reste incomplet.",
+      "fail": "Le profil utilisé par l’agent a un accès sans restriction à la production ou aux données réelles. Le niveau 4 est bloqué.",
+      "verify": "Examinez les droits effectifs sans consulter de données réelles. Si les droits restent incertains, indiquez « Non vérifié ». Le statut du propriétaire du dépôt ne suffit pas.",
       "na": "Le projet n’a ni environnement de production ni accès à des données réelles."
     },
     "en": {
-      "partial": "Permissions exclude production systems, but the source of the test data is still unconfirmed.",
-      "fail": "The development account can read the production database despite instructions not to do so.",
-      "verify": "Review the development account’s effective permissions and the origin of accessible datasets with the team, without viewing personal data."
+      "partial": "Production writes are blocked, but masking or logging is incomplete.",
+      "fail": "The actual agent identity has unrestricted access to production or real user data. This blocks level 4.",
+      "verify": "Review effective permissions for this executor without accessing real data. Use unknown if the policy is unclear. Do not infer permissions from repository ownership."
     }
   },
   "env-devcontainer": {
@@ -175,15 +175,15 @@
   },
   "loop-full-check-under-10min": {
     "fr": {
-      "pass": "Sur une machine courante, l’exécution de tous les contrôles locaux, du début à la fin, prend moins de 10 minutes. Mesurer cette durée lorsque l’exécution est autorisée.",
-      "partial": "Le relevé indique six minutes pour les tests seuls, sans chronométrer la compilation ni les autres contrôles.",
-      "fail": "Sur un poste courant, la vérification locale complète prend douze minutes.",
-      "verify": "Si l’exécution est autorisée, chronométrer toute la séquence locale du premier lancement à la fin du dernier contrôle sur un poste courant ; sinon, chercher un relevé équivalent."
+      "pass": "Tous les contrôles locaux requis pour le périmètre touché réussissent en moins de dix minutes sur un poste courant.",
+      "partial": "Tous les contrôles locaux réussissent en dix minutes ou plus. Le prérequis du niveau 4 est satisfait.",
+      "fail": "Un contrôle requis échoue ou ne peut pas s’exécuter dans l’environnement prévu.",
+      "verify": "Chronométrez toute la séquence, y compris les contrôles des projets qui dépendent du code modifié. Si la mesure est incomplète, indiquez « Non vérifié »."
     },
     "en": {
-      "partial": "The report shows six minutes for tests alone, with no timing for the build or other checks.",
-      "fail": "The full local check takes twelve minutes on a typical workstation.",
-      "verify": "If execution is allowed, time the entire local sequence from the first launch to the last check finishing on a typical workstation; otherwise, look for an equivalent recorded run."
+      "partial": "All required checks pass locally in ten minutes or more. This satisfies the level 4 prerequisite.",
+      "fail": "A required local check fails or cannot run in the supported environment.",
+      "verify": "Time the whole sequence, including affected dependents. If only a subset was timed, use unknown."
     }
   },
   "x-loop-monorepo-orchestration": {
@@ -553,15 +553,15 @@
   },
   "ci-on-push": {
     "fr": {
-      "pass": "Sur au moins 16 des 20 derniers changements, la compilation et les tests applicables ont réussi sur la bonne révision avant son intégration. Distinguez les résultats obtenus après l’envoi.",
-      "partial": "Sur les 20 derniers changements, 13 ont passé tous les contrôles requis et 7 ont été intégrés sans tests.",
-      "fail": "Aucun des 20 changements n’est passé par une CI ou un contrôle local obligatoire.",
-      "verify": "Sur les 20 derniers changements intégrés, compter chaque PR une fois et les commits directs séparément. Pour chaque application touchée, chercher les résultats des contrôles requis sur la révision intégrée ou la preuve du contrôle local obligatoire. Il faut 16 passages sur 20 ; de 10 à 15, le résultat est partiel. Distinguer une trace inaccessible d’un contrôle omis."
+      "pass": "La CI ou un contrôle local obligatoire confirme que les contrôles requis ont réussi sur la bonne révision avant intégration pour au moins 80 % des 20 derniers changements, ou de tout l’historique s’il en compte de 10 à 19.",
+      "partial": "Sur douze changements, six ont passé les contrôles avant intégration et six ont été intégrés sans contrôle. La configuration seule vaut aussi un résultat partiel.",
+      "fail": "Aucun contrôle n’existe ou moins de la moitié des changements passent, même en supposant que les résultats incertains sont favorables.",
+      "verify": "Comptez chaque PR intégrée une fois et les commits directs séparément. Conservez les cas incertains dans le total. De 10 à 19 intégrations, le résultat reste provisoire. En dessous de dix, la réussite reste à confirmer."
     },
     "en": {
-      "partial": "Of the last 20 changes, 13 passed all required checks and 7 landed without tests.",
-      "fail": "None of the 20 changes went through CI or a required local gate.",
-      "verify": "Show that all applicable builds and tests finished successfully on the right revision before integration on at least 16 of 20 changes. Count later feedback separately."
+      "partial": "Six of twelve changes passed before integration and six were merged without checks. A configured gate alone also earns partial credit.",
+      "fail": "No gate exists or fewer than half passed before integration even counting all uncertain results as successes.",
+      "verify": "Count each integrated PR once and direct commits separately. Count missing evidence in the denominator. A complete history of 10 to 19 is provisional. Fewer than ten cannot establish a pass."
     }
   },
   "ci-under-10min": {
@@ -974,15 +974,15 @@
   },
   "gov-maintenance-agents": {
     "en": {
-      "partial": "Only dependency bumps are verified.",
-      "fail": "The trigger produced no useful change.",
-      "verify": "Link each maintenance change to its cause, check and outcome."
+      "partial": "A person finished one fix, or the only verified work consists of dependency updates.",
+      "fail": "The observed attempts produced no useful change.",
+      "verify": "Record the date, cause, outcome and technical handoff for each of the last three attempts, including abandoned work. Planned approvals are fine. Any trigger is valid."
     },
     "fr": {
-      "partial": "Seules les mises à jour de dépendances sont vérifiées.",
-      "fail": "Le déclenchement n’a produit aucun changement utile.",
-      "verify": "Relier chaque intervention à sa cause, au contrôle et au résultat.",
-      "pass": "Trois changements vérifiés traitent au moins deux causes, dont une hors dépendances. Une demande, un événement ou un calendrier conviennent."
+      "partial": "Une personne a dû terminer un correctif, ou seules les mises à jour de dépendances sont vérifiées.",
+      "fail": "Les tentatives observées n’ont produit aucun changement utile.",
+      "verify": "Pour les trois dernières tentatives, abandons compris, relevez la date, la cause, le résultat et toute reprise technique. Une validation prévue est admise, quel que soit le déclencheur.",
+      "pass": "Les trois dernières interventions de ce profil ont produit des changements vérifiés sans reprise technique, pour au moins deux causes dont une hors dépendances."
     }
   },
   "gov-readiness-tracked": {

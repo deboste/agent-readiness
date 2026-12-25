@@ -13,7 +13,7 @@ Identify reused evidence, its date and original scope in the rationale.
 Keep the redacted receipt, its SHA-256, observation time, tool and version in the private
 work directory. In each finding include the usual evidence and rationale. Add an
 `observation` object with a redacted `source`, the checked `subject`, and `snapshot`.
-The original five passes and the v4 and v5 checks below require it. Replace placeholders with observed values. For example,
+The original five passes and the v4 through v6 checks below require it. Replace placeholders with observed values. For example,
 on a repository whose default branch is main, a PR form observation could be
 
 ```json
@@ -28,9 +28,11 @@ on a repository whose default branch is main, a PR form observation could be
 ## Before integration
 
 For `ci-on-push`, put one row per change in `observation.changes` for every verified band.
-Use the last 20 eligible changes to the reference branch. Include unknowns. With fewer,
-record the real sample, use configuration_only for a configured gate and report a
-provisional result. Never manufacture activity. A successful row looks like this
+Use the last 20 eligible changes to the reference branch. Include unknowns. With 10 to 19,
+v6 accepts `"history_complete": true` on the observation only after verifying the entire history.
+Cite how you confirmed completeness in `source`. Require 80% verified before integration.
+A short history remains provisional. Below ten, or with a truncated sample, use configuration_only
+for a configured gate and unknown when no evidence is available. Never manufacture activity. A successful row looks like this
 
 ```json
 {
@@ -92,7 +94,7 @@ tenant isolation, entitlements, signed idempotent webhooks, export and erasure, 
 restore, minimal telemetry and separation of staging and production privileges. Name
 missing evidence. The development level alone cannot establish production autonomy.
 
-## Atlas v4 and v5 mission evidence
+## Atlas v4 through v6 mission evidence
 
 Keep `assessor` for the auditor. Set `controller` to a stable, redacted name for the
 actual executor. Record the following `execution` object before looking at results.
@@ -157,10 +159,19 @@ For obs-reproduce-failure, distinguish reproduction from recovery. Verify the sa
 test before and after, retaining assertions and required jobs. Never manufacture an
 incident. A single successful repair establishes only this scenario.
 
-**gov-maintenance-agents** uses a repository observation with source, subject, date and
-snapshot. For pass provide `interventions` with at least three distinct changes, two
-causes and one non-dependency change. Example item
-`{"source":"PR-8","cause":"stale setup instructions","check":"clean setup","verified":true,"kind":"other","trigger":"request"}`.
+For multiple independently scored apps in v6, a pass on env-task-access, loop-independent-task
+or obs-reproduce-failure requires `observation.app_sources`, keyed by scored path, e.g.
+`{"apps/shop":"order test","apps/admin":"admin replay"}`. Record a source for each.
+For a partial scope, assess covered apps separately or keep the shared verdict unknown.
+Components of one app do not require separate missions.
+
+**gov-maintenance-agents** uses source, subject (the controller), date and snapshot.
+For a v6 pass, record the last three maintenance attempts in `interventions` without
+skipping abandoned or failed work. Require three verified changes, two causes and
+one non-dependency change. Match `profile` to `execution.profile` and confirm no technical
+handoff for each. Planned review is fine. Unknown handoffs cannot establish a pass.
+Example item
+`{"source":"PR-8","cause":"stale setup instructions","check":"clean setup","verified":true,"kind":"other","trigger":"request","date":"2026-01-12","profile":"developer","handoff":false}`.
 Use kind dependencies or other and trigger request, event or schedule. A trigger
 without a verified result earns nothing. Review the actual work and its outcome.
 
@@ -184,7 +195,7 @@ Use the actual values printed by the command, not the placeholders below.
   A shared source needs a reason for each covered unit. Record separate rows for each.
 - Keep sources redacted. Full results retain the scope and outcome, not the raw receipt.
   Receipt references stay in findings. No row changes the grade or unlocks an operation.
-- Where available, attach a `date` (YYYY-MM-DD) to every verified maintenance intervention.
+- For v6 passes, attach a `date` (YYYY-MM-DD) to every verified maintenance intervention.
   One burst of changes proves repetition only. State the observation window, accepted
   attempts, abandonments and technical handoffs separately. Do not schedule activity.
 - Review actual recent requests across the entire sample, including local briefs. Do not

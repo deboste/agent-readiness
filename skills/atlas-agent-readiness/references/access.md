@@ -90,7 +90,7 @@ Purpose: prove that install, lint, type check and tests work, and time them
 - Run only commands the repository documents: task runner targets, README, instruction file, CI steps.
 - Never run deploy, publish, release, migration against a non-local database, or anything that needs a production secret.
 - Running an install changes the working tree's ignored folders. Say so before the first command if the user did not already ask for `exec`.
-- Give each command a time limit (ten minutes by default) and stop it when it passes the limit. A timeout is evidence.
+- Give each command a time limit based on the expected runtime and the agreed budget. Stop when the limit expires. A timeout alone cannot establish whether the full suite passes.
 - Do not fix anything in this phase. A failing command is a finding.
 - Record for each command: the command, the exit code, the duration, one line of result.
 - Starting the app (`obs-run-locally`): start it, check it answers, stop it. Drive the user interface only when a browser tool is available.

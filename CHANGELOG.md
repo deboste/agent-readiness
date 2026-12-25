@@ -4,6 +4,15 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.26.0 - 2026-12-25
+
+### Changes since v0.25.3
+- Atlas v6 keeps 80 criteria. A complete history of 10 to 19 integrations can now establish a provisional pass at 80%. Missing records still count.
+- Unrestricted production access for the assessed agent blocks level 4. A complete local check that passes in ten minutes or more earns partial credit and meets the prerequisite.
+- Require evidence for each independent application before extending a mission verdict to the whole repository. Reports show deliveries across attempts.
+- Level 5 requires three consecutive verified maintenance changes by the same profile without technical handoff. A planned review is fine.
+- Start a new baseline for v6. Existing v3, v4 and v5 assessments retain their original scoring rules.
+
 ## 0.25.3 - 2026-12-25
 
 ### Changes since v0.25.2

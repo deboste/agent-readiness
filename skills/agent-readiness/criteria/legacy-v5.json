@@ -1,0 +1,188 @@
+{
+  "criteria": {
+    "env-isolated-from-prod": {
+      "id": "env-isolated-from-prod",
+      "pillar": "env",
+      "level": 3,
+      "scope": "repo",
+      "needs": "team",
+      "title": {
+        "en": "Agent environment isolated from production",
+        "fr": "Environnement de l’agent isolé de la production"
+      },
+      "question": {
+        "en": "Is the agent’s environment isolated from production and real data?",
+        "fr": "L’environnement de l’agent est-il isolé de la production et des données réelles ?"
+      },
+      "why": {
+        "en": "An agent runs commands on its own. If its credentials reach production or real user data, one wrong command has real consequences.",
+        "fr": "Un agent lance des commandes seul. Si ses identifiants atteignent la production ou des données réelles, une seule mauvaise commande a des conséquences réelles."
+      },
+      "pass": "Development credentials cannot reach production systems or real user data, and this is enforced (separate accounts, scoped tokens, sandbox), not just advised.",
+      "na": "There is no production environment or access to real data.",
+      "signals": [
+        "env_template",
+        "agent_permissions",
+        "devcontainer"
+      ],
+      "fix": {
+        "mode": "human",
+        "hint": {
+          "en": "Give development its own credentials and datasets. Remove any production secret from local env files.",
+          "fr": "Donner au développement ses propres identifiants et ses propres données. Retirer tout secret de production des fichiers d’environnement locaux."
+        }
+      }
+    },
+    "loop-full-check-under-10min": {
+      "id": "loop-full-check-under-10min",
+      "pillar": "loop",
+      "level": 4,
+      "minimum": 2,
+      "scope": "repo",
+      "needs": "exec",
+      "title": {
+        "en": "Full local check under 10 minutes",
+        "fr": "Vérification locale complète en moins de 10 minutes"
+      },
+      "question": {
+        "en": "Does the full local check take under 10 minutes?",
+        "fr": "La vérification locale complète prend-elle moins de 10 minutes ?"
+      },
+      "why": {
+        "en": "The agent should run the full check before it proposes a change. Under 10 minutes, it can do so every time.",
+        "fr": "L’agent devrait lancer la vérification complète avant de proposer un changement. En moins de 10 minutes, il peut le faire à chaque fois."
+      },
+      "pass": "Running every local check end to end takes under 10 minutes on a normal machine. Measure it when execution is allowed.",
+      "signals": [
+        "task_runner"
+      ],
+      "fix": {
+        "mode": "guided",
+        "hint": {
+          "en": "Measure each step, then cache, parallelise or split the slowest ones.",
+          "fr": "Mesurer chaque étape, puis mettre en cache, paralléliser ou découper les plus lentes."
+        }
+      }
+    },
+    "ci-on-push": {
+      "id": "ci-on-push",
+      "pillar": "ci",
+      "level": 3,
+      "minimum": 2,
+      "scope": "repo",
+      "needs": "files",
+      "title": {
+        "en": "Checks on merged changes",
+        "fr": "Contrôles à l’intégration"
+      },
+      "question": {
+        "en": "Do recent changes show that the required builds and tests ran before integration?",
+        "fr": "Les changements récents montrent-ils que les compilations et les tests requis ont été effectués avant intégration ?"
+      },
+      "why": {
+        "en": "A configured workflow does not establish that it ran before integration.",
+        "fr": "La configuration ne prouve pas que le contrôle a précédé l’intégration."
+      },
+      "pass": "Use CI or a verified local gate. Show that all applicable builds and tests finished successfully on the right revision before integration on at least 16 of 20 changes. Count later feedback separately.",
+      "signals": [
+        "ci",
+        "non_blocking",
+        "remote_config"
+      ],
+      "fix": {
+        "mode": "auto",
+        "hint": {
+          "en": "Check recent integrations before changing the workflow.",
+          "fr": "Vérifier les intégrations récentes avant de modifier la CI."
+        }
+      }
+    },
+    "gov-maintenance-agents": {
+      "id": "gov-maintenance-agents",
+      "pillar": "gov",
+      "level": 5,
+      "minimum": 2,
+      "scope": "repo",
+      "needs": "forge",
+      "title": {
+        "en": "Repeated maintenance work",
+        "fr": "Interventions de maintenance répétées"
+      },
+      "question": {
+        "en": "Do agents repeatedly propose focused maintenance fixes, including work beyond dependency updates, whether prompted by people, events or a schedule?",
+        "fr": "Des agents proposent-ils régulièrement des correctifs ciblés, dont au moins un hors mises à jour de dépendances, à la demande, sur événement ou à date fixe ?"
+      },
+      "why": {
+        "en": "Repeated useful changes demonstrate more than a configured trigger.",
+        "fr": "Des correctifs répétés montrent que la maintenance fonctionne."
+      },
+      "pass": "Three distinct verified changes address two or more causes, including work beyond dependencies. Requests, events and scheduled runs count equally.",
+      "signals": [
+        "maintenance_agents",
+        "dep_update"
+      ],
+      "fix": {
+        "mode": "guided",
+        "hint": {
+          "en": "Link each maintenance change to its cause, check and outcome.",
+          "fr": "Relier chaque intervention à sa cause, au contrôle et au résultat."
+        }
+      }
+    }
+  },
+  "guide": {
+    "env-isolated-from-prod": {
+      "fr": {
+        "pass": "Les identifiants de développement ne donnent accès ni aux systèmes de production ni aux données réelles des utilisateurs. Des mesures techniques (comptes distincts, jetons à portée limitée, bac à sable) imposent cette séparation ; une simple consigne ne suffit pas.",
+        "partial": "Les droits excluent les systèmes de production, mais l’origine des données de test reste à confirmer.",
+        "fail": "Le compte de développement peut lire la base de production malgré une consigne contraire.",
+        "verify": "Avec l’équipe, examiner les droits effectifs du compte de développement et la provenance des jeux de données accessibles, sans consulter de données personnelles.",
+        "na": "Le projet n’a ni environnement de production ni accès à des données réelles."
+      },
+      "en": {
+        "partial": "Permissions exclude production systems, but the source of the test data is still unconfirmed.",
+        "fail": "The development account can read the production database despite instructions not to do so.",
+        "verify": "Review the development account’s effective permissions and the origin of accessible datasets with the team, without viewing personal data."
+      }
+    },
+    "loop-full-check-under-10min": {
+      "fr": {
+        "pass": "Sur une machine courante, l’exécution de tous les contrôles locaux, du début à la fin, prend moins de 10 minutes. Mesurer cette durée lorsque l’exécution est autorisée.",
+        "partial": "Le relevé indique six minutes pour les tests seuls, sans chronométrer la compilation ni les autres contrôles.",
+        "fail": "Sur un poste courant, la vérification locale complète prend douze minutes.",
+        "verify": "Si l’exécution est autorisée, chronométrer toute la séquence locale du premier lancement à la fin du dernier contrôle sur un poste courant ; sinon, chercher un relevé équivalent."
+      },
+      "en": {
+        "partial": "The report shows six minutes for tests alone, with no timing for the build or other checks.",
+        "fail": "The full local check takes twelve minutes on a typical workstation.",
+        "verify": "If execution is allowed, time the entire local sequence from the first launch to the last check finishing on a typical workstation; otherwise, look for an equivalent recorded run."
+      }
+    },
+    "ci-on-push": {
+      "fr": {
+        "pass": "Sur au moins 16 des 20 derniers changements, la compilation et les tests applicables ont réussi sur la bonne révision avant son intégration. Distinguez les résultats obtenus après l’envoi.",
+        "partial": "Sur les 20 derniers changements, 13 ont passé tous les contrôles requis et 7 ont été intégrés sans tests.",
+        "fail": "Aucun des 20 changements n’est passé par une CI ou un contrôle local obligatoire.",
+        "verify": "Sur les 20 derniers changements intégrés, compter chaque PR une fois et les commits directs séparément. Pour chaque application touchée, chercher les résultats des contrôles requis sur la révision intégrée ou la preuve du contrôle local obligatoire. Il faut 16 passages sur 20 ; de 10 à 15, le résultat est partiel. Distinguer une trace inaccessible d’un contrôle omis."
+      },
+      "en": {
+        "partial": "Of the last 20 changes, 13 passed all required checks and 7 landed without tests.",
+        "fail": "None of the 20 changes went through CI or a required local gate.",
+        "verify": "Show that all applicable builds and tests finished successfully on the right revision before integration on at least 16 of 20 changes. Count later feedback separately."
+      }
+    },
+    "gov-maintenance-agents": {
+      "en": {
+        "partial": "Only dependency bumps are verified.",
+        "fail": "The trigger produced no useful change.",
+        "verify": "Link each maintenance change to its cause, check and outcome."
+      },
+      "fr": {
+        "partial": "Seules les mises à jour de dépendances sont vérifiées.",
+        "fail": "Le déclenchement n’a produit aucun changement utile.",
+        "verify": "Relier chaque intervention à sa cause, au contrôle et au résultat.",
+        "pass": "Trois changements vérifiés traitent au moins deux causes, dont une hors dépendances. Une demande, un événement ou un calendrier conviennent."
+      }
+    }
+  }
+}
