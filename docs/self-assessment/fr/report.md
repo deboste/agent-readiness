@@ -6,30 +6,6 @@ Score global : 95 % des points sur 56 critères pris en compte. Le niveau 5 est 
 
 Évaluation réalisée par Codex, auto-évaluation (GPT-6) le 25 décembre 2026 au commit c7ea8f6d64. Profil : Atlas v4. Accès : fichiers du dépôt, forge et exécution de commandes.
 
-Préparation : correction vérifiée / Fusion : non vérifiée / Publication : non vérifiée. Ces constats ne donnent aucun droit.
-
-Secrets : vérifier le blocage local et distant avant envoi.
-
-Maintenance : 3 interventions, 3 causes. 2026-12-24 au 2026-12-25
-
-Codex CLI 0.179.0 (Contribution avec revue automatique, macOS, écriture dans le projet, commandes sans réseau, hook Stop actif) / Mission : Retirer la version du référentiel des badges du dépôt et de leurs libellés accessibles sans modifier les deux skills distribués / Point d’arrêt : Correctif local vérifié avant intégration
-
-Accès nécessaires : réussi / Limites techniques : réussi / Livraison : réussi
-
-Mission livrée en 1 tentative, sans reprise technique.
-
-. / Configuration / oui / 2026-12-25 / c7ea8f6d64
-
-. / Exécution / oui / 2026-12-25 / c7ea8f6d64
-
-La demande est-elle claire ? Tickets avec critères d’acceptation : réussi / Fichier d’instructions court : réussi
-
-Comment vérifier le changement ? Vérification ciblée : réussi / Contrôle local du comportement : réussi
-
-Où l’agent doit-il s’arrêter ? Limites effectives de la mission : réussi / Branche principale protégée : réussi
-
-Comment corriger un échec ? Reproduire un échec : réussi / Retour arrière simple et pratiqué : partiel
-
 **État des vérifications**
 
 - Installation : exécution locale réussie
@@ -37,7 +13,7 @@ Comment corriger un échec ? Reproduire un échec : réussi / Retour arrière si
 - Test de comportement : exécution locale réussie
 - Test ciblé : exécution locale réussie
 
-Avant de déléguer, vérifiez les écarts de sécurité signalés.
+Vérifiez que les secrets sont bloqués en local et sur le serveur avant tout envoi.
 
 Demandez à votre agent d’expliquer un point, de vérifier les preuves, de proposer une correction sur une branche ou de préparer des tickets. Choisissez le périmètre avant toute modification ou publication.
 
@@ -124,7 +100,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Vérification locale complète en moins de 10 minutes `loop-full-check-under-10min` | 4 | Réussi | Sur la révision publiée, npm run check a réussi en 45 secondes. Les contrôles dans le navigateur ont pris 23 secondes de plus. (en local) Preuve : package.json, tools/check_reports.py |
 | Orchestration du monorepo et cache de build `x-loop-monorepo-orchestration` | 4 | Sans objet | Une seule application à évaluer. Les deux noms du skill partagent les mêmes sources. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
 | Retour automatique `x-loop-agent-hooks` | 5 | Réussi | Le profil contributeur charge le hook Stop approuvé. Un essai antérieur du même hook a signalé une espace en fin de ligne dans un fichier suivi avant la fin de la tâche. (en local) Preuve : .codex/hooks.json, CONTRIBUTING.md |
-| Mission vérifiée sans reprise technique `loop-independent-task` | 4 | Réussi | Le test des badges a échoué dans les deux langues avant correction. Il a réussi sans modification après mise à jour des libellés. Un pilote de test local a exercé Codex CLI, sans reprise humaine. (en local) Preuve : Issue #39, PR #40, tests/test_public_badges.py |
+| Mission vérifiée sans reprise technique `loop-independent-task` | 4 | Réussi | Le test des badges a échoué dans les deux langues avant correction. Il a réussi sans modification après mise à jour des libellés. Un pilote de test local a exercé Codex CLI, sans reprise humaine. (en local) Preuve : Issue #39, PR #40, tests/test_public_badges.py Mission livrée en 1 tentative, sans reprise technique. |
 
 ### Tests (88 %)
 
@@ -207,7 +183,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
 | PR d’agents identifiables, même politique de revue `gov-agent-prs-identified` | 5 | Réussi | Les deux PR distinguent la mise en œuvre de la revue de conception. Chacune nomme les agents et décrit les contrôles. (dans les fichiers) Preuve : PR #50, PR #51, .github/pull_request_template.md |
-| Interventions de maintenance répétées `gov-maintenance-agents` | 5 | Réussi | Trois interventions vérifiées ont corrigé la sélection des tickets, la détection des secrets et la validation des inventaires de publication. (en CI) Preuve : PR #28, PR #29, PR #34 |
+| Interventions de maintenance répétées `gov-maintenance-agents` | 5 | Réussi | Trois interventions vérifiées ont corrigé la sélection des tickets, la détection des secrets et la validation des inventaires de publication. (en CI) Preuve : PR #28, PR #29, PR #34 Maintenance : 3 interventions, 3 causes. 2026-12-24 au 2026-12-25 |
 | Évaluations comparables `gov-readiness-tracked` | 5 | Partiel | Les versions 0.22.0 et 0.23.0 ont été évaluées sur la même mission. La comparaison ne montre aucune régression. Il reste à observer le traitement d’une baisse réelle jusqu’à sa résolution. (dans les fichiers) Preuve : maintainers/operations.md, tools/review.py |
 | Revue selon le risque `gov-risk-based-review` | 3 | Partiel | Le filtre consultatif a signalé 13 des 20 dernières fusions. Les six contrôles s’appliquent à chaque PR. Le filtre seul ne permet pas d’établir comment chaque risque a été traité. (dans les fichiers) Preuve : CONTRIBUTING.md, tools/review.py |
 | Résultats des missions confiées `x-gov-agent-usage-measured` | 5 | Réussi | Cinq missions de maintenance ont été acceptées, sans abandon ni reprise technique. Les décisions humaines prévues ont été comptées séparément. La revue reste automatique et le filtre par chemin facultatif. (en local) Preuve : PRs #37, #38, #40, #43, #44, tools/review.py |
@@ -243,5 +219,29 @@ Chaque application doit satisfaire ses propres prérequis. Les prérequis commun
 ### Évaluation
 
 Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.atlases.dev, CC BY 4.0) n’est pas une norme.
+
+**Exécutant** Codex CLI 0.179.0
+
+**Profil de l’exécutant** Contribution avec revue automatique
+
+**Environnement** macOS, écriture dans le projet, commandes sans réseau, hook Stop actif
+
+**Mission** Retirer la version du référentiel des badges du dépôt et de leurs libellés accessibles sans modifier les deux skills distribués
+
+**Point d’arrêt** Correctif local vérifié avant intégration
+
+Préparation : correction vérifiée / Fusion : non vérifiée / Publication : non vérifiée. Ces constats ne donnent aucun droit.
+
+. / Configuration / oui / 2026-12-25 / c7ea8f6d64
+
+. / Exécution / oui / 2026-12-25 / c7ea8f6d64
+
+La demande est-elle claire ? Tickets avec critères d’acceptation : réussi / Fichier d’instructions court : réussi
+
+Comment vérifier le changement ? Vérification ciblée : réussi / Contrôle local du comportement : réussi
+
+Où l’agent doit-il s’arrêter ? Limites effectives de la mission : réussi / Branche principale protégée : réussi
+
+Comment corriger un échec ? Reproduire un échec : réussi / Retour arrière simple et pratiqué : partiel
 
 [Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.0. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)

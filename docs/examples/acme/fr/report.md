@@ -6,24 +6,6 @@ Score global : 47 % des points sur 72 critères pris en compte. Niveau 3 (Encadr
 
 Évaluation réalisée par Claude Code (claude-opus-5-5) le 14 décembre 2026 au commit 7c3e9a14b2. Profil : Atlas v4. Accès : fichiers du dépôt, forge et exécution de commandes.
 
-2 applications évaluées. À examiner en premier : apps/api (Exécutable).
-
-Préparation : correction vérifiée / Fusion : non vérifiée / Publication : non vérifiée. Ces constats ne donnent aucun droit.
-
-Acme (contributeur, copie isolée) / Mission : corriger le total de commande / Point d’arrêt : correctif vérifié
-
-Accès nécessaires : réussi / Limites techniques : échoué / Livraison : réussi
-
-Mission livrée en 1 tentative, sans reprise technique.
-
-La demande est-elle claire ? Tickets avec critères d’acceptation : non vérifié / Fichier d’instructions court : réussi
-
-Comment vérifier le changement ? Vérification ciblée : réussi / Contrôle local du comportement : réussi
-
-Où l’agent doit-il s’arrêter ? Limites effectives de la mission : échoué / Branche principale protégée : réussi
-
-Comment corriger un échec ? Reproduire un échec : non vérifié / Retour arrière simple et pratiqué : non vérifié
-
 **État des vérifications**
 
 - Installation : à confirmer
@@ -108,11 +90,11 @@ Le niveau reste à 2. Le score reste à 47 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33 % | 0.23.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 38 % | 0.23.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 42 % | 0.23.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 47 % | 0.23.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 47 % | 0.23.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33 % | 0.23.1 |
+| 2026-10-12 | `9be07d3000` | 1 | 38 % | 0.23.1 |
+| 2026-11-09 | `c27a91e000` | 1 | 42 % | 0.23.1 |
+| 2026-11-30 | `71d4e58000` | 2 | 47 % | 0.23.1 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 47 % | 0.23.1 |
 
 ## Niveaux
 
@@ -234,7 +216,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Vérification locale complète en moins de 10 minutes `loop-full-check-under-10min` | 4 | Réussi | `pnpm check` passe en 4 min 12 sur un portable, cache Turborepo vide. (dans les fichiers) Preuve : `time pnpm check` : 4 min 12 s |
 | Orchestration du monorepo et cache de build `x-loop-monorepo-orchestration` | 4 | Partiel | Turborepo lance les tâches, mais `turbo.json` est vide : ni cache ni exécution limitée au code touché. (dans les fichiers) Preuve : `turbo.json` |
 | Retour automatique `x-loop-agent-hooks` | 5 | Échoué | Aucun hook d’agent. (dans les fichiers) Preuve : pas de `.claude/settings.json` |
-| Mission vérifiée sans reprise technique `loop-independent-task` | 4 | Réussi | L’agent a livré le correctif vérifié. La fusion reste à la charge de l’équipe. (dans les fichiers) Preuve : Le test du total échoue avant la correction et passe après. |
+| Mission vérifiée sans reprise technique `loop-independent-task` | 4 | Réussi | L’agent a livré le correctif vérifié. La fusion reste à la charge de l’équipe. (dans les fichiers) Preuve : Le test du total échoue avant la correction et passe après. Mission livrée en 1 tentative, sans reprise technique. Préparation : correction vérifiée / Fusion : non vérifiée / Publication : non vérifiée. Ces constats ne donnent aucun droit. |
 
 ### Tests (50 %)
 
@@ -394,4 +376,22 @@ Chaque application doit satisfaire ses propres prérequis. Les prérequis commun
 
 Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.atlases.dev, CC BY 4.0) n’est pas une norme.
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.0. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)
+**Exécutant** Acme
+
+**Profil de l’exécutant** contributeur
+
+**Environnement** copie isolée
+
+**Mission** corriger le total de commande
+
+**Point d’arrêt** correctif vérifié
+
+La demande est-elle claire ? Tickets avec critères d’acceptation : non vérifié / Fichier d’instructions court : réussi
+
+Comment vérifier le changement ? Vérification ciblée : réussi / Contrôle local du comportement : réussi
+
+Où l’agent doit-il s’arrêter ? Limites effectives de la mission : échoué / Branche principale protégée : réussi
+
+Comment corriger un échec ? Reproduire un échec : non vérifié / Retour arrière simple et pratiqué : non vérifié
+
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.1. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)

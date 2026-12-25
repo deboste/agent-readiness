@@ -30,7 +30,7 @@ import components  # noqa: E402
 import delivery  # noqa: E402
 import observations  # noqa: E402
 
-VERSION = "0.23.0"
+VERSION = "0.23.1"
 RUBRIC = "atlas-v4"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
@@ -2888,31 +2888,60 @@ def digest(res):
     return d
 
 
-def delegation_lines(res):
+def report_digest(res, kind):
+    d = digest(res)
+    if kind == "summary":
+        return d
+    risks = {
+        c["id"] for c in res["criteria"] if c["counted"] and c["pillar"] == "sec" and c["status"] in ("fail", "partial")
+    }
+    level = res["level"]
+    if level.get("possible", 0) > level["achieved"]:
+        n = level["possible"]
+        d["method"].append(
+            (
+                "Niveau possible",
+                f"Si toutes les vérifications manquantes réussissent, le niveau pourrait atteindre {n}/5.",
+            )
+            if res["lang"] == "fr"
+            else ("Possible level", f"If all missing checks pass, the level could reach {n}/5.")
+        )
+    if risks == {"sec-secret-scanning"}:
+        d["risk"] = (
+            "Vérifiez que les secrets sont bloqués en local et sur le serveur avant tout envoi."
+            if res["lang"] == "fr"
+            else "Verify that local and server checks block secrets before pushing."
+        )
+    return d
+
+
+def mission_rows(res):
+    """Context belongs to the method of a detailed report, never to a summary export."""
     facts = res.get("delegation")
     if not facts:
         return []
     fr = res["lang"] == "fr"
-    status = res["model"]["statuses"]
-    lines = []
-    if facts.get("task"):
-        template = (
-            "{executor} ({profile}, {environment}) / Mission : {task} / Point d’arrêt : {stop}"
-            if fr
-            else "{executor} ({profile}, {environment}) was assigned the following task: {task}. Expected delivery: {stop}."
-        )
-        lines.append(template.format(**facts))
-    else:
-        lines.append("Profil exécutant et mission non vérifiés." if fr else "Executor profile and task unverified.")
-    labels = (
-        ("Accès nécessaires", "Limites techniques", "Livraison") if fr else ("Task access", "Boundaries", "Delivery")
-    )
-    lines.append(
-        " / ".join(
-            label + (" : " if fr else ": ") + status[facts[k]].lower()
-            for label, k in zip(labels, ("access", "boundary", "delivery"))
-        )
-    )
+    if not facts.get("task"):
+        return [
+            ("Mission" if fr else "Task", "Profil et mission non vérifiés." if fr else "Profile and task unverified.")
+        ]
+    return [
+        ("Exécutant" if fr else "Executor", facts["executor"]),
+        ("Profil de l’exécutant" if fr else "Executor profile", facts["profile"]),
+        ("Environnement" if fr else "Environment", facts["environment"]),
+        ("Mission" if fr else "Task", facts["task"]),
+        ("Point d’arrêt" if fr else "Stopping point", facts["stop"]),
+    ]
+
+
+def criterion_notes(res):
+    """Additional observations go with the evidence for the corresponding check."""
+    facts = res.get("delegation") or {}
+    fr = res["lang"] == "fr"
+    notes = {}
+    maintenance = delivery.maintenance(res)
+    if maintenance:
+        notes["gov-maintenance-agents"] = maintenance
     if facts.get("attempts"):
         stage = facts["stage"]
         reason = facts["blocker"]
@@ -2945,15 +2974,11 @@ def delegation_lines(res):
             line = f"Task {stage} in {tries} with {help_text}."
             if reason != "none":
                 line += f" Blocker: {reason}."
-        lines.append(line)
-    if res["level"]["possible"] > res["level"]["achieved"]:
-        n = res["level"]["possible"]
-        lines.append(
-            f"Si toutes les vérifications manquantes réussissent, le niveau pourrait atteindre {n}/5."
-            if fr
-            else f"If all missing checks pass, the level could reach {n}/5."
-        )
-    return components.overview(res) + delivery.lines(res) + lines
+        notes["loop-independent-task"] = line
+    if facts.get("task") and not res.get("delivery_evidence", {}).get("records"):
+        key = "loop-independent-task"
+        notes[key] = (notes.get(key, "") + " " + delivery.operation_summary(res)).strip()
+    return notes
 
 
 def escape_note(value):
@@ -2961,17 +2986,15 @@ def escape_note(value):
 
 
 def render_md(res, kind):
-    d = digest(res)
+    d = report_digest(res, kind)
     lang, t = d["lang"], T[d["lang"]]
     st = res["model"]["statuses"]
     titles = {r["id"]: r["title"] for r in res["criteria"]}
     code = lambda ids: t["list_sep"].join("%s (`%s`)" % (titles.get(i, i), i) for i in ids) or t["none_list"]
     L = ["# " + d["title"], "", ("**%s** %s" % (d["verdict"], d["summary"])).strip(), "", d["rate_line"] + " " + d["gap_line"], "", d["meta_line"]]
     if kind != "summary":
-        for line in delegation_lines(res) + delivery.receipts(res):
+        for line in delivery.lines(res):
             L.extend(["", escape_note(line)])
-    for line in delivery.questions(res):
-        L += ["", cell(line)]
     if d.get("proof"):
         L += ["", "**" + d["proof"] + "**", ""] + ["- " + line for line in d["check_lines"]]
     if d.get("risk"):
@@ -2981,6 +3004,8 @@ def render_md(res, kind):
 
     if kind != "summary" and res.get("components"):
         L += ["", "## " + ("Composants" if lang == "fr" else "Components")]
+        for line in components.overview(res):
+            L.extend(["", escape_note(line)])
         for part in res["components"]:
             L += ["", "### " + part["id"], ""]
             for value in (part["app"] + " / " + part["path"], part["role"], part["reason"]):
@@ -3070,6 +3095,8 @@ def render_md(res, kind):
             for g in d["rest"]:
                 L += ["", "### %s (%s)" % (g["title"], g["count"]), ""] + action_table(g["actions"])
 
+        notes = criterion_notes(res)
+
         def table(rows):
             out = ["| %s | %s | %s | %s |" % (t["criterion"], t["level"], t["status"], t["finding"]), "|---|---|---|---|"]
 
@@ -3079,6 +3106,8 @@ def render_md(res, kind):
                     parts.append("(%s)" % d["proof_labels"][x["proof"]])
                 if x.get("evidence"):
                     parts.append("%s%s %s" % (t["evidence"], t["colon"], cell(x["evidence"])))
+                if x.get("id") in notes:
+                    parts.append(escape_note(notes[x["id"]]))
                 if over:
                     parts.append("(%s)" % t["overridden"])
                 return " ".join(q for q in parts if q)
@@ -3100,6 +3129,13 @@ def render_md(res, kind):
     L += ["", "## " + t["method"]]
     for heading, text in d["method"]:
         L += ["", "### " + heading, "", text]
+    if kind != "summary":
+        for label, value in mission_rows(res):
+            L += ["", "**" + label + "** " + escape_note(value)]
+        for line in delivery.receipts(res):
+            L += ["", escape_note(line)]
+    for line in delivery.questions(res):
+        L += ["", cell(line)]
     L += [
         "",
         "[Atlas Agent Readiness](%s) %s. [Atlas AI SDLC](%s) (CC BY 4.0)"
@@ -3157,8 +3193,13 @@ def render_html(res, kind):
     if kind == "summary":
         payload = dict(summary_data(res, html=True), t=t, skill_version=res["skill_version"])
     else:
-        payload = dict(res, t=t, report_kind=kind, d=digest(res))
-        payload["delegation_lines"] = delegation_lines(res)
+        details = report_digest(res, kind)
+        details["method"].extend(mission_rows(res))
+        payload = dict(res, t=t, report_kind=kind, d=details)
+        payload.pop("delegation_lines", None)
+        payload["criterion_notes"] = criterion_notes(res)
+        payload["component_notes"] = components.overview(res)
+        payload["warnings"] = delivery.lines(res)
         payload["delivery_rows"] = delivery.receipts(res)
         payload["tips"] = {a["id"]: advice(a, t) for a in res["actions"]}
     payload["questions"] = delivery.questions(res)

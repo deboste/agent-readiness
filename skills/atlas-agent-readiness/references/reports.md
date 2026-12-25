@@ -23,6 +23,9 @@ Keep results private by default. Review evidence, paths and internal names befor
 `RD render --results <out>/results.json --out <out> --formats md,html --report <type>`
 
 - `full`: the verdict and the gap to the next level, the actions that close it, the change since the previous assessment, pillars, apps (monorepo only), the other actions by level, every criterion with its finding and evidence, method.
+  The method identifies the executor, task and stopping point. Look under the corresponding
+  criteria for attempts, handoffs and maintenance history. Evidence details distinguish
+  verified preparation from observed merges and releases.
 - `summary`: internal overview without hidden findings or other actions, including in the embedded data and JSON. Visible next steps may name internal files.
 - `gaps`: same as `full`, but the criterion detail keeps only what fails, is partial or is unverified. For the people who will do the work.
 

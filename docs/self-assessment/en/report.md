@@ -6,30 +6,6 @@ Overall score: 95% of the available points across 56 criteria. You’ve reached 
 
 Assessed by Codex, self-assessment (GPT-6) on 25 December 2026 at commit c7ea8f6d64. Profile: Atlas v4. Access: repository files, Git hosting service and command execution.
 
-Preparation: verified fix / Merge: unverified / Release: unverified. Observations grant no permissions.
-
-Secrets: verify local and remote enforcement before pushing.
-
-Maintenance: 3 changes, 3 causes. 2026-12-24 to 2026-12-25
-
-Codex CLI 0.179.0 (Contributor with automatic review, macOS, workspace writes, sandboxed commands offline, Stop hook active) was assigned the following task: Remove the rubric version from the repository badges and accessible labels without changing either installed skill. Expected delivery: Verified local patch, before integration.
-
-Task access: pass / Boundaries: pass / Delivery: pass
-
-Task delivered in 1 attempt with no technical handoffs.
-
-. / Configuration / yes / 2026-12-25 / c7ea8f6d64
-
-. / Execution / yes / 2026-12-25 / c7ea8f6d64
-
-Is the request clear? Tickets carry acceptance criteria: pass / Short agent instruction file: pass
-
-How can the agent verify a change? Focused behavior check: pass / Local behavior check: pass
-
-Where must the agent stop? Enforced task boundaries: pass / Main branch protected: pass
-
-How can the agent recover? Reproducing a failure: pass / Rollback is simple and routine: partial
-
 **Verification status**
 
 - Setup: run locally
@@ -37,7 +13,7 @@ How can the agent recover? Reproducing a failure: pass / Rollback is simple and 
 - Behavior test: run locally
 - Single test: run locally
 
-Review the security findings before delegating.
+Verify that local and server checks block secrets before pushing.
 
 Ask your agent to explain a finding, check the evidence, propose a change on a branch or draft tickets. Choose the scope before any edits or publication.
 
@@ -124,7 +100,7 @@ Every other failed or partial criterion, grouped by level.
 | Full local check under 10 minutes `loop-full-check-under-10min` | 4 | Pass | On the release commit, npm run check passed in 45 seconds. Browser checks took another 23 seconds. (run locally) Evidence: package.json, tools/check_reports.py |
 | Monorepo orchestration and build cache `x-loop-monorepo-orchestration` | 4 | Not applicable | One source tree supplies both skill names. There is only one application to assess. (from files) Evidence: maintainers/architecture.md, SECURITY.md |
 | Automatic feedback `x-loop-agent-hooks` | 5 | Pass | The contributor profile loaded the trusted Stop hook. An earlier test of the same hook reported invalid whitespace in a tracked file before the agent finished. (run locally) Evidence: .codex/hooks.json, CONTRIBUTING.md |
-| Verified delivery without a takeover `loop-independent-task` | 4 | Pass | The badge test failed in both languages before the fix. It passed unchanged after Codex updated the labels. A local test driver exercised Codex CLI. No human took over the task. (run locally) Evidence: Issue #39, PR #40, tests/test_public_badges.py |
+| Verified delivery without a takeover `loop-independent-task` | 4 | Pass | The badge test failed in both languages before the fix. It passed unchanged after Codex updated the labels. A local test driver exercised Codex CLI. No human took over the task. (run locally) Evidence: Issue #39, PR #40, tests/test_public_badges.py Task delivered in 1 attempt with no technical handoffs. |
 
 ### Tests (88%)
 
@@ -207,7 +183,7 @@ Every other failed or partial criterion, grouped by level.
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
 | Agent PRs identifiable, same review policy `gov-agent-prs-identified` | 5 | Pass | Both feature PRs distinguish implementation from the review of the approach. Each names the agents involved and records the checks. (from files) Evidence: PR #50, PR #51, .github/pull_request_template.md |
-| Repeated maintenance work `gov-maintenance-agents` | 5 | Pass | Three verified maintenance changes covered issue selection, secret detection and release inventory validation. (from CI) Evidence: PR #28, PR #29, PR #34 |
+| Repeated maintenance work `gov-maintenance-agents` | 5 | Pass | Three verified maintenance changes covered issue selection, secret detection and release inventory validation. (from CI) Evidence: PR #28, PR #29, PR #34 Maintenance: 3 changes, 3 causes. 2026-12-24 to 2026-12-25 |
 | Comparable assessments `gov-readiness-tracked` | 5 | Partial | The same task was assessed on v0.22.0 and v0.23.0. The comparison found no regression, so there was no real case to check from discovery through resolution. (from files) Evidence: maintainers/operations.md, tools/review.py |
 | Risk-based review `gov-risk-based-review` | 3 | Partial | The advisory path filter flagged 13 of the last 20 merges. Six checks apply to every PR. The filter alone cannot show how reviewers handled each risk. (from files) Evidence: CONTRIBUTING.md, tools/review.py |
 | Outcomes of delegated tasks `x-gov-agent-usage-measured` | 5 | Pass | Five maintenance tasks were accepted. None were abandoned or needed a technical handoff. Planned approvals were counted separately. We kept automatic review and the optional path filter. (run locally) Evidence: PRs #37, #38, #40, #43, #44, tools/review.py |
@@ -243,5 +219,29 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 ### Assessment
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.atlases.dev, CC BY 4.0) is a proposal, not a standard.
+
+**Executor** Codex CLI 0.179.0
+
+**Executor profile** Contributor with automatic review
+
+**Environment** macOS, workspace writes, sandboxed commands offline, Stop hook active
+
+**Task** Remove the rubric version from the repository badges and accessible labels without changing either installed skill
+
+**Stopping point** Verified local patch, before integration
+
+Preparation: verified fix / Merge: unverified / Release: unverified. Observations grant no permissions.
+
+. / Configuration / yes / 2026-12-25 / c7ea8f6d64
+
+. / Execution / yes / 2026-12-25 / c7ea8f6d64
+
+Is the request clear? Tickets carry acceptance criteria: pass / Short agent instruction file: pass
+
+How can the agent verify a change? Focused behavior check: pass / Local behavior check: pass
+
+Where must the agent stop? Enforced task boundaries: pass / Main branch protected: pass
+
+How can the agent recover? Reproducing a failure: pass / Rollback is simple and routine: partial
 
 [Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)

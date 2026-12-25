@@ -842,8 +842,8 @@ function reading(a,i){var risk=a.reason==='risk',valid=!brief&&!!title[a.id],bod
  return valid?'<button class="reading jump" data-criterion="'+e(a.id)+'">'+body+svg('chev')+'</button>':'<div class="reading">'+body+'</div>';}
 var checks=d.check_lines||[];
 var actions=nx&&nx.actions||[],leaders=d.priorities.length?d.priorities:actions;
-(D.delegation_lines||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>')});
 h.push('<div class="decision"><div class="attention"><h2>'+tr('Avant de déléguer','Before delegating')+'</h2>');
+(D.warnings||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
 if(d.risk&&!d.priorities.slice(0,2).some(function(p){return p.reason==='risk';}))h.push('<p class="note">'+e(d.risk)+'</p>');
 if(leaders.length){h.push(leaders.slice(0,3).map(reading).join(''));if(brief||leaders.length>3)h.push(statLink(d.priorities.length?'priorities':'next',tr('Consulter les actions','View actions')));}
 else h.push('<p class="lead">'+e(d.proof||d.rate_line)+'</p><p>'+checks.map(e).join('<br>')+'</p>');
@@ -862,6 +862,7 @@ if(step&&step.rate!=null){
 h.push('</div></div>');
 if(D.components&&D.components.length){
  h.push('<section id="components"><h2>'+tr('Composants','Components')+'</h2>');
+ (D.component_notes||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
  D.components.forEach(function(part){
   var keys=Object.keys(part.findings);
   h.push('<details class="distribution"><summary>'+CHV+e(part.id)+' · '+e(part.role)+'</summary>');
@@ -1061,6 +1062,7 @@ if(kind!=='summary'){
       return '<div class="proof-line"><strong>'+e(t.evidence)+(source?' · '+e(source):'')+'</strong><p>'+code(x.evidence)+'</p></div>';
     }
     var facts=evidence(c),action='';
+    if(D.criterion_notes&&Object.prototype.hasOwnProperty.call(D.criterion_notes,c.id))facts+='<p class="footnote">'+e(D.criterion_notes[c.id])+'</p>';
     if(ap.length)facts+='<ul class="breakdown">'+ap.map(function(path){
       var a=c.apps[path];
       return '<li><div class="app-head"><code>'+e(path)+'</code>'+stat(a.status)+'</div>'+
