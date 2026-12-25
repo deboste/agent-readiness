@@ -30,7 +30,7 @@ import components  # noqa: E402
 import delivery  # noqa: E402
 import observations  # noqa: E402
 
-VERSION = "0.23.2"
+VERSION = "0.24.0"
 RUBRIC = "atlas-v4"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
@@ -2907,6 +2907,7 @@ def report_digest(res, kind):
             else ("Possible level", f"If all missing checks pass, the level could reach {n}/5.")
         )
     if risks == {"sec-secret-scanning"}:
+        d["risk_id"] = "sec-secret-scanning"
         d["risk"] = (
             "Vérifiez que les secrets sont bloqués en local et sur le serveur avant tout envoi."
             if res["lang"] == "fr"

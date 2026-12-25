@@ -1,8 +1,8 @@
-// Reader from Atlas Agent Readiness 0.23.2, with the shared catalogue loaded separately.
+// Reader from Atlas Agent Readiness 0.24.0, with the shared catalogue loaded separately.
 
 (function(){
 var D=JSON.parse(document.getElementById('data').textContent);
-D.render_version="0.23.2";
+D.render_version="0.24.0";
 D.model=atlasCatalogue.model;
 D.guides=atlasCatalogue.guides;
 D.t=atlasCatalogue.t;
@@ -86,14 +86,42 @@ D.levels.forEach(function(l){var state=l.reached?t.lv_reached:t.lv_not;if(l.prov
  h.push('<li class="'+(l.reached?'on':'')+'"><strong>'+l.level+'</strong><div><h3>'+e(l.name)+'</h3><p>'+e(cap(state))+' · '+e(fmt(t.n_criteria,{k:l.criteria}))+'</p>'+bar(l.rate,l.reached,true)+'<p>'+e((d.sources||{})[l.level])+'</p></div><b>'+pct(l.rate)+'</b></li>');});
 var gapNotes='<ul class="gap-notes">'+d.gap_notes.map(function(text){return '<li>'+e(text)+'</li>';}).join('')+'</ul>';
 h.push('</ol><p>'+e(d.threshold_note)+'</p>'+gapNotes+'</div>');
-function reading(a,i){var risk=a.reason==='risk',valid=!brief&&!!title[a.id],body='<span class="signal '+(risk?'risk':'')+'">'+svg(risk?'risk':'autonomy')+'</span><span class="text"><strong>'+e(a.impact&&t[a.reason]?t[a.reason]:a.title)+'</strong><span>'+code(a.impact||a.tip||a.hint)+'</span></span>';
- return valid?'<button class="reading jump" data-criterion="'+e(a.id)+'">'+body+svg('chev')+'</button>':'<div class="reading">'+body+'</div>';}
-var checks=d.check_lines||[];
-var actions=nx&&nx.actions||[],leaders=d.priorities.length?d.priorities:actions;
+function reading(a){
+ var valid=!brief&&!!title[a.id],risk=a.reason==='risk'||a.id===d.risk_id;
+ var text=a.impact||(a.id===d.risk_id?d.risk:a.tip||D.tips[a.id]||a.hint);
+ // Keep long procedures intact in the plan. Use the actual question here, never a clipped instruction.
+ if(!a.impact&&valid&&text&&text.length>160){
+  var row=D.criteria.find(function(c){return c.id===a.id;});
+  if(row.question)text=row.question;
+ }
+ var body='<span class="signal '+(risk?'risk':'')+'">'+svg(risk?'risk':'autonomy')+'</span><span class="text"><strong>'+e(a.impact&&t[a.reason]?t[a.reason]:a.title)+'</strong><span>'+code(text)+'</span></span>';
+ return valid?'<button class="reading jump" data-criterion="'+e(a.id)+'">'+body+svg('chev')+'</button>':'<div class="reading">'+body+'</div>';
+}
+var checks=d.check_lines||[],actions=nx&&nx.actions||[];
+var topLevel=shown===5&&D.levels.find(function(l){return l.level===5&&l.rate!=null;});
+var hasPlan=nx||d.choices.length||d.priorities.length||d.rest.length;
+var planLink='<a class="primary" href="#next">'+tr('Voir le plan d’action','View action plan')+svg('arrow')+'</a>';
+function highlights(){
+ // Keep the assessor's priorities first. Fill free slots from the existing plan without assigning new priorities.
+ var list=d.priorities.slice(0,2),seen=new Set(list.map(function(a){return a.id;}));
+ function add(a){
+  if(!a||list.length===2||a.counted===false)return;
+  var ids=a.id.split(', ');
+  if(ids.some(function(id){return seen.has(id);}))return;
+  ids.forEach(function(id){seen.add(id);});
+  list.push(a);
+ }
+ if(d.risk_id)add((D.actions||[]).find(function(a){return a.id===d.risk_id;}));
+ actions.forEach(add);
+ if(topLevel)(D.actions||[]).filter(function(a){return a.level===5;}).forEach(add);
+ d.rest.forEach(function(group){group.actions.forEach(add);});
+ return list;
+}
+var leaders=highlights();
 h.push('<div class="decision"><div class="attention"><h2>'+tr('Avant de déléguer','Before delegating')+'</h2>');
 (D.warnings||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
-if(d.risk&&!d.priorities.slice(0,2).some(function(p){return p.reason==='risk';}))h.push('<p class="note">'+e(d.risk)+'</p>');
-if(leaders.length){h.push(leaders.slice(0,3).map(reading).join(''));if(brief||leaders.length>3)h.push(statLink(d.priorities.length?'priorities':'next',tr('Consulter les actions','View actions')));}
+if(d.risk&&!leaders.some(function(a){return d.risk_id?a.id===d.risk_id:a.reason==='risk';}))h.push('<p class="note">'+e(d.risk)+'</p>');
+if(leaders.length)h.push(leaders.map(reading).join(''));
 else h.push('<p class="lead">'+e(d.proof||d.rate_line)+'</p><p>'+checks.map(e).join('<br>')+'</p>');
 h.push('</div><div class="goal">');
 if(step&&step.rate!=null){
@@ -104,45 +132,18 @@ if(step&&step.rate!=null){
  if(!brief&&d.gate&&required.length&&!(step.pending||[]).length&&step.required&&step.required.length===required.length&&required.every(function(a){return step.required.indexOf(a.id)!==-1&&title[a.id];})){
   h.push('<div class="required"><strong>'+e(t.required)+'</strong>'+required.map(function(a){return '<button class="jump" data-criterion="'+e(a.id)+'">'+e(a.title)+svg('chev')+'</button>';}).join('')+'</div>');
  }else if(d.gate)h.push('<p class="gate">'+e(d.gate)+'</p>');
- if(nx)h.push('<a class="primary" href="#next">'+tr('Voir le plan d’action','View action plan')+svg('arrow')+'</a>');
+ if(nx)h.push(planLink);
  else if(!brief)h.push(jump('level',step.level,tr('Voir les écarts','See gaps')));
-}else h.push('<h2>'+e(t.levels)+'</h2>'+gapNotes+statLink('method',t.method));
+}else if(topLevel){
+ var points=Number(topLevel.points).toLocaleString(d.lang,{maximumFractionDigits:2});
+ h.push('<h2>'+tr('Consolider le niveau 5','Maintain level 5')+'</h2><div class="target"><h3>'+tr('Critères du niveau 5','Level 5 criteria')+'</h3><b>'+pct(topLevel.rate)+'</b></div>'+bar(topLevel.rate,true,true));
+ h.push('<div class="scale"><span>'+e(points+' / '+topLevel.max+' '+t.pts)+'</span><span>'+e(t.threshold_label)+' '+pct(D.threshold)+'</span></div>');
+ h.push(hasPlan?planLink:statLink('method',t.method));
+}else{
+ h.push('<h2>'+e(t.levels)+'</h2>'+gapNotes);
+ h.push(hasPlan?planLink:statLink('method',t.method));
+}
 h.push('</div></div>');
-if(D.components&&D.components.length){
- h.push('<section id="components"><h2>'+tr('Composants','Components')+'</h2>');
- (D.component_notes||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
- D.components.forEach(function(part){
-  var keys=Object.keys(part.findings);
-  h.push('<details class="distribution"><summary>'+CHV+e(part.id)+' · '+e(part.role)+'</summary>');
-  h.push('<p class="lead">'+e(part.reason)+'</p><p class="note">'+tr('Application','Application')+' <code>'+e(part.app)+'</code> / <code>'+e(part.path)+'</code></p>');
-  if(!keys.length)h.push('<p>'+tr('Non évalué','Not assessed')+'</p>');
-  keys.forEach(function(key){
-   var detail=part.findings[key];
-   h.push('<p><strong>'+e(title[key]||key)+'</strong> '+stat(detail.status)+'</p><p class="note">'+e(detail.rationale)+' '+e(detail.evidence)+'</p>');
-  });
-  h.push('</details>');
- });
- h.push('</section>');
-}
-if(D.questions&&D.questions.length){
- h.push('<details class="distribution"><summary>'+CHV+tr('Questions avant de déléguer','Before you delegate')+'</summary>');
- D.questions.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
- h.push('</details>');
-}
-if(D.delivery_rows&&D.delivery_rows.length){
- h.push('<details class="distribution"><summary>'+CHV+tr('Détail des preuves','Evidence details')+'</summary>');
- D.delivery_rows.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
- h.push('</details>');
-}
-if(leaders.length&&checks.length){h.push('<section class="proof"><h2>'+e(d.proof)+'</h2><dl class="checks">');
- checks.forEach(function(s){
-   var pair=s.split(/\s*:\s*/),what=pair.shift();
-   if(pair.length)h.push('<div><dt>'+e(what)+'</dt><dd>'+e(cap(pair.join(': ')))+'</dd></div>');
- });
- h.push('</dl>');
- checks.forEach(function(s){if(!s.includes(':'))h.push('<p class="footnote">'+e(s)+'</p>');});
- h.push('</section>');
-}
 var keys=['pass','partial','fail','unknown','na'].filter(function(k){return D.pillars.some(function(p){return p.counts[k];});});
 var axes={env:tr('Environnement','Environment'),loop:tr('Boucle locale','Local loop'),tests:'Tests',
  quality:tr('Qualité','Quality'),sec:tr('Sécurité','Security'),ci:'CI/CD',ctx:tr('Contexte','Context'),
@@ -191,6 +192,41 @@ h.push('<div class="legend">'+keys.map(function(k){return stat(k);}).join('')+'<
 D.pillars.forEach(function(p){var line='<span class="label">'+e(p.name)+'</span><span class="segments" aria-hidden="true">'+keys.map(function(k){return p.counts[k]?'<i class="'+k+'" style="--n:'+p.counts[k]+'"></i>':'';}).join('')+'</span><b>'+pct(p.rate)+'</b><span class="numbers">'+keys.map(function(k){return '<span title="'+e(S[k])+'">'+mark(k)+'<span class="sr">'+e(S[k])+': </span>'+(p.counts[k]||0)+'</span>';}).join('')+'</span>';
  h.push(brief?'<div class="trait">'+line+'</div>':'<button class="trait jump" data-pillar="'+e(p.id)+'">'+line+svg('chev')+'</button>');});
 h.push('</div></details></section>');
+if(D.components&&D.components.length){
+ h.push('<section id="components"><h2>'+tr('Composants','Components')+'</h2>');
+ (D.component_notes||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
+ D.components.forEach(function(part){
+  var keys=Object.keys(part.findings);
+  h.push('<details class="distribution"><summary>'+CHV+e(part.id)+' · '+e(part.role)+'</summary>');
+  h.push('<p class="lead">'+e(part.reason)+'</p><p class="note">'+tr('Application','Application')+' <code>'+e(part.app)+'</code> / <code>'+e(part.path)+'</code></p>');
+  if(!keys.length)h.push('<p>'+tr('Non évalué','Not assessed')+'</p>');
+  keys.forEach(function(key){
+   var detail=part.findings[key];
+   h.push('<p><strong>'+e(title[key]||key)+'</strong> '+stat(detail.status)+'</p><p class="note">'+e(detail.rationale)+' '+e(detail.evidence)+'</p>');
+  });
+  h.push('</details>');
+ });
+ h.push('</section>');
+}
+if(D.questions&&D.questions.length){
+ h.push('<details class="distribution"><summary>'+CHV+tr('Questions avant de déléguer','Before you delegate')+'</summary>');
+ D.questions.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
+ h.push('</details>');
+}
+if(D.delivery_rows&&D.delivery_rows.length){
+ h.push('<details class="distribution"><summary>'+CHV+tr('Détail des preuves','Evidence details')+'</summary>');
+ D.delivery_rows.forEach(function(line){h.push('<p class="note">'+e(line)+'</p>');});
+ h.push('</details>');
+}
+if(leaders.length&&checks.length){h.push('<section class="proof"><h2>'+e(d.proof)+'</h2><dl class="checks">');
+ checks.forEach(function(s){
+   var pair=s.split(/\s*:\s*/),what=pair.shift();
+   if(pair.length)h.push('<div><dt>'+e(what)+'</dt><dd>'+e(cap(pair.join(': ')))+'</dd></div>');
+ });
+ h.push('</dl>');
+ checks.forEach(function(s){if(!s.includes(':'))h.push('<p class="footnote">'+e(s)+'</p>');});
+ h.push('</section>');
+}
 if(D.apps.length>1){
   h.push(sec('apps',t.apps)+'<div class="app-compare">');
   D.apps.forEach(function(a){
@@ -203,7 +239,6 @@ if(D.apps.length>1){
 }
 
 h.push('</article>');
-var hasPlan=nx||d.choices.length||d.priorities.length||d.rest.length;
 var canSimulate=hasPlan&&!printing&&D.simulation&&D.simulation.length;
 var simulateLabel=tr('Simuler des corrections','Simulate fixes');
 if(hasPlan)h.push('<article class="page" id="next"><div class="plan-title"><h2>'+nextTitle+'</h2>'+

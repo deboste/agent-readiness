@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Without Python, give observations only, never a score. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf,svg] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.23.2"
+  version: "0.24.0"
   model: "Atlas AI SDLC foundations, https://sdlc.atlases.dev/fr/fondations/"
 ---
 
@@ -130,7 +130,10 @@ Keep any helper files inside `<out>/work` after collection.
    Keep measured test and CI durations separate from recommendations.
    Set `investigate` when proof must come first, even if some access was granted. Mark the
    most consequential gaps with `priority` (`risk` or `autonomy`) and write `impact` in the user's
-   language. Link the requested task to the project's maturity, exposure and actual evidence.
+   language. Even at level 5, lead with the two most useful decisions when the evidence supports
+   them. Write each impact as one short sentence about the task. Name the affected operation
+   and what could go wrong or become possible. Keep commands, proof and caveats in the detail.
+   Avoid repeating the same obstacle under both headings. Never invent a second gap.
    Use `unlocks` for other gaps this change enables, never to award their points. Leave it empty
    without a demonstrated link. Never rank a risk on its pillar alone.
    Set the `access` list at the top of the file to
