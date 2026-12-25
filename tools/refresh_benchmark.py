@@ -24,7 +24,7 @@ def refresh():
     marker = "var D=JSON.parse(document.getElementById('data').textContent);\n"
     if script.count(marker) != 1:
         raise ValueError("Check the reader's data loader before refreshing the study")
-    script = script.replace(marker, marker + CATALOGUE)
+    script = script.replace(marker, marker + f"D.render_version={json.dumps(version)};\n" + CATALOGUE)
     css = "\n".join(re.findall(r"<style>(.*?)</style>", source, re.S))
     pages = {}
     for path in sorted((STUDY / "reports").glob("*/*/index.html")):
@@ -49,9 +49,19 @@ def refresh():
         f"// Reader from Atlas Agent Readiness {version}, with the shared catalogue loaded separately.\n" + script
     )
     pages[STUDY / "report.css"] = f"/* Atlas Agent Readiness {version} · assets/report.html */\n" + css
+    for language in ("en", "fr"):
+        index = STUDY / language / "index.html"
+        page, count = re.subn(
+            r"(Atlas Agent Readiness</a> · )[0-9.]+</footer>",
+            lambda match: match[1] + version + "</footer>",
+            index.read_text(encoding="utf-8"),
+        )
+        if count != 1:
+            raise ValueError(f"Expected one footer in {index}")
+        pages[index] = page
     for path, content in pages.items():
         path.write_text(content, encoding="utf-8")
-    print(f"Refreshed {len(pages) - 2} benchmark reports with reader {version}")
+    print(f"Refreshed {len(pages) - 4} benchmark reports with reader {version}")
 
 
 if __name__ == "__main__":

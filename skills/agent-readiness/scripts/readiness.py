@@ -30,7 +30,7 @@ import components  # noqa: E402
 import delivery  # noqa: E402
 import observations  # noqa: E402
 
-VERSION = "0.23.1"
+VERSION = "0.23.2"
 RUBRIC = "atlas-v4"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
@@ -2884,7 +2884,7 @@ def digest(res):
                             "Each application must meet its own prerequisites. Shared prerequisites apply once per repository."))
     d["method"].append(("Évaluation" if lang == "fr" else "Assessment", t["assessment_rule"]))
     d["threshold_note"] = t["threshold_note"].format(thr=pct(thr, lang))
-    d["footer"] = t["footer"].format(v=res["skill_version"], source=tr(res["model"]["source"], lang))
+    d["footer"] = t["footer"].format(v=VERSION, source=tr(res["model"]["source"], lang))
     return d
 
 
@@ -3127,6 +3127,9 @@ def render_md(res, kind):
         if extra:
             L += ["", "## " + t["extensions"], ""] + table(extra)
     L += ["", "## " + t["method"]]
+    if res["skill_version"] != VERSION:
+        label = "Version du skill lors de l’audit" if lang == "fr" else "Skill version used for the assessment"
+        L += ["", "**" + label + "** " + escape_note(res["skill_version"])]
     for heading, text in d["method"]:
         L += ["", "### " + heading, "", text]
     if kind != "summary":
@@ -3138,8 +3141,7 @@ def render_md(res, kind):
         L += ["", cell(line)]
     L += [
         "",
-        "[Atlas Agent Readiness](%s) %s. [Atlas AI SDLC](%s) (CC BY 4.0)"
-        % (SKILL_URL, res["skill_version"], ATLAS_URL[lang]),
+        "[Atlas Agent Readiness](%s) %s. [Atlas AI SDLC](%s) (CC BY 4.0)" % (SKILL_URL, VERSION, ATLAS_URL[lang]),
         "",
     ]
     return "\n".join(L)
@@ -3202,6 +3204,7 @@ def render_html(res, kind):
         payload["warnings"] = delivery.lines(res)
         payload["delivery_rows"] = delivery.receipts(res)
         payload["tips"] = {a["id"]: advice(a, t) for a in res["actions"]}
+    payload["render_version"] = VERSION
     payload["questions"] = delivery.questions(res)
     if kind != "summary" and res.get("rubric") == RUBRIC:
         payload["simulation"] = simulation_rows(res)

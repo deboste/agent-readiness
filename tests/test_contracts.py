@@ -56,6 +56,27 @@ class Contracts(unittest.TestCase):
                     render(data, args)
                 self.assertFalse(dest.exists())
 
+    def test_rendering_old_results_preserves_the_assessment_version(self):
+        engine = runpy.run_path(str(CLI))
+        version = engine["VERSION"]
+        for lang in ("en", "fr"):
+            folder = ROOT / "docs/self-assessment" / lang
+            page = (folder / "report.html").read_text(encoding="utf-8")
+            data = json.loads(page.split('id="data"', 1)[1].split(">", 1)[1].split("</script>", 1)[0])
+            self.assertEqual(data["render_version"], version)
+            data.update(skill_version="0.1.0", render_version="0.2.0")
+            before = json.dumps(data)
+            for kind in ("full", "summary", "gaps"):
+                html = engine["render_html"](data, kind)
+                payload = json.loads(html.split('id="data"', 1)[1].split(">", 1)[1].split("</script>", 1)[0])
+                self.assertEqual(payload["skill_version"], "0.1.0")
+                self.assertEqual(payload["render_version"], version)
+                self.assertIn(version, payload["d"]["footer"])
+                md = engine["render_md"](data, kind)
+                self.assertIn("0.1.0", md.split("## " + data["t"]["method"])[-1])
+                self.assertIn(version, md.strip().splitlines()[-1])
+                self.assertEqual(json.dumps(data), before)
+
     def test_reader_matches_scored_data(self):
         for lang in ("en", "fr"):
             page = (ROOT / f"docs/self-assessment/{lang}/report.html").read_text(encoding="utf-8")

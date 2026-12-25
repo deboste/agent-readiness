@@ -4,6 +4,11 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.23.2 - 2026-12-25
+
+### Changes since v0.23.1
+- Report footers now identify the version that rendered the report. Method retains the version that assessed the repository, including when reopening older results.
+
 ## 0.23.1 - 2026-12-25
 
 ### Changes since v0.23.0
