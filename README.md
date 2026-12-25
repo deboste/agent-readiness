@@ -51,11 +51,11 @@ With the [skills CLI](https://github.com/vercel-labs/skills), add `-g` for all p
 
 ## How this repository scores
 
-**Level 5/5 for the contributor profile we tested, with 89% of the available points.** On December 25, 2026, we assessed [release 0.21.0](https://github.com/deboste/agent-readiness/tree/ac933d5fb49863a15ba1705e13b05d658ac76350) against the Atlas v4 rubric.
+**Level 5/5 for the contributor profile we tested, with 94% of the available points.** On December 25, 2026, we assessed [commit `6a608ef`](https://github.com/deboste/agent-readiness/tree/6a608ef88612b3017edda9dc54075cb4815987aa) against the Atlas v4 rubric.
 
-In an isolated clone, Codex CLI fixed the contributor guide and verified the patch without a human taking over. The same command could write a file inside the project and was blocked outside it. Required checks passed before all 20 merges we reviewed.
+Codex CLI fixed the repository badges and their accessible labels. The test failed before the fix and passed in both languages afterward without a human taking over. Required checks passed before all 20 merges we reviewed.
 
-We cleared level 5 by less than a point. Of 72 criteria, 8 were partial and 2 remain unverified. The result depends on the permissions and checks in the tested profile.
+Of 72 criteria, 49 passed, 7 were partial and 16 did not apply. The previous assessment used a different task, editing the contributor guide, so the scores are not directly comparable.
 
 [Explore the self-assessment](https://deboste.github.io/agent-readiness/self-assessment/en/report.html) · [Read the Markdown report](docs/self-assessment/en/report.md)
 
