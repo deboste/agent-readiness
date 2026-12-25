@@ -21,7 +21,7 @@ outputs:
     description: Assessed level or unknown
     value: ${{ steps.audit.outputs.level }}
   regressed:
-    description: true, false, or unchecked when there is no baseline
+    description: true, false, incomparable for different scopes or rules, or unchecked when there is no baseline
     value: ${{ steps.audit.outputs.regressed }}
 runs:
   using: composite

@@ -4,6 +4,12 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.21.0 - 2026-12-25
+
+### Added
+- Atlas v4 separates useful access, enforced limits and verified work on a specific task. It records technical handoffs separately from planned decisions.
+- The CLI and Action signal incomparable audits explicitly. Saved v3 findings keep their original rules. Use `collect --rubric atlas-v3` to extend an existing series.
+
 ### Changed
 - Links to Atlas AI SDLC use its new domain, [sdlc.atlases.dev](https://sdlc.atlases.dev/en/). Links in earlier reports redirect to it.
 

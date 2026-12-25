@@ -324,32 +324,32 @@
     },
     "3": {
       "can": {
-        "en": "The agent proposes changes the team can verify before merging.",
-        "fr": "L’agent propose un changement que l’équipe peut vérifier avant de l’intégrer."
+        "en": "The agent can do the work within enforced limits. Changes are checked before integration.",
+        "fr": "L’agent peut effectuer les opérations utiles. Les limites de son mandat s’appliquent et les changements sont contrôlés avant intégration."
       },
       "marks": {
-        "en": "Recent changes show that the required builds and tests ran. Secret scanning runs at least locally or on push. Check branch protection and review rules separately.",
-        "fr": "Les changements récents attestent que les compilations et les tests prévus ont été effectués. Un contrôle des secrets existe au minimum en local ou à l’envoi. La protection de la branche et les règles de revue se vérifient séparément."
+        "en": "Check the permissions of the agent doing the work. An outage or a verbal refusal proves no restriction. Verify secret detection and pre-merge checks too.",
+        "fr": "Vérifiez les droits de l’agent qui réalise la tâche. Une panne ou un refus verbal ne prouve aucune restriction. Contrôlez aussi les secrets et les tests avant intégration."
       }
     },
     "4": {
       "can": {
-        "en": "The team can identify tests that slow the agent down and diagnose failures.",
-        "fr": "L’équipe repère les tests qui ralentissent l’agent et peut diagnostiquer les échecs."
+        "en": "The agent fixes a defect, verifies the result and delivers it to the agreed stopping point.",
+        "fr": "L’agent corrige un défaut et livre le résultat vérifié jusqu’au point convenu."
       },
       "marks": {
-        "en": "The team uses test timings to speed up slow tests. Other signals include flaky tests, feedback time and, for deployed applications, errors and alerts.",
-        "fr": "Les durées des tests servent à accélérer les plus lents. On suit aussi les échecs intermittents, le délai de vérification et, pour une application déployée, les erreurs et les alertes."
+        "en": "Keep every attempt. The same test fails before the fix and passes afterwards. Local checks take under ten minutes. A planned review is compatible with autonomy.",
+        "fr": "Conservez toutes les tentatives. Le même test échoue avant la correction et réussit après. Les contrôles locaux prennent moins de dix minutes. Une revue prévue reste compatible avec l’autonomie."
       }
     },
     "5": {
       "can": {
-        "en": "Agents routinely propose maintenance changes the team can verify.",
-        "fr": "Des agents proposent régulièrement des correctifs de maintenance que l’équipe peut vérifier."
+        "en": "Repeated work shows the team can delegate maintenance and spot where people still need to step in.",
+        "fr": "Des interventions répétées montrent que l’équipe peut déléguer la maintenance et repérer les reprises nécessaires."
       },
       "marks": {
-        "en": "Agents open pull requests to fix stale documentation or remove unused code. Dependency bumps alone do not qualify. The team tracks regressions and user feedback where applicable.",
-        "fr": "Des PR traitent par exemple la documentation périmée ou le code inutilisé. Les seules mises à jour de dépendances ne suffisent pas. L’équipe suit les régressions et les retours des utilisateurs quand ils existent."
+        "en": "Review at least three distinct changes addressing two different causes, including a fix beyond dependency updates. A person can initiate the work. Check the instructions and review rework too.",
+        "fr": "Examinez au moins trois interventions distinctes pour deux causes différentes, dont une hors dépendances. Une demande humaine suffit pour démarrer. Vérifiez aussi les consignes et les reprises."
       }
     }
   }

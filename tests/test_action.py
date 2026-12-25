@@ -54,6 +54,10 @@ class Action(unittest.TestCase):
             self.assertNotIn(
                 "PRIVATE", out.read_text() + summary.read_text() + badge.read_text() + failed.stdout + failed.stderr
             )
+            data["access"] = ["files", "forge"]
+            fp.write_text(json.dumps(data))
+            self.assertEqual(action("findings.json", "base.json").returncode, 4)
+            self.assertIn("regressed=incomparable", out.read_text())
             (root / "link").symlink_to(fp)
             for invalid in ("../findings.json", "link", str(fp), ""):
                 self.assertNotEqual(action(invalid).returncode, 0)

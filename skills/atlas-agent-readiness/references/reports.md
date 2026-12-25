@@ -177,6 +177,11 @@ run `portfolio` into the same directory each time and the report lists the earli
 Lead with the level and its meaning. Then the facts that explain it, the shortest path to the
 next level, what stays unverified, and the file links. Do not paste the report.
 
-Version 0.20 writes findings@4. Use [scoped observations](observations.md).
+Version 0.21 writes findings@5 with Atlas v4. Findings@4 keep the v3 observation rules.
+With an explicit incompatible baseline, score writes results, omits numerical deltas
+and exits 4. Inspect `comparison.reasons` and `comparison.criteria` for changes to
+rules, profile, scope or evidence. A regression still exits 3 with --fail-on-regression.
+The possible level assumes missing evidence succeeds. It cannot override a known
+failed prerequisite. Keep that upper bound separate from the demonstrated level. Use [scoped observations](observations.md).
 Older findings (1 through 3) replay their recorded decisions. Never change a schema
 label to upgrade an audit. Start a new baseline when rules, profile, scope or access change.

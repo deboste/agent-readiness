@@ -9,6 +9,8 @@ récupérez-les dans le répertoire de travail sous les noms `audit/current.json
 avec Python 3.9 ou plus récent et la grille Atlas par défaut. Elle ne lance aucun
 agent et ne parcourt pas le dépôt.
 
+La version 0.20.0 de l’exemple lit les audits v3. Pour la v4, épinglez la révision de la version 0.21.0 ou ultérieure. Le code 4 signale une comparaison impossible.
+
 ```yaml
 # Dans jobs.<job>.steps, après récupération des deux fichiers privés
 - uses: deboste/agent-readiness@v0.20.0
@@ -23,7 +25,7 @@ agent et ne parcourt pas le dépôt.
   run: test -s "$BADGE"
 ```
 
-Omettez `baseline` pour un seul audit. Utilisez des fichiers findings@4 pour le
+Omettez `baseline` pour un seul audit. Utilisez des fichiers findings@5 (Atlas v4) ou findings@4 (Atlas v3) pour le
 même dépôt, les mêmes applications, le même profil, les mêmes accès et la même
 couverture des preuves. Indiquez des chemins relatifs sans lien symbolique.
 La limite est de 32 Mio par fichier. L’action ne lit ni critères personnalisés ni
@@ -31,7 +33,7 @@ configuration du projet.
 
 L’étape échoue si les preuves sont invalides, si les audits sont incompatibles
 ou si un critère comptabilisé régresse, même à niveau constant. Le résumé affiche
-le niveau. Les sorties sont `level` (0 à 5 ou unknown), `regressed` (true, false ou
+le niveau. Les sorties sont `level` (0 à 5 ou unknown), `regressed` (true, false, incomparable ou
 unchecked) et `badge` (chemin du SVG local qui affiche le niveau seul). Relisez
 le badge avant publication. L’action ne transfère aucun fichier. Limitez les
 permissions à la lecture. Gardez les audits privés hors des tâches issues de forks.

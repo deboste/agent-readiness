@@ -423,11 +423,17 @@ STORY = {
         "`gh pr list --state merged --limit 30 --json commits`",
         "Écrire dans CONTRIBUTING.md que tout travail d’agent garde sa ligne `Co-Authored-By`, et ajouter l’étiquette `agent`.",
     ),
-    "gov-maintenance-agents": (
-        F,
-        "Aucun workflow planifié ne lance un agent.",
-        "`.github/workflows/` ne contient que `ci.yml`",
+    "env-task-access": (
+        P,
+        "Le profil a permis de modifier le calcul et de lancer le test ciblé.",
+        "Essai isolé sur le total de commande.",
     ),
+    "loop-independent-task": (
+        P,
+        "L’agent a livré le correctif vérifié. La fusion reste à la charge de l’équipe.",
+        "Le test du total échoue avant la correction et passe après.",
+    ),
+    "gov-maintenance-agents": (U, "Aucun historique des interventions à la demande ou sur événement.", ""),
     "gov-readiness-tracked": (
         P,
         "L’historique de cette évaluation est versionné : 5 évaluations depuis septembre.",

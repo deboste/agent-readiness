@@ -107,14 +107,34 @@ def build(lang, work, check):
                     e["proof"] = "run"
         else:
             put(cid, f, v)
-    t.observations_for_fixture(d)
+
+    def example_observations(data):
+        t.observations_for_fixture(data)
+        data["controller"] = "Acme"
+        plan = data["execution"]
+        if lang == "fr":
+            plan.update(
+                profile="contributeur",
+                environment="copie isolée",
+                task="corriger le total de commande",
+                stop="correctif vérifié",
+            )
+        import runpy
+
+        mandate = runpy.run_path(str(t.SCRIPT.with_name("observations.py")))["mandate"](data)
+        for cid in ("env-task-access", "sec-agent-permissions", "loop-independent-task"):
+            obs = data["findings"][cid].get("observation")
+            if obs:
+                obs.update(subject="Acme", mandate=mandate)
+
+    example_observations(d)
     (r / "findings.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
     hist, tmp = r / "history.jsonl", out / "tmp"
     tmp.mkdir()
     for date, sha, then in story.EARLIER:
         o = json.loads(json.dumps(d))
         o["repo"]["commit"] = sha + "0" * 33
-        t.observations_for_fixture(o)
+        example_observations(o)
         for cid, st in then.items():
             f = o["findings"][cid]
             for e in f["apps"].values() if "apps" in f else [f]:

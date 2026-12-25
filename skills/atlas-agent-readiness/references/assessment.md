@@ -25,7 +25,7 @@ that could disclose them. Missing ignore patterns alone do not prove an exposure
 
 Use one snapshot of each scored unit and its inherited configuration. Record the source,
 what it establishes and what remains unreadable. Do this before consulting earlier scores.
-In `findings@4`, thirteen criteria include `basis_options`. Copy one key to `basis` next to
+In `findings@4` and `findings@5`, thirteen criteria include `basis_options`. Copy one key to `basis` next to
 `status` (per app where applicable). Use the most specific supported case. The validator
 checks the pair against the bundled rules, not the editable list. It cannot verify your reading.
 Use `insufficient_evidence` only for an unresolved fact without a more specific case;
@@ -120,9 +120,9 @@ criterion first. Do not equate missing local files with the absence of a hosted 
 ### Evidence at higher levels
 
 - `loop-full-check-under-10min` uses elapsed time for the complete documented local suite on a representative machine. Ten minutes is an Atlas benchmark, not an industry standard. A CI duration or targeted run cannot prove it. Record the command, machine and result, or leave it unverified.
-- `obs-reproduce-failure` needs a recorded failure and a matching replay. A passing run alone proves neither failure nor reproducibility. Do not induce failures in the assessed repository.
+- `obs-reproduce-failure` needs a recorded failure and a matching replay. A passing run alone proves neither failure nor reproducibility. Do not induce failures in the assessed repository. Record recovery separately under `loop-independent-task`. Keep the original test active and verify that no assertion or required check was weakened.
 - A documentation link check does not validate agent instructions. Check actual paths and commands for `x-ctx-instructions-validated`. Do not run instructions from an untrusted repository.
-- For maintenance, inspect actual proposed changes, not merely a schedule. Distinguish bot dependency updates from other fixes and separate usage totals from reviewed outcomes.
+- For maintenance, inspect actual changes initiated on demand, by events or on a schedule. A configured job alone earns nothing. Distinguish bot dependency updates from other fixes and separate usage totals from reviewed outcomes.
 
 ## Advice is separate from the verdict
 

@@ -28,8 +28,8 @@ from typing import TypedDict
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import observations  # noqa: E402
 
-VERSION = "0.20.0"
-RUBRIC = "atlas-v3"
+VERSION = "0.21.0"
+RUBRIC = "atlas-v4"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
 SKILL_DIR = Path(__file__).resolve().parent.parent
@@ -46,7 +46,9 @@ HISTORY_SHOWN = 24
 STALE_DAYS = 30
 
 
-FINDINGS = "agent-readiness/findings@4"
+V4_SCHEMA = "agent-readiness/findings@5"
+V3_SCHEMA = "agent-readiness/findings@4"
+FINDINGS = V4_SCHEMA
 V3 = "agent-readiness/findings@3"
 PREVIOUS_FINDINGS = "agent-readiness/findings@2"
 LEGACY_FINDINGS = "agent-readiness/findings@1"
@@ -146,7 +148,7 @@ CASES = {
         "no_sensitive_path": "na",
     },
 }
-CASE_SETS = {FINDINGS: CASES, V3: CASES, PREVIOUS_FINDINGS: PREVIOUS_CASES, LEGACY_FINDINGS: {}}
+CASE_SETS = {V4_SCHEMA: CASES, V3_SCHEMA: CASES, V3: CASES, PREVIOUS_FINDINGS: PREVIOUS_CASES, LEGACY_FINDINGS: {}}
 READ_ONLY_CASES = (
     "configuration_only",
     "local_verified_remote_unreadable",
@@ -293,9 +295,30 @@ def load_config(repo, explicit=None):
     return {}
 
 
+def catalogue_json(name):
+    """Restore the frozen v3 rules, including their original fingerprint and display text."""
+    current = load_json(CRIT_DIR / (name + ".json"))
+    if RUBRIC != "atlas-v3":
+        return current
+    legacy = load_json(CRIT_DIR / "legacy-v3.json")
+    if name == "model":
+        return legacy["model"]
+    if name == "atlas":
+        items = [legacy["changed"].get(c["id"], c) for c in current["criteria"]]
+        current["criteria"] = [item for item in items if item]
+    if name == "guide":
+        current.update(legacy["guide"])
+        for key, criterion in legacy["changed"].items():
+            if not criterion:
+                current.pop(key, None)
+    if name == "explain":
+        current["levels"] = legacy["levels"]
+    return current
+
+
 def load_catalogue(config=None):
     config = config or {}
-    model = load_json(CRIT_DIR / "model.json")
+    model = catalogue_json("model")
     if model["rubric"] != RUBRIC:
         die("Incompatible rubric and engine")
     pillars = {p["id"] for p in model["pillars"]}
@@ -303,7 +326,7 @@ def load_catalogue(config=None):
             config.get("threshold", model["threshold"]) != model["threshold"] or
             config.get("unknown", "fail") != "fail" or config.get("pillars")):
         die("The scoring rules are fixed. Remove profile, count_custom, threshold, unknown and pillars overrides.")
-    data = load_json(CRIT_DIR / "atlas.json")
+    data = catalogue_json("atlas")
     crits = [dict(c, origin="atlas") for c in data["criteria"]]
     for c in config.get("criteria", []):
         c = dict(c)
@@ -1120,7 +1143,7 @@ def cmd_collect(args):
                 entry["gate"] = ""
             for unit in entry["apps"].values() if "apps" in entry else [entry]:
                 unit["basis"] = None
-        if c["id"] in observations.REQUIRED:
+        if c["id"] in observations.REQUIRED or (FINDINGS == V4_SCHEMA and c["id"] in observations.SCOPED):
             entry["observation"] = None
         findings[c["id"]] = entry
     template = {
@@ -1145,6 +1168,13 @@ def cmd_collect(args):
         ],
         "findings": findings,
     }
+    if FINDINGS == V4_SCHEMA:
+        template["execution"] = dict(
+            profile="", environment="", task="", operations=[], acceptance="", reserved="", stop=""
+        )
+        template["howto"] += (
+            " For mission evidence fill controller and execution before running snapshot. Leave empty when unknown."
+        )
     write_json(fpath, template)
 
     print("repository : %s  (%s files%s)" % (repo.name, len(files), ", truncated" if truncated else ""))
@@ -1190,7 +1220,7 @@ def normalise_findings(data, crits, apps):
     if data.get("rubric") != RUBRIC:
         die("Incompatible findings. Run collect in a new directory.")
     schema = data.get("schema")
-    if schema not in CASE_SETS:
+    if schema not in CASE_SETS or (schema == V4_SCHEMA) != (RUBRIC == "atlas-v4"):
         die("Unsupported findings schema. Run collect in a new directory.")
     assessor = data.get("assessor")
     if assessor is not None and (
@@ -1215,7 +1245,9 @@ def normalise_findings(data, crits, apps):
             die("gate requires findings@3. Do not relabel an assessment.")
 
     if schema != FINDINGS and ("snapshot" in data or any(f.get("observation") for f in raw.values())):
-        die("Scoped observations require findings@4. Do not relabel an assessment.")
+        die(
+            "Scoped observations require findings@4 or findings@5 with the matching rubric. Do not relabel an assessment."
+        )
 
     def check(where, f, options):
         if schema == FINDINGS:
@@ -1481,7 +1513,7 @@ def rules_fingerprint(crits, threshold, points, schema):
     rows = [[c.get(k) for k in ("id", "level", "pillar", "scope", "origin", "pass", "na", "minimum")] for c in crits]
     rules = [rows, threshold, points]
     if schema == FINDINGS:
-        rules.append("scoped-observations-v1")
+        rules.append("scoped-observations-v2" if schema == V4_SCHEMA else "scoped-observations-v1")
     if CASE_SETS[schema]:
         rules.append({cid: basis_options(cid, CASE_SETS[schema]) for cid in CASE_SETS[schema]})
     blob = json.dumps(rules, sort_keys=True, ensure_ascii=False, default=str)
@@ -1552,6 +1584,30 @@ def history_entry(out):
 def comparable(a, b):
     """Two assessments compare only when they count the same things the same way."""
     return bool(a.get("scope_id")) and series(a) == series(b)
+
+
+def describe_difference(before, after):
+    reasons = [
+        key for key in ("rubric", "rules", "mandate_id", "access", "profile") if before.get(key) != after.get(key)
+    ]
+    if before.get("scope_id") != after.get("scope_id"):
+        reasons.append("scope")
+    previous = {r["id"]: r for r in before["criteria"]}
+    changes = {cid: "removed" for cid in previous.keys() - {r["id"] for r in after["criteria"]}}
+    for row in after["criteria"]:
+        cid = row["id"]
+        old = previous.get(cid)
+        if not old or "rules" in reasons or "rubric" in reasons:
+            changes[cid] = "reassess"
+        elif row["status"] == "unknown" and old["status"] != "unknown":
+            changes[cid] = "evidence_missing"
+        elif old["status"] == "unknown" and row["status"] != "unknown":
+            changes[cid] = "new_evidence"
+        elif row["status"] != old["status"]:
+            changes[cid] = "verdict_changed"
+        elif row.get("proof") != old.get("proof"):
+            changes[cid] = "proof_changed"
+    return dict(state="incomparable", reasons=reasons or ["scope"], criteria=changes)
 
 
 def same_state(a, b):
@@ -1698,8 +1754,12 @@ LEGACY_PASS = {
 def cmd_snapshot(args):
     data = load_json(args.findings)
     if data.get("schema") != FINDINGS or any(f.get("observation") for f in data["findings"].values()):
-        die("Use a fresh findings@4 template before recording observations.")
-    print(observations.snapshot(data["repo"], data["apps"]))
+        die("Use a fresh findings template before recording observations.")
+    snapshot = observations.snapshot(data["repo"], data["apps"])
+    if FINDINGS == V4_SCHEMA:
+        print(json.dumps(dict(snapshot=snapshot, mandate=observations.mandate(data))))
+    else:
+        print(snapshot)
 
 
 def cmd_score(args):
@@ -1965,6 +2025,17 @@ def cmd_score(args):
         },
     }
     out["scope_id"] = assessment_scope(repo_meta, scored_apps, results)
+    if FINDINGS == V4_SCHEMA:
+        plan = data.get("execution")
+        scope = observations.mandate(data)
+        if out["scope_id"]:
+            out["scope_id"] = identity([out["scope_id"], scope])
+        out["mandate_id"] = scope
+        optimistic = [(lv, p + u, m, 0) for lv, p, m, u in rows]
+        possible_gates = {lv: dict(g, pending=[]) for lv, g in gates.items()}
+        _, ceiling = level_table(optimistic, threshold, possible_gates)
+        out["level"]["possible"] = max(achieved, ceiling)
+        out["delegation"] = observations.delegation(data, plan, findings)
     if data["schema"] == FINDINGS and not problems:
         out["integration_sample"] = observations.notes(data)
         if out["integration_sample"] is not None and out["integration_sample"]["total"] < 20:
@@ -1976,10 +2047,15 @@ def cmd_score(args):
     out["strategies"] = strategies(out, crits, assessed, scored_apps, points, args.simulate)
     dest = Path(args.out)
     target_file = dest if dest.suffix == ".json" else dest / "results.json"
-    if args.previous:
-        prev = load_json(args.previous)
-        if not comparable(prev, out):
+    prev = load_json(args.previous) if args.previous else None
+    if prev is not None and not comparable(prev, out):
+        if FINDINGS == V4_SCHEMA or prev.get("rubric") == "atlas-v4":
+            out["comparison"] = describe_difference(prev, out)
+            print("Incomparable assessments. Keep separate baselines.", file=sys.stderr)
+            prev = None
+        else:
             die("Cannot compare different or unknown scopes, profiles, rules or access. Keep separate baselines.")
+    if prev is not None:
         out["previous"] = diff_previous(
             {r["id"]: (r.get("points", 0), r.get("max", 0)) for r in prev.get("criteria", [])},
             {"generated": prev.get("generated"), "commit": prev.get("repo", {}).get("commit"),
@@ -1996,7 +2072,7 @@ def cmd_score(args):
                     rows.pop(idx)
                 break
         earlier = [h for h in rows if comparable(h, entry)]
-        if earlier and "previous" not in out:
+        if earlier and not args.previous:
             last = earlier[-1]
             out["previous"] = diff_previous({k: (v[1], v[2]) for k, v in (last.get("criteria") or {}).items()}, last, out)
         rows.append(entry)
@@ -2026,6 +2102,8 @@ def cmd_score(args):
     if args.fail_under is not None and achieved < args.fail_under:
         print("level %s is under the required level %d" % (display_level(established(out["level"])), args.fail_under), file=sys.stderr)
         sys.exit(3)
+    if out.get("comparison"):
+        sys.exit(4)
     if out.get("previous", {}).get("regressed") and args.fail_on_regression:
         print("regressed: %s" % ", ".join(out["previous"]["regressed"]), file=sys.stderr)
         sys.exit(3)
@@ -2442,7 +2520,7 @@ def cell(s):
 
 def study_cards(lang):
     """Examples illustrate the rule. Only the original rule participates in scoring."""
-    guides = load_json(CRIT_DIR / "guide.json")
+    guides = catalogue_json("guide")
     cards = {}
     for c in load_catalogue()[1]:
         card = dict(guides[c["id"]][lang])
@@ -2654,7 +2732,7 @@ def digest(res):
     order = ["files", "forge", "exec", "external", "interview"]
     access = [acc(k) for k in sorted(res.get("access") or ["files"], key=lambda k: order.index(k) if k in order else len(order))]
     date = long_date(res["generated"], lang)
-    profile = "Atlas" if res.get("rubric") == RUBRIC else res["profile"]
+    profile = "Atlas " + RUBRIC[-2:] if res.get("rubric") == RUBRIC else res["profile"]
     rights = access[0] if len(access) == 1 else t["list_sep"].join(access[:-1]) + t["and"] + access[-1]
     d["meta_line"] = t["meta_line"].format(date=date, commit=commit, profile=profile, access=rights,
                                             by=t["meta_by"].format(who=who) if who else "")
@@ -2670,6 +2748,13 @@ def digest(res):
         d["meta_line"] += " " + t["shallow"]
         d["metadata"].append((t["trend"], t["shallow"]))
     d["provisional"] = t["provisional"] if lv["provisional"] else ""
+    if res.get("comparison"):
+        note = (
+            "Comparaison suspendue. Le barème, le périmètre ou les preuves diffèrent."
+            if lang == "fr"
+            else "Comparison suspended. Rules, scope or evidence differ."
+        )
+        d["provisional"] = (d["provisional"] + " " + note).strip()
     p = res.get("previous")
     if p:
         when = (p.get("generated") or "")[:10]
@@ -2707,6 +2792,74 @@ def digest(res):
     return d
 
 
+def delegation_lines(res):
+    facts = res.get("delegation")
+    if not facts:
+        return []
+    fr = res["lang"] == "fr"
+    status = res["model"]["statuses"]
+    lines = []
+    if facts.get("task"):
+        template = (
+            "{executor} ({profile}, {environment}) / Mission : {task} / Point d’arrêt : {stop}"
+            if fr
+            else "{executor} ({profile}, {environment}) was assigned the following task: {task}. Expected delivery: {stop}."
+        )
+        lines.append(template.format(**facts))
+    else:
+        lines.append("Profil exécutant et mission non vérifiés." if fr else "Executor profile and task unverified.")
+    labels = (
+        ("Accès nécessaires", "Limites techniques", "Livraison") if fr else ("Task access", "Boundaries", "Delivery")
+    )
+    lines.append(
+        " / ".join(
+            label + (" : " if fr else ": ") + status[facts[k]].lower()
+            for label, k in zip(labels, ("access", "boundary", "delivery"))
+        )
+    )
+    if facts.get("attempts"):
+        stage = facts["stage"]
+        reason = facts["blocker"]
+        count, handoffs = facts["attempts"], facts["handoffs"]
+        if fr:
+            stage = dict(zip(observations.STAGES, ("confiée", "commencée", "modifiée", "vérifiée", "livrée")))[stage]
+            reason = dict(
+                zip(observations.BLOCKERS, ("aucun", "dépôt", "permissions", "harnais", "décision", "inconnu"))
+            )[reason]
+            tries = "1 tentative" if count == 1 else f"{count} tentatives"
+            help_text = (
+                "sans reprise technique"
+                if not handoffs
+                else "avec une reprise technique"
+                if handoffs == 1
+                else f"avec {handoffs} reprises techniques"
+            )
+            line = f"Mission {stage} en {tries}, {help_text}."
+            if facts["blocker"] != "none":
+                line += f" Blocage : {reason}."
+        else:
+            tries = "1 attempt" if count == 1 else f"{count} attempts"
+            help_text = (
+                "no technical handoffs"
+                if not handoffs
+                else "one technical handoff"
+                if handoffs == 1
+                else f"{handoffs} technical handoffs"
+            )
+            line = f"Task {stage} in {tries} with {help_text}."
+            if reason != "none":
+                line += f" Blocker: {reason}."
+        lines.append(line)
+    if res["level"]["possible"] > res["level"]["achieved"]:
+        n = res["level"]["possible"]
+        lines.append(
+            f"Si toutes les vérifications manquantes réussissent, le niveau pourrait atteindre {n}/5."
+            if fr
+            else f"If all missing checks pass, the level could reach {n}/5."
+        )
+    return lines
+
+
 def render_md(res, kind):
     d = digest(res)
     lang, t = d["lang"], T[d["lang"]]
@@ -2714,6 +2867,9 @@ def render_md(res, kind):
     titles = {r["id"]: r["title"] for r in res["criteria"]}
     code = lambda ids: t["list_sep"].join("%s (`%s`)" % (titles.get(i, i), i) for i in ids) or t["none_list"]
     L = ["# " + d["title"], "", ("**%s** %s" % (d["verdict"], d["summary"])).strip(), "", d["rate_line"] + " " + d["gap_line"], "", d["meta_line"]]
+    if kind != "summary":
+        for line in delegation_lines(res):
+            L.extend(["", cell(re.sub(r"([\\[\]*_<>!`])", r"\\\1", line))])
     if d.get("proof"):
         L += ["", "**" + d["proof"] + "**", ""] + ["- " + line for line in d["check_lines"]]
     if d.get("risk"):
@@ -2888,7 +3044,7 @@ def render_html(res, kind):
         payload = dict(summary_data(res, html=True), t=t, skill_version=res["skill_version"])
     else:
         payload = dict(res, t=t, report_kind=kind, d=digest(res))
-        payload.pop("rubric", None)
+        payload["delegation_lines"] = delegation_lines(res)
         payload["tips"] = {a["id"]: advice(a, t) for a in res["actions"]}
     if kind != "summary" and res.get("rubric") == RUBRIC:
         payload["simulation"] = simulation_rows(res)
@@ -2985,6 +3141,8 @@ def render_share(res, args):
         label = ("Niveau indéterminé" if fr else "Level unknown") if unknown else ("Niveau %d/5" if fr else "Level %d/5") % n
         if provisional and not unknown:
             label += " (provisoire)" if fr else " (provisional)"
+        if res.get("rubric") == "atlas-v4":
+            label = "v4 · " + label
         lines.append(label)
     if "coverage" in fields:
         totals = {k: res["totals"][k] for k in ("pass", "partial", "fail", "unknown", "na")}
@@ -3420,7 +3578,7 @@ def cmd_explain(args):
         relocalize(res, lang)
         guidance(res)
     e, t = EXPLAIN.get(lang, EXPLAIN["en"]), T.get(lang, T["en"])
-    ex = load_json(CRIT_DIR / "explain.json") if (CRIT_DIR / "explain.json").is_file() else {"pillars": {}, "levels": {}}
+    ex = catalogue_json("explain") if (CRIT_DIR / "explain.json").is_file() else {"pillars": {}, "levels": {}}
     by_id = {c["id"]: c for c in crits}
     pillars = {p["id"]: p for p in model["pillars"]}
     levels = {l["level"]: l for l in model["levels"]}
@@ -3663,7 +3821,17 @@ def main(argv=None):
     p.add_argument("--lang", choices=["en", "fr"], default="en")
     p.set_defaults(fn=cmd_catalogue)
 
+    for name in ("collect", "catalogue", "explain"):
+        sub.choices[name].add_argument("--rubric", choices=("atlas-v3", "atlas-v4"), default="atlas-v4")
     args = ap.parse_args(argv)
+    global RUBRIC, FINDINGS
+    rubric = getattr(args, "rubric", "atlas-v4")
+    path = getattr(args, "findings", None) or getattr(args, "results", None)
+    if path and args.cmd != "portfolio":
+        document = load_json(path)
+        rubric = document.get("rubric", "atlas-v3" if document.get("schema") == V3_SCHEMA else None)
+    RUBRIC = "atlas-v3" if rubric == "atlas-v3" else "atlas-v4"
+    FINDINGS = V3_SCHEMA if RUBRIC == "atlas-v3" else V4_SCHEMA
     if not getattr(args, "fn", None):
         ap.print_help()
         return 2

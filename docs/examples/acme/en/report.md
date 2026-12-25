@@ -2,9 +2,15 @@
 
 **Level 2 of 5, Locally verifiable.** The agent isolates a test and checks its fix before sharing code.
 
-Overall score: 46% of the available points across 70 criteria. Level 3 (Guarded): 38% earned, 80% required. You need 17 more points. That means improving your score on at least 12 criteria. Required: Agent permissions enforced by configuration, Checks on merged changes. You cleared the threshold for level 2 by less than a point. One more partial result would put you below it. Level 3: 15/40.
+Overall score: 47% of the available points across 72 criteria. Level 3 (Guarded): 40% earned, 80% required. You need 16.6 more points. That means improving your score on at least 12 criteria. Required: Enforced task boundaries, Checks on merged changes. You cleared the threshold for level 2 by less than a point. One more partial result would put you below it. Level 3: 17/42.
 
-Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas. Access: repository files, Git hosting service and command execution.
+Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas v4. Access: repository files, Git hosting service and command execution.
+
+Acme (developer, isolated clone) was assigned the following task: Fix order totals. Expected delivery: verified diff.
+
+Task access: pass / Boundaries: fail / Delivery: pass
+
+Task delivered in 1 attempt with no technical handoffs.
 
 **Verification status**
 
@@ -21,7 +27,7 @@ Here’s one way to reach level 3 in 12 steps. You must meet all prerequisites. 
 
 | Action | What to do | Who |
 |---|---|---|
-| Required: Agent permissions enforced by configuration `sec-agent-permissions` | Propose a rule that protects `.env` files and prevents edits to `packages/ui/generated`. Check that the active profile denies writes to `packages/ui/generated`. | agent with your input |
+| Required: Enforced task boundaries `sec-agent-permissions` | Propose a rule that protects `.env` files and prevents edits to `packages/ui/generated`. Check that the active profile denies writes to `packages/ui/generated`. | agent with your input |
 | Required: Checks on merged changes `ci-on-push` | Read only. Of the last 20 changes, count those whose checks passed on the relevant revision before integration, not afterwards. At least 16 must qualify. Record missing results separately. Match the `ci.yml` build and test jobs for the web app and API to each change and check their completion times. | check evidence first |
 | One way to reach the threshold: Contract tests `tests-contract` | Add consumer or schema contract tests for each inter-service interface. | agent with your input |
 | One way to reach the threshold: Architecture decision records `ctx-adr` | Create docs/adr/ with a template. Write the first records from decisions the team states; never invent a rationale. | agent with your input |
@@ -34,7 +40,7 @@ Here’s one way to reach level 3 in 12 steps. You must meet all prerequisites. 
 | One way to reach the threshold: Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | team or administrator |
 | One way to reach the threshold: Integration or end-to-end tests `tests-integration-e2e` | Extend `apps/api/tests/integration/test_orders.py` to cover refunds and exports. Run the API integration suite and confirm the refund balance and the exported order IDs. | agent with your input |
 
-Remaining checks for level 3: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review policy (`gov-risk-based-review`, interview). If any of these checks fail, the plan may fall short.
+Remaining checks for level 3: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review (`gov-risk-based-review`, interview). If any of these checks fail, the plan may fall short.
 
 ## Compare scenarios
 
@@ -42,9 +48,9 @@ These projections assume the listed fixes work. Unverified criteria keep their c
 
 ### Reach the next level
 
-Level 2 to 3. L3: 38% to 80%.
+Level 2 to 3. L3: 40% to 81%.
 
-- Agent permissions enforced by configuration
+- Enforced task boundaries
 - Checks on merged changes
 - Contract tests
 - Architecture decision records
@@ -73,14 +79,14 @@ Level unchanged (2). L2: 82% to 85%.
 
 To decide what to delegate safely, review these risks and obstacles first, regardless of level.
 
-- **Reduce risk**: Agent permissions enforced by configuration `sec-agent-permissions`. The agent can still edit generated code despite the rule in AGENTS.md. Propose a rule that protects `.env` files and prevents edits to `packages/ui/generated`. Check that the active profile denies writes to `packages/ui/generated`.
+- **Reduce risk**: Enforced task boundaries `sec-agent-permissions`. The agent can still edit generated code despite the rule in AGENTS.md. Propose a rule that protects `.env` files and prevents edits to `packages/ui/generated`. Check that the active profile denies writes to `packages/ui/generated`.
 - **Help agents work independently**: One-command setup `env-one-command-setup`. End-to-end order tests need the API as well as the web app. Add a `setup` script that runs `pnpm install` then `uv sync`, and a `.env.example` at the root.
 
 Ask your agent to explain a finding, check the evidence, propose a change on a branch or draft tickets. Choose the scope before any edits or publication.
 
 ## Since the assessment of 30 November 2026
 
-Your level is unchanged (2). Your score changed from 45% to 46%.
+Your level is unchanged (2). Your score is unchanged at 47%.
 
 - Improved: Issue templates (`tasks-issue-templates`)
 - Regressed: Small PRs (`ci-small-prs`)
@@ -90,11 +96,11 @@ Your level is unchanged (2). Your score changed from 45% to 46%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31% | 0.20.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 36% | 0.20.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.20.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.20.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.20.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.21.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 38% | 0.21.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 42% | 0.21.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 47% | 0.21.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 47% | 0.21.0 |
 
 ## Levels
 
@@ -102,23 +108,23 @@ Your level is unchanged (2). Your score changed from 45% to 46%.
 |---|---|---|---|---|---|
 | 1 | Runnable (8 from files, 2 run locally) | 10/10 (100%) | 80% | yes | 5 |
 | 2 | Locally verifiable (18 from files, 2 run locally) | 24.5/30 (82%) | 80% | yes | 15 |
-| 3 | Guarded (19 from files, 5 unconfirmed) | 15/40 (38%) | 80% | no | 20 |
-| 4 | Fast and observable (25 from files, 4 unconfirmed) | 11.5/40 (29%) | 80% | no, provisional | 20 |
-| 5 | Self-maintaining (8 from files, 2 unconfirmed) | 3/20 (15%) | 80% | no | 10 |
+| 3 | Guarded (20 from files, 5 unconfirmed) | 17/42 (40%) | 80% | no | 21 |
+| 4 | Autonomous on a routine task (26 from files, 4 unconfirmed) | 13.5/42 (32%) | 80% | no, provisional | 21 |
+| 5 | Sustained autonomy (7 from files, 3 unconfirmed) | 3/20 (15%) | 80% | no, provisional | 10 |
 
 ## Pillars
 
 | Pillar | Points | Pass | Partial | Fail | Not verified |
 |---|---|---|---|---|---|
-| Reproducible environment | 56% | 3 | 3 | 1 | 1 |
-| Local feedback loop | 79% | 5 | 1 | 1 | 0 |
+| Reproducible environment | 61% | 4 | 3 | 1 | 1 |
+| Local feedback loop | 81% | 6 | 1 | 1 | 0 |
 | Tests | 50% | 1 | 2 | 2 | 0 |
 | Code quality and architecture | 50% | 1 | 2 | 2 | 0 |
 | Shift-left security | 42% | 3 | 3 | 3 | 1 |
 | Continuous integration and delivery | 50% | 2 | 3 | 1 | 1 |
 | Documentation and context | 36% | 4 | 0 | 6 | 1 |
 | Observability | 22% | 0 | 3 | 3 | 2 |
-| Governance and review | 30% | 1 | 1 | 1 | 2 |
+| Governance and review | 30% | 1 | 1 | 0 | 3 |
 | Tickets and task discovery | 67% | 2 | 0 | 1 | 0 |
 | Production feedback | 0% | 0 | 0 | 0 | 1 |
 
@@ -126,8 +132,8 @@ Your level is unchanged (2). Your score changed from 45% to 46%.
 
 | Application | Kind | Stack | Level | Points |
 |---|---|---|---|---|
-| `apps/api` | app | FastAPI, Python, SQL | 1, Runnable | 45% |
-| `apps/web` | app | Next.js, React, TypeScript, JavaScript | 2, Locally verifiable | 47% |
+| `apps/api` | app | FastAPI, Python, SQL | 1, Runnable | 47% |
+| `apps/web` | app | Next.js, React, TypeScript, JavaScript | 2, Locally verifiable | 49% |
 | `packages/ui` | lib | TypeScript | not scored |  |
 
 ## Other actions
@@ -164,21 +170,20 @@ Every other failed or partial criterion, grouped by level.
 | Structured logs readable locally `obs-structured-logs` | Adopt a structured logger, replace print-style logging, and document how to read logs locally. | agent with your input |
 | App runnable and drivable locally `obs-run-locally` | Add a dev command that starts the app and its services, and document how an agent drives it (browser tool, seeded account). | agent with your input |
 
-### Level 5 (7 actions)
+### Level 5 (6 actions)
 
 | Action | What to do | Who |
 |---|---|---|
 | Instruction file validated automatically `x-ctx-instructions-validated` | Add a check that verifies every path and task named in AGENTS.md. | agent after approval |
-| Maintenance agents `gov-maintenance-agents` | Schedule an agent workflow that opens small PRs for documentation drift and clean-up. | agent with your input |
-| Agent hooks run fast checks `x-loop-agent-hooks` | Add a post-edit or stop hook to the agent configuration that runs the fast check target. | agent after approval |
+| Automatic feedback `x-loop-agent-hooks` | Verify the effect of a known failure in an authorized fixture. | agent after approval |
 | Stale documentation detected automatically `ctx-doc-freshness-check` | Add a link and path checker (lychee or equivalent) to CI and on a schedule. | agent after approval |
 | Team skills versioned with an owner `ctx-team-skills` | Move shared skills into the repository and add a CODEOWNERS entry for each. | agent with your input |
-| Tickets can be handed to an agent `x-tasks-agent-dispatch` | Add a workflow that starts the agent on a labelled or assigned ticket. | agent with your input |
+| Traceable delegation `x-tasks-agent-dispatch` | Follow a request from assignment to the first action. | agent with your input |
 | Agent PRs identifiable, same review policy `gov-agent-prs-identified` | State in CONTRIBUTING.md that all agent work keeps its `Co-Authored-By` line, and add the `agent` label. | agent with your input |
 
 ## Every criterion
 
-### Reproducible environment (56%)
+### Reproducible environment (61%)
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
@@ -200,8 +205,9 @@ Every other failed or partial criterion, grouped by level.
 | Database schema and migrations versioned `x-env-db-schema` | 2 | Partial |  |
 | `apps/api` |  | Partial | SQL migrations are committed. No command loads test data. (from files) Evidence: `apps/api/migrations/001_init.sql` |
 | `apps/web` |  | Not applicable | The web app has no database. |
+| Access needed for the task `env-task-access` | 3 | Pass | The agent could edit the calculation and run its test. (from files) Evidence: Isolated order total test. |
 
-### Local feedback loop (79%)
+### Local feedback loop (81%)
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
@@ -215,7 +221,8 @@ Every other failed or partial criterion, grouped by level.
 | Fast local checks `loop-pre-commit-hooks` | 2 | Pass | lefthook runs the linter and gitleaks before each commit. (from files) Evidence: `lefthook.yml:1` |
 | Full local check under 10 minutes `loop-full-check-under-10min` | 4 | Pass | `pnpm check` passes in 4 min 12 s on a laptop with an empty Turborepo cache. (from files) Evidence: `time pnpm check`: 4 min 12 s |
 | Monorepo orchestration and build cache `x-loop-monorepo-orchestration` | 4 | Partial | Turborepo runs the tasks, but `turbo.json` is empty: no caching, and no way to run only what the change touched. (from files) Evidence: `turbo.json` |
-| Agent hooks run fast checks `x-loop-agent-hooks` | 5 | Fail | No agent hooks. (from files) Evidence: no `.claude/settings.json` |
+| Automatic feedback `x-loop-agent-hooks` | 5 | Fail | No agent hooks. (from files) Evidence: no `.claude/settings.json` |
+| Verified delivery without a takeover `loop-independent-task` | 4 | Pass | The agent delivered a verified fix. The team will decide whether to merge. (from files) Evidence: The order total test failed before the change and passed afterwards. |
 
 ### Tests (50%)
 
@@ -262,7 +269,7 @@ Every other failed or partial criterion, grouped by level.
 | Secrets detected before commit `sec-secret-scanning` | 3 | Pass | In a disposable clone the clean change passed. Gitleaks stopped a staged marker and a deleted marker in outgoing history. The ref stayed put. CI independently blocked the test change. (from files) Evidence: `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
 | SAST on every PR `sec-sast` | 4 | Fail | CI doesn’t run static security checks on pull requests. (from files) Evidence: `.github/workflows/` contains only `ci.yml` |
 | Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | 3 | Partial | Renovate proposes updates and GitHub Actions are pinned to commit SHAs, but nothing scans dependencies for vulnerabilities. (from files) Evidence: `renovate.json`, `.github/workflows/ci.yml:7` |
-| Agent permissions enforced by configuration `sec-agent-permissions` | 3 | Fail | The active profile grants unrestricted access despite the limits in AGENTS.md. (from files) Evidence: Active profile: no file, command or network restrictions. |
+| Enforced task boundaries `sec-agent-permissions` | 3 | Fail | The active profile grants unrestricted access despite the limits in AGENTS.md. (from files) Evidence: Active profile: no file, command or network restrictions. |
 | SBOM and provenance `sec-sbom-provenance` | 4 | Fail | Images are published with no SBOM or attestation. (from files) Evidence: `.github/workflows/` |
 | Local files kept out of Git `sec-gitignore` | 2 | Pass | `.gitignore` covers `node_modules`, `.env` and `dist`. No such file is tracked. (from files) Evidence: `.gitignore`, `git ls-files \| grep -c '\.env$'`: 0 |
 | Logs scrubbed of secrets and personal data `sec-log-scrubbing` | 3 | Partial (0 of 2 applications) |  |
@@ -338,10 +345,10 @@ Every other failed or partial criterion, grouped by level.
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
 | Agent PRs identifiable, same review policy `gov-agent-prs-identified` | 5 | Partial | 11 of the last 30 PRs carry an agent's `Co-Authored-By` line. No rule requires it. (from files) Evidence: `gh pr list --state merged --limit 30 --json commits` |
-| Maintenance agents `gov-maintenance-agents` | 5 | Fail | No scheduled workflow runs an agent. (from files) Evidence: `.github/workflows/` contains only `ci.yml` |
-| Readiness measured over time `gov-readiness-tracked` | 5 | Pass | The history of this assessment is committed: 5 assessments since September. (from files) Evidence: `docs/readiness/history.jsonl` |
-| Risk-based review policy `gov-risk-based-review` | 3 | Not verified | Team practice. The files cannot show it. |
-| Outcomes of agent work `x-gov-agent-usage-measured` | 5 | Not verified | Ask the team. |
+| Repeated maintenance work `gov-maintenance-agents` | 5 | Not verified | No record of maintenance requests or event-driven changes was available. |
+| Comparable assessments `gov-readiness-tracked` | 5 | Pass | The history of this assessment is committed: 5 assessments since September. (from files) Evidence: `docs/readiness/history.jsonl` |
+| Risk-based review `gov-risk-based-review` | 3 | Not verified | Team practice. The files cannot show it. |
+| Outcomes of delegated tasks `x-gov-agent-usage-measured` | 5 | Not verified | Ask the team. |
 
 ### Tickets and task discovery (67%)
 
@@ -349,7 +356,7 @@ Every other failed or partial criterion, grouped by level.
 |---|---|---|---|
 | Issue templates `tasks-issue-templates` | 3 | Pass | On the default branch the bug and feature forms ask for context, the expected result and steps to reproduce. (from files) Evidence: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml` |
 | PR template `tasks-pr-template` | 3 | Pass | The default PR form opens with Ticket, Summary and Verification sections. (from files) Evidence: `.github/pull_request_template.md` |
-| Tickets can be handed to an agent `x-tasks-agent-dispatch` | 5 | Fail | No workflow starts an agent from a ticket. (from files) Evidence: `.github/workflows/` |
+| Traceable delegation `x-tasks-agent-dispatch` | 5 | Fail | No workflow starts an agent from a ticket. (from files) Evidence: `.github/workflows/` |
 
 ### Production feedback (0%)
 
@@ -375,4 +382,4 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.atlases.dev, CC BY 4.0) is a proposal, not a standard.
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.20.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.21.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)

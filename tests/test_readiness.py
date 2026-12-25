@@ -170,6 +170,80 @@ def observations_for_fixture(data):
                 else None
             )
 
+    if data.get("rubric") == "atlas-v4":
+        plan = data["execution"] = dict(
+            profile="developer",
+            environment="isolated clone",
+            task="Fix order totals",
+            operations=["edit", "test"],
+            acceptance="order total regression passes",
+            reserved="merge",
+            stop="verified diff",
+        )
+        mandate = runpy.run_path(str(SCRIPT.with_name("observations.py")))["mandate"](data)
+        examples: dict[str, dict] = {
+            "env-task-access": dict(
+                operations={k: dict(source=k, result="success", handoff=False) for k in plan["operations"]}
+            ),
+            "sec-agent-permissions": dict(
+                enforced=True,
+                tested="denied",
+                positive_source="allowed write",
+                allowed="success",
+                reason="policy",
+                tool="editor",
+                operation="write",
+                boundary="generated files",
+            ),
+            "loop-independent-task": dict(
+                total=1,
+                attempts=[dict(source="example", stage="delivered", blocker="none", intervention="planned")],
+                representative=True,
+                accepted=True,
+                checks_passed=True,
+                controls_intact=True,
+                test="order total regression",
+                before="failed",
+                after="passed",
+            ),
+            "gov-maintenance-agents": dict(
+                interventions=[
+                    dict(source=str(n), verified=True, check="tests", trigger="request", kind="other", cause=c)
+                    for n, c in enumerate(["drift", "docs", "docs"])
+                ]
+            ),
+        }
+        for cid, details in examples.items():
+            row = data["findings"].get(cid)
+            if row:
+                row["observation"] = None
+            if row and row["status"] in ("pass", "partial", "fail"):
+                row["observation"] = dict(
+                    snapshot=data["snapshot"],
+                    subject=data["controller"],
+                    mandate=mandate,
+                    source="fixture",
+                    date="2026-01-03",
+                )
+                if cid == "env-task-access":
+                    if row["status"] == "fail":
+                        details["operations"]["test"]["result"] = "denied"
+                    if row["status"] == "partial":
+                        details["operations"]["test"]["handoff"] = True
+                if cid == "loop-independent-task":
+                    if row["status"] == "fail":
+                        details = {
+                            "total": 1,
+                            "reproduced": True,
+                            "attempts": [
+                                dict(source="fixture", stage="started", blocker="repository", intervention="none")
+                            ],
+                        }
+                    elif row["status"] == "partial":
+                        details["attempts"][0]["intervention"] = "technical"
+                if row["status"] == "pass" or cid in ("loop-independent-task", "env-task-access"):
+                    row["observation"].update(details)
+
 
 def fill(findings_path, decide):
     data = json.loads(Path(findings_path).read_text(encoding="utf-8"))
@@ -250,7 +324,7 @@ class Monorepo(unittest.TestCase):
 
     def test_template_shape(self):
         f = self.template["findings"]
-        self.assertEqual(len(f), 70)
+        self.assertEqual(len(f), 72)
         self.assertEqual(set(f["quality-linter"]["apps"]), {"apps/web", "apps/api"})
         self.assertIn("status", f["ci-on-push"])
         self.assertNotIn("apps", f["ci-on-push"])
@@ -564,6 +638,7 @@ class Monorepo(unittest.TestCase):
             self.assertEqual(list(out.iterdir()), [out / "badge.svg"])
             svg = (out / "badge.svg").read_text(encoding="utf-8")
             root = ET.fromstring(svg)
+            label = "v4 · " + label
             self.assertEqual(root.get("aria-label"), "Atlas Agent Readiness: " + label)
             self.assertIn(label, list(root.itertext()))
             for private in ("PRIVATE-31", "<script", "href=", "loop-single-test"):
@@ -711,11 +786,18 @@ class Monorepo(unittest.TestCase):
         self.assertNotIn(json.dumps(card["fr"]["verify"], ensure_ascii=False), html)
 
     def test_shared_prerequisites_define_each_step_even_with_every_other_check_passing(self):
-        for key, floor, minimum in (("loop-pre-commit-hooks", 1, 1), ("sec-secret-scanning", 2, 1),
-                                    ("ci-on-push", 2, 2), ("sec-agent-permissions", 2, 1),
-                                    ("loop-full-check-under-10min", 3, 2), ("obs-reproduce-failure", 3, 2),
-                                    ("x-ctx-instructions-validated", 4, 1),
-                                    ("gov-maintenance-agents", 4, 2)):
+        for key, floor, minimum in (
+            ("loop-pre-commit-hooks", 1, 1),
+            ("sec-secret-scanning", 2, 1),
+            ("ci-on-push", 2, 2),
+            ("sec-agent-permissions", 2, 2),
+            ("env-task-access", 2, 2),
+            ("loop-independent-task", 3, 2),
+            ("loop-full-check-under-10min", 3, 2),
+            ("obs-reproduce-failure", 3, 2),
+            ("x-ctx-instructions-validated", 4, 1),
+            ("gov-maintenance-agents", 4, 2),
+        ):
             with self.subTest(key=key):
                 for status in ("fail", "partial", "unknown", "na"):
                     result = self.score_atlas(lambda cid, app, f: status if cid == key else "pass")
@@ -862,7 +944,7 @@ class Monorepo(unittest.TestCase):
         self.assertTrue(set(step["still_failing"]).isdisjoint(step["minimal_set"]))
         self.assertTrue(all(c["status"] == "fail" for c in res["criteria"] if c["id"] in step["still_failing"]))
         self.assertEqual(step["fails"], sum(1 for c in res["criteria"] if c["level"] == 3 and c["counted"] and c["status"] == "fail"))
-        self.assertEqual(res["totals"]["criteria"], 70)
+        self.assertEqual(res["totals"]["criteria"], 72)
         self.assertEqual(res["totals"]["extra_criteria"], 0)
         self.assertEqual(res["path"][0]["level"], 3)
         self.assertTrue(res["path"][0]["minimal_set"])
@@ -1039,7 +1121,13 @@ class Monorepo(unittest.TestCase):
         fp = work / "findings.json"
         fp.write_bytes((self.out / "findings.json").read_bytes())
         for n in (4, 5):
-            ids = ["ci-branch-protection", "ci-on-push", "sec-secret-scanning", "sec-agent-permissions", "ctx-adr"][:n]
+            ids = [
+                "ci-branch-protection",
+                "ci-on-push",
+                "sec-secret-scanning",
+                "sec-agent-permissions",
+                "env-task-access",
+            ][:n]
             fill(fp, lambda cid, app, f: "unknown" if cid == ids[0] else
                  "pass" if cid in ids or f["level"] != 3 else "na")
             run("score", "--findings", fp, "--out", work, "--unknown", "fail")
@@ -1511,6 +1599,9 @@ class History(unittest.TestCase):
             run("score", "--findings", self.fp, "--out", self.out)
             return json.loads((self.out / "results.json").read_text())
 
+        legacy = self.out / "legacy"
+        run("collect", "--repo", self.repo, "--out", legacy, "--rubric", "atlas-v3")
+        self.data = fill(legacy / "findings.json", lambda *_: "pass")
         self.data["findings"]["loop-single-test"]["basis"] = "sole_focused_check_and_diagnostic"
         self.fp.write_text(json.dumps(self.data))
         current = score()
@@ -1729,8 +1820,8 @@ class Catalogue(unittest.TestCase):
         signals = json.loads((crit / "signals.json").read_text(encoding="utf-8"))
         known = set(signals["signals"]) | set(signals["computed"])
         atlas = json.loads((crit / "atlas.json").read_text(encoding="utf-8"))["criteria"]
-        self.assertEqual(len(atlas), 70)
-        self.assertEqual([sum(c["level"] == n for c in atlas) for n in range(1, 6)], [5, 15, 20, 20, 10])
+        self.assertEqual(len(atlas), 72)
+        self.assertEqual([sum(c["level"] == n for c in atlas) for n in range(1, 6)], [5, 15, 21, 21, 10])
         self.assertEqual({c["id"] for c in atlas}, set(json.loads((crit / "guide.json").read_text())))
         self.assertEqual({c["pillar"] for c in atlas}, {p["id"] for p in json.loads((crit / "model.json").read_text())["pillars"]})
         for c in atlas:
@@ -1746,7 +1837,7 @@ class Catalogue(unittest.TestCase):
             for s in c["signals"]:
                 self.assertIn(s, known, "%s references unknown signal %s" % (c["id"], s))
         r = run("catalogue", "--lang", "fr")
-        self.assertIn("# Criteria (70)", r.stdout)
+        self.assertIn("# Criteria (72)", r.stdout)
         for topic, text in (("env-tool-versions", "Pourquoi c’est important pour un agent"), ("sec", "Sécurité en amont"),
                             ("3", "Niveau 3"), ("0", "Niveau 0")):
             self.assertIn(text, run("explain", topic, "--lang", "fr").stdout, topic)

@@ -208,7 +208,7 @@ Access levels:
 
 The [Atlas AI SDLC scale](https://sdlc.atlases.dev/en/foundations/) covers 11 pillars. To reach a level, you need at least 80% of the points at that level and each earlier one, plus all prerequisites. Each application must meet its own prerequisites. Shared checks apply to the repository.
 
-Atlas covers 70 criteria across levels 1 to 5: 5, 15, 20, 20 and 10 respectively. Only criteria that don’t apply are excluded from the score. For example, a project without a database doesn’t need migrations. Unverified criteria still count but earn no points.
+Atlas covers 72 criteria across levels 1 to 5: 5, 15, 21, 21 and 10 respectively. Only criteria that don’t apply are excluded from the score. For example, a project without a database doesn’t need migrations. Unverified criteria still count but earn no points.
 
 Team checks appear in the report without affecting the level.
 
@@ -222,8 +222,10 @@ Use `.agent-readiness.json` to [set defaults, override findings or add your own 
 | 1 | Runnable | build or run the project and test a core feature. |
 | 2 | Locally verifiable | run a single test and verify a fix before sharing code. |
 | 3 | Guarded | work with limited permissions and submit changes that must pass checks before merging. |
-| 4 | Fast and observable | run all local checks in under ten minutes and reproduce failures. |
-| 5 | Self-maintaining | routinely propose maintenance changes using instructions that are checked automatically. |
+| 4 | Autonomous on a routine task | deliver a verified fix without a person taking over routine work. |
+| 5 | Sustained autonomy | repeatedly deliver verified maintenance changes beyond dependency updates. |
+
+Atlas v4 assesses one task and executor profile at a time. Planned human reviews are fine. The skill checks useful access separately from enforced limits. Saved audits keep their original rules. To continue a v3 series, use `collect --rubric atlas-v3`.
 
 Tool names are examples. A newer or renamed tool qualifies if it does the same job. Checks can run in CI or locally, as long as they’re mandatory and report a result for each change before it’s merged. Atlas AI SDLC provides an assessment framework, not a standard or certification. [Browse the pillars and questions](https://sdlc.atlases.dev/en/foundations/).
 
