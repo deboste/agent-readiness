@@ -22,6 +22,11 @@ The footer shows the version that rendered the report. When it differs from the 
 that assessed the repository, Method shows the original assessment version. Rendering
 leaves the recorded version, revision, date, history and scores intact.
 
+The HTML overview highlights at most two items. Assessor priorities come first. Empty
+slots can show existing actions under their own titles, without changing their rank or
+assigning a new risk. At level 5 the gauge uses level 5 points only. The repository profile
+below it covers all pillars. Expand a component below the profile to inspect its evidence.
+
 ## Report types
 
 `RD render --results <out>/results.json --out <out> --formats md,html --report <type>`

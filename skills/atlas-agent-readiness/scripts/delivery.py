@@ -199,7 +199,11 @@ def lines(res):
             if fr
             else f"Application boundaries to review: {n}. Results cover only the assessed scope."
         )
-    if status.get("ci-branch-protection") in ("fail", "partial", "unknown"):
+    branch_featured = any(
+        item["id"] == "ci-branch-protection" and item["reason"] == "risk" and item["impact"]
+        for item in res.get("priorities", [])[:2]
+    )
+    if not branch_featured and status.get("ci-branch-protection") in ("fail", "partial", "unknown"):
         rows.append(
             "Fusion autonome à vérifier. La protection complète de la branche n’est pas démontrée."
             if fr

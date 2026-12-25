@@ -97,6 +97,7 @@ nav{background:var(--paper);position:sticky;top:0;z-index:5;border-bottom:var(--
 .scale{margin-top:.65em}
 .gate{margin:1.25em 0;font-size:var(--copy);line-height:1.46}
 .primary{color:var(--solid);background:var(--face);border-radius:var(--round);padding:.7em 1.08em;gap:1.15em}
+.goal .scale+.primary{margin-top:1.4em}
 .primary:hover{color:var(--solid);background:var(--shade)}
 
 .page:not(#overview){padding-top:var(--block)}

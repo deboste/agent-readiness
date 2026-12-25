@@ -2907,6 +2907,7 @@ def report_digest(res, kind):
             else ("Possible level", f"If all missing checks pass, the level could reach {n}/5.")
         )
     if risks == {"sec-secret-scanning"}:
+        d["risk_id"] = "sec-secret-scanning"
         d["risk"] = (
             "Vérifiez que les secrets sont bloqués en local et sur le serveur avant tout envoi."
             if res["lang"] == "fr"

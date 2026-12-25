@@ -107,6 +107,20 @@ class Delivery(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertTrue(delivery.validate([dict(receipt, **{field: "bad"})], data, ["."]))
 
+    def test_branch_warning_only_yields_to_a_visible_risk_about_the_same_check(self):
+        branch = {"id": "ci-branch-protection", "reason": "risk", "impact": "Merges can skip CI."}
+        other = dict(branch, id="sec-agent-permissions")
+        data = {
+            "lang": "en",
+            "criteria": [{"id": branch["id"], "status": "partial"}],
+            "delivery_evidence": {"unresolved": 1},
+        }
+        for priorities in ([other], [other, other, branch], [dict(branch, reason="autonomy")]):
+            self.assertEqual(len(delivery.lines(dict(data, priorities=priorities))), 2)
+        lines = delivery.lines(dict(data, priorities=[other, branch]))
+        self.assertEqual(len(lines), 1)
+        self.assertIn("boundaries", lines[0])
+
     def test_noncompensable_boundaries_and_incomplete_samples(self):
         make_repo(self.repo, {"lib.py": "pass"})
         self.collect()

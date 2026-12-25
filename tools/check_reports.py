@@ -218,7 +218,12 @@ def overview(page):
         while (next && !next.getClientRects().length) next = next.nextElementSibling;
         return !!next && next.classList.contains('decision');
     }"""), page.url
+    expect(page.locator("#overview > .decision + #pillars")).to_have_count(1)
     payload = json.loads(page.locator("script#data").text_content())
+    if len(payload["d"]["priorities"]) >= 2:
+        expect(page.locator(".attention .reading")).to_have_count(2)
+    else:
+        assert page.locator(".attention .reading").count() <= 2
     version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
     assert payload["render_version"] == version
     expect(page.locator("footer")).to_contain_text("Atlas Agent Readiness " + version)
@@ -240,6 +245,19 @@ def exercise(page, work, lang, rows, mobile):
     overview(page)
     profile(page)
     fits(page)
+    data = json.loads(page.locator("script#data").text_content())
+    if data["level"]["achieved"] == 5 and data["actions"]:
+        top = next(row for row in data["levels"] if row["level"] == 5)
+        expect(page.locator(".goal .target b")).to_have_text(re.compile(rf"^{round(top['rate'] * 100)}\s*%$"))
+        expect(page.locator(".goal .bar")).to_be_visible()
+        if not data["priorities"] and any(a["level"] == 5 and a["counted"] for a in data["actions"]):
+            ids = {a["id"] for a in data["actions"] if a["level"] == 5}
+            links = page.locator(".attention .reading").evaluate_all("xs => xs.map(x => x.dataset.criterion)")
+            assert ids.intersection(links)
+            if data["d"].get("risk_id"):
+                assert data["d"]["risk_id"] in links
+        page.locator(".goal .primary").click()
+        expect(page.locator("article:visible")).to_have_id("next")
     for kind in ("share", "summary", "full"):
         page.goto((work / kind / "report.html").as_uri())
         expect(page.locator("html")).to_have_attribute("lang", lang)
