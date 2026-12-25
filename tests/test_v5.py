@@ -62,3 +62,36 @@ class SplitCriteria(unittest.TestCase):
                         check=False,
                     )
                     self.assertEqual(check.returncode, 4)
+                    self.assertIn("Incomparable assessments", check.stderr)
+                    comparison = json.loads((path / "results.json").read_text())
+                    self.assertIn("rubric", comparison["comparison"]["reasons"])
+                    self.assertNotIn("previous", comparison)
+                    run("portfolio", baseline, "--out", path / "archive")
+                    mixed = run("portfolio", baseline, path / "results.json", "--out", path / "mixed", check=False)
+                    self.assertIn("different rubrics", mixed.stderr)
+
+    def test_half_point_at_threshold_and_retired_override(self):
+        with tempfile.TemporaryDirectory() as root:
+            repo = Path(root) / "repo"
+            repo.mkdir()
+            make_repo(repo, {"app.py": "print(1)"})
+            config = Path(root) / "settings.json"
+            config.write_text(json.dumps({"overrides": {"quality-strict-types": {"status": "pass"}}}))
+            path = Path(root) / "out"
+            result = run("collect", "--repo", repo, "--config", config, "--out", path)
+            self.assertIn("Assess types-checked, types-strict separately", result.stderr)
+            src = path / "findings.json"
+            gaps = {
+                "x-tests-isolation",
+                "sec-gitignore",
+                "quality-linter",
+                "quality-formatter",
+                "loop-ci-local-parity",
+                "ctx-agent-instructions",
+            }
+            for state, points, level in (("pass", 24, 5), ("partial", 23.5, 1)):
+                fill(src, lambda cid, *_: state if cid == "types-strict" else "partial" if cid in gaps else "pass")
+                run("score", "--findings", src, "--out", path)
+                result = json.loads((path / "results.json").read_text())
+                self.assertEqual(result["levels"][1]["points"], points)
+                self.assertEqual(result["level"]["achieved"], level)

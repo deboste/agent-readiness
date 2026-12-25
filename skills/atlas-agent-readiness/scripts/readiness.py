@@ -1148,6 +1148,14 @@ def cmd_collect(args):
     multi = len(scored) > 1
     findings = {}
     overrides = config.get("overrides", {})
+    if RUBRIC == "atlas-v5":
+        for retired, children in {
+            "quality-strict-types": "types-checked, types-strict",
+            "obs-traces-metrics-dev": "dev-traces, dev-metrics",
+            "obs-health-alerts": "service-health, alert-routing",
+        }.items():
+            if retired in overrides or retired in config.get("disable", []):
+                print(f"{retired} was split. Assess {children} separately or use --rubric atlas-v4.", file=sys.stderr)
     for c in crits:
         if wanted and c["pillar"] not in wanted:
             continue
