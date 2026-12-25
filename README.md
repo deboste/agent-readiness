@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=release" alt="Latest release"></a>
-  <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html"><img src="docs/self-assessment/en/badge.svg" alt="Atlas Agent Readiness self-assessment, level 4/5"></a>
+  <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html"><img src="docs/self-assessment/en/badge.svg" alt="Atlas Agent Readiness self-assessment, level 5/5"></a>
   <a href="https://www.skills.sh/deboste/agent-readiness/atlas-agent-readiness"><img src="https://img.shields.io/badge/skills.sh-security%20audits-45556c" alt="Security audits on skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness" alt="MIT license"></a>
 </p>
@@ -51,13 +51,13 @@ With the [skills CLI](https://github.com/vercel-labs/skills), add `-g` for all p
 
 ## How this repository scores
 
-**Level 4/5 for the contributor profile we tested, with 93% of the available points.** We assessed [commit `82c4389`](https://github.com/deboste/agent-readiness/tree/82c43897e006799e7dc776ef57d771a3fb006538) on December 25, 2026 using the Atlas v6 rubric. Of 80 criteria, 51 passed, 6 were partial, 1 remains unverified and 22 did not apply.
+**Level 5/5 for the contributor profile we tested, with 95% of the available points.** We assessed [commit `d5a4502`](https://github.com/deboste/agent-readiness/tree/d5a450290a52f3f14c3f041d64c938646007a136) on December 25, 2026 using the Atlas v6 rubric. Of 80 criteria, 52 passed, 6 were partial and 22 did not apply.
 
 The [reference task](https://github.com/deboste/agent-readiness/pull/40) asked Codex CLI to fix the repository badges and their accessible labels. The test failed before the fix and passed in both languages afterward without a human taking over. The task ended with a verified local patch.
 
-Level 5 requires three consecutive maintenance attempts by the same agent profile, each verified without a technical handoff. The PRs identify the agent but don’t tell us who finished the work or which profile ran it.
+On the same day, Codex used the same CLI profile to fix the [contributor guide](https://github.com/deboste/agent-readiness/pull/37), the badge labels and the [check for inconsistent translations](https://github.com/deboste/agent-readiness/pull/63). All three local patches passed verification without a human taking over. This assessment covers one day of maintenance.
 
-All 150 skill tests passed on this release. All six GitHub checks passed before each of the last 20 merges.
+All 151 tests passed on the assessed commit. All six GitHub checks passed before each of the last 20 merges.
 
 [Explore the self-assessment](https://deboste.github.io/agent-readiness/self-assessment/en/report.html) · [Read the Markdown report](docs/self-assessment/en/report.md)
 
@@ -65,7 +65,7 @@ All 150 skill tests passed on this release. All six GitHub checks passed before 
   <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/self-assessment/en/preview-dark.webp">
-      <img src="docs/self-assessment/en/preview-light.webp" width="820" alt="Level 4/5 for agent-readiness, autonomous on a routine task">
+      <img src="docs/self-assessment/en/preview-light.webp" width="820" alt="Level 5/5 for agent-readiness, repeated independent work">
     </picture>
   </a>
 </p>

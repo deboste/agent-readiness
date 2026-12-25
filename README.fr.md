@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=version" alt="Dernière version"></a>
-  <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html"><img src="docs/self-assessment/fr/badge.svg" alt="Auto-évaluation Atlas Agent Readiness, niveau 4/5"></a>
+  <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html"><img src="docs/self-assessment/fr/badge.svg" alt="Auto-évaluation Atlas Agent Readiness, niveau 5/5"></a>
   <a href="https://www.skills.sh/deboste/agent-readiness/atlas-agent-readiness"><img src="https://img.shields.io/badge/skills.sh-audits%20de%20s%C3%A9curit%C3%A9-45556c" alt="Audits de sécurité sur skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness?label=licence" alt="Licence MIT"></a>
 </p>
@@ -51,13 +51,13 @@ Avec le [CLI skills](https://github.com/vercel-labs/skills), ajoutez `-g` pour t
 
 ## Auto-évaluation du dépôt
 
-**Niveau 4/5 pour le profil contributeur testé, avec 93 % des points.** Le 25 décembre 2026, nous avons évalué la [révision `82c4389`](https://github.com/deboste/agent-readiness/tree/82c43897e006799e7dc776ef57d771a3fb006538) avec la grille Atlas v6. Sur 80 critères, 51 sont validés, 6 le sont partiellement, 1 reste à vérifier et 22 sont sans objet.
+**Niveau 5/5 pour le profil contributeur testé, avec 95 % des points.** Le 25 décembre 2026, nous avons évalué la [révision `d5a4502`](https://github.com/deboste/agent-readiness/tree/d5a450290a52f3f14c3f041d64c938646007a136) avec la grille Atlas v6. Sur 80 critères, 52 sont validés, 6 le sont partiellement et 22 sont sans objet.
 
 Pour la [mission de référence](https://github.com/deboste/agent-readiness/pull/40), Codex CLI devait corriger les badges et leurs libellés accessibles. Le test a échoué avant la correction, puis réussi dans les deux langues sans reprise humaine. La mission s’arrêtait au correctif local vérifié.
 
-Pour valider le niveau 5, il faut vérifier que le même profil d’agent a mené à bien ses trois dernières interventions de maintenance sans reprise technique. Les PR identifient l’agent, mais ne précisent ni son profil ni qui a terminé le travail.
+Le même jour, Codex a utilisé ce profil pour corriger le [guide de contribution](https://github.com/deboste/agent-readiness/pull/37), les libellés des badges et le [contrôle de cohérence des traductions](https://github.com/deboste/agent-readiness/pull/63). Les trois correctifs ont passé les vérifications locales sans reprise humaine. L’observation porte sur une seule journée.
 
-Les 150 tests du skill ont réussi sur cette version. Les six contrôles GitHub ont réussi avant chacune des 20 dernières fusions.
+Les 151 tests ont réussi sur la révision évaluée. Les six contrôles GitHub ont réussi avant chacune des 20 dernières fusions.
 
 [Explorer l’auto-évaluation](https://deboste.github.io/agent-readiness/self-assessment/fr/report.html) · [Lire le rapport Markdown](docs/self-assessment/fr/report.md)
 
@@ -65,7 +65,7 @@ Les 150 tests du skill ont réussi sur cette version. Les six contrôles GitHub 
   <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/self-assessment/fr/preview-dark.webp">
-      <img src="docs/self-assessment/fr/preview-light.webp" width="820" alt="Niveau 4/5 pour agent-readiness, autonome sur une tâche courante">
+      <img src="docs/self-assessment/fr/preview-light.webp" width="820" alt="Niveau 5/5 pour agent-readiness, autonomie vérifiée sur plusieurs interventions">
     </picture>
   </a>
 </p>

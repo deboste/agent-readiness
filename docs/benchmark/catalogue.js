@@ -46,8 +46,8 @@ const atlasCatalogue = {
    "human":"A team or organisation decision. The agent can only draft."
   },
   "source":{
-   "en":"Atlas AI SDLC, https://sdlc.edebost.com/en/foundations/ (CC BY 4.0)",
-   "fr":"Atlas AI SDLC, https://sdlc.edebost.com/fr/fondations/ (CC BY 4.0)"
+   "en":"Atlas AI SDLC, https://sdlc.atlases.dev/en/foundations/ (CC BY 4.0)",
+   "fr":"Atlas AI SDLC, https://sdlc.atlases.dev/fr/fondations/ (CC BY 4.0)"
   }
  },
  "guides":{
@@ -642,7 +642,7 @@ const atlasCatalogue = {
   "strict":"Inapplicable criteria are excluded; unverified criteria score zero.",
   "points_rule":"A pass earns 2 points, a partial result earns 1 and a failure earns 0.",
   "level_rule":"Each level requires at least {thr} of its available points, all its prerequisites and every lower level.",
-  "assessment_rule":"A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.edebost.com, CC BY 4.0) is a proposal, not a standard.",
+  "assessment_rule":"A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.atlases.dev, CC BY 4.0) is a proposal, not a standard.",
   "footer":"Atlas Agent Readiness {v}. {source}",
   "lv_reached":"reached",
   "lv_not":"not reached",
