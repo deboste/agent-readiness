@@ -252,4 +252,4 @@ Where must the agent stop? Enforced task boundaries: pass / Main branch protecte
 
 How can the agent recover? Reproducing a failure: pass / Rollback is simple and routine: partial
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.1. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.2. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)

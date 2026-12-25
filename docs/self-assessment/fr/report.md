@@ -252,4 +252,4 @@ Où l’agent doit-il s’arrêter ? Limites effectives de la mission : réussi 
 
 Comment corriger un échec ? Reproduire un échec : réussi / Retour arrière simple et pratiqué : partiel
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.1. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.2. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)
