@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import uuid
 import zipfile
 from pathlib import Path
 
@@ -51,6 +52,7 @@ def build(destination, name, revision):
     manifest = {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
+        "serialNumber": uuid.uuid4().urn,
         "version": 1,
         "metadata": {
             "component": {

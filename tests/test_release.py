@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import uuid
 import tempfile
 import unittest
 from pathlib import Path
@@ -61,6 +62,7 @@ class Release(unittest.TestCase):
                 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
                 self.assertEqual((out / (name + ".zip.sha256")).read_text(), f"{digest}  {name}.zip\n")
                 bom = json.loads((out / (name + ".cdx.json")).read_text())
+                self.assertEqual(uuid.UUID(bom["serialNumber"]).version, 4)
                 self.assertEqual(bom["metadata"]["component"]["hashes"][0]["content"], digest)
                 with ZipFile(archive) as z:
                     self.assertEqual(z.read(name + "/SKILL.md").decode(), name)
