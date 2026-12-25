@@ -177,6 +177,20 @@ def check_scope(cid, claim, data, status):
             )
         ):
             return "provide three verified maintenance changes with cause, check and trigger"
+        if data.get("rubric") == "atlas-v6":
+            plan = data.get("execution")
+            profile = plan.get("profile") if isinstance(plan, dict) and text(plan, "profile") else None
+            if not profile or claim["subject"] != data.get("controller") or len(changes) != 3:
+                return "use the last three attempts by the assessed executor and profile"
+            for change in changes:
+                if change.get("profile") != profile or change.get("handoff") is not False:
+                    return "identify the same profile and rule out technical handoffs for each change"
+                try:
+                    when = dt.date.fromisoformat(str(change.get("date")))
+                except ValueError:
+                    return "date each maintenance change"
+                if when.isoformat() != change.get("date") or when > day:
+                    return "maintenance dates must precede or match the observation date"
         if (
             not distinct([c.get("source") for c in changes])
             or len({c["cause"].strip().casefold() for c in changes}) < 2
@@ -228,7 +242,19 @@ def validate(cid, finding, data):
     """Return a problem for unsupported claims. Independent partial evidence remains usable."""
     claim = finding.get("observation")
     passed = finding.get("status") == "pass"
-    scoped = data.get("rubric") in ("atlas-v4", "atlas-v5") and cid in SCOPED
+    if (
+        data.get("rubric") == "atlas-v6"
+        and passed
+        and cid in ("env-task-access", "loop-independent-task", "obs-reproduce-failure")
+    ):
+        apps = {a["path"] for a in data.get("apps", []) if a.get("scored", True)}
+        if len(apps) > 1:
+            sources = claim.get("app_sources") if isinstance(claim, dict) else None
+            if not isinstance(sources, dict) or set(sources) != apps or not all(text(sources, app) for app in apps):
+                return (
+                    "cite evidence in observation.app_sources for every scored app or assess the covered app separately"
+                )
+    scoped = data.get("rubric") in ("atlas-v4", "atlas-v5", "atlas-v6") and cid in SCOPED
     if scoped and claim is None and (passed or (cid in MISSION and finding.get("status") in ("fail", "partial"))):
         return "record a scoped observation for this verdict or mark it unknown"
     band = cid == "ci-on-push" and str(finding.get("basis")).startswith("verified_sample_")
@@ -250,14 +276,20 @@ def validate(cid, finding, data):
             stats = sample(claim.get("changes"))
         except ValueError as exc:
             return str(exc)
-        if passed and (stats["total"] != 20 or stats["before"] < 16):
-            return "need 16/20 verified before integration on the tested revision"
+        total, verified = stats["total"], stats["before"]
+        short = data.get("rubric") == "atlas-v6" and total < 20
+        if short and (band or passed) and (total < 10 or claim.get("history_complete") is not True):
+            return "need the last 20 integrations or a confirmed complete history of 10 to 19"
+        if passed and ((not short and total != 20) or 5 * verified < 4 * total):
+            return "need 80% verified before integration on the tested revision"
         if finding.get("basis") == "verified_sample_half_to_under_threshold" and not (
-            stats["total"] == 20 and 10 <= stats["before"] < 16
+            (short or total == 20) and 2 * verified >= total and 5 * verified < 4 * total
         ):
-            return "sample does not establish 10 to 15 prior checks"
-        if finding.get("basis") == "verified_sample_below_half" and stats["upper"] >= 10:
-            return "missing records could change the verdict"
+            return "sample does not establish at least half and less than 80% verified"
+        if finding.get("basis") == "verified_sample_below_half":
+            upper = verified + stats["unknown"] if short else stats["upper"]
+            if 2 * upper >= (total if short else 20):
+                return "missing records could change the verdict"
     if scoped:
         issue = check_scope(cid, claim, data, finding.get("status"))
         if issue:
@@ -310,7 +342,15 @@ def validate(cid, finding, data):
 
 def notes(data):
     rows = (data["findings"].get("ci-on-push", {}).get("observation") or {}).get("changes")
-    return sample(rows) if rows is not None else None
+    if rows is None:
+        return None
+    stats = sample(rows)
+    if (
+        data.get("rubric") == "atlas-v6"
+        and data["findings"]["ci-on-push"]["observation"].get("history_complete") is True
+    ):
+        stats["upper"] = stats["before"] + stats["unknown"]
+    return stats
 
 
 def delegation(data, plan, findings):
@@ -335,6 +375,7 @@ def delegation(data, plan, findings):
     if attempts:
         result.update(
             attempts=len(attempts),
+            delivered=sum(a["stage"] == "delivered" for a in attempts),
             stage=attempts[-1]["stage"],
             blocker=attempts[-1]["blocker"],
             first_blocker=next((a["blocker"] for a in attempts if a["blocker"] != "none"), "none"),

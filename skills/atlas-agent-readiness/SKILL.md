@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Without Python, give observations only, never a score. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf,svg] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.25.3"
+  version: "0.26.0"
   model: "Atlas AI SDLC foundations, https://sdlc.atlases.dev/fr/fondations/"
 ---
 
@@ -96,7 +96,9 @@ Keep any helper files inside `<out>/work` after collection.
    More than about 8 scored apps: ask which ones matter, or score a representative sample and say so.
 3. **Assess.** Judge each application directly. For `representative` checks, verify a
    real core workflow. For `surface` checks, cover every relevant component. Report local
-   gaps in `components[].findings` and resolve contradictions before scoring. Never average,
+   gaps in `components[].findings`. For each declared component, record `tests-unit` and
+   `loop-single-test` when assessing those checks. Use unknown for missing evidence
+   and resolve contradictions before scoring. Never average,
    minimise or maximise component results. Distinguish a documented command, test discovery, a run with
    assertions, enforcement on the tested revision and successful recovery. Keep preparation,
    merge and publication separate. Record only observed operations in `delivery_evidence`
@@ -215,7 +217,10 @@ the same level, compare the next level’s rate and the missing evidence, not ju
 
 ## How the level is computed
 
-- Each criterion scores pass 2, partial 1, fail 0. `na` is excluded. `unknown` stays in the denominator
+New assessments use Atlas v6. Keep the recorded rubric for historical findings. Use
+`collect --rubric atlas-v5` to extend a v5 series. Never relabel existing results.
+
+- Standard checks score pass 2, partial 1, fail 0. Apply the marked half weights. `na` is excluded. `unknown` stays in the denominator
   and earns zero points. Ask for evidence rather than prescribing a fix.
 - An app-scoped criterion in a monorepo scores the mean of its apps and shows `passing apps / applicable apps`.
 - Atlas requires 80 % at each applicable level and all prior levels. Enforce each `minimum`
@@ -223,9 +228,14 @@ the same level, compare the next level’s rate and the missing evidence, not ju
   1. Run: a local behavior check (`pass`), plus at least `partial` on compatible tools,
      reproducible dependencies, build or launch, and the README commands (`ctx-readme-commands`).
   2. Verify locally: a focused test (`pass`) and fast checks before sharing (at least `partial`).
-  3. Integrate: verified checks on changes (`pass`) plus secret scanning and enforced agent permissions (both at least `partial`).
-  4. Diagnose: the full local loop runs in under ten minutes and a failure can be reproduced (both `pass`).
-  5. Maintain: agents routinely propose maintenance PRs beyond dependency bumps (`pass`) and instructions are checked automatically (at least `partial`).
+  3. Integrate: require `pass` for verified checks before integration, effective permissions
+     and task access. Secret scanning must be at least `partial`.
+  4. Diagnose: reproduce a failure and deliver a representative fix independently (both `pass`).
+     All local checks must pass. Ten minutes or more earns `partial` and meets this minimum.
+     Confirmed unrestricted production access blocks this level even above 80%.
+  5. Maintain: verify the same profile’s last three maintenance attempts without technical
+     handoff, across at least two causes including one beyond dependencies. Automatically
+     checked instructions must reach at least `partial`.
   A missing prerequisite cannot be skipped, even with `na` or a partial collection.
 - Read `level.state` before the numeric floor: `unknown` is undetermined, `below` means level 1
   was not met, `blocked` means level 0 (Opaque) with a demonstrated lack of checks, `met` gives

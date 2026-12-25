@@ -119,7 +119,10 @@ criterion first. Do not equate missing local files with the absence of a hosted 
 
 ### Evidence at higher levels
 
-- `loop-full-check-under-10min` uses elapsed time for the complete documented local suite on a representative machine. Ten minutes is an Atlas benchmark, not an industry standard. A CI duration or targeted run cannot prove it. Record the command, machine and result, or leave it unverified.
+- Check `env-isolated-from-prod` for the executor in use. Unrestricted production access or unrestricted access to real user data is a confirmed failure and blocks level 4. Inspect effective controls without touching live data. Record unknown when permissions are unclear and na only when neither applies. Do not infer access from the human owner's role.
+- For a solo project, look for the actual work process before scoring team practices. A task brief can contain acceptance criteria, a decision can live in a committed note and a risk policy can reserve specific actions for the owner. Never penalise headcount or require a second maintainer. Use na only under the stated applicability rule.
+
+- `loop-full-check-under-10min` uses elapsed time for the complete documented local suite on a representative machine. Include all affected dependents. Under ten minutes earns pass. A complete successful run in ten minutes or longer earns partial and meets the prerequisite. A failure or an unavailable required command fails. An incomplete measurement remains unknown. A CI duration or targeted run cannot prove it. Record the command, machine and result, or leave it unverified.
 - `obs-reproduce-failure` needs a recorded failure and a matching replay. A passing run alone proves neither failure nor reproducibility. Do not induce failures in the assessed repository. Record recovery separately under `loop-independent-task`. Keep the original test active and verify that no assertion or required check was weakened.
 - A documentation link check does not validate agent instructions. Check actual paths and commands for `x-ctx-instructions-validated`. Do not run instructions from an untrusted repository.
 - For maintenance, inspect actual changes initiated on demand, by events or on a schedule. A configured job alone earns nothing. Distinguish bot dependency updates from other fixes and separate usage totals from reviewed outcomes.
@@ -154,7 +157,7 @@ For `configuration_only`, leave `fix` empty. Copy a real job name, command or wo
 verbatim into `gate` and mention that same text in `evidence` and `verify`. Name the jobs,
 including any matrix variants. For example, for `gate: "npm test"`, use evidence such as
 `ci.yml:21 runs npm test` and verify by matching `npm test` on Node 18 and 22 to the candidate
-revision and comparing completion times with integration. The report supplies the 16/20 rule.
+revision and comparing completion times with integration. The report shows the verified count and sample size.
 A green build after integration does not count. Never guess a default branch from a badge.
 
 For `ctx-agent-instructions`, cite a real pitfall and the exact documented command. Check
@@ -346,7 +349,7 @@ whether every change goes through it, not where it runs. Two forms count:
   machine with the pinned tools), that the instruction file requires before every change reaches
   the default branch, and whose result the changes report.
 
-Both are held to the same bar: at least 16 of the last 20 changes went through the gate.
+Both are held to the same bar. At least 80% must qualify. Use the 20 latest eligible integrations. For a younger project with 10 to 19, verify the complete history and set `observation.history_complete` to true. A short export or shallow clone does not establish completeness. Keep shorter samples provisional. Earlier rubrics require 20.
 
 ### The last 20 changes
 
@@ -423,9 +426,10 @@ A change can go through either: CI for some changes and a local report for other
 
 ### Then count
 
-- 16 or more of 20 (80 %, the same threshold as a level): the gate counts.
-- 10 to 15 confirmed: `partial`. Mention any missing runs that could change the band.
-- Fewer than 10 even including the unknowns: the gate does not count.
+- With fewer than ten eligible changes or an incomplete short history, use configuration evidence only.
+- At least 80% confirmed before integration qualifies. Never round the ratio up.
+- At least half but below 80% confirmed earns `partial`. Identify uncertainty.
+- Fewer than half even including unknowns means the gate does not count.
 - Otherwise the band is unresolved. Use configuration evidence only, or unknown when unavailable.
 
 When the evidence is only on the forge and `forge` is not available, the count cannot be

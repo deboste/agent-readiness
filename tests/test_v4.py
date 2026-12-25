@@ -119,6 +119,65 @@ class TaskEvidence(unittest.TestCase):
         item["observation"]["operations"]["test"]["handoff"] = True
         self.assertIsNone(rules["validate"](ACCESS, item, self.data))
 
+    def test_mission_in_one_app_cannot_certify_another(self):
+        self.data["apps"] = [{"path": "shop"}, {"path": "admin"}]
+        for cid in (TASK, ACCESS, "obs-reproduce-failure"):
+            item = self.f[cid]
+            claim: dict = item.get("observation") or dict(subject="fixture", source="run")
+            item["observation"] = claim
+            claim["snapshot"] = self.data["snapshot"] = rules["snapshot"](self.data["repo"], self.data["apps"])
+            claim["app_sources"] = {"shop": "order test"}
+            self.assertIn("app_sources", rules["validate"](cid, item, self.data))
+            claim["app_sources"]["admin"] = "admin test"
+            self.assertIsNone(rules["validate"](cid, item, self.data))
+
+    def test_complete_short_history_only(self):
+        item = self.f["ci-on-push"]
+        obs = item["observation"]
+        rows = obs["changes"]
+        for n in (9, 10, 11, 19, 20):
+            obs.update(changes=rows[:n], history_complete=True)
+            for successes in range(n + 1):
+                for i, row in enumerate(rows):
+                    row["result"] = "success" if i < successes else "unknown"
+                issue = rules["validate"]("ci-on-push", item, self.data)
+                self.assertEqual(not issue, n >= 10 and successes * 5 >= n * 4)
+        obs["changes"] = rows[:19]
+        result = self.score()
+        self.assertEqual(result["level"]["achieved"], 5)
+        self.assertTrue(result["level"]["provisional"])
+        self.assertEqual(result["integration_sample"]["upper"], 19)
+        del obs["history_complete"]
+        self.assertTrue(rules["validate"]("ci-on-push", item, self.data))
+        obs["history_complete"] = True
+        self.data["rubric"] = "atlas-v5"
+        self.assertTrue(rules["validate"]("ci-on-push", item, self.data))
+
+    def test_maintenance_profile_and_handoff(self):
+        item = self.f[MAINTENANCE]
+        claim = item["observation"]
+        change = claim["interventions"][0]
+        for key, invalid in (("profile", "other"), ("date", "2026-01-09"), ("handoff", True)):
+            old = change.pop(key)
+            self.assertTrue(rules["validate"](MAINTENANCE, item, self.data))
+            change[key] = invalid
+            self.assertTrue(rules["validate"](MAINTENANCE, item, self.data))
+            change[key] = old
+        claim["subject"] = "someone else"
+        self.assertTrue(rules["validate"](MAINTENANCE, item, self.data))
+
+    def test_delivered_attempt_count(self):
+        obs = self.f[TASK]["observation"]
+        obs["total"] = 10
+        obs["attempts"][:0] = [
+            dict(source=f"try{i}", stage="started", blocker="repository", intervention="none") for i in range(9)
+        ]
+        result = self.score()
+        self.assertEqual(result["delegation"]["delivered"], 1)
+        self.assertEqual(result["delegation"]["attempts"], 10)
+        run("render", "--results", self.result, "--out", self.out, "--formats", "md")
+        self.assertIn("1/10", (self.result.parent / "report.md").read_text())
+
     def test_verified_work_counts_regardless_of_trigger(self):
         item = self.f[MAINTENANCE]
         changes = item["observation"]["interventions"]
@@ -134,7 +193,7 @@ class TaskEvidence(unittest.TestCase):
 
     def test_files_only_and_new_evidence(self):
         self.data = fill(self.fp, lambda cid, *_: "unknown" if cid in (TASK, ACCESS, SECURITY) else "pass")
-        self.data["execution"] = {}
+        self.data["execution"] = {"profile": "developer"}
         result = self.score()
         self.assertEqual(result["level"]["achieved"], 2)
         self.assertEqual(result["level"]["possible"], 5)

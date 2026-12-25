@@ -231,7 +231,7 @@ Dans `.agent-readiness.json`, votre équipe peut définir des options par défau
 | 4 | Autonome sur une tâche courante | livrer une correction vérifiée sans qu’une personne reprenne le travail technique. |
 | 5 | Autonomie confirmée dans la durée | réaliser régulièrement des corrections de maintenance vérifiées, y compris hors dépendances. |
 
-Les nouveaux audits utilisent la grille Atlas v5. Commencez une nouvelle série si vous changez de grille. Les anciens rapports conservent leurs résultats. Pour poursuivre une série en v4, utilisez `collect --rubric atlas-v4`.
+Les nouveaux audits utilisent la grille Atlas v6. Commencez une nouvelle série si vous changez de grille. Les anciens rapports conservent leurs résultats. Pour poursuivre une série en v5, utilisez `collect --rubric atlas-v5`. Les grilles v3 et v4 restent disponibles.
 
 Avec Atlas, évaluez une mission et un profil à la fois. Une revue humaine prévue reste compatible avec l’autonomie. Le skill vérifie les droits utiles et les limites réelles séparément. Les anciens audits gardent leur barème. Pour prolonger une série v3, utilisez `collect --rubric atlas-v3`.
 

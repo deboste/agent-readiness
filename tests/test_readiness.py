@@ -170,7 +170,7 @@ def observations_for_fixture(data):
                 else None
             )
 
-    if data.get("rubric") in ("atlas-v4", "atlas-v5"):
+    if data.get("rubric") in ("atlas-v4", "atlas-v5", "atlas-v6"):
         plan = data["execution"] = dict(
             profile="developer",
             environment="isolated clone",
@@ -208,7 +208,17 @@ def observations_for_fixture(data):
             ),
             "gov-maintenance-agents": dict(
                 interventions=[
-                    dict(source=str(n), verified=True, check="tests", trigger="request", kind="other", cause=c)
+                    dict(
+                        source=str(n),
+                        verified=True,
+                        check="tests",
+                        trigger="request",
+                        kind="other",
+                        cause=c,
+                        date="2026-01-01",
+                        profile=plan["profile"],
+                        handoff=False,
+                    )
                     for n, c in enumerate(["drift", "docs", "docs"])
                 ]
             ),
@@ -243,6 +253,16 @@ def observations_for_fixture(data):
                         details["attempts"][0]["intervention"] = "technical"
                 if row["status"] == "pass" or cid in ("loop-independent-task", "env-task-access"):
                     row["observation"].update(details)
+        apps = [a["path"] for a in data["apps"] if a.get("scored", True)]
+        if data["rubric"] == "atlas-v6" and len(apps) > 1:
+            for cid in ("env-task-access", "loop-independent-task", "obs-reproduce-failure"):
+                row = data["findings"].get(cid)
+                if row and row["status"] == "pass":
+                    if not row.get("observation"):
+                        row["observation"] = dict(
+                            snapshot=data["snapshot"], subject=data["controller"], source="fixture"
+                        )
+                    row["observation"]["app_sources"] = {app: f"test for {app}" for app in apps}
 
 
 def fill(findings_path, decide):
@@ -832,7 +852,7 @@ class Monorepo(unittest.TestCase):
             ("sec-agent-permissions", 2, 2),
             ("env-task-access", 2, 2),
             ("loop-independent-task", 3, 2),
-            ("loop-full-check-under-10min", 3, 2),
+            ("loop-full-check-under-10min", 3, 1),
             ("obs-reproduce-failure", 3, 2),
             ("x-ctx-instructions-validated", 4, 1),
             ("gov-maintenance-agents", 4, 2),
@@ -847,6 +867,16 @@ class Monorepo(unittest.TestCase):
                         self.assertEqual(result["path"][0]["pending"], [key])
                     elif expected != 5:
                         self.assertEqual(result["path"][0]["required"], [key])
+
+    def test_production_access_only_blocks_on_confirmed_failure(self):
+        key = "env-isolated-from-prod"
+        for state in ("fail", "partial", "unknown", "na"):
+            result = self.score_atlas(lambda cid, *_: state if cid == key else "pass")
+            self.assertEqual(result["level"]["achieved"], 3 if state == "fail" else 5)
+            if state == "fail":
+                self.assertEqual(result["path"][0]["minimal_set"], [key])
+                self.assertTrue(result["path"][0]["reachable"])
+                self.assertEqual({a["level"] for a in result["apps"] if a["scored"]}, {3})
 
     def test_required_check_is_not_offset_by_points_or_other_apps(self):
         for key, floor in (("tests-unit", 0), ("loop-single-test", 1), ("env-deps-locked", 0)):
@@ -1860,7 +1890,7 @@ class Catalogue(unittest.TestCase):
         known = set(signals["signals"]) | set(signals["computed"])
         atlas = json.loads((crit / "atlas.json").read_text(encoding="utf-8"))["criteria"]
         self.assertEqual(len(atlas), 80)
-        self.assertEqual([sum(c["level"] == n for c in atlas) for n in range(1, 6)], [5, 16, 23, 26, 10])
+        self.assertEqual([sum(c["level"] == n for c in atlas) for n in range(1, 6)], [5, 16, 22, 27, 10])
         self.assertEqual({c["id"] for c in atlas}, set(json.loads((crit / "guide.json").read_text())))
         self.assertEqual({c["pillar"] for c in atlas}, {p["id"] for p in json.loads((crit / "model.json").read_text())["pillars"]})
         for c in atlas:

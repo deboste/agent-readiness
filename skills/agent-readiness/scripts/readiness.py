@@ -30,8 +30,8 @@ import components  # noqa: E402
 import delivery  # noqa: E402
 import observations  # noqa: E402
 
-VERSION = "0.25.3"
-RUBRIC = "atlas-v5"
+VERSION = "0.26.0"
+RUBRIC = "atlas-v6"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
 SKILL_DIR = Path(__file__).resolve().parent.parent
@@ -300,6 +300,15 @@ def load_config(repo, explicit=None):
 def catalogue_json(name):
     """Rebuild historical catalogues in their original order, without inferring new verdicts."""
     current = load_json(CRIT_DIR / (name + ".json"))
+    if RUBRIC == "atlas-v6":
+        return current
+    v5 = load_json(CRIT_DIR / "legacy-v5.json")
+    if name == "model":
+        current["rubric"] = "atlas-v5"
+    if name == "atlas":
+        current["criteria"] = [v5["criteria"].get(c["id"], c) for c in current["criteria"]]
+    if name == "guide":
+        current.update(v5["guide"])
     if RUBRIC == "atlas-v5":
         return current
     v4 = load_json(CRIT_DIR / "legacy-v4.json")
@@ -345,6 +354,7 @@ def load_catalogue(config=None):
     for c in config.get("criteria", []):
         c = dict(c)
         c["origin"] = "custom"
+        c.pop("block_on_fail", None)
         c.pop("minimum", None)
         c.pop("weight", None)
         c.setdefault("scope", "repo")
@@ -1148,7 +1158,7 @@ def cmd_collect(args):
     multi = len(scored) > 1
     findings = {}
     overrides = config.get("overrides", {})
-    if RUBRIC == "atlas-v5":
+    if RUBRIC in ("atlas-v5", "atlas-v6"):
         for retired, children in {
             "quality-strict-types": "types-checked, types-strict",
             "obs-traces-metrics-dev": "dev-traces, dev-metrics",
@@ -1174,7 +1184,7 @@ def cmd_collect(args):
             entry["minimum"] = c["minimum"]
         if c.get("na"):
             entry["na_when"] = c["na"]
-        if c.get("minimum") and c["id"] in overrides:
+        if (c.get("minimum") or c.get("block_on_fail")) and c["id"] in overrides:
             die("Assess the prerequisite directly instead of overriding " + c["id"])
         if c["id"] in overrides:
             entry.update({"status": overrides[c["id"]].get("status"), "evidence": CONFIG_NAME,
@@ -1285,7 +1295,7 @@ def normalise_findings(data, crits, apps):
     if data.get("rubric") != RUBRIC:
         die("Incompatible findings. Run collect in a new directory.")
     schema = data.get("schema")
-    if schema not in CASE_SETS or (schema == V4_SCHEMA) != (RUBRIC in ("atlas-v4", "atlas-v5")):
+    if schema not in CASE_SETS or (schema == V4_SCHEMA) != (RUBRIC in ("atlas-v4", "atlas-v5", "atlas-v6")):
         die("Unsupported findings schema. Run collect in a new directory.")
     assessor = data.get("assessor")
     if assessor is not None and (
@@ -1521,6 +1531,10 @@ def prerequisites(criteria, findings, apps, points):
     """Keep a failed check distinct from missing evidence, even in a mixed monorepo."""
     gates: dict[int, LevelGate] = {lv: {"required": [], "pending": []} for lv in range(1, 6)}
     for c in criteria:
+        if c.get("block_on_fail"):
+            if findings.get(c["id"], {}).get("status") == "fail":
+                gates[c["level"]]["required"].append(c["id"])
+            continue
         if not c.get("minimum"):
             continue
         cid = c["id"]
@@ -1588,6 +1602,8 @@ def rules_fingerprint(crits, threshold, points, schema):
     rules = [rows, threshold, points]
     if any("weight" in c for c in crits):
         rules.append([c.get("weight", 1) for c in crits])
+    if any(c.get("block_on_fail") for c in crits):
+        rules.append([c["id"] for c in crits if c.get("block_on_fail")])
     markers = {V3_SCHEMA: "scoped-observations-v1", V4_SCHEMA: "scoped-observations-v2"}
     if schema in markers:
         rules.append(markers[schema])
@@ -2170,7 +2186,7 @@ def cmd_score(args):
     target_file = dest if dest.suffix == ".json" else dest / "results.json"
     prev = load_json(args.previous) if args.previous else None
     if prev is not None and not comparable(prev, out):
-        if FINDINGS == V4_SCHEMA or prev.get("rubric") in ("atlas-v4", "atlas-v5"):
+        if FINDINGS == V4_SCHEMA or prev.get("rubric") in ("atlas-v4", "atlas-v5", "atlas-v6"):
             out["comparison"] = describe_difference(prev, out)
             print("Incomparable assessments. Keep separate baselines.", file=sys.stderr)
             prev = None
@@ -2306,6 +2322,7 @@ T = {
         "min_1": "Partial or better required",
         "min_2": "Must pass",
         "read_first": "Evidence to collect",
+        "route_ci_short": "Check the last 20 integrations or a complete history of 10 to 19 changes, read only. At least 80% need passing checks on the right revision before integration.",
         "route_ci": "Read only. Of the last 20 changes, count those whose checks passed on the relevant revision before integration, not afterwards. At least 16 must qualify. Record missing results separately.",
         "options": "You must meet all prerequisites. For the remaining points, you can choose other fixes at the same level.",
         "plan_limit": "This estimate assumes every selected criterion passes. Reassess after each change.",
@@ -2493,6 +2510,7 @@ T = {
         "min_1": "Résultat partiel ou réussi exigé",
         "min_2": "Réussite obligatoire",
         "read_first": "Preuve à recueillir",
+        "route_ci_short": "Vérifier en lecture seule les 20 dernières intégrations ou tout l’historique de 10 à 19 changements. Les contrôles doivent réussir avant intégration sur la bonne révision dans au moins 80 % des cas.",
         "route_ci": "En lecture seule, examiner les 20 derniers changements. Pour au moins 16, les contrôles doivent avoir réussi sur la bonne révision avant son intégration. Distinguer les résultats inaccessibles des échecs.",
         "options": "Tous les prérequis doivent être satisfaits. Pour obtenir les points restants, vous pouvez choisir d’autres corrections du même niveau.",
         "plan_limit": "Cette estimation suppose que tous les critères retenus seront satisfaits. Relancez l’évaluation après chaque correction.",
@@ -2657,6 +2675,8 @@ def advice(a, t):
     work = a.get("work", a["mode"])
     if work == "investigate":
         route = t["route_ci"] if a["id"] == "ci-on-push" else t["investigate"]
+        if a["id"] == "ci-on-push" and RUBRIC == "atlas-v6":
+            route = t["route_ci_short"]
         return (route + " " + a.get("verify", "")).strip()
     if a["id"] == "sec-secret-scanning":
         return ((a["hint"] + " ") if a.get("custom") else "") + t["secret_split"]
@@ -2909,7 +2929,7 @@ def digest(res):
         g["count"] = t["n_action1"] if len(g["actions"]) == 1 else t["n_actions"].format(k=len(g["actions"]))
     policy = "strict" if res.get("unknown_policy") == "fail" else "exclude"
     rule = t["points_rule"]
-    if res.get("rubric") == "atlas-v5":
+    if res.get("rubric") in ("atlas-v5", "atlas-v6"):
         rule = (
             "Chaque critère vaut deux points, sauf les six signalés à un point. Une réponse partielle vaut la moitié."
             if lang == "fr"
@@ -3014,6 +3034,12 @@ def criterion_notes(res):
             line = f"Task {stage} in {tries} with {help_text}."
             if reason != "none":
                 line += f" Blocker: {reason}."
+        if count > 1 and "delivered" in facts:
+            line += (
+                f" Livraisons sur l’ensemble des tentatives : {facts['delivered']}/{count}."
+                if fr
+                else f" Deliveries across all attempts: {facts['delivered']}/{count}."
+            )
         notes["loop-independent-task"] = line
     if facts.get("task") and not res.get("delivery_evidence", {}).get("records"):
         key = "loop-independent-task"
@@ -3353,7 +3379,7 @@ def render_share(res, args):
         if provisional and not unknown:
             label += " (provisoire)" if fr else " (provisional)"
         badge_label = label
-        if res.get("rubric") in ("atlas-v4", "atlas-v5"):
+        if res.get("rubric") in ("atlas-v4", "atlas-v5", "atlas-v6"):
             label = res["rubric"][-2:] + " · " + label
         lines.append(label)
     if "coverage" in fields:
@@ -4035,15 +4061,17 @@ def main(argv=None):
     p.set_defaults(fn=cmd_catalogue)
 
     for name in ("collect", "catalogue", "explain"):
-        sub.choices[name].add_argument("--rubric", choices=("atlas-v3", "atlas-v4", "atlas-v5"), default="atlas-v5")
+        sub.choices[name].add_argument(
+            "--rubric", choices=("atlas-v3", "atlas-v4", "atlas-v5", "atlas-v6"), default="atlas-v6"
+        )
     args = ap.parse_args(argv)
     global RUBRIC, FINDINGS
-    rubric = getattr(args, "rubric", "atlas-v5")
+    rubric = getattr(args, "rubric", "atlas-v6")
     path = getattr(args, "findings", None) or getattr(args, "results", None)
     if path and args.cmd != "portfolio":
         document = load_json(path)
         rubric = document.get("rubric", "atlas-v3" if document.get("schema") == V3_SCHEMA else None)
-    if rubric is not None and rubric not in ("atlas-v3", "atlas-v4", "atlas-v5"):
+    if rubric is not None and rubric not in ("atlas-v3", "atlas-v4", "atlas-v5", "atlas-v6"):
         die("Unsupported rubric. Use the version that generated this assessment.")
     RUBRIC = rubric or "atlas-v4"
     FINDINGS = V3_SCHEMA if RUBRIC == "atlas-v3" else V4_SCHEMA

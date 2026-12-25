@@ -2,9 +2,9 @@
 
 **Level 2 of 5, Locally verifiable.** The agent isolates a test and checks its fix before sharing code.
 
-Overall score: 46% of the available points across 79 criteria. Level 3 (Guarded): 41% earned, 80% required. You need 17.8 more points. That means improving your score on at least 12 criteria. Required: Enforced task boundaries, Checks on merged changes. You cleared the threshold for level 2 by less than a point. A single change could put you below it. Level 3: 19/46.
+Overall score: 46% of the available points across 79 criteria. Level 3 (Guarded): 43% earned, 80% required. You need 16.2 more points. That means improving your score on at least 11 criteria. Required: Enforced task boundaries, Checks on merged changes. You cleared the threshold for level 2 by less than a point. A single change could put you below it. Level 3: 19/44.
 
-Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas v5. Access: repository files, Git hosting service and command execution.
+Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas v6. Access: repository files, Git hosting service and command execution.
 
 **Verification status**
 
@@ -17,12 +17,12 @@ Review the security findings before delegating.
 
 ## Next actions
 
-Here’s one way to reach level 3 in 12 steps. You must meet all prerequisites. For the remaining points, you can choose other fixes at the same level. This estimate assumes every selected criterion passes. Reassess after each change.
+Here’s one way to reach level 3 in 11 steps. You must meet all prerequisites. For the remaining points, you can choose other fixes at the same level. This estimate assumes every selected criterion passes. Reassess after each change.
 
 | Action | What to do | Who |
 |---|---|---|
 | Required: Enforced task boundaries `sec-agent-permissions` | Propose a rule that protects `.env` files and prevents edits to `packages/ui/generated`. Check that the active profile denies writes to `packages/ui/generated`. | agent with your input |
-| Required: Checks on merged changes `ci-on-push` | Read only. Of the last 20 changes, count those whose checks passed on the relevant revision before integration, not afterwards. At least 16 must qualify. Record missing results separately. Match the `ci.yml` build and test jobs for the web app and API to each change and check their completion times. | check evidence first |
+| Required: Checks on merged changes `ci-on-push` | Check the last 20 integrations or a complete history of 10 to 19 changes, read only. At least 80% need passing checks on the right revision before integration. Match the `ci.yml` build and test jobs for the web app and API to each change and check their completion times. | check evidence first |
 | One way to reach the threshold: Contract tests `tests-contract` | Add consumer or schema contract tests for each inter-service interface. | agent with your input |
 | One way to reach the threshold: Architecture decision records `ctx-adr` | Create docs/adr/ with a template. Write the first records from decisions the team states; never invent a rationale. | agent with your input |
 | One way to reach the threshold: Component-level instructions `x-ctx-nested-instructions` | Add a short AGENTS.md per app with its own commands and pitfalls, and link them from the root file. | agent with your input |
@@ -32,9 +32,8 @@ Here’s one way to reach level 3 in 12 steps. You must meet all prerequisites. 
 | One way to reach the threshold: Local stand-ins for external services `env-local-service-doubles` | Add emulators or recorded fixtures for each external service and make tests use them by default. | agent with your input |
 | One way to reach the threshold: Dependencies scanned, pinned and updated `sec-deps-scanned-pinned-updated` | Add `pnpm audit --prod` and `uv run pip-audit` to the CI workflow. | agent after approval |
 | One way to reach the threshold: CI workflows hardened `x-sec-ci-hardening` | Add explicit least-privilege permissions to each workflow and run actionlint or zizmor in CI. | agent after approval |
-| One way to reach the threshold: Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | team or administrator |
 
-Remaining checks for level 3: Agent environment isolated from production (`env-isolated-from-prod`, interview), Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review (`gov-risk-based-review`, interview). Unverified checks earn no points. Confirm any outstanding prerequisites before counting this level.
+Remaining checks for level 3: Personal data handling documented (`x-sec-personal-data`, interview), Tickets carry acceptance criteria (`ctx-ticket-acceptance`, external tools), Risk-based review (`gov-risk-based-review`, interview). Unverified checks earn no points. Confirm any outstanding prerequisites before counting this level.
 
 ## Compare scenarios
 
@@ -42,7 +41,7 @@ These projections assume the listed fixes work. Unverified criteria keep their c
 
 ### Reach the next level
 
-Level 2 to 3. L3: 41% to 80%.
+Level 2 to 3. L3: 43% to 82%.
 
 - Enforced task boundaries
 - Checks on merged changes
@@ -55,7 +54,6 @@ Level 2 to 3. L3: 41% to 80%.
 - Local stand-ins for external services
 - Dependencies scanned, pinned and updated
 - CI workflows hardened
-- Small PRs
 
 ### What the agent can do on its own with your approval
 
@@ -90,11 +88,11 @@ Your level is unchanged (2). Your score changed from 45% to 46%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 32% | 0.25.3 |
-| 2026-10-12 | `9be07d3000` | 1 | 37% | 0.25.3 |
-| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.25.3 |
-| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.25.3 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.25.3 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 32% | 0.26.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 37% | 0.26.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 41% | 0.26.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 45% | 0.26.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46% | 0.26.0 |
 
 ## Levels
 
@@ -102,8 +100,8 @@ Your level is unchanged (2). Your score changed from 45% to 46%.
 |---|---|---|---|---|---|
 | 1 | Runnable (8 from files, 2 run locally) | 10/10 (100%) | 80% | yes | 5 |
 | 2 | Locally verifiable (20 from files, 2 run locally) | 24/30 (80%) | 80% | yes | 16 |
-| 3 | Guarded (24 from files, 5 unconfirmed) | 19/46 (41%) | 80% | no | 23 |
-| 4 | Autonomous on a routine task (30 from files, 8 unconfirmed) | 13.75/46 (30%) | 80% | no, provisional | 26 |
+| 3 | Guarded (24 from files, 4 unconfirmed) | 19/44 (43%) | 80% | no | 22 |
+| 4 | Autonomous on a routine task (30 from files, 9 unconfirmed) | 13.75/48 (29%) | 80% | no, provisional | 27 |
 | 5 | Repeated independent work (7 from files, 3 unconfirmed) | 3/20 (15%) | 80% | no, provisional | 10 |
 
 ## Pillars
@@ -146,10 +144,11 @@ Every other failed or partial criterion, grouped by level.
 | Tests isolated and parallelisable `x-tests-isolation` | Give each test worker its own database or schema and port, then enable parallel and random-order runs. | agent with your input |
 | Local quality checks `quality-linter` | Add `uv run ruff check` to the root `lint` script, which CI and the hook already run. | agent after approval |
 
-### Level 3 (2 actions)
+### Level 3 (3 actions)
 
 | Action | What to do | Who |
 |---|---|---|
+| Small PRs `ci-small-prs` | Write a 400-line limit per PR in AGENTS.md and CONTRIBUTING.md, and add a size label. | team or administrator |
 | Critical workflows `critical-journeys` | Add assertions for the expected result and a failure case on the missing path. | agent with your input |
 | Integration or end-to-end tests `tests-integration-e2e` | Extend `apps/api/tests/integration/test_orders.py` to cover refunds and exports. Run the API integration suite and confirm the refund balance and the exported order IDs. | agent with your input |
 
@@ -198,7 +197,7 @@ Every other failed or partial criterion, grouped by level.
 | `apps/api` |  | Pass | `uv.lock` is committed and CI installs with `uv sync --frozen`. (from files) Evidence: `apps/api/uv.lock` |
 | `apps/web` |  | Pass | `pnpm-lock.yaml` is committed and CI installs with `--frozen-lockfile`. (from files) Evidence: `.github/workflows/ci.yml:8` |
 | One-command setup `env-one-command-setup` | 2 | Partial | `pnpm install` is enough for the web app. The API also needs `uv sync`, and no `.env.example` lists the variables. (from files) Evidence: `README.md:3` |
-| Agent environment isolated from production `env-isolated-from-prod` | 3 | Not verified | No file says which credentials the agents use. Ask the team. |
+| Production access limits `env-isolated-from-prod` | 4 | Not verified | No file says which credentials the agents use. Ask the team. |
 | Recreate the environment `env-devcontainer` | 2 | Pass | The guide covers system libraries and local PostgreSQL configuration. (from files) Evidence: `docs/setup.md:5-21` |
 | Local stand-ins for external services `env-local-service-doubles` | 3 | Partial (1 of 2 applications) |  |
 | `apps/api` |  | Pass | Calls to Stripe and the mail service are replayed from cassettes. The network is off during tests. (from files) Evidence: `apps/api/tests/conftest.py:12` |
@@ -223,7 +222,7 @@ Every other failed or partial criterion, grouped by level.
 | `apps/api` |  | Pass | The documented file-level command reports expected and actual HTTP status codes. (run locally) Evidence: `uv run pytest tests/test_main.py`: 1.4 s |
 | `apps/web` |  | Pass | The documented page test identifies the missing text. (run locally) Evidence: `pnpm --filter web test src/page.test.tsx`: 2.1 s |
 | Fast local checks `loop-pre-commit-hooks` | 2 | Pass | lefthook runs the linter and gitleaks before each commit. (from files) Evidence: `lefthook.yml:1` |
-| Full local check under 10 minutes `loop-full-check-under-10min` | 4 | Pass | `pnpm check` passes in 4 min 12 s on a laptop with an empty Turborepo cache. (from files) Evidence: `time pnpm check`: 4 min 12 s |
+| Full local check `loop-full-check-under-10min` | 4 | Pass | `pnpm check` passes in 4 min 12 s on a laptop with an empty Turborepo cache. (from files) Evidence: `time pnpm check`: 4 min 12 s |
 | Monorepo orchestration and build cache `x-loop-monorepo-orchestration` | 4 | Partial | Turborepo runs the tasks, but `turbo.json` is empty: no caching, and no way to run only what the change touched. (from files) Evidence: `turbo.json` |
 | Automatic feedback `x-loop-agent-hooks` | 5 | Fail | No agent hooks. (from files) Evidence: no `.claude/settings.json` |
 | Verified delivery without a takeover `loop-independent-task` | 4 | Pass | The agent delivered a verified fix. The team will decide whether to merge. (from files) Evidence: The order total test failed before the change and passed afterwards. Task delivered in 1 attempt with no technical handoffs. Preparation: verified fix / Merge: unverified / Release: unverified. Observations grant no permissions. |
@@ -428,4 +427,4 @@ Where must the agent stop? Enforced task boundaries: fail / Main branch protecte
 
 How can the agent recover? Reproducing a failure: not verified / Rollback is simple and routine: not verified
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.3. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.26.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)

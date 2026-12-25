@@ -27,14 +27,14 @@ class SplitCriteria(unittest.TestCase):
                 self.assertEqual(result["points"], 1 if state == "na" else (1 + expected) / 2)
                 self.assertEqual(result["unverified"], 0.5 if state == "unknown" else 0)
 
-    def test_v4_replay_preserves_fingerprint_and_cannot_be_a_v5_baseline(self):
+    def test_legacy_fingerprints_and_distinct_baselines(self):
         with tempfile.TemporaryDirectory() as root:
             repo = Path(root) / "repo"
             repo.mkdir()
             make_repo(repo, {"app.py": "print(1)"})
-            for version in ("atlas-v4", "atlas-v5"):
+            for version in ("atlas-v4", "atlas-v5", "atlas-v6"):
                 path = Path(root) / version
-                args = ["--rubric", version] if version == "atlas-v4" else []
+                args = ["--rubric", version] if version != "atlas-v6" else []
                 run("collect", "--repo", repo, "--out", path, *args)
                 src = path / "findings.json"
                 data = fill(src, lambda cid, *_: "partial" if cid == "types-strict" else "pass")
@@ -47,6 +47,8 @@ class SplitCriteria(unittest.TestCase):
                     self.assertEqual(len(data["findings"]), 72)
                     baseline = path / "results.json"
                 else:
+                    if version == "atlas-v5":
+                        self.assertEqual(result["rules"], "4fe9dba1dfd9")
                     self.assertEqual(len(data["findings"]), 80)
                     self.assertNotIn("quality-strict-types", data["findings"])
                     self.assertEqual(result["levels"][1]["points"], 29.5)
@@ -69,6 +71,7 @@ class SplitCriteria(unittest.TestCase):
                     run("portfolio", baseline, "--out", path / "archive")
                     mixed = run("portfolio", baseline, path / "results.json", "--out", path / "mixed", check=False)
                     self.assertIn("different rubrics", mixed.stderr)
+                    baseline = path / "results.json"
 
     def test_half_point_at_threshold_and_retired_override(self):
         with tempfile.TemporaryDirectory() as root:

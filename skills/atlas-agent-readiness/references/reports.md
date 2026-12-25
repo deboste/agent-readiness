@@ -194,7 +194,7 @@ run `portfolio` into the same directory each time and the report lists the earli
 Lead with the level and its meaning. Then the facts that explain it, the shortest path to the
 next level, what stays unverified, and the file links. Do not paste the report.
 
-Version 0.21 writes findings@5 with Atlas v4. Findings@4 keep the v3 observation rules.
+New assessments write findings@5 with Atlas v6. Atlas v4 and v5 retain their original rules. Findings@4 keep the v3 observation rules.
 With an explicit incompatible baseline, score writes results, omits numerical deltas
 and exits 4. Inspect `comparison.reasons` and `comparison.criteria` for changes to
 rules, profile, scope or evidence. A regression still exits 3 with --fail-on-regression.

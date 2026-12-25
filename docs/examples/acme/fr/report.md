@@ -2,9 +2,9 @@
 
 **Niveau 2 sur 5, Vérifiable en local.** L’agent isole un test et vérifie sa correction avant de partager le code.
 
-Score global : 46 % des points sur 79 critères pris en compte. Niveau 3 (Encadré) : 41 % des points, pour un seuil de 80 %. Il manque 17,8 points. Il faut progresser sur au moins 12 critères. Prérequis : Limites effectives de la mission, Contrôles à l’intégration. La marge est inférieure à un point au niveau 2. Un seul changement peut suffire à repasser sous le seuil. Niveau 3 : 19/46.
+Score global : 46 % des points sur 79 critères pris en compte. Niveau 3 (Encadré) : 43 % des points, pour un seuil de 80 %. Il manque 16,2 points. Il faut progresser sur au moins 11 critères. Prérequis : Limites effectives de la mission, Contrôles à l’intégration. La marge est inférieure à un point au niveau 2. Un seul changement peut suffire à repasser sous le seuil. Niveau 3 : 19/44.
 
-Évaluation réalisée par Claude Code (claude-opus-5-5) le 14 décembre 2026 au commit 7c3e9a14b2. Profil : Atlas v5. Accès : fichiers du dépôt, forge et exécution de commandes.
+Évaluation réalisée par Claude Code (claude-opus-5-5) le 14 décembre 2026 au commit 7c3e9a14b2. Profil : Atlas v6. Accès : fichiers du dépôt, forge et exécution de commandes.
 
 **État des vérifications**
 
@@ -17,12 +17,12 @@ Avant de déléguer, vérifiez les écarts de sécurité signalés.
 
 ## Prochaines actions
 
-Voici une façon d’atteindre le niveau 3 en 12 étapes. Tous les prérequis doivent être satisfaits. Pour obtenir les points restants, vous pouvez choisir d’autres corrections du même niveau. Cette estimation suppose que tous les critères retenus seront satisfaits. Relancez l’évaluation après chaque correction.
+Voici une façon d’atteindre le niveau 3 en 11 étapes. Tous les prérequis doivent être satisfaits. Pour obtenir les points restants, vous pouvez choisir d’autres corrections du même niveau. Cette estimation suppose que tous les critères retenus seront satisfaits. Relancez l’évaluation après chaque correction.
 
 | Action | Marche à suivre | Qui |
 |---|---|---|
 | Prérequis : Limites effectives de la mission `sec-agent-permissions` | Proposer une règle qui protège les fichiers `.env` et empêche de modifier `packages/ui/generated`. Vérifier que le profil actif interdit l’écriture dans `packages/ui/generated`. | agent avec votre aide |
-| Prérequis : Contrôles à l’intégration `ci-on-push` | En lecture seule, examiner les 20 derniers changements. Pour au moins 16, les contrôles doivent avoir réussi sur la bonne révision avant son intégration. Distinguer les résultats inaccessibles des échecs. Pour chaque changement, retrouver dans `ci.yml` les tâches de compilation et de test du site et de l’API, puis comparer leurs heures de fin à celle de l’intégration. | vérifier les preuves d’abord |
+| Prérequis : Contrôles à l’intégration `ci-on-push` | Vérifier en lecture seule les 20 dernières intégrations ou tout l’historique de 10 à 19 changements. Les contrôles doivent réussir avant intégration sur la bonne révision dans au moins 80 % des cas. Pour chaque changement, retrouver dans `ci.yml` les tâches de compilation et de test du site et de l’API, puis comparer leurs heures de fin à celle de l’intégration. | vérifier les preuves d’abord |
 | Option pour atteindre le seuil : Tests de contrat `tests-contract` | Ajouter des tests de contrat, côté consommateur ou sur le schéma, pour chaque interface entre services. | agent avec votre aide |
 | Option pour atteindre le seuil : Décisions d’architecture consignées (ADR) `ctx-adr` | Créer docs/adr/ avec un modèle. Écrire les premières fiches à partir des décisions que l’équipe énonce, sans inventer de justification. | agent avec votre aide |
 | Option pour atteindre le seuil : Instructions par composant `x-ctx-nested-instructions` | Ajouter un AGENTS.md court par application, avec ses commandes et ses pièges, et les lier depuis le fichier racine. | agent avec votre aide |
@@ -32,9 +32,8 @@ Voici une façon d’atteindre le niveau 3 en 12 étapes. Tous les prérequis do
 | Option pour atteindre le seuil : Services externes simulés en local `env-local-service-doubles` | Ajouter un émulateur ou des fixtures enregistrées pour chaque service externe, et les utiliser par défaut dans les tests. | agent avec votre aide |
 | Option pour atteindre le seuil : Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | Ajouter `pnpm audit --prod` et `uv run pip-audit` au workflow de CI. | agent après accord |
 | Option pour atteindre le seuil : Workflows de CI durcis `x-sec-ci-hardening` | Déclarer des permissions minimales explicites dans chaque workflow et lancer actionlint ou zizmor en CI. | agent après accord |
-| Option pour atteindre le seuil : Petites PR `ci-small-prs` | Écrire dans AGENTS.md et CONTRIBUTING.md une limite de 400 lignes par PR, et ajouter une étiquette de taille. | équipe ou administrateur |
 
-Vérifications à faire pour le niveau 3 : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Traitement des données personnelles documenté (`x-sec-personal-data`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Revue selon le risque (`gov-risk-based-review`, entretien). Les critères non vérifiés ne rapportent aucun point. Pour atteindre ce niveau, il faut aussi confirmer les prérequis.
+Vérifications à faire pour le niveau 3 : Traitement des données personnelles documenté (`x-sec-personal-data`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Revue selon le risque (`gov-risk-based-review`, entretien). Les critères non vérifiés ne rapportent aucun point. Pour atteindre ce niveau, il faut aussi confirmer les prérequis.
 
 ## Comparer les scénarios
 
@@ -42,7 +41,7 @@ Chaque scénario part du résultat actuel et suppose que les corrections indiqu�
 
 ### Passer au niveau suivant
 
-Du niveau 2 au niveau 3. N3 : de 41 % à 80 %.
+Du niveau 2 au niveau 3. N3 : de 43 % à 82 %.
 
 - Limites effectives de la mission
 - Contrôles à l’intégration
@@ -55,7 +54,6 @@ Du niveau 2 au niveau 3. N3 : de 41 % à 80 %.
 - Services externes simulés en local
 - Dépendances analysées, épinglées et mises à jour
 - Workflows de CI durcis
-- Petites PR
 
 ### Ce que l’agent peut faire seul avec votre accord
 
@@ -90,11 +88,11 @@ Le niveau reste à 2. Le score passe de 45 % à 46 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 32 % | 0.25.3 |
-| 2026-10-12 | `9be07d3000` | 1 | 37 % | 0.25.3 |
-| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.25.3 |
-| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.25.3 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.25.3 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 32 % | 0.26.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 37 % | 0.26.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.26.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.26.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.26.0 |
 
 ## Niveaux
 
@@ -102,8 +100,8 @@ Le niveau reste à 2. Le score passe de 45 % à 46 %.
 |---|---|---|---|---|---|
 | 1 | Exécutable (8 dans les fichiers, 2 en local) | 10/10 (100 %) | 80 % | oui | 5 |
 | 2 | Vérifiable en local (20 dans les fichiers, 2 en local) | 24/30 (80 %) | 80 % | oui | 16 |
-| 3 | Encadré (24 dans les fichiers, 5 sans confirmation) | 19/46 (41 %) | 80 % | non | 23 |
-| 4 | Autonome sur une tâche courante (30 dans les fichiers, 8 sans confirmation) | 13,75/46 (30 %) | 80 % | non, provisoire | 26 |
+| 3 | Encadré (24 dans les fichiers, 4 sans confirmation) | 19/44 (43 %) | 80 % | non | 22 |
+| 4 | Autonome sur une tâche courante (30 dans les fichiers, 9 sans confirmation) | 13,75/48 (29 %) | 80 % | non, provisoire | 27 |
 | 5 | Autonomie vérifiée sur plusieurs interventions (7 dans les fichiers, 3 sans confirmation) | 3/20 (15 %) | 80 % | non, provisoire | 10 |
 
 ## Piliers
@@ -146,10 +144,11 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Tests isolés et parallélisables `x-tests-isolation` | Donner à chaque worker de test sa base ou son schéma et son port, puis activer l’exécution en parallèle et en ordre aléatoire. | agent avec votre aide |
 | Qualité du code en local `quality-linter` | Ajouter `uv run ruff check` au script `lint` de la racine, que la CI et le hook lancent déjà. | agent après accord |
 
-### Niveau 3 (2 actions)
+### Niveau 3 (3 actions)
 
 | Action | Marche à suivre | Qui |
 |---|---|---|
+| Petites PR `ci-small-prs` | Écrire dans AGENTS.md et CONTRIBUTING.md une limite de 400 lignes par PR, et ajouter une étiquette de taille. | équipe ou administrateur |
 | Parcours critiques `critical-journeys` | Vérifier le résultat attendu et un cas d’échec sur le parcours manquant. | agent avec votre aide |
 | Tests d’intégration ou de bout en bout `tests-integration-e2e` | Compléter `apps/api/tests/integration/test_orders.py` avec un remboursement et un export. Lancer les tests d’intégration de l’API et vérifier le solde après remboursement et les identifiants exportés. | agent avec votre aide |
 
@@ -198,7 +197,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | `apps/api` |  | Réussi | `uv.lock` est versionné et la CI installe avec `uv sync --frozen`. (dans les fichiers) Preuve : `apps/api/uv.lock` |
 | `apps/web` |  | Réussi | `pnpm-lock.yaml` est versionné et la CI installe avec `--frozen-lockfile`. (dans les fichiers) Preuve : `.github/workflows/ci.yml:8` |
 | Installation en une commande `env-one-command-setup` | 2 | Partiel | `pnpm install` installe les dépendances de l’application web. Pour l’API, il faut aussi lancer `uv sync`. Aucun fichier `.env.example` ne précise les variables à définir. (dans les fichiers) Preuve : `README.md:3` |
-| Environnement de l’agent isolé de la production `env-isolated-from-prod` | 3 | Non vérifié | Aucun fichier ne dit quels identifiants les agents utilisent. Question à poser à l’équipe. |
+| Limites d’accès à la production `env-isolated-from-prod` | 4 | Non vérifié | Aucun fichier ne dit quels identifiants les agents utilisent. Question à poser à l’équipe. |
 | Environnement reproductible `env-devcontainer` | 2 | Réussi | Le guide précise les bibliothèques système et la configuration locale de PostgreSQL. (dans les fichiers) Preuve : `docs/setup.md:5-21` |
 | Services externes simulés en local `env-local-service-doubles` | 3 | Partiel (1 sur 2 applications) |  |
 | `apps/api` |  | Réussi | Les appels à Stripe et au service de mail sont rejoués depuis des cassettes. Le réseau est coupé pendant les tests. (dans les fichiers) Preuve : `apps/api/tests/conftest.py:12` |
@@ -223,7 +222,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | `apps/api` |  | Réussi | La commande du guide cible le fichier et indique le code HTTP attendu et reçu. (en local) Preuve : `uv run pytest tests/test_main.py` : 1.4 s |
 | `apps/web` |  | Réussi | La commande du guide cible la page et identifie le texte manquant. (en local) Preuve : `pnpm --filter web test src/page.test.tsx` : 2.1 s |
 | Contrôles rapides en local `loop-pre-commit-hooks` | 2 | Réussi | lefthook lance le lint et gitleaks avant chaque commit. (dans les fichiers) Preuve : `lefthook.yml:1` |
-| Vérification locale complète en moins de 10 minutes `loop-full-check-under-10min` | 4 | Réussi | `pnpm check` passe en 4 min 12 sur un portable, cache Turborepo vide. (dans les fichiers) Preuve : `time pnpm check` : 4 min 12 s |
+| Vérification locale complète `loop-full-check-under-10min` | 4 | Réussi | `pnpm check` passe en 4 min 12 sur un portable, cache Turborepo vide. (dans les fichiers) Preuve : `time pnpm check` : 4 min 12 s |
 | Orchestration du monorepo et cache de build `x-loop-monorepo-orchestration` | 4 | Partiel | Turborepo lance les tâches, mais `turbo.json` est vide : ni cache ni exécution limitée au code touché. (dans les fichiers) Preuve : `turbo.json` |
 | Retour automatique `x-loop-agent-hooks` | 5 | Échoué | Aucun hook d’agent. (dans les fichiers) Preuve : pas de `.claude/settings.json` |
 | Mission vérifiée sans reprise technique `loop-independent-task` | 4 | Réussi | L’agent a livré le correctif vérifié. La fusion reste à la charge de l’équipe. (dans les fichiers) Preuve : Le test du total échoue avant la correction et passe après. Mission livrée en 1 tentative, sans reprise technique. Préparation : correction vérifiée / Fusion : non vérifiée / Publication : non vérifiée. Ces constats ne donnent aucun droit. |
@@ -428,4 +427,4 @@ Où l’agent doit-il s’arrêter ? Limites effectives de la mission : échoué
 
 Comment corriger un échec ? Reproduire un échec : non vérifié / Retour arrière simple et pratiqué : non vérifié
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.3. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.26.0. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)

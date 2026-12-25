@@ -294,7 +294,7 @@ def receipts(res):
 
 def question_groups(res):
     """Use only published criterion labels and verdicts, never raw observations."""
-    if res.get("rubric") not in ("atlas-v4", "atlas-v5"):
+    if res.get("rubric") not in ("atlas-v4", "atlas-v5", "atlas-v6"):
         return []
     fr = res["lang"] == "fr"
     criteria = {c["id"]: c for c in res["criteria"] if c["counted"]}

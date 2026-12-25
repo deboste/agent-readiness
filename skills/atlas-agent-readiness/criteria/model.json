@@ -4,7 +4,7 @@
     "en": "Atlas AI SDLC, https://sdlc.atlases.dev/en/foundations/ (CC BY 4.0)",
     "fr": "Atlas AI SDLC, https://sdlc.atlases.dev/fr/fondations/ (CC BY 4.0)"
   },
-  "rubric": "atlas-v5",
+  "rubric": "atlas-v6",
   "threshold": 0.8,
   "points": {
     "pass": 2,
