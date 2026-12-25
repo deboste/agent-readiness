@@ -152,7 +152,9 @@ Rules the tests and reviews hold:
 Add a regression test for each fix. Keep one change per pull request and record the
 revision, checks, outcome and any agent involvement. A maintainer can self-review routine
 changes. For changes to scoring, access, export privacy or release permissions, request
-an independent review of the affected boundary. Agent assistance never waives a check.
+an independent review of the affected boundary when available. A solo maintainer can
+[review and accept the risk](maintainers/operations.md#solo-maintainer-review) with a targeted
+test. State who reviewed the change. Agent assistance never waives a check.
 The PR check validates the presence of answers. Reviewers assess their accuracy.
 
 ## HTML reports
