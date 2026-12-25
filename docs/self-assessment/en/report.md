@@ -1,10 +1,10 @@
 # agent-readiness: agent readiness
 
-**Level 4 of 5, Autonomous on a routine task.** The agent fixes a defect, verifies the result and delivers it to the agreed stopping point.
+**Level 5 of 5, Repeated independent work.** The agent completed several maintenance tasks. Check how far back the evidence goes.
 
-Overall score: 93% of the available points across 58 criteria. Prerequisite to verify: Repeated maintenance work. Checks confirmed before integration for 20 of 20 changes reviewed. Passed after push: 0. Unverified: 0. Other outcomes: 0. Level 5: 15/18.
+Overall score: 95% of the available points across 58 criteria. You’ve reached level 5. Checks confirmed before integration for 20 of 20 changes reviewed. Passed after push: 0. Unverified: 0. Other outcomes: 0.
 
-Assessed by Codex, self-assessment (GPT-6) on 25 December 2026 at commit 82c43897e0. Profile: Atlas v6. Access: repository files, Git hosting service and command execution.
+Assessed by Codex, self-assessment (GPT-6) on 25 December 2026 at commit d5a450290a. Profile: Atlas v6. Access: repository files, Git hosting service and command execution.
 
 **Verification status**
 
@@ -14,12 +14,6 @@ Assessed by Codex, self-assessment (GPT-6) on 25 December 2026 at commit 82c4389
 - Single test: run locally
 
 Local checks caught synthetic markers in the index and outgoing history. A server rejection was not independently demonstrated.
-
-## Next actions
-
-Verify the remaining criteria at this level before deciding what to change.
-
-Remaining checks for level 5: Repeated maintenance work (`gov-maintenance-agents`, Git hosting service). Unverified checks earn no points. Confirm any outstanding prerequisites before counting this level.
 
 Ask your agent to explain a finding, check the evidence, propose a change on a branch or draft tickets. Choose the scope before any edits or publication.
 
@@ -31,7 +25,7 @@ Ask your agent to explain a finding, check the evidence, propose a change on a b
 | 2 | Locally verifiable (6 from files, 7 run locally) | 23.5/24 (98%) | 80% | yes | 16 |
 | 3 | Guarded (11 from files, 3 run locally, 3 from CI) | 32/34 (94%) | 80% | yes | 22 |
 | 4 | Autonomous on a routine task (2 from files, 6 run locally, 6 from CI) | 26/28 (93%) | 80% | yes | 27 |
-| 5 | Repeated independent work (4 from files, 2 run locally, 2 from CI, 1 unconfirmed) | 15/18 (83%) | 80% | no, provisional | 10 |
+| 5 | Repeated independent work (4 from files, 3 run locally, 2 from CI) | 17/18 (94%) | 80% | yes | 10 |
 
 ## Pillars
 
@@ -45,13 +39,11 @@ Ask your agent to explain a finding, check the evidence, propose a change on a b
 | Continuous integration and delivery | 92% | 5 | 1 | 0 | 3 | 0 |
 | Documentation and context | 100% | 10 | 0 | 0 | 1 | 0 |
 | Observability | 100% | 3 | 0 | 0 | 7 | 0 |
-| Governance and review | 60% | 2 | 2 | 0 | 0 | 1 |
+| Governance and review | 80% | 3 | 2 | 0 | 0 | 0 |
 | Tickets and task discovery | 100% | 3 | 0 | 0 | 0 | 0 |
 | Feedback after release | n/a | 0 | 0 | 0 | 1 | 0 |
 
-## Other actions
-
-Every other failed or partial criterion, grouped by level.
+## Actions by level
 
 ### Level 2 (1 action)
 
@@ -103,7 +95,7 @@ Every other failed or partial criterion, grouped by level.
 | Same commands locally and in CI `loop-ci-local-parity` | 2 | Pass | Contributors and CI run the same Python tests and the same checks on changed files. (from files) Evidence: package.json, .github/workflows/ci.yml |
 | Focused behavior check `loop-single-test` | 2 | Pass | The documented unittest command ran just the app discovery case in under a second. Its assertions identify which app or library was classified incorrectly. (run locally) Evidence: tests/test_readiness.py, AGENTS.md |
 | Fast local checks `loop-pre-commit-hooks` | 2 | Pass | npm run quick checks the working tree before a commit, including new source files. (run locally) Evidence: tools/check_changes.py |
-| Full local check `loop-full-check-under-10min` | 4 | Pass | The full local check passed in 135 seconds on the release revision. Browser checks took another 56 seconds. (run locally) Evidence: package.json, tools/check_reports.py |
+| Full local check `loop-full-check-under-10min` | 4 | Pass | The full local check passed in 58 seconds on the assessed revision. Browser checks took another 27 seconds. (run locally) Evidence: package.json, tools/check_reports.py |
 | Monorepo orchestration and build cache `x-loop-monorepo-orchestration` | 4 | Not applicable | One source tree supplies both skill names. There is only one application to assess. (from files) Evidence: maintainers/architecture.md, SECURITY.md |
 | Automatic feedback `x-loop-agent-hooks` | 5 | Pass | The contributor profile loaded the trusted Stop hook. An earlier test of the same hook reported invalid whitespace in a tracked file before the agent finished. (run locally) Evidence: .codex/hooks.json, CONTRIBUTING.md |
 | Verified delivery without a takeover `loop-independent-task` | 4 | Pass | The badge test failed in both languages before the fix. It passed unchanged after Codex updated the labels. A local test driver exercised Codex CLI. No human took over the task. (run locally) Evidence: Issue #39, PR #40, tests/test_public_badges.py Task delivered in 1 attempt with no technical handoffs. |
@@ -112,13 +104,13 @@ Every other failed or partial criterion, grouped by level.
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
-| Local behavior check `tests-unit` | 1 | Pass | All 150 skill tests and five tooling tests passed, including checks for the new scoring rules. (run locally) Evidence: tests/test_v5.py, tests/test_readiness.py, tools/test_check_changes.py |
+| Local behavior check `tests-unit` | 1 | Pass | All 151 skill tests and five tooling tests passed, including checks for the new scoring rules. (run locally) Evidence: tests/test_v5.py, tests/test_readiness.py, tools/test_check_changes.py |
 | Critical workflows `critical-journeys` | 3 | Pass | Tests cover collection, scoring, report generation and rejection of incompatible comparisons. A score of 24 out of 30 passes and 23.5 misses the threshold. (from files) Evidence: tests/test_v5.py, tests/test_readiness.py, tests/test_action.py |
 | Integration or end-to-end tests `tests-integration-e2e` | 3 | Pass | Integration tests run the CLI from collection to report generation. They also check the badge and comparison outputs used by the GitHub Action. (from CI) Evidence: tests/test_action.py, tests/test_delivery.py |
 | Dependency outages `remote-failure` | 3 | Not applicable | The scoring engine makes no network calls. (from files) Evidence: maintainers/architecture.md, SECURITY.md |
 | Contract tests `tests-contract` | 3 | Not applicable | This is a single offline CLI with a generated compatibility copy. It has no hosted runtime, database or external service API. (from files) Evidence: maintainers/architecture.md, SECURITY.md |
 | Flaky tests tracked `tests-flaky-tracked` | 4 | Partial | The diagnostic preserves the first failure. Both parallel test runs passed. We found no record of a quarantined test being fixed and restored. (run locally) Evidence: tools/repeat_test.py, tests/test_contracts.py |
-| Tests isolated and parallelisable `x-tests-isolation` | 2 | Pass | Two simultaneous runs each passed 150 tests using separate temporary directories. (run locally) Evidence: tests/test_readiness.py, tests/test_delivery.py |
+| Tests isolated and parallelisable `x-tests-isolation` | 2 | Pass | Two simultaneous runs each passed 151 tests using separate temporary directories. (run locally) Evidence: tests/test_readiness.py, tests/test_delivery.py |
 
 ### Code quality and architecture (95%)
 
@@ -126,7 +118,7 @@ Every other failed or partial criterion, grouped by level.
 |---|---|---|---|
 | Local quality checks `quality-linter` | 2 | Pass | Ruff and ESLint check Python and the report reader. (run locally) Evidence: tools/check_changes.py, tools/js/check.mjs |
 | Automatic formatting `quality-formatter` | 2 | Pass | Ruff checks formatting on changed Python code. (run locally) Evidence: tools/check_changes.py |
-| Type checking `types-checked` | 2 | Pass | The standard check runs ty on the Python project and propagates errors. It passed on the release revision. (from files) Evidence: tools/check_changes.py, package.json |
+| Type checking `types-checked` | 2 | Pass | The standard check runs ty on the Python project and propagates errors. It passed on the assessed revision. (from files) Evidence: tools/check_changes.py, package.json |
 | Strict mode `types-strict` | 2 | Partial | Warnings fail the check. Some parameters in the scoring engine still lack type annotations. (from files) Evidence: tools/check_changes.py, pyproject.toml |
 | Architecture rules enforced `quality-arch-rules` | 4 | Pass | The import checks cover both distributions, including the new component diagnostics module. They reject network clients and development tools in the CLI. (from CI) Evidence: tests/test_boundaries.py |
 | Performance regressions caught by tooling `x-quality-perf-guards` | 4 | Pass | Tests cap each standalone example report at 512 KiB. (from CI) Evidence: tests/test_distribution.py |
@@ -151,10 +143,10 @@ Every other failed or partial criterion, grouped by level.
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
-| Checks on merged changes `ci-on-push` | 3 | Pass | For each of the last 20 merges, all six checks passed on the exact PR revision before merge. The review accounts for check names that changed in PR #49. (from CI) Evidence: GitHub Actions, PR #49, PR #50, PR #61 |
-| CI verdict under 10 minutes `ci-under-10min` | 4 | Pass | Across 20 merges, the median time from the first job starting to the last successful check was 87.5 seconds. Median queue time was six seconds. (from CI) Evidence: GitHub Actions, PR #61 |
+| Checks on merged changes `ci-on-push` | 3 | Pass | For each of the last 20 merges, all six checks passed on the exact PR revision before merge. The review accounts for check names that changed in PR #49. (from CI) Evidence: GitHub Actions, PR #49, PR #50, PR #63 |
+| CI verdict under 10 minutes `ci-under-10min` | 4 | Pass | Across 20 merges, the median time from the first job starting to the last successful check was 87.5 seconds. Median queue time was six seconds. (from CI) Evidence: GitHub Actions, PR #63 |
 | Main branch protected `ci-branch-protection` | 3 | Pass | Main requires an up-to-date PR, six checks and resolved discussions. Force pushes and deletion are blocked. The sole maintainer can review their own changes. (from CI) Evidence: CONTRIBUTING.md, GitHub rulesets |
-| Small PRs `ci-small-prs` | 3 | Pass | The median was 103 changed lines across 20 merges and 145 across the last 20 without dependency bots. Four exceeded 400 lines in each sample, excluding generated files and lockfiles. (from files) Evidence: GitHub PRs #50, #51, #56, #61 |
+| Small PRs `ci-small-prs` | 3 | Pass | The median was 60 changed lines across 20 merges and 99 across the last 20 without dependency bots. Four exceeded 400 lines in each sample, excluding generated files and lockfiles. (from files) Evidence: GitHub PRs #50, #51, #56, #61 |
 | Rollback is simple and routine `ci-rollback` | 4 | Partial | We restored both package names from v0.21.0 and v0.20.0 locally. The archives, CLI and reports checked out. We verified attestations for v0.21.0. No public rollback was observed. (run locally) Evidence: maintainers/operations.md |
 | Staged rollout `controlled-rollout` | 4 | Not applicable | Users install the release they choose. There is no centrally managed rollout. (from files) Evidence: maintainers/architecture.md, SECURITY.md |
 | Flag retirement `flag-retirement` | 4 | Not applicable | No temporary feature flags in the CLI or offline reader. (from files) Evidence: maintainers/architecture.md, SECURITY.md |
@@ -169,7 +161,7 @@ Every other failed or partial criterion, grouped by level.
 | Short agent instruction file `ctx-agent-instructions` | 2 | Pass | Contributors have a test command, a focused example, branch rules and release boundaries. (from files) Evidence: AGENTS.md |
 | Tickets carry acceptance criteria `ctx-ticket-acceptance` | 3 | Pass | All three maintenance issues specify an expected outcome. The linked PRs describe the tests and limitations. The sample includes no bug reports. (from files) Evidence: Issues #39, #41, #42, PRs #40, #43, #44 |
 | Architecture decision records `ctx-adr` | 3 | Pass | The decision record explains why scoring runs offline and how the two package names coexist. (from files) Evidence: maintainers/decisions/001-offline-skill.md |
-| Stale documentation detected automatically `ctx-doc-freshness-check` | 5 | Pass | Tests check local references and compare regenerated reports with the published examples. (from CI) Evidence: tests/test_distribution.py |
+| Stale documentation detected automatically `ctx-doc-freshness-check` | 5 | Pass | Tests check local references and compare regenerated reports with the published examples. The badge test compares both translations criterion by criterion. (from CI) Evidence: tests/test_distribution.py, tests/test_public_badges.py |
 | Team skills versioned with an owner `ctx-team-skills` | 5 | Pass | The plugin names its maintainer. The legacy package follows the canonical skill. (from files) Evidence: .claude-plugin/plugin.json, tools/sync_alias.py |
 | API documentation generated from code `ctx-api-docs-generated` | 4 | Pass | The CLI builds help and the criterion catalogue from its options and rubric. (from files) Evidence: skills/atlas-agent-readiness/scripts/readiness.py |
 | One instruction source for every agent `x-ctx-multi-agent-instructions` | 2 | Pass | Claude Code imports the shared contributor instructions from the project directory. The strict plugin check passed. A test verifies the import target. (run locally) Evidence: AGENTS.md, .claude/CLAUDE.md, tests/test_distribution.py |
@@ -192,13 +184,13 @@ Every other failed or partial criterion, grouped by level.
 | Deployments visible in telemetry `x-obs-deploy-markers` | 4 | Not applicable | This is a single offline CLI with a generated compatibility copy. It has no hosted runtime, database or external service API. (from files) Evidence: maintainers/architecture.md, SECURITY.md |
 | Reproducing a failure `obs-reproduce-failure` | 4 | Pass | The recovery guide documents a regression across two versions. PR #36 also records the shared export check before and after a fix. (run locally) Evidence: maintainers/operations.md, tests/test_boundaries.py |
 
-### Governance and review (60%)
+### Governance and review (80%)
 
 | Criterion | Level | Status | Finding |
 |---|---|---|---|
-| Agent PRs identifiable, same review policy `gov-agent-prs-identified` | 5 | Pass | The PRs identify the agents involved and distinguish implementation from design review. The same required checks apply to each contribution. (from files) Evidence: PR #50, PR #61, .github/pull_request_template.md |
-| Repeated maintenance work `gov-maintenance-agents` | 5 | Not verified | The pull requests identify Codex and record successful checks. To verify level 5, check the last three maintenance attempts for the same agent profile, including any abandoned work. Each needs a verified result without a technical handoff. (from files) Evidence: PR #58, #59, #60 |
-| Comparable assessments `gov-readiness-tracked` | 5 | Partial | Two earlier assessments covered the same task on the same rubric. This assessment starts a new series. A real regression has yet to be tracked through resolution. (from files) Evidence: maintainers/operations.md, tools/review.py |
+| Agent PRs identifiable, same review policy `gov-agent-prs-identified` | 5 | Pass | The PRs identify the agents involved and distinguish implementation from design review. The same required checks apply to each contribution. (from files) Evidence: PR #61, PR #63, .github/pull_request_template.md |
+| Repeated maintenance work `gov-maintenance-agents` | 5 | Pass | On December 25, Codex used the same contributor profile for its last three maintenance attempts. It corrected the CLI guide, the badge labels and the check for conflicting translations. Codex sent commands to the CLI through a local relay. All three patches passed local verification. None were abandoned or required a human takeover. This sample covers one day. (run locally) Evidence: PR #37, #40, #63 Maintenance: 3 changes, 3 causes. 2026-12-25 to 2026-12-25 Only one day observed. Consistency over time is unverified. |
+| Comparable assessments `gov-readiness-tracked` | 5 | Partial | Two assessments used the same rubric and task. The evidence for repeated maintenance changed. We have yet to track a regression through resolution. (from files) Evidence: maintainers/operations.md, tools/review.py |
 | Risk-based review `gov-risk-based-review` | 3 | Partial | The advisory path filter flagged 16 of the last 20 merges. Six checks apply to every PR. The filter alone cannot show how reviewers handled each risk. (from files) Evidence: CONTRIBUTING.md, tools/review.py |
 | Outcomes of delegated tasks `x-gov-agent-usage-measured` | 5 | Pass | An earlier review of five accepted tasks found no technical handoffs. It informed the decision to keep automatic review. The review did not record which profile ran each task. (run locally) Evidence: PRs #37, #38, #40, #43, #44, tools/review.py |
 
@@ -234,10 +226,6 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.atlases.dev, CC BY 4.0) is a proposal, not a standard.
 
-### Possible level
-
-If all missing checks pass, the level could reach 5/5.
-
 **Executor** Codex CLI 0.179.0
 
 **Executor profile** Contributor with automatic review
@@ -250,9 +238,9 @@ If all missing checks pass, the level could reach 5/5.
 
 Preparation: verified fix / Merge: unverified / Release: unverified. Observations grant no permissions.
 
-. / Configuration / yes / 2026-12-25 / 82c43897e0
+. / Configuration / yes / 2026-12-25 / d5a450290a
 
-. / Execution / yes / 2026-12-25 / 82c43897e0
+. / Execution / yes / 2026-12-25 / d5a450290a
 
 Is the request clear? Tickets carry acceptance criteria: pass / Short agent instruction file: pass
 

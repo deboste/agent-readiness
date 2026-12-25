@@ -29,6 +29,8 @@ def refresh():
     loader = CATALOGUE.replace("__READER_COPY__", copy)
     script = script.replace(marker, marker + f"D.render_version={json.dumps(version)};\n" + loader)
     css = "\n".join(re.findall(r"<style>(.*?)</style>", source, re.S))
+    attribution = json.loads((SKILL / "criteria/model.json").read_text(encoding="utf-8"))["source"]["en"]
+    footer = engine["T"]["en"]["footer"].format(v=version, source=attribution)
     pages = {}
     for path in sorted((STUDY / "reports").glob("*/*/index.html")):
         page = path.read_text(encoding="utf-8")
@@ -41,6 +43,17 @@ def refresh():
             or json.loads(raw)["repo"]["name"] != path.parent.relative_to(STUDY / "reports").as_posix()
         ):
             raise ValueError(f"Unexpected assessment in {path}")
+        # Keep the original skill_version. Update only the reader fields without
+        # reformatting the evidence or moving the pinned revision to a different line.
+        data = json.loads(raw)
+        old_footer = json.dumps(data["d"]["footer"], ensure_ascii=False)
+        raw = raw.replace('"footer":' + old_footer, '"footer":' + json.dumps(footer, ensure_ascii=False), 1)
+        raw = re.sub(r'"render_version":"[^"]+",', "", raw, count=1)
+        raw = raw.replace('"skill_version":', f'"render_version":"{version}","skill_version":', 1)
+        data["render_version"] = version
+        data["d"]["footer"] = footer
+        if json.loads(raw) != data:
+            raise ValueError(f"Unexpected reader metadata in {path}")
         head, styles = re.subn(r'report\.css(?:\?v=[0-9.]+)?"', f'report.css?v={version}"', head)
         tail, scripts = re.subn(r'reader\.js(?:\?v=[0-9.]+)?"', f'reader.js?v={version}"', tail)
         if styles != 1 or scripts != 1:

@@ -15,7 +15,12 @@ class Benchmark(unittest.TestCase):
         for lang in ("en", "fr"):
             self.assertIn(f"{version}</footer>", (BENCHMARK / lang / "index.html").read_text())
         for path in (BENCHMARK / "reports").glob("*/*/index.html"):
-            self.assertIn(f"reader.js?v={version}", path.read_text())
+            page = path.read_text()
+            self.assertIn(f"reader.js?v={version}", page)
+            data = json.loads(page.split('id="data" type="application/json">', 1)[1].split("</script>", 1)[0])
+            self.assertEqual(data["skill_version"], "0.20.0")
+            self.assertEqual(data["render_version"], version)
+            self.assertIn(f"Atlas Agent Readiness {version}.", data["d"]["footer"])
 
     def test_public_reports(self):
         sources = json.loads((BENCHMARK / "data.json").read_text())
