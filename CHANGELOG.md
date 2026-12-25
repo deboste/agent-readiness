@@ -4,6 +4,12 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.24.0 - 2026-12-25
+
+### Changes since v0.23.2
+- The overview shows up to two actions and puts the radar directly below them. Branch protection warnings no longer repeat a featured risk.
+- At level 5, see the points earned at that level and open the action plan for any remaining work. Existing results use the new layout without a new assessment or a change in scoring.
+
 ## 0.23.2 - 2026-12-25
 
 ### Changes since v0.23.1
