@@ -105,7 +105,8 @@ The skill needs Python 3.9+ and Git. The tests use Git 2.28+ (`git init -b`). Ru
 one scenario, use `python3 -m unittest tests.test_readiness.Monorepo.test_apps_discovered`.
 
 For the full local check, use a full Git clone with `main` or `origin/main`, Node.js
-22.13 LTS or 24 LTS with npm, and [uv](https://docs.astral.sh/uv/) 0.13.x. From the repository root:
+22.13 LTS or 24 LTS with npm, and [uv](https://docs.astral.sh/uv/) 0.13.x or 0.14.x. CI uses 0.14.0.
+From the repository root:
 
 ```bash
 npm run setup   # install locked tools in .venv and tools/js/node_modules
@@ -148,10 +149,10 @@ repositories can install. If only one Python job fails, try that version locally
 | GitHub check | What it verifies |
 | --- | --- |
 | `conventions` | Checks the branch name, each commit message, the PR title and the four sections of the description. |
-| `test (3.12)` | Runs the full suite on Python 3.12 to catch differences between Python versions. |
-| `test (3.13)` | Runs the suite on Python 3.13. Also checks code quality, types and workflows, scans for secrets and tests the local checks. |
-| `test-oldest` | Runs the full suite on Python 3.9, the oldest version the skill supports. Python 3.12 only installs uv for this job. |
-| `action` | Runs [our GitHub Action](action.yml) on a sample audit. Comparing it with itself must produce a nonempty badge and report no regression. |
+| `Skill tests (Python 3.12)` | Runs the full suite on Python 3.12 to catch differences between Python versions. |
+| `Skill tests and code quality (Python 3.13)` | Runs the suite on Python 3.13. Also checks code quality, types and workflows, scans for secrets and tests the local checks. |
+| `Minimum supported Python (3.9)` | Runs the full suite on Python 3.9, the oldest version the skill supports. Python 3.12 only installs uv for this job. |
+| `GitHub Action (badge and comparison)` | Runs [our GitHub Action](action.yml) on a sample audit. Comparing it with itself must produce a nonempty badge and report no regression. |
 | `scan` | Scans both the current and legacy skill packages with [Cisco Skill Scanner](.github/workflows/skill-scan.yml). A finding of medium severity or higher blocks the merge. |
 
 To reproduce a test failure, run
