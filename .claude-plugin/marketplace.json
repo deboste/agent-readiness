@@ -9,7 +9,7 @@
       "name": "agent-readiness",
       "source": "./",
       "description": "Atlas Agent Readiness measures how ready a repository is for AI coding agents, then shows what to fix first.",
-      "version": "0.25.2",
+      "version": "0.25.3",
       "license": "MIT",
       "category": "development",
       "keywords": ["agent-readiness", "ai-sdlc", "audit"]

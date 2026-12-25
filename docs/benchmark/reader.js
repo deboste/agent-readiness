@@ -1,8 +1,8 @@
-// Reader from Atlas Agent Readiness 0.25.2, with the shared catalogue loaded separately.
+// Reader from Atlas Agent Readiness 0.25.3, with the shared catalogue loaded separately.
 
 (function(){
 var D=JSON.parse(document.getElementById('data').textContent);
-D.render_version="0.25.2";
+D.render_version="0.25.3";
 D.model=atlasCatalogue.model;
 D.guides=atlasCatalogue.guides;
 D.t=Object.assign({},atlasCatalogue.t,{"next_verify_note": "Unverified checks earn no points. Confirm any outstanding prerequisites before counting this level."});
@@ -472,8 +472,8 @@ if(D.skill_version!==D.render_version)metadata.push([tr('Version du skill lors d
 h.push('<article id="method" class="page"><h2>'+e(t.method)+'</h2>'+record(d.method)+
   '<section id="metadata"><h2>'+detailsLabel+'</h2>'+record(metadata)+gapNotes+
   (nx&&nx.close?'<p class="note">'+e(nx.close)+'</p>':'')+'</section></article><footer>'+
-  '<a href="https://github.com/deboste/agent-readiness" target="_blank" rel="noopener noreferrer">Atlas Agent Readiness</a> '+e(D.render_version)+' · '+
-  '<a href="https://sdlc.atlases.dev/en/foundations/" target="_blank" rel="noopener noreferrer">Atlas AI SDLC</a> (CC BY 4.0)</footer>');
+  '<span><a href="https://github.com/deboste/agent-readiness" target="_blank" rel="noopener noreferrer">Atlas Agent Readiness</a> '+e(D.render_version)+'</span> '+
+  '<span><a href="https://sdlc.atlases.dev/en/foundations/" target="_blank" rel="noopener noreferrer">Atlas AI SDLC</a> (CC BY 4.0)</span></footer>');
 app.innerHTML=h.join('');
 if(!brief){
   var spokes=app.querySelectorAll('[data-spoke]');

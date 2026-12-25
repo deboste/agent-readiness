@@ -123,6 +123,11 @@ def drawer(page, selector):
     expect(dialog).to_be_visible()
     stable(button, point)
     fits(page)
+    if selector == "#info":
+        rows = dialog.locator(".record > div")
+        expect(dialog.locator(".sheet-head")).not_to_have_css("border-bottom-width", "0px")
+        expect(rows.first).to_have_css("border-top-width", "0px")
+        expect(rows.nth(1)).not_to_have_css("border-top-width", "0px")
     cid = button.get_attribute("data-criterion")
     if cid:
         title = page.locator(f'details[data-id="{cid}"] summary .t').text_content()
@@ -152,6 +157,7 @@ def visible(page):
 def filters(page, rows, mobile):
     ids = sorted(row["id"] for row in rows)
     assert visible(page) == ids
+    expect(page.locator("footer")).to_have_css("border-top-width", "0px")
     for status in ("fail", "unknown", "pass", ""):
         control = page.locator(".mobile-filter select" if mobile else f'button[data-s="{status}"]')
         before = position(control)
@@ -170,6 +176,7 @@ def filters(page, rows, mobile):
     search = page.locator("#fq")
     search.fill("no-such-criterion-9147")
     assert visible(page) == []
+    expect(page.locator("footer")).not_to_have_css("border-top-width", "0px")
     search.press("Escape")
     assert visible(page) == matches
     page.locator("#reset").click()
@@ -353,7 +360,16 @@ def exercise(page, work, lang, rows, mobile):
     plot.locator(".pt").last.focus()
     expect(page.locator(".trend .tip")).to_be_visible()
     page.keyboard.press("Tab")
-    toggle(page, ".vals")
+    toggle(page, ".vals", leave_open=True)
+    expect(page.locator(".vals")).to_have_css("border-bottom-width", "0px")
+    expect(page.locator(".vals tbody tr:last-child td").first).to_have_css("border-bottom-width", "0px")
+    assert page.locator(".vals .tw").evaluate("x => x.scrollWidth <= x.clientWidth")
+    assert page.locator(".vals tbody td").evaluate_all("""cells => cells.every(cell => {
+        const range = document.createRange();
+        range.selectNodeContents(cell.querySelector("code") || cell);
+        return cell.scrollWidth <= cell.clientWidth && range.getClientRects().length <= 1;
+    })""")
+    page.locator(".vals > summary").click()
     drawer(page, "#since button[data-criterion]")
     navigate(page, "criteria")
     page.reload()

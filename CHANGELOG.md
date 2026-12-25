@@ -4,6 +4,12 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.25.3 - 2026-12-25
+
+### Changes since v0.25.2
+- Remove the extra line above the assessment date and the stacked dividers at the end of the action plan, criteria and history.
+- Keep dates, commit IDs and versions together on phones. The mobile menu and level guide now use the same top spacing as the assessment details.
+
 ## 0.25.2 - 2026-12-25
 
 ### Changes since v0.25.1
