@@ -2,9 +2,9 @@
 
 **Niveau 5 sur 5, Autonomie vérifiée sur plusieurs interventions.** L’agent a effectué plusieurs opérations de maintenance. La période observée indique le recul dont on dispose.
 
-Score global : 95 % des points sur 56 critères pris en compte. Le niveau 5 est atteint. Contrôles confirmés avant intégration pour 20 changements sur 20 examinés. Succès après envoi : 0. Non vérifiés : 0. Autres résultats : 0.
+Score global : 95 % des points sur 58 critères pris en compte. Le niveau 5 est atteint. Contrôles confirmés avant intégration pour 20 changements sur 20 examinés. Succès après envoi : 0. Non vérifiés : 0. Autres résultats : 0.
 
-Évaluation réalisée par Codex, auto-évaluation (GPT-6) le 25 décembre 2026 au commit c7ea8f6d64. Profil : Atlas v4. Accès : fichiers du dépôt, forge et exécution de commandes.
+Évaluation réalisée par Codex, auto-évaluation (GPT-6) le 25 décembre 2026 au commit 567c1a56bb. Profil : Atlas v5. Accès : fichiers du dépôt, forge et exécution de commandes.
 
 **État des vérifications**
 
@@ -22,9 +22,9 @@ Demandez à votre agent d’expliquer un point, de vérifier les preuves, de pro
 | Niveau | Nom | Points | Seuil | Atteint | Critères |
 |---|---|---|---|---|---|
 | 1 | Exécutable (2 dans les fichiers, 3 en local) | 10/10 (100 %) | 80 % | oui | 5 |
-| 2 | Vérifiable en local (4 dans les fichiers, 8 en local) | 23/24 (96 %) | 80 % | oui | 15 |
-| 3 | Encadré (10 dans les fichiers, 3 en local, 3 en CI) | 30/32 (94 %) | 80 % | oui | 21 |
-| 4 | Autonome sur une tâche courante (2 dans les fichiers, 6 en local, 6 en CI) | 26/28 (93 %) | 80 % | oui | 21 |
+| 2 | Vérifiable en local (6 dans les fichiers, 7 en local) | 23.5/24 (98 %) | 80 % | oui | 16 |
+| 3 | Encadré (11 dans les fichiers, 3 en local, 3 en CI) | 32/34 (94 %) | 80 % | oui | 23 |
+| 4 | Autonome sur une tâche courante (2 dans les fichiers, 6 en local, 6 en CI) | 26/28 (93 %) | 80 % | oui | 26 |
 | 5 | Autonomie vérifiée sur plusieurs interventions (4 dans les fichiers, 2 en local, 3 en CI) | 17/18 (94 %) | 80 % | oui | 10 |
 
 ## Piliers
@@ -33,12 +33,12 @@ Demandez à votre agent d’expliquer un point, de vérifier les preuves, de pro
 |---|---|---|---|---|---|---|
 | Environnement reproductible | 100 % | 5 | 0 | 0 | 4 | 0 |
 | Boucle de rétroaction locale | 100 % | 7 | 0 | 0 | 1 | 0 |
-| Tests | 88 % | 3 | 1 | 0 | 1 | 0 |
-| Qualité du code et architecture | 90 % | 4 | 1 | 0 | 0 | 0 |
-| Sécurité en amont | 94 % | 7 | 1 | 0 | 2 | 0 |
-| Intégration et livraison continues | 92 % | 5 | 1 | 0 | 1 | 0 |
+| Tests | 90 % | 4 | 1 | 0 | 2 | 0 |
+| Qualité du code et architecture | 95 % | 5 | 1 | 0 | 0 | 0 |
+| Sécurité en amont | 94 % | 7 | 1 | 0 | 3 | 0 |
+| Intégration et livraison continues | 92 % | 5 | 1 | 0 | 3 | 0 |
 | Documentation et contexte | 100 % | 10 | 0 | 0 | 1 | 0 |
-| Observabilité | 100 % | 3 | 0 | 0 | 5 | 0 |
+| Observabilité | 100 % | 3 | 0 | 0 | 7 | 0 |
 | Gouvernance et revue | 80 % | 3 | 2 | 0 | 0 | 0 |
 | Tickets et découverte des tâches | 100 % | 3 | 0 | 0 | 0 | 0 |
 | Retours après livraison | n. d. | 0 | 0 | 0 | 1 | 0 |
@@ -51,7 +51,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 
 | Action | Marche à suivre | Qui |
 |---|---|---|
-| Typage statique strict `quality-strict-types` | Compléter les annotations lors de la prochaine modification des fonctions concernées. | agent avec votre aide |
+| Mode strict `types-strict` | Annoter les entrées des fonctions de calcul et vérifier le rejet des valeurs incompatibles. | agent avec votre aide |
 
 ### Niveau 3 (2 actions)
 
@@ -97,28 +97,31 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Mêmes commandes en local et en CI `loop-ci-local-parity` | 2 | Réussi | La CI reprend les tests Python et les contrôles locaux sur les fichiers modifiés. (dans les fichiers) Preuve : package.json, .github/workflows/ci.yml |
 | Vérification ciblée `loop-single-test` | 2 | Réussi | La commande unittest du guide a exécuté le seul test de découverte en moins d’une seconde. Ses assertions désignent l’application ou la bibliothèque mal classée. (en local) Preuve : tests/test_readiness.py, AGENTS.md |
 | Contrôles rapides en local `loop-pre-commit-hooks` | 2 | Réussi | npm run quick vérifie les changements avant le commit, y compris les nouveaux fichiers source. (en local) Preuve : tools/check_changes.py |
-| Vérification locale complète en moins de 10 minutes `loop-full-check-under-10min` | 4 | Réussi | Sur la révision publiée, npm run check a réussi en 45 secondes. Les contrôles dans le navigateur ont pris 23 secondes de plus. (en local) Preuve : package.json, tools/check_reports.py |
+| Vérification locale complète en moins de 10 minutes `loop-full-check-under-10min` | 4 | Réussi | Le contrôle complet de la révision publiée a réussi en 161 secondes. Les tests dans le navigateur ont pris 30 secondes de plus. (en local) Preuve : package.json, tools/check_reports.py |
 | Orchestration du monorepo et cache de build `x-loop-monorepo-orchestration` | 4 | Sans objet | Une seule application à évaluer. Les deux noms du skill partagent les mêmes sources. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
 | Retour automatique `x-loop-agent-hooks` | 5 | Réussi | Le profil contributeur charge le hook Stop approuvé. Un essai antérieur du même hook a signalé une espace en fin de ligne dans un fichier suivi avant la fin de la tâche. (en local) Preuve : .codex/hooks.json, CONTRIBUTING.md |
 | Mission vérifiée sans reprise technique `loop-independent-task` | 4 | Réussi | Le test des badges a échoué dans les deux langues avant correction. Il a réussi sans modification après mise à jour des libellés. Un pilote de test local a exercé Codex CLI, sans reprise humaine. (en local) Preuve : Issue #39, PR #40, tests/test_public_badges.py Mission livrée en 1 tentative, sans reprise technique. |
 
-### Tests (88 %)
+### Tests (90 %)
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| Contrôle local du comportement `tests-unit` | 1 | Réussi | Les 138 tests du skill et les cinq tests de l’outillage ont réussi. Un cas vérifie que les constats sur quatre composants laissent la note de l’application inchangée. (en local) Preuve : tests/test_delivery.py, tests/test_readiness.py, tools/test_check_changes.py |
+| Contrôle local du comportement `tests-unit` | 1 | Réussi | Les 145 tests du skill et les cinq tests de l’outillage ont réussi, y compris ceux du nouveau barème. (en local) Preuve : tests/test_v5.py, tests/test_readiness.py, tools/test_check_changes.py |
+| Parcours critiques `critical-journeys` | 3 | Réussi | Les tests vérifient la collecte, le calcul, la production du rapport et le refus de comparer deux grilles. Avec 24 points sur 30, le niveau passe. Avec 23,5, il échoue. (dans les fichiers) Preuve : tests/test_v5.py, tests/test_readiness.py, tests/test_action.py |
 | Tests d’intégration ou de bout en bout `tests-integration-e2e` | 3 | Réussi | Les tests exercent la CLI de la collecte au rapport. Ils vérifient aussi le badge et la comparaison utilisés par la GitHub Action. (en CI) Preuve : tests/test_action.py, tests/test_delivery.py |
+| Panne d’une dépendance `remote-failure` | 3 | Sans objet | Le moteur hors ligne ne contacte aucune dépendance distante à l’exécution. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
 | Tests de contrat `tests-contract` | 3 | Sans objet | Une seule CLI hors ligne et une copie de compatibilité générée, sans serveur, base de données ni API distante. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
 | Tests instables suivis `tests-flaky-tracked` | 4 | Partiel | Le diagnostic facultatif compare deux exécutions du même test dans les mêmes conditions et conserve le premier échec. Les deux essais ont réussi. Aucun cas de mise à l’écart temporaire n’a été observé. (en local) Preuve : tools/repeat_test.py, tests/test_contracts.py |
-| Tests isolés et parallélisables `x-tests-isolation` | 2 | Réussi | Deux exécutions simultanées des 138 tests ont réussi dans des répertoires temporaires distincts. (en local) Preuve : tests/test_readiness.py, tests/test_delivery.py |
+| Tests isolés et parallélisables `x-tests-isolation` | 2 | Réussi | Deux exécutions simultanées des 145 tests ont réussi dans des répertoires temporaires distincts. (en local) Preuve : tests/test_readiness.py, tests/test_delivery.py |
 
-### Qualité du code et architecture (90 %)
+### Qualité du code et architecture (95 %)
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
 | Qualité du code en local `quality-linter` | 2 | Réussi | Ruff vérifie le Python et ESLint le lecteur de rapports. (en local) Preuve : tools/check_changes.py, tools/js/check.mjs |
 | Formatage automatique `quality-formatter` | 2 | Réussi | Ruff contrôle la mise en forme des modifications Python. (en local) Preuve : tools/check_changes.py |
-| Typage statique strict `quality-strict-types` | 2 | Partiel | Les tests refusent les types incorrects dans les décomptes de tentatives et les exports. Ils vérifient les totaux du lecteur. Certains paramètres et le lecteur JavaScript échappent encore au typage strict. (en local) Preuve : tests/test_contracts.py, tools/check_changes.py |
+| Vérification des types `types-checked` | 2 | Réussi | Le contrôle habituel lance ty sur le projet Python et propage les erreurs. Il a réussi sur la révision publiée. (dans les fichiers) Preuve : tools/check_changes.py, package.json |
+| Mode strict `types-strict` | 2 | Partiel | Les avertissements font échouer le contrôle. Certains paramètres du moteur restent sans annotation. (dans les fichiers) Preuve : tools/check_changes.py, pyproject.toml |
 | Règles d’architecture vérifiées `quality-arch-rules` | 4 | Réussi | Les tests contrôlent les imports des deux distributions, y compris le nouveau module des composants. Ils refusent les clients réseau et les outils de développement dans la CLI. (en CI) Preuve : tests/test_boundaries.py |
 | Régressions de performance détectées par un outil `x-quality-perf-guards` | 4 | Réussi | Un test limite chaque exemple de rapport autonome à 512 Kio. (en CI) Preuve : tests/test_distribution.py |
 
@@ -128,9 +131,10 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 |---|---|---|---|
 | Détection des secrets avant le commit `sec-secret-scanning` | 3 | Partiel | Le contrôle local a repéré les marqueurs factices dans l’index et l’historique sortant. Le refus côté serveur reste à démontrer. (en local) Preuve : tools/check_changes.py, tools/test_check_changes.py |
 | SAST à chaque PR `sec-sast` | 4 | Réussi | Le contrôle obligatoire analyse les deux distributions et bloque les alertes de gravité moyenne ou supérieure. (en CI) Preuve : .github/workflows/skill-scan.yml |
+| Vérifications sur l’application en marche `web-runtime-check` | 4 | Sans objet | Le rapport HTML se consulte hors ligne. Le skill n’expose aucun serveur web. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
 | Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | 3 | Réussi | Dependabot suit les outils de contribution et les actions GitHub. Les workflows fixent les actions à un commit précis. (dans les fichiers) Preuve : .github/dependabot.yml, .github/workflows/ci.yml |
 | Limites effectives de la mission `sec-agent-permissions` | 3 | Réussi | Le profil contributeur conserve la revue automatique et les limites d’écriture. Lors de la correction des badges, une écriture dans le clone a réussi et la même opération hors du clone a été refusée. Cet audit a revérifié la configuration. (en local) Preuve : .codex/config.toml, CONTRIBUTING.md, PR #40 |
-| SBOM et provenance `sec-sbom-provenance` | 4 | Réussi | Chaque ZIP téléchargé correspond à sa somme de contrôle et à son inventaire signé de 20 fichiers. Les attestations GitHub relient les deux archives au workflow et au tag de publication. (en CI) Preuve : .github/workflows/release.yml, v0.23.0 |
+| SBOM et provenance `sec-sbom-provenance` | 4 | Réussi | Chaque ZIP téléchargé correspond à sa somme de contrôle et à son inventaire signé de 21 fichiers. Les attestations GitHub relient les deux archives au workflow et au tag de publication. (en CI) Preuve : .github/workflows/release.yml, v0.25.0 |
 | Fichiers locaux exclus de Git `sec-gitignore` | 2 | Réussi | Git ignore les audits locaux, les fichiers d’environnement et les archives générées. (dans les fichiers) Preuve : .gitignore |
 | Journaux sans secrets ni données personnelles `sec-log-scrubbing` | 3 | Sans objet | Une seule CLI hors ligne et une copie de compatibilité générée, sans serveur, base de données ni API distante. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
 | Secrets servis par un gestionnaire de secrets `x-sec-secrets-management` | 2 | Sans objet | Une seule CLI hors ligne et une copie de compatibilité générée, sans serveur, base de données ni API distante. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
@@ -141,12 +145,14 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| Contrôles à l’intégration `ci-on-push` | 3 | Réussi | Pour chacune des 20 dernières fusions, les six contrôles ont réussi sur la révision exacte de la PR avant fusion. La vérification tient compte des changements de nom de la PR #49. (en CI) Preuve : GitHub Actions, PR #49, PR #50, PR #51 |
-| CI terminée en moins de 10 minutes `ci-under-10min` | 4 | Réussi | Sur 20 fusions, la durée médiane du démarrage du premier job au dernier succès atteint 79,5 secondes. L’attente médiane est de six secondes. (en CI) Preuve : GitHub Actions, PR #51 |
+| Contrôles à l’intégration `ci-on-push` | 3 | Réussi | Pour chacune des 20 dernières fusions, les six contrôles ont réussi sur la révision exacte de la PR avant fusion. La vérification tient compte des changements de nom de la PR #49. (en CI) Preuve : GitHub Actions, PR #49, PR #50, PR #56 |
+| CI terminée en moins de 10 minutes `ci-under-10min` | 4 | Réussi | Sur 20 fusions, la durée médiane du démarrage du premier job au dernier succès atteint 81 secondes. L’attente médiane est de six secondes. (en CI) Preuve : GitHub Actions, PR #56 |
 | Branche principale protégée `ci-branch-protection` | 3 | Réussi | La branche principale exige une PR à jour, six contrôles et la résolution des discussions. Les envois forcés et la suppression sont bloqués. Le mainteneur unique peut relire ses propres changements. (en CI) Preuve : CONTRIBUTING.md, GitHub rulesets |
-| Petites PR `ci-small-prs` | 3 | Réussi | La médiane atteint 64,5 lignes modifiées. Trois des 20 dernières fusions dépassent 400 lignes après exclusion des fichiers de verrouillage, des rapports générés et de la copie de compatibilité. (dans les fichiers) Preuve : GitHub PR #36, PR #50, PR #51 |
+| Petites PR `ci-small-prs` | 3 | Réussi | La médiane atteint 64,5 lignes sur vingt fusions et 129,5 sur les vingt dernières hors robots de dépendances. Quatre dépassent 400 lignes dans chaque série, hors fichiers générés et verrous. (dans les fichiers) Preuve : GitHub PRs #36, #50, #51, #56 |
 | Retour arrière simple et pratiqué `ci-rollback` | 4 | Partiel | Les deux distributions des versions 0.21.0 et 0.20.0 ont été restaurées en local. Les archives, la CLI et les rapports ont été vérifiés, ainsi que les attestations de la version 0.21.0. Aucun retrait public observé. (en local) Preuve : maintainers/operations.md |
-| Publication et notes de version automatisées `ci-release-automation` | 4 | Réussi | Le workflow de la version 0.23.0 a vérifié le tag et exécuté les tests avant de publier les deux ZIP, leurs sommes de contrôle et leurs inventaires signés. (en CI) Preuve : GitHub Actions #51748656033, .github/workflows/release.yml |
+| Exposition progressive `controlled-rollout` | 4 | Sans objet | Les utilisateurs choisissent la version installée. Aucune activation centralisée par groupe. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
+| Retrait des feature flags `flag-retirement` | 4 | Sans objet | Le moteur et le lecteur ne comportent aucun feature flag temporaire. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
+| Publication et notes de version automatisées `ci-release-automation` | 4 | Réussi | Le workflow de la version 0.25.0 a vérifié le tag et exécuté les tests avant de publier les deux ZIP, leurs sommes de contrôle et leurs inventaires signés. (en CI) Preuve : GitHub Actions #51828601328, .github/workflows/release.yml |
 | Environnement éphémère par PR `x-ci-preview-envs` | 4 | Sans objet | La CLI et son lecteur HTML autonome se vérifient en local sans déployer d’environnement de prévisualisation. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
 
 ### Documentation et contexte (100 %)
@@ -170,10 +176,12 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
 | Journaux structurés lisibles en local `obs-structured-logs` | 4 | Sans objet | Une seule CLI hors ligne et une copie de compatibilité générée, sans serveur, base de données ni API distante. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
-| Traces et métriques en local `obs-traces-metrics-dev` | 4 | Sans objet | Une seule CLI hors ligne et une copie de compatibilité générée, sans serveur, base de données ni API distante. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
+| Traces en développement `dev-traces` | 4 | Sans objet | Le calcul et la génération du rapport ne traversent aucun service distant. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
+| Mesures en développement `dev-metrics` | 4 | Sans objet | La CLI termine après avoir écrit les rapports. Aucun service de développement à mesurer. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
 | Application démarrable et pilotable en local `obs-run-locally` | 4 | Réussi | La CLI a trouvé une seule application. Les deux rapports hors ligne se sont ouverts à quatre largeurs d’écran. Aucun service n’a été nécessaire pour démarrer. (en local) Preuve : README.md, tools/check_reports.py |
 | Erreurs regroupées et suivies avec leur contexte `obs-error-tracking` | 4 | Sans objet | Une seule CLI hors ligne et une copie de compatibilité générée, sans serveur, base de données ni API distante. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
-| Contrôle de santé et alertes `obs-health-alerts` | 4 | Sans objet | Une seule CLI hors ligne et une copie de compatibilité générée, sans serveur, base de données ni API distante. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
+| État du service `service-health` | 4 | Sans objet | Le paquet ne fait tourner aucun service permanent. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
+| Acheminement des alertes `alert-routing` | 4 | Sans objet | L’utilisation locale du skill ne nécessite aucune astreinte. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
 | Procédures d’exploitation (runbooks) `x-obs-runbooks` | 4 | Réussi | Le guide explique comment traiter un contrôle en échec, restaurer une version et vérifier ses attestations. (dans les fichiers) Preuve : maintainers/operations.md |
 | Déploiements visibles dans la télémétrie `x-obs-deploy-markers` | 4 | Sans objet | Une seule CLI hors ligne et une copie de compatibilité générée, sans serveur, base de données ni API distante. (dans les fichiers) Preuve : maintainers/architecture.md, SECURITY.md |
 | Reproduire un échec `obs-reproduce-failure` | 4 | Réussi | Le guide décrit une régression entre deux versions. La PR #36 documente aussi le test des exports partagés avant et après correction. (en local) Preuve : maintainers/operations.md, tests/test_boundaries.py |
@@ -182,10 +190,10 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
-| PR d’agents identifiables, même politique de revue `gov-agent-prs-identified` | 5 | Réussi | Les deux PR distinguent la mise en œuvre de la revue de conception. Chacune nomme les agents et décrit les contrôles. (dans les fichiers) Preuve : PR #50, PR #51, .github/pull_request_template.md |
+| PR d’agents identifiables, même politique de revue `gov-agent-prs-identified` | 5 | Réussi | Les deux PR distinguent la mise en œuvre de la revue de conception. Chacune nomme les agents et décrit les contrôles. (dans les fichiers) Preuve : PR #50, PR #56, .github/pull_request_template.md |
 | Interventions de maintenance répétées `gov-maintenance-agents` | 5 | Réussi | Trois interventions vérifiées ont corrigé la sélection des tickets, la détection des secrets et la validation des inventaires de publication. (en CI) Preuve : PR #28, PR #29, PR #34 Maintenance : 3 interventions, 3 causes. 2026-12-24 au 2026-12-25 |
-| Évaluations comparables `gov-readiness-tracked` | 5 | Partiel | Les versions 0.22.0 et 0.23.0 ont été évaluées sur la même mission. La comparaison ne montre aucune régression. Il reste à observer le traitement d’une baisse réelle jusqu’à sa résolution. (dans les fichiers) Preuve : maintainers/operations.md, tools/review.py |
-| Revue selon le risque `gov-risk-based-review` | 3 | Partiel | Le filtre consultatif a signalé 13 des 20 dernières fusions. Les six contrôles s’appliquent à chaque PR. Le filtre seul ne permet pas d’établir comment chaque risque a été traité. (dans les fichiers) Preuve : CONTRIBUTING.md, tools/review.py |
+| Évaluations comparables `gov-readiness-tracked` | 5 | Partiel | Deux évaluations antérieures portaient sur la même mission et la même grille. Cette évaluation ouvre une nouvelle série. Le suivi d’une régression réelle jusqu’à sa résolution reste à observer. (dans les fichiers) Preuve : maintainers/operations.md, tools/review.py |
+| Revue selon le risque `gov-risk-based-review` | 3 | Partiel | Le filtre consultatif a signalé 14 des 20 dernières fusions. Les six contrôles s’appliquent à chaque PR. Le filtre seul ne permet pas d’établir comment chaque risque a été traité. (dans les fichiers) Preuve : CONTRIBUTING.md, tools/review.py |
 | Résultats des missions confiées `x-gov-agent-usage-measured` | 5 | Réussi | Cinq missions de maintenance ont été acceptées, sans abandon ni reprise technique. Les décisions humaines prévues ont été comptées séparément. La revue reste automatique et le filtre par chemin facultatif. (en local) Preuve : PRs #37, #38, #40, #43, #44, tools/review.py |
 
 ### Tickets et découverte des tâches (100 %)
@@ -204,11 +212,9 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 
 ## Méthode
 
-**Version du skill lors de l’audit** 0.23.0
-
 ### Points
 
-Un critère rapporte 2 points s’il est satisfait, 1 s’il l’est en partie et 0 sinon. Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point.
+Chaque critère vaut deux points, sauf les six signalés à un point. Une réponse partielle vaut la moitié. Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point.
 
 ### Niveaux
 
@@ -234,9 +240,9 @@ Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’
 
 Préparation : correction vérifiée / Fusion : non vérifiée / Publication : non vérifiée. Ces constats ne donnent aucun droit.
 
-. / Configuration / oui / 2026-12-25 / c7ea8f6d64
+. / Configuration / oui / 2026-12-25 / 567c1a56bb
 
-. / Exécution / oui / 2026-12-25 / c7ea8f6d64
+. / Exécution / oui / 2026-12-25 / 567c1a56bb
 
 La demande est-elle claire ? Tickets avec critères d’acceptation : réussi / Fichier d’instructions court : réussi
 

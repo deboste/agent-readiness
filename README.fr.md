@@ -51,11 +51,11 @@ Avec le [CLI skills](https://github.com/vercel-labs/skills), ajoutez `-g` pour t
 
 ## Auto-évaluation du dépôt
 
-**Niveau 5/5 pour le profil contributeur testé, avec 95 % des points.** Le 25 décembre 2026, nous avons évalué la [révision `c7ea8f6`](https://github.com/deboste/agent-readiness/tree/c7ea8f6d64dfd7ddca103e3d18c601df3cf75df7) avec la grille Atlas v4. Sur 72 critères, 50 sont validés, 6 le sont partiellement et 16 sont sans objet.
+**Niveau 5/5 pour le profil contributeur testé, avec 95 % des points.** Le 25 décembre 2026, nous avons évalué la [révision `567c1a5`](https://github.com/deboste/agent-readiness/tree/567c1a56bbc5cf3a180bdecc7bffce1a45798953) avec la grille Atlas v5. Sur 80 critères, 52 sont validés, 6 le sont partiellement et 22 sont sans objet.
 
 Pour la [mission de référence](https://github.com/deboste/agent-readiness/pull/40), Codex CLI devait corriger les badges et leurs libellés accessibles. Le test a échoué avant la correction, puis réussi dans les deux langues sans reprise humaine. La mission s’arrêtait au correctif local vérifié.
 
-Les 138 tests du skill ont réussi sur cette version. Les six contrôles GitHub ont réussi avant chacune des 20 dernières fusions.
+Les 145 tests du skill ont réussi sur cette version. Les six contrôles GitHub ont réussi avant chacune des 20 dernières fusions.
 
 [Explorer l’auto-évaluation](https://deboste.github.io/agent-readiness/self-assessment/fr/report.html) · [Lire le rapport Markdown](docs/self-assessment/fr/report.md)
 
