@@ -472,8 +472,8 @@ if(D.skill_version!==D.render_version)metadata.push([tr('Version du skill lors d
 h.push('<article id="method" class="page"><h2>'+e(t.method)+'</h2>'+record(d.method)+
   '<section id="metadata"><h2>'+detailsLabel+'</h2>'+record(metadata)+gapNotes+
   (nx&&nx.close?'<p class="note">'+e(nx.close)+'</p>':'')+'</section></article><footer>'+
-  '<a href="https://github.com/deboste/agent-readiness" target="_blank" rel="noopener noreferrer">Atlas Agent Readiness</a> '+e(D.render_version)+' · '+
-  '<a href="https://sdlc.atlases.dev/en/foundations/" target="_blank" rel="noopener noreferrer">Atlas AI SDLC</a> (CC BY 4.0)</footer>');
+  '<span><a href="https://github.com/deboste/agent-readiness" target="_blank" rel="noopener noreferrer">Atlas Agent Readiness</a> '+e(D.render_version)+'</span> '+
+  '<span><a href="https://sdlc.atlases.dev/en/foundations/" target="_blank" rel="noopener noreferrer">Atlas AI SDLC</a> (CC BY 4.0)</span></footer>');
 app.innerHTML=h.join('');
 if(!brief){
   var spokes=app.querySelectorAll('[data-spoke]');
