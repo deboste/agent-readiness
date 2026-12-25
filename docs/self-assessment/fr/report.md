@@ -212,6 +212,8 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 
 ## Méthode
 
+**Version du skill lors de l’audit** 0.25.0
+
 ### Points
 
 Chaque critère vaut deux points, sauf les six signalés à un point. Une réponse partielle vaut la moitié. Les critères sans objet sont exclus. Les critères non vérifiés valent zéro point.
@@ -252,4 +254,4 @@ Où l’agent doit-il s’arrêter ? Limites effectives de la mission : réussi 
 
 Comment corriger un échec ? Reproduire un échec : réussi / Retour arrière simple et pratiqué : partiel
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.0. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.1. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)

@@ -4,6 +4,13 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.25.1 - 2026-12-25
+
+### Changes since v0.25.0
+- Compare components in a single table. See the counts for each status, then expand a component to review gaps first and open the evidence for a specific check.
+- A shared test limitation appears once with the affected components. The delegation questions and delivery records now show each verdict next to its evidence.
+- The HTML, print and Markdown reports reuse existing assessments. Component counts do not affect the application’s level.
+
 ## 0.25.0 - 2026-12-25
 
 ### Changes since v0.24.0
