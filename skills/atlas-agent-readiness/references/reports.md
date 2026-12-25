@@ -91,6 +91,10 @@ install a browser for this.
   application for app criteria and one per repository for shared criteria, not points.
 - `levels[]`: rate per level, with points, maximum and unverified share.
 - `pillars[]`: rate per pillar and counts per status.
+- `components[]` optionally lists each parent application, role, reason, and observations.
+  Full and gaps reports flag local gaps for a passing or exempt parent. Recheck a surface
+  verdict and explain any remaining difference. Only applications receive a level.
+  Summary and share exports omit component details.
 - `apps[]`: level per app in a monorepo. The repository level uses mean points on app-scoped criteria, but every app must meet each prerequisite.
 - `path[]`: for the next level (and up to the target), the points missing, the `minimal_set` of criteria selected for the shortest plan, and `to_verify`.
   `min_changes` counts the fewest criteria that could cover the gap from their actual

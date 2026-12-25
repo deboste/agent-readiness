@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs git and Python 3 for the bundled script (no dependency, no network; tested on Python 3.9 and later). Without Python, give observations only, never a score. Optional forge CLI (gh, glab, az) and a Chromium-based browser for PDF.
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf,svg] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
-  version: "0.22.0"
+  version: "0.23.0"
   model: "Atlas AI SDLC foundations, https://sdlc.atlases.dev/fr/fondations/"
 ---
 
@@ -81,21 +81,23 @@ Keep any helper files inside `<out>/work` after collection.
    `findings.json` template that holds, for every criterion, the question, when it passes,
    when it is not applicable, and the hints found. No Python available: follow
    "Without the script" in [references/assessment.md](references/assessment.md).
-2. **Confirm the units.** Inspect `computed.delivery_candidates` in evidence.json, including
-   nested manifests, release guides, deployment files and separately shipped targets. Confirm
-   what builds and ships together. Two environments for one artifact are one unit. Do not
-   double count compatibility aliases. Record a reason in `unit_review` for shared or excluded
-   paths. Leave unresolved paths under review and qualify the conclusion. For a separate unit
-   collect again with the corrected config before recording observations.
-   Check the app list printed by `collect`. In a monorepo, fix it if it
-   is wrong: set `scored` in the `apps` list of `findings.json`, or declare `apps` in
-   `.agent-readiness.json` and collect again. To leave the repository untouched, write that file
-   elsewhere and pass `--config <file>` to `collect`, `validate` and `score`. Libraries are listed
-   but not scored by default.
-   Check what actually ships: follow a start script to its output, and a dependency to
-   its runtime use. A preview, a docs site or an example may belong to another unit.
+2. **Confirm application boundaries before grading.** Start from what users can do. Does
+   each proposed app serve a distinct purpose and remain useful on its own? Check the owner's
+   description and trace a real workflow. Manifests, builds, deployment targets and domains
+   in `computed.delivery_candidates` are leads. One product can ship several components
+   separately. Exclude duplicate environments and compatibility aliases.
+   Confirm the scored `apps` printed by `collect`. For one application declare the root
+   and list its [components](references/customization.md#components) with their roles and
+   reasons. Keep independently useful apps separate. Record shared or excluded paths in
+   `unit_review` with a reason. Leave uncertain boundaries under review, qualify the verdict
+   and ask the owner if the answer changes the scope. Correct the scope before recording
+   observations. Recollect with `.agent-readiness.json` or use an external `--config <file>`
+   for `collect`, `validate` and `score`. Libraries are listed but skipped by default.
    More than about 8 scored apps: ask which ones matter, or score a representative sample and say so.
-3. **Assess.** For each unit distinguish a documented command, test discovery, a run with
+3. **Assess.** Judge each application directly. For `representative` checks, verify a
+   real core workflow. For `surface` checks, cover every relevant component. Report local
+   gaps in `components[].findings` and resolve contradictions before scoring. Never average,
+   minimise or maximise component results. Distinguish a documented command, test discovery, a run with
    assertions, enforcement on the tested revision and successful recovery. Keep preparation,
    merge and publication separate. Record only observed operations in `delivery_evidence`
    ([format](references/observations.md#delivery-evidence)). Never merge, release or provoke

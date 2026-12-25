@@ -444,6 +444,26 @@ checks, not for unreadable policy. Say so in the rationale of `ci-on-push`.
   required: do not use it alone.
 - `ci-small-prs`: changed lines without lockfiles, generated files, snapshots, pure renames and
   deletions. At most 4 of the last 20 team changes over about 400 lines passes.
+## Application boundaries
+
+Decide scope before reading the score. A browser client, administration console, API and
+worker that deliver one service can form a single application even with separate releases.
+Two products with independent users and purposes remain two applications even with one
+build. Record the evidence for each boundary. Keep earlier assessments as historical
+records when correcting scope. Compare like for like only.
+
+- Judge a repository criterion once. For each application criterion read its coverage in
+  the template. The criterion text still determines the required proof.
+- **Representative** means a real path through the application's core work. A documented
+  command targeting one meaningful backend test can establish the focused test loop.
+  A trivial example or the entire suite cannot. Record where other components lack a
+  documented command. A criterion explicitly requiring wider coverage still needs it.
+- **Surface** means every relevant component. For example, inspect every component that
+  logs sensitive data. If the API redacts it and the worker leaks it, apply the criterion's
+  failure rule to the application. Explain exemptions, partial coverage and unknowns.
+- Review every discrepancy with the parent. Component notes carry no points and cannot
+  override prerequisites. Never pick the best component to stand in for the whole app.
+
 ## Monorepos
 
 - Repository-scoped criteria are judged once.

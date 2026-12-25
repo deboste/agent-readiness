@@ -198,6 +198,8 @@ Describe what you want in plain language or specify options as `option=value`.
 
 The agent assesses the current repository by default. You can specify a path, list several repositories or select individual apps in a monorepo.
 
+A shop can have a storefront, an API and a worker that ship separately. It gets one level, with [findings for each component](skills/atlas-agent-readiness/references/customization.md#components). Independent applications keep their own levels.
+
 Only you can grant additional access for an audit. Project settings and existing sign-ins don’t grant permission. For example, `access=files,forge` lets the agent read CI results but not run tests.
 
 Access levels:

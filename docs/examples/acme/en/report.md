@@ -6,7 +6,7 @@ Overall score: 47% of the available points across 72 criteria. Level 3 (Guarded)
 
 Assessed by Claude Code (claude-opus-5-5) on 14 December 2026 at commit 7c3e9a14b2. Profile: Atlas v4. Access: repository files, Git hosting service and command execution.
 
-2 units assessed. Check apps/api first (Runnable).
+2 applications assessed. Check apps/api first (Runnable).
 
 Preparation: verified fix / Merge: unverified / Release: unverified. Observations grant no permissions.
 
@@ -108,11 +108,11 @@ Your level is unchanged (2). Your score is unchanged at 47%.
 
 | Date | Commit | Level | Points | Rules |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.22.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 38% | 0.22.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 42% | 0.22.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 47% | 0.22.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 47% | 0.22.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33% | 0.23.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 38% | 0.23.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 42% | 0.23.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 47% | 0.23.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 47% | 0.23.0 |
 
 ## Levels
 
@@ -394,4 +394,4 @@ Each application must meet its own prerequisites. Shared prerequisites apply onc
 
 A coding agent assessed the repository. Check the evidence before acting on a result. The Atlas AI SDLC scale (sdlc.atlases.dev, CC BY 4.0) is a proposal, not a standard.
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.22.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)

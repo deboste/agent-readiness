@@ -198,6 +198,8 @@ Formulez votre demande en langage naturel ou précisez les options sous la forme
 
 Par défaut, l’agent évalue le dépôt courant. Vous pouvez aussi lui indiquer un chemin, plusieurs dépôts ou une sélection d’applications dans un monorepo.
 
+Une boutique peut déployer séparément son interface, son API et son service de traitement des commandes. Elle reçoit un seul niveau. Le rapport détaille les [écarts par composant](skills/atlas-agent-readiness/references/customization.md#components). Chaque application autonome conserve son propre niveau.
+
 Vous seul pouvez élargir les accès pour cet audit. Ni la configuration du projet ni une session déjà ouverte ne valent autorisation. Par exemple, `access=files,forge` permet de consulter les résultats de CI, mais pas de lancer les tests.
 
 Niveaux d’accès :

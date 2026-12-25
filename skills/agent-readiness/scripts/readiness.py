@@ -26,10 +26,11 @@ from pathlib import Path
 from typing import TypedDict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import components  # noqa: E402
 import delivery  # noqa: E402
 import observations  # noqa: E402
 
-VERSION = "0.22.0"
+VERSION = "0.23.0"
 RUBRIC = "atlas-v4"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
@@ -1008,7 +1009,7 @@ def has_observations(path):
         data = load_json(path)
         if any(item.get("reason") or item.get("decision") != "review" for item in data.get("unit_review", [])):
             return True
-        return bool(data.get("delivery_evidence")) or any(
+        return bool(data.get("delivery_evidence") or data.get("components")) or any(
             row.get(key)
             for f in data["findings"].values()
             for row in (f, *(f.get("apps") or {}).values())
@@ -1038,6 +1039,7 @@ def cmd_collect(args):
     if excl:
         files = [f for f in files if not excl.search(f)]
     meta = git_meta(repo)
+    components_config = config.get("components", []) if FINDINGS == V4_SCHEMA else []
     if config.get("apps"):
         # Declared units: files of undeclared sibling apps are out of scope. Shared packages stay in:
         # an app inherits the workspace packages it depends on.
@@ -1048,7 +1050,15 @@ def cmd_collect(args):
         app_parents = {d.rsplit("/", 1)[0] + "/" for d in declared
                        if "/" in d and d.rsplit("/", 1)[0].split("/")[-1].lower() in APP_DIRS}
 
+        paths = (
+            [c["path"] for c in components_config if isinstance(c, dict) and components.path_ok(c.get("path"))]
+            if isinstance(components_config, list)
+            else []
+        )
+
         def in_scope(f):
+            if any(f == d or f.startswith(d + "/") for d in paths):
+                return True
             if any(f.startswith(o + "/") for o in other_apps):
                 return False
             for par in app_parents:  # apps/other next to a declared apps/one is another app
@@ -1057,6 +1067,15 @@ def cmd_collect(args):
             return True
         files = [f for f in files if in_scope(f)]
     apps, monorepo = discover_apps(repo, files, config)
+    try:
+        parts = components.declarations(components_config, [a["path"] for a in apps if a.get("scored", True)])
+    except ValueError as error:
+        die(str(error))
+    for part in parts:
+        if not any(f == part["path"] or f.startswith(part["path"] + "/") for f in files):
+            die("Component path not found in the collected files")
+    if parts:
+        monorepo = sum(bool(a.get("scored", True)) for a in apps) > 1
     for a in apps:
         if a["path"] == ".":
             a["name"] = repo_name(repo, meta)
@@ -1128,6 +1147,8 @@ def cmd_collect(args):
             "question": tr(c.get("question") or c.get("title"), "en"),
             "pass_when": c.get("pass", ""),
         }
+        if FINDINGS == V4_SCHEMA and c.get("coverage"):
+            entry["coverage"] = c["coverage"]
         if c.get("minimum"):
             entry["minimum"] = c["minimum"]
         if c.get("na"):
@@ -1182,10 +1203,14 @@ def cmd_collect(args):
     }
     if FINDINGS == V4_SCHEMA:
         template["delivery_evidence"] = []
-        leads = [c for c in candidates if not c["scored"] and set(c["sources"]) - {"manifest"}]
+        template["components"] = parts
+        confirmed = {part["path"] for part in parts}
+        leads = [
+            c for c in candidates if not c["scored"] and c["path"] not in confirmed and set(c["sources"]) - {"manifest"}
+        ]
         template["unit_review"] = [{"path": c["path"], "decision": "review"} for c in leads]
         if leads:
-            print("Check independently shipped units in computed.delivery_candidates before assessing:")
+            print("Review the scope before grading. Deployment targets can be components of one application:")
             for candidate in leads[:20]:
                 print("  " + json.dumps(candidate, ensure_ascii=True))
         template["execution"] = dict(
@@ -1252,6 +1277,7 @@ def normalise_findings(data, crits, apps):
     raw = data.get("findings", {})
     scored = [a["path"] for a in apps if a.get("scored", True)]
     if schema == V4_SCHEMA:
+        problems.extend(components.validate(data, scored, crits))
         problems.extend(delivery.check_units(data.get("unit_review", [])))
         problems.extend(delivery.validate(data.get("delivery_evidence", []), data, scored))
     multi = len(scored) > 1
@@ -2097,6 +2123,8 @@ def cmd_score(args):
         out["delegation"] = observations.delegation(data, plan, findings)
         if not problems:
             out["delivery_evidence"] = delivery.summary(data, findings)
+            if data.get("components"):
+                out["components"] = components.diagnostics(data, crits, findings)
     if data["schema"] == FINDINGS and not problems:
         out["integration_sample"] = observations.notes(data)
         if out["integration_sample"] is not None and out["integration_sample"]["total"] < 20:
@@ -2925,7 +2953,11 @@ def delegation_lines(res):
             if fr
             else f"If all missing checks pass, the level could reach {n}/5."
         )
-    return delivery.lines(res) + lines
+    return components.overview(res) + delivery.lines(res) + lines
+
+
+def escape_note(value):
+    return cell(re.sub(r"([\\[\]*_<>!#`])", r"\\\1", value))
 
 
 def render_md(res, kind):
@@ -2937,7 +2969,7 @@ def render_md(res, kind):
     L = ["# " + d["title"], "", ("**%s** %s" % (d["verdict"], d["summary"])).strip(), "", d["rate_line"] + " " + d["gap_line"], "", d["meta_line"]]
     if kind != "summary":
         for line in delegation_lines(res) + delivery.receipts(res):
-            L.extend(["", cell(re.sub(r"([\\[\]*_<>!`])", r"\\\1", line))])
+            L.extend(["", escape_note(line)])
     for line in delivery.questions(res):
         L += ["", cell(line)]
     if d.get("proof"):
@@ -2946,6 +2978,18 @@ def render_md(res, kind):
         L += ["", d["risk"]]
     if d["provisional"]:
         L += ["", "> " + d["provisional"]]
+
+    if kind != "summary" and res.get("components"):
+        L += ["", "## " + ("Composants" if lang == "fr" else "Components")]
+        for part in res["components"]:
+            L += ["", "### " + part["id"], ""]
+            for value in (part["app"] + " / " + part["path"], part["role"], part["reason"]):
+                L += [escape_note(value), ""]
+            for key, detail in part["findings"].items():
+                description = " ".join((detail["rationale"], detail.get("evidence", ""))).strip()
+                L.append("- " + titles[key] + " / " + st[detail["status"]] + " / " + escape_note(description))
+            if not part["findings"]:
+                L.append("Non évalué" if lang == "fr" else "Not assessed")
 
     def action_table(acts):
         out = ["| %s | %s | %s |" % (t["action"], t["what"], t["mode"]), "|---|---|---|"]
