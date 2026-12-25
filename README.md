@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml"><img src="https://github.com/deboste/agent-readiness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/deboste/agent-readiness/releases/latest"><img src="https://img.shields.io/github/v/release/deboste/agent-readiness?label=release" alt="Latest release"></a>
-  <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html"><img src="docs/self-assessment/en/badge.svg" alt="Agent Readiness self-assessment: Level 2/5"></a>
+  <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html"><img src="docs/self-assessment/en/badge.svg" alt="Atlas Agent Readiness v4 self-assessment, level 5/5"></a>
   <a href="https://www.skills.sh/deboste/agent-readiness/atlas-agent-readiness"><img src="https://img.shields.io/badge/skills.sh-security%20audits-45556c" alt="Security audits on skills.sh"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/deboste/agent-readiness" alt="MIT license"></a>
 </p>
@@ -51,9 +51,11 @@ With the [skills CLI](https://github.com/vercel-labs/skills), add `-g` for all p
 
 ## How this repository scores
 
-We ran Agent Readiness v0.18.0 on [its own source code](https://github.com/deboste/agent-readiness/tree/7efd0f44fb29c4e51129d49d57eee92b5203673e) on December 14, 2026. **Level 2/5, locally verifiable.** The repository earned 72% of the available points overall.
+**Level 5/5 for the contributor profile we tested, with 89% of the available points.** On December 25, 2026, we assessed [release 0.21.0](https://github.com/deboste/agent-readiness/tree/ac933d5fb49863a15ba1705e13b05d658ac76350) against the Atlas v4 rubric.
 
-Tests passed before all 20 merges we checked. Level 3 requires 80% of its own points. This repository earned 67%, and we couldn’t verify the agent’s effective permissions, a prerequisite.
+In an isolated clone, Codex CLI fixed the contributor guide and verified the patch without a human taking over. The same command could write a file inside the project and was blocked outside it. Required checks passed before all 20 merges we reviewed.
+
+We cleared level 5 by less than a point. Of 72 criteria, 8 were partial and 2 remain unverified. The result depends on the permissions and checks in the tested profile.
 
 [Explore the self-assessment](https://deboste.github.io/agent-readiness/self-assessment/en/report.html) · [Read the Markdown report](docs/self-assessment/en/report.md)
 
@@ -61,7 +63,7 @@ Tests passed before all 20 merges we checked. Level 3 requires 80% of its own po
   <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/self-assessment/en/preview-dark.webp">
-      <img src="docs/self-assessment/en/preview-light.webp" width="820" alt="Agent Readiness self-assessment: Level 2/5">
+      <img src="docs/self-assessment/en/preview-light.webp" width="820" alt="Atlas Agent Readiness v4 self-assessment, level 5/5">
     </picture>
   </a>
 </p>
