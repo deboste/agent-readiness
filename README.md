@@ -51,11 +51,11 @@ With the [skills CLI](https://github.com/vercel-labs/skills), add `-g` for all p
 
 ## How this repository scores
 
-**Level 5/5 for the contributor profile we tested, with 94% of the available points.** On December 25, 2026, we assessed [commit `6a608ef`](https://github.com/deboste/agent-readiness/tree/6a608ef88612b3017edda9dc54075cb4815987aa) against the Atlas v4 rubric.
+**Level 5/5 for the contributor profile we tested, with 95% of the available points.** We assessed [v0.23.0 (`c7ea8f6`)](https://github.com/deboste/agent-readiness/tree/c7ea8f6d64dfd7ddca103e3d18c601df3cf75df7) on December 25, 2026 using the Atlas v4 rubric. Of 72 criteria, 50 passed, 6 were partial and 16 did not apply.
 
-Codex CLI fixed the repository badges and their accessible labels. The test failed before the fix and passed in both languages afterward without a human taking over. Required checks passed before all 20 merges we reviewed.
+The [reference task](https://github.com/deboste/agent-readiness/pull/40) asked Codex CLI to fix the repository badges and their accessible labels. The test failed before the fix and passed in both languages afterward without a human taking over. The task ended with a verified local patch.
 
-Of 72 criteria, 49 passed, 7 were partial and 16 did not apply. The previous assessment used a different task, editing the contributor guide, so the scores are not directly comparable.
+All 138 skill tests passed on this release. All six GitHub checks passed before each of the last 20 merges.
 
 [Explore the self-assessment](https://deboste.github.io/agent-readiness/self-assessment/en/report.html) · [Read the Markdown report](docs/self-assessment/en/report.md)
 
@@ -63,7 +63,7 @@ Of 72 criteria, 49 passed, 7 were partial and 16 did not apply. The previous ass
   <a href="https://deboste.github.io/agent-readiness/self-assessment/en/report.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/self-assessment/en/preview-dark.webp">
-      <img src="docs/self-assessment/en/preview-light.webp" width="820" alt="Atlas Agent Readiness self-assessment, level 5/5">
+      <img src="docs/self-assessment/en/preview-light.webp" width="820" alt="Level 5/5 for agent-readiness, repeated independent work">
     </picture>
   </a>
 </p>

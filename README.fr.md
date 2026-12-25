@@ -51,11 +51,11 @@ Avec le [CLI skills](https://github.com/vercel-labs/skills), ajoutez `-g` pour t
 
 ## Auto-évaluation du dépôt
 
-**Niveau 5/5 pour le profil contributeur testé, avec 94 % des points.** Le 25 décembre 2026, nous avons évalué [la révision `6a608ef`](https://github.com/deboste/agent-readiness/tree/6a608ef88612b3017edda9dc54075cb4815987aa) avec la grille Atlas v4.
+**Niveau 5/5 pour le profil contributeur testé, avec 95 % des points.** Le 25 décembre 2026, nous avons évalué la [version 0.23.0 (`c7ea8f6`)](https://github.com/deboste/agent-readiness/tree/c7ea8f6d64dfd7ddca103e3d18c601df3cf75df7) avec la grille Atlas v4. Sur 72 critères, 50 sont validés, 6 le sont partiellement et 16 sont sans objet.
 
-Codex CLI a corrigé les badges du dépôt et leurs libellés accessibles. Le test a échoué avant la correction, puis réussi dans les deux langues sans intervention humaine. Les contrôles ont réussi avant chacune des 20 fusions examinées.
+Pour la [mission de référence](https://github.com/deboste/agent-readiness/pull/40), Codex CLI devait corriger les badges et leurs libellés accessibles. Le test a échoué avant la correction, puis réussi dans les deux langues sans reprise humaine. La mission s’arrêtait au correctif local vérifié.
 
-Sur 72 critères, 49 sont validés, 7 le sont partiellement et 16 sont sans objet. La mission précédente portait sur le guide de contribution. Les deux scores ne sont donc pas directement comparables.
+Les 138 tests du skill ont réussi sur cette version. Les six contrôles GitHub ont réussi avant chacune des 20 dernières fusions.
 
 [Explorer l’auto-évaluation](https://deboste.github.io/agent-readiness/self-assessment/fr/report.html) · [Lire le rapport Markdown](docs/self-assessment/fr/report.md)
 
@@ -63,7 +63,7 @@ Sur 72 critères, 49 sont validés, 7 le sont partiellement et 16 sont sans obje
   <a href="https://deboste.github.io/agent-readiness/self-assessment/fr/report.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/self-assessment/fr/preview-dark.webp">
-      <img src="docs/self-assessment/fr/preview-light.webp" width="820" alt="Auto-évaluation Atlas Agent Readiness, niveau 5/5">
+      <img src="docs/self-assessment/fr/preview-light.webp" width="820" alt="Niveau 5/5 pour agent-readiness, autonomie vérifiée sur plusieurs interventions">
     </picture>
   </a>
 </p>
