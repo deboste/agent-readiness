@@ -1,8 +1,8 @@
-// Reader from Atlas Agent Readiness 0.24.0, with the shared catalogue loaded separately.
+// Reader from Atlas Agent Readiness 0.25.0, with the shared catalogue loaded separately.
 
 (function(){
 var D=JSON.parse(document.getElementById('data').textContent);
-D.render_version="0.24.0";
+D.render_version="0.25.0";
 D.model=atlasCatalogue.model;
 D.guides=atlasCatalogue.guides;
 D.t=atlasCatalogue.t;

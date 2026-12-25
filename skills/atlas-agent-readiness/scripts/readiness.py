@@ -30,7 +30,7 @@ import components  # noqa: E402
 import delivery  # noqa: E402
 import observations  # noqa: E402
 
-VERSION = "0.24.0"
+VERSION = "0.25.0"
 RUBRIC = "atlas-v5"
 SKILL_URL = "https://github.com/deboste/agent-readiness"
 ATLAS_URL = {"en": "https://sdlc.atlases.dev/en/foundations/", "fr": "https://sdlc.atlases.dev/fr/fondations/"}
