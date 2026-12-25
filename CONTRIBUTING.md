@@ -61,8 +61,10 @@ Both commits must be in the clone. Use the original event when diagnosing a fail
 ### Codex in this checkout
 
 In a trusted clone, [project settings](.codex/config.toml) request workspace writes,
-network off for sandboxed commands and approval on request. Start a new session
-from the root with `codex --sandbox workspace-write --ask-for-approval on-request`.
+network off for sandboxed commands and approval on request. To have Codex review
+approval requests automatically, run `codex --approve-for-me` from the repository
+root. This keeps the workspace sandbox in place. If you prefer to review requests
+yourself, use `codex --sandbox workspace-write --ask-for-approval on-request`.
 Check the effective policy in the session. Host overrides can change it.
 For an audit, follow [the read-only setup](SECURITY.md#restrict-an-assessment-session).
 Never infer a successful denial from a config file.
@@ -70,8 +72,15 @@ Never infer a successful denial from a config file.
 Review [the Stop hook](.codex/hooks.json) in [Codex](https://developers.openai.com/codex/hooks/)
 with `/hooks` before trusting it. It checks staged and unstaged tracked changes
 with Git, including whitespace errors and conflict markers. A failure asks the agent
-to investigate once. The hook does not run repository scripts or change files.
-Use `/hooks` to disable it. No global configuration or installed skill is involved.
+to investigate once. Untracked files are outside this check.
+The hook does not run repository scripts or change files.
+Use `/hooks` to disable it. Trust applies to this checkout. Installing the skill does not enable the hook.
+
+### Claude Code in this checkout
+
+[Claude Code project instructions](.claude/CLAUDE.md) import [AGENTS.md](AGENTS.md).
+Keep the import under `.claude/` so `claude plugin validate . --strict` can distinguish
+contributor instructions from the two installable skills.
 
 ## Report a wrong result
 

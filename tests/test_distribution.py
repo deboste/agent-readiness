@@ -23,6 +23,14 @@ def python(*args: str) -> str:
 
 
 class Distribution(unittest.TestCase):
+    def test_claude_contributor_context(self):
+        # Claude Code resolves imports relative to the project instruction file.
+        # A root CLAUDE.md triggers a warning when validating the plugin.
+        self.assertFalse((ROOT / "CLAUDE.md").exists())
+        context = ROOT / ".claude/CLAUDE.md"
+        self.assertEqual(read(context).strip(), "@../AGENTS.md")
+        self.assertTrue((context.parent / "../AGENTS.md").samefile(ROOT / "AGENTS.md"))
+
     def test_examples_are_current_and_portable(self):
         python("tools/make_example.py", "--check")
         for lang in ("en", "fr"):
