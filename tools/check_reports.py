@@ -219,6 +219,11 @@ def overview(page):
         return !!next && next.classList.contains('decision');
     }"""), page.url
     payload = json.loads(page.locator("script#data").text_content())
+    version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    assert payload["render_version"] == version
+    expect(page.locator("footer")).to_contain_text("Atlas Agent Readiness " + version)
+    if payload["skill_version"] != version:
+        expect(page.locator("#metadata")).to_contain_text(payload["skill_version"])
     assert "delegation_lines" not in payload
     if payload.get("delegation", {}).get("task"):
         task = payload["delegation"]["task"]

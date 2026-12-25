@@ -221,7 +221,9 @@ with `LICENSE` and `NOTICE` included. The scanner is not a runtime dependency.
    Review legacy titles and decide whether a release is warranted.
 2. Create the proposed branch, e.g. `git switch -c release/v1.2.3`. Run
    `python3 tools/prepare_release.py --apply` to update the five version fields,
-   refresh the alias and examples, and move pending notes under the new heading.
+   refresh the alias, examples and public readers, and move pending notes under the new heading.
+   The self-assessment and benchmark reuse the published results. Review the rendered diff
+   separately from any new assessment.
    Edit the draft for users. Remove duplicates, internal details and untrusted markup.
 3. Review the diff, commit, run `npm run check` and preview the committed archives
    with `python3 tools/build_release.py "$(mktemp -d)"`. Inspect each inventory.

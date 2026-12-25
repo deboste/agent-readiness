@@ -90,11 +90,11 @@ Le niveau reste à 2. Le score reste à 47 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 33 % | 0.23.1 |
-| 2026-10-12 | `9be07d3000` | 1 | 38 % | 0.23.1 |
-| 2026-11-09 | `c27a91e000` | 1 | 42 % | 0.23.1 |
-| 2026-11-30 | `71d4e58000` | 2 | 47 % | 0.23.1 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 47 % | 0.23.1 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33 % | 0.23.2 |
+| 2026-10-12 | `9be07d3000` | 1 | 38 % | 0.23.2 |
+| 2026-11-09 | `c27a91e000` | 1 | 42 % | 0.23.2 |
+| 2026-11-30 | `71d4e58000` | 2 | 47 % | 0.23.2 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 47 % | 0.23.2 |
 
 ## Niveaux
 
@@ -394,4 +394,4 @@ Où l’agent doit-il s’arrêter ? Limites effectives de la mission : échoué
 
 Comment corriger un échec ? Reproduire un échec : non vérifié / Retour arrière simple et pratiqué : non vérifié
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.1. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.2. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)

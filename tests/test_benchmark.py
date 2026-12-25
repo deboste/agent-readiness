@@ -9,6 +9,14 @@ BENCHMARK = Path(__file__).resolve().parents[1] / "docs" / "benchmark"
 
 
 class Benchmark(unittest.TestCase):
+    def test_reader_uses_current_release(self):
+        version = json.loads((BENCHMARK.parents[1] / "package.json").read_text())["version"]
+        self.assertIn(f'D.render_version="{version}"', (BENCHMARK / "reader.js").read_text())
+        for lang in ("en", "fr"):
+            self.assertIn(f"{version}</footer>", (BENCHMARK / lang / "index.html").read_text())
+        for path in (BENCHMARK / "reports").glob("*/*/index.html"):
+            self.assertIn(f"reader.js?v={version}", path.read_text())
+
     def test_public_reports(self):
         sources = json.loads((BENCHMARK / "data.json").read_text())
         scores = json.loads((BENCHMARK / "scores.json").read_text())

@@ -204,6 +204,8 @@ Every other failed or partial criterion, grouped by level.
 
 ## Method
 
+**Skill version used for the assessment** 0.23.0
+
 ### Points
 
 A pass earns 2 points, a partial result earns 1 and a failure earns 0. Inapplicable criteria are excluded; unverified criteria score zero.
@@ -244,4 +246,4 @@ Where must the agent stop? Enforced task boundaries: pass / Main branch protecte
 
 How can the agent recover? Reproducing a failure: pass / Rollback is simple and routine: partial
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.0. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.23.2. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)

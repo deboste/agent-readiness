@@ -51,7 +51,7 @@ With the [skills CLI](https://github.com/vercel-labs/skills), add `-g` for all p
 
 ## How this repository scores
 
-**Level 5/5 for the contributor profile we tested, with 95% of the available points.** We assessed [v0.23.0 (`c7ea8f6`)](https://github.com/deboste/agent-readiness/tree/c7ea8f6d64dfd7ddca103e3d18c601df3cf75df7) on December 25, 2026 using the Atlas v4 rubric. Of 72 criteria, 50 passed, 6 were partial and 16 did not apply.
+**Level 5/5 for the contributor profile we tested, with 95% of the available points.** We assessed [commit `c7ea8f6`](https://github.com/deboste/agent-readiness/tree/c7ea8f6d64dfd7ddca103e3d18c601df3cf75df7) on December 25, 2026 using the Atlas v4 rubric. Of 72 criteria, 50 passed, 6 were partial and 16 did not apply.
 
 The [reference task](https://github.com/deboste/agent-readiness/pull/40) asked Codex CLI to fix the repository badges and their accessible labels. The test failed before the fix and passed in both languages afterward without a human taking over. The task ended with a verified local patch.
 

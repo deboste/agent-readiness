@@ -18,6 +18,10 @@
 
 Keep results private by default. Review evidence, paths and internal names before committing or sharing anything.
 
+The footer shows the version that rendered the report. When it differs from the version
+that assessed the repository, Method shows the original assessment version. Rendering
+leaves the recorded version, revision, date, history and scores intact.
+
 ## Report types
 
 `RD render --results <out>/results.json --out <out> --formats md,html --report <type>`

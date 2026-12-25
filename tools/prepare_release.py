@@ -77,7 +77,7 @@ def main():
         sys.exit(f"Use a clean release/v{new} branch")
     for path, content in edits.items():
         path.write_text(content, encoding="utf-8")
-    for tool in ("sync_alias.py", "make_example.py"):
+    for tool in ("sync_alias.py", "make_example.py", "refresh_self_assessment.py", "refresh_benchmark.py"):
         subprocess.run([sys.executable, "tools/" + tool], check=True)
 
 
