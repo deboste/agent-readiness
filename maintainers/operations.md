@@ -32,6 +32,13 @@ Run the named test alone and in the suite. If results disagree, vary the order a
 shared files, clocks and Git settings. Link the issue, first failure and successful replay;
 a retry is not a fix. Keep a failing regression test until the cause is understood.
 
+For an optional two-run diagnostic on a clean checkout, use
+`python3 tools/repeat_test.py tests.test_readiness.Monorepo.test_apps_discovered`
+with the affected test name. It prints both runs and returns a failure if either fails.
+Save the output privately. For a confirmed intermittent test, track the cause and the
+fix together. If temporarily isolated, record who owns it and the condition for restoring it.
+Do not treat a successful retry as clearance to merge.
+
 For example, the brief and ticket used to disagree on multiline input. To reproduce it
 from a clone with release tags, use a fresh temporary directory for each run:
 
@@ -75,6 +82,12 @@ Point the agent at the verified copy, restart it and try a disposable checkout w
 output directory. Retain the previous copy until the check succeeds. A checksum proves
 integrity against the downloaded list, not publisher identity. The v0.15.4 ZIP passed this
 local recovery drill on 2026-12-14; no public release was rolled back.
+
+On 2026-12-25 a local drill restored both package names from v0.21.0 and v0.20.0
+into separate temporary directories. Checksums and package sources matched each tag.
+Both CLIs reported the expected version and explained the same criterion. Both rendered
+the French example with its assessed level and eleven radar axes. Release attestations
+verified for v0.21.0. The v0.20.0 workflow predates attestations. No public version changed.
 
 ## Compare two audits of this repository
 
