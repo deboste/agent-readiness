@@ -10,7 +10,7 @@ SKILL = ROOT / "skills" / "atlas-agent-readiness"
 STUDY = ROOT / "docs" / "benchmark"
 CATALOGUE = """D.model=atlasCatalogue.model;
 D.guides=atlasCatalogue.guides;
-D.t=atlasCatalogue.t;
+D.t=Object.assign({},atlasCatalogue.t,__READER_COPY__);
 D.criteria=D.criteria.map(c=>Object.assign({},atlasCatalogue.fields[c.id],c));
 """
 
@@ -24,7 +24,10 @@ def refresh():
     marker = "var D=JSON.parse(document.getElementById('data').textContent);\n"
     if script.count(marker) != 1:
         raise ValueError("Check the reader's data loader before refreshing the study")
-    script = script.replace(marker, marker + f"D.render_version={json.dumps(version)};\n" + CATALOGUE)
+    # Keep the historical criteria and scores, but use current instructions for missing evidence.
+    copy = json.dumps({"next_verify_note": engine["T"]["en"]["next_verify_note"]})
+    loader = CATALOGUE.replace("__READER_COPY__", copy)
+    script = script.replace(marker, marker + f"D.render_version={json.dumps(version)};\n" + loader)
     css = "\n".join(re.findall(r"<style>(.*?)</style>", source, re.S))
     pages = {}
     for path in sorted((STUDY / "reports").glob("*/*/index.html")):

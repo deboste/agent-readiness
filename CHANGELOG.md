@@ -4,6 +4,14 @@ All notable changes to agent-readiness. Versions follow [semantic versioning](ht
 
 ## Unreleased
 
+## 0.25.2 - 2026-12-25
+
+### Changes since v0.25.1
+- The action plan opens the groups highlighted on the overview when there is no next level. A partial secret check now shows what the assessor observed.
+- When the suggested fixes fall short, the simulator links to the evidence still needed. At level 5 it shows how fixes affect the overall score.
+- History labels stay legible on phones. Narrow screens keep filters and percentages readable. Search skips hidden fixes for passing checks.
+- The README previews now open the current Acme example. Existing results, scores and levels are unchanged.
+
 ## 0.25.1 - 2026-12-25
 
 ### Changes since v0.25.0

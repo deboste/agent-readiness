@@ -299,9 +299,22 @@ def exercise(page, work, lang, rows, mobile):
             links = page.locator(".attention .reading").evaluate_all("xs => xs.map(x => x.dataset.criterion)")
             assert ids.intersection(links)
             if data["d"].get("risk_id"):
-                assert data["d"]["risk_id"] in links
+                risk = data["d"]["risk_id"]
+                assert risk in links
+                finding = next(c for c in data["criteria"] if c["id"] == risk)
+                if finding.get("rationale"):
+                    assert data["d"]["risk"] == finding["rationale"]
         page.locator(".goal .primary").click()
         expect(page.locator("article:visible")).to_have_id("next")
+        for lead in data["d"]["rest"]:
+            for action in lead["actions"]:
+                key = action["id"]
+                if page.locator(f'.attention [data-criterion="{key}"]').count():
+                    expect(page.locator(f'#plan .grp[open] [data-criterion="{key}"]').first).to_be_visible()
+        page.locator("#simulate").click()
+        page.locator(".sim input").first.check()
+        expect(page.locator(".sim .result")).to_contain_text(re.compile(r"%.*→.*%"))
+        page.keyboard.press("Escape")
     for kind in ("share", "summary", "full"):
         page.goto((work / kind / "report.html").as_uri())
         expect(page.locator("html")).to_have_attribute("lang", lang)
@@ -327,6 +340,19 @@ def exercise(page, work, lang, rows, mobile):
     simulation(page)
     navigate(page, "method", "dialog" if mobile else "nav")
     navigate(page, "since", "dialog" if mobile else "nav")
+    plot = page.locator(".trend svg")
+    page.wait_for_function("""() => {
+        const svg = document.querySelector('.trend svg');
+        return svg.viewBox.baseVal.width <= svg.clientWidth + 1;
+    }""")
+    labels = plot.locator("text")
+    assert labels.evaluate_all("""xs => xs.every(x => {
+        const box = x.getBoundingClientRect(), chart = x.ownerSVGElement.getBoundingClientRect();
+        return box.left >= chart.left && box.right <= chart.right && box.height >= 11;
+    })""")
+    plot.locator(".pt").last.focus()
+    expect(page.locator(".trend .tip")).to_be_visible()
+    page.keyboard.press("Tab")
     toggle(page, ".vals")
     drawer(page, "#since button[data-criterion]")
     navigate(page, "criteria")

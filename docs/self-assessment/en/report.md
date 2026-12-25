@@ -13,7 +13,7 @@ Assessed by Codex, self-assessment (GPT-6) on 25 December 2026 at commit 567c1a5
 - Behavior test: run locally
 - Single test: run locally
 
-Verify that local and server checks block secrets before pushing.
+Local checks caught synthetic markers in the index and outgoing history. A server rejection was not independently demonstrated.
 
 Ask your agent to explain a finding, check the evidence, propose a change on a branch or draft tickets. Choose the scope before any edits or publication.
 
@@ -43,9 +43,7 @@ Ask your agent to explain a finding, check the evidence, propose a change on a b
 | Tickets and task discovery | 100% | 3 | 0 | 0 | 0 | 0 |
 | Feedback after release | n/a | 0 | 0 | 0 | 1 | 0 |
 
-## Other actions
-
-Every other failed or partial criterion, grouped by level.
+## Actions by level
 
 ### Level 2 (1 action)
 
@@ -254,4 +252,4 @@ Where must the agent stop? Enforced task boundaries: pass / Main branch protecte
 
 How can the agent recover? Reproducing a failure: pass / Rollback is simple and routine: partial
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.1. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.2. [Atlas AI SDLC](https://sdlc.atlases.dev/en/foundations/) (CC BY 4.0)

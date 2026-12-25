@@ -168,10 +168,12 @@ Vérifiez `badge.svg` et `report.md` avant de les publier. Les deux fichiers son
 Exemple sur un monorepo fictif (deux applications, une bibliothèque) : rapport HTML en [français](https://deboste.github.io/agent-readiness/examples/acme/fr/report.html) et en [anglais](https://deboste.github.io/agent-readiness/examples/acme/en/report.html), Markdown en [français](docs/examples/acme/fr/report.md) et en [anglais](docs/examples/acme/en/report.md).
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-fr-dark.png">
-    <img src="docs/assets/report-fr-light.png" width="820" alt="Rapport HTML d’un monorepo fictif : niveau 2 sur 5, Vérifiable en local, avec les risques et les prérequis du niveau suivant">
-  </picture>
+  <a href="https://deboste.github.io/agent-readiness/examples/acme/fr/report.html">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-fr-dark.png">
+      <img src="docs/assets/report-fr-light.png" width="820" alt="Rapport HTML d’un monorepo fictif : niveau 2 sur 5, Vérifiable en local, avec les risques et les prérequis du niveau suivant">
+    </picture>
+  </a>
 </p>
 
 ## Sûr par défaut

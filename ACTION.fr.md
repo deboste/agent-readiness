@@ -6,14 +6,14 @@ Lancez le skill sur deux révisions du même dépôt. Conservez les fichiers
 `work/findings.json` remplis dans un espace privé. Dans une tâche de confiance,
 récupérez-les dans le répertoire de travail sous les noms `audit/current.json` et
 `audit/previous.json`. Cette étape calcule les résultats hors ligne sous Linux
-avec Python 3.9 ou plus récent et la grille Atlas par défaut. Elle ne lance aucun
+avec Python 3.9 ou plus récent et la grille Atlas de l’audit. Elle ne lance aucun
 agent et ne parcourt pas le dépôt.
 
-La version 0.20.0 de l’exemple lit les audits v3. Pour la v5, utilisez au minimum la version 0.25.0. Pour la v4, épinglez la révision de la version 0.21.0 ou ultérieure. Le code 4 signale une comparaison impossible.
+L’exemple utilise la version 0.25.1. Elle lit les audits Atlas v3, v4 et v5. Pour comparer deux audits, utilisez la même grille. Le code 4 signale une comparaison impossible.
 
 ```yaml
 # Dans jobs.<job>.steps, après récupération des deux fichiers privés
-- uses: deboste/agent-readiness@v0.20.0
+- uses: deboste/agent-readiness@28cc48ad78c7a2c69fcceb8dfdbfe78151f4149a # v0.25.1
   id: readiness
   with:
     findings: audit/current.json

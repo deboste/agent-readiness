@@ -13,7 +13,7 @@ Score global : 95 % des points sur 58 critères pris en compte. Le niveau 5 est 
 - Test de comportement : exécution locale réussie
 - Test ciblé : exécution locale réussie
 
-Vérifiez que les secrets sont bloqués en local et sur le serveur avant tout envoi.
+Le contrôle local a repéré les marqueurs factices dans l’index et l’historique sortant. Le refus côté serveur reste à démontrer.
 
 Demandez à votre agent d’expliquer un point, de vérifier les preuves, de proposer une correction sur une branche ou de préparer des tickets. Choisissez le périmètre avant toute modification ou publication.
 
@@ -22,7 +22,7 @@ Demandez à votre agent d’expliquer un point, de vérifier les preuves, de pro
 | Niveau | Nom | Points | Seuil | Atteint | Critères |
 |---|---|---|---|---|---|
 | 1 | Exécutable (2 dans les fichiers, 3 en local) | 10/10 (100 %) | 80 % | oui | 5 |
-| 2 | Vérifiable en local (6 dans les fichiers, 7 en local) | 23.5/24 (98 %) | 80 % | oui | 16 |
+| 2 | Vérifiable en local (6 dans les fichiers, 7 en local) | 23,5/24 (98 %) | 80 % | oui | 16 |
 | 3 | Encadré (11 dans les fichiers, 3 en local, 3 en CI) | 32/34 (94 %) | 80 % | oui | 23 |
 | 4 | Autonome sur une tâche courante (2 dans les fichiers, 6 en local, 6 en CI) | 26/28 (93 %) | 80 % | oui | 26 |
 | 5 | Autonomie vérifiée sur plusieurs interventions (4 dans les fichiers, 2 en local, 3 en CI) | 17/18 (94 %) | 80 % | oui | 10 |
@@ -43,9 +43,7 @@ Demandez à votre agent d’expliquer un point, de vérifier les preuves, de pro
 | Tickets et découverte des tâches | 100 % | 3 | 0 | 0 | 0 | 0 |
 | Retours après livraison | n. d. | 0 | 0 | 0 | 1 | 0 |
 
-## Autres actions
-
-Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
+## Actions par niveau
 
 ### Niveau 2 (1 action)
 
@@ -254,4 +252,4 @@ Où l’agent doit-il s’arrêter ? Limites effectives de la mission : réussi 
 
 Comment corriger un échec ? Reproduire un échec : réussi / Retour arrière simple et pratiqué : partiel
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.1. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.25.2. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)
