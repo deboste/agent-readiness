@@ -3,7 +3,7 @@ name: agent-readiness
 description: >-
   Compatibility name for Atlas Agent Readiness. Prefer atlas-agent-readiness if both are installed.
   Measure how ready a repository is for AI coding agents, on the Atlas AI SDLC scale
-  (11 pillars, 6 levels, 70 criteria), then help close the gaps.
+  (11 pillars, 6 levels, 72 criteria), then help close the gaps.
   Works on a single app, a monorepo with several apps, or a set of repositories, whatever
   the stack. Produces a report (Markdown, HTML, JSON, PDF) with evidence per criterion, a
   prioritised action plan, and on request fixes on a branch, tickets, or briefs for other
@@ -16,7 +16,7 @@ compatibility: Needs git and Python 3 for the bundled script (no dependency, no 
 argument-hint: "[path] [access=files,forge,exec,external,interview] [report=full|summary|gaps|share] [formats=md,html,json,pdf,svg] [lang=en|fr] [target=1-5] [fix=plan|apply|tickets|briefs]"
 metadata:
   internal: "true"
-  version: "0.20.0"
+  version: "0.21.0"
   model: "Atlas AI SDLC foundations, https://sdlc.atlases.dev/fr/fondations/"
 ---
 
@@ -96,8 +96,13 @@ Keep any helper files inside `<out>/work` after collection.
    Read [references/assessment.md](references/assessment.md) before assigning statuses. Work from
    the same revision, units and access throughout. Record observations before looking at points.
    For new audits, follow [references/observations.md](references/observations.md) for the
-   five checks that require structured evidence in findings@4. Record the controlling process,
-   distinguish integration from publication and keep any redacted receipts private.
+   eight checks with structured evidence in findings@5. Separate the assessor from the actual
+   executor. Record one profile, environment, task and stopping point per assessment.
+   Files alone cannot establish runtime permissions or successful delegation. Use unknown
+   when the relevant trace is unavailable. A planned review or automatic decision is fine.
+   Keep redacted receipts private. Never change permissions, introduce a failure or schedule
+   work for a score. Use `collect --rubric atlas-v3` only for an existing v3 series.
+   Saved findings select their original rules automatically. Never relabel them.
    For each entry with `basis_options`, choose the case that describes the facts, then use its
    listed status. Put `basis` beside `status` in each scored app or on the single finding.
    A combined lint/test command is not a focused invocation. A runtime matrix does not specify
@@ -127,7 +132,7 @@ Keep any helper files inside `<out>/work` after collection.
    `RD score --findings <out>/work/findings.json --out <out> --lang <lang> [--target …]`
    Resolve conflicts by rereading evidence, not by changing a status to reach a level.
    `score` appends the assessment to `<out>/history.jsonl` and compares it with the previous one:
-   the report shows what improved, what regressed and the trend. Keep `<out>` between runs.
+   only comparable audits show gains, regressions and trends. Keep `<out>` between runs.
 5. **Render.** For external sharing, confirm which aggregates the user wants, then follow
    [references/reports.md](references/reports.md) to create a separate `share` export. Never send it yourself.
    For a README badge, use `report=share`, include the level explicitly and add `svg` to the formats.
@@ -136,7 +141,7 @@ Keep any helper files inside `<out>/work` after collection.
    Details, PDF fallback and CI use: [references/reports.md](references/reports.md).
    Check that each requested file exists, is nonempty and belongs to this run before claiming success.
 6. **Tell the user**, in their language, in this order: the level and what it means; the two or
-   three facts that explain it; what blocks the next level (from `path` in the results); what
+   three facts that explain it, including the last verified step and any technical handoff; what blocks the next level (from `path` in the results); what
    you could not verify and which access would settle it; where the files are. Keep it under 15 lines.
    The report adds two notes to the next actions; repeat them. When no criterion of the next level
    fails and its `partial` criteria cover the missing points, the level depends on judgment calls:
@@ -220,7 +225,7 @@ To read the whole catalogue: `RD catalogue --lang fr`.
 
 ## Files
 
-- `criteria/atlas.json`: the 70 Atlas criteria, including context-specific checks. `criteria/model.json`: levels and pillars. `criteria/signals.json`: file and content patterns.
+- `criteria/atlas.json`: the 72 Atlas criteria, including context-specific checks. `criteria/model.json`: levels and pillars. `criteria/signals.json`: file and content patterns.
 - `scripts/readiness.py`: collect, validate, score, render, briefs, portfolio, history, catalogue, explain.
 - `criteria/guide.json`: French rules, bilingual examples and verification steps for all built-in criteria.
 - `criteria/explain.json`: why each pillar matters, with sources, and what each level allows (from the Atlas site).

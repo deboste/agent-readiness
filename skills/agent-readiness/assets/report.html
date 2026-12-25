@@ -842,6 +842,7 @@ function reading(a,i){var risk=a.reason==='risk',valid=!brief&&!!title[a.id],bod
  return valid?'<button class="reading jump" data-criterion="'+e(a.id)+'">'+body+svg('chev')+'</button>':'<div class="reading">'+body+'</div>';}
 var checks=d.check_lines||[];
 var actions=nx&&nx.actions||[],leaders=d.priorities.length?d.priorities:actions;
+(D.delegation_lines||[]).forEach(function(line){h.push('<p class="note">'+e(line)+'</p>')});
 h.push('<div class="decision"><div class="attention"><h2>'+tr('Avant de déléguer','Before delegating')+'</h2>');
 if(d.risk&&!d.priorities.slice(0,2).some(function(p){return p.reason==='risk';}))h.push('<p class="note">'+e(d.risk)+'</p>');
 if(leaders.length){h.push(leaders.slice(0,2).map(reading).join(''));if(brief||d.priorities.length>2)h.push(statLink(d.priorities.length?'priorities':'next',tr('Consulter les actions','View actions')));}

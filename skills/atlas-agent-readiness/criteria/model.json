@@ -4,7 +4,7 @@
     "en": "Atlas AI SDLC, https://sdlc.atlases.dev/en/foundations/ (CC BY 4.0)",
     "fr": "Atlas AI SDLC, https://sdlc.atlases.dev/fr/fondations/ (CC BY 4.0)"
   },
-  "rubric": "atlas-v3",
+  "rubric": "atlas-v4",
   "threshold": 0.8,
   "points": {
     "pass": 2,
@@ -74,30 +74,30 @@
         "fr": "Encadré"
       },
       "summary": {
-        "en": "The agent works with limited permissions. Changes are checked before integration.",
-        "fr": "L’agent intervient avec des droits limités. Les changements sont contrôlés avant intégration."
+        "en": "The agent can do the work within enforced limits. Changes are checked before integration.",
+        "fr": "L’agent peut effectuer les opérations utiles. Les limites de son mandat s’appliquent et les changements sont contrôlés avant intégration."
       }
     },
     {
       "level": 4,
       "name": {
-        "en": "Fast and observable",
-        "fr": "Rapide et observable"
+        "en": "Autonomous on a routine task",
+        "fr": "Autonome sur une tâche courante"
       },
       "summary": {
-        "en": "The agent gets fast feedback and can reproduce a failure.",
-        "fr": "L’agent obtient rapidement le résultat des contrôles et peut reproduire un échec."
+        "en": "The agent fixes a defect, verifies the result and delivers it to the agreed stopping point.",
+        "fr": "L’agent corrige un défaut et livre le résultat vérifié jusqu’au point convenu."
       }
     },
     {
       "level": 5,
       "name": {
-        "en": "Self-maintaining",
-        "fr": "Auto-entretenu"
+        "en": "Sustained autonomy",
+        "fr": "Autonomie confirmée dans la durée"
       },
       "summary": {
-        "en": "Agents propose maintenance changes and automated checks flag stale instructions.",
-        "fr": "Des agents proposent des correctifs de maintenance et des contrôles signalent quand leurs consignes deviennent obsolètes."
+        "en": "Repeated work shows the team can delegate maintenance and spot where people still need to step in.",
+        "fr": "Des interventions répétées montrent que l’équipe peut déléguer la maintenance et repérer les reprises nécessaires."
       }
     }
   ],

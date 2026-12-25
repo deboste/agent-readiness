@@ -107,6 +107,19 @@
       "verify": "Apply the repository migrations to a fresh local database, load the seed data and look up an expected row in the corresponding table."
     }
   },
+  "env-task-access": {
+    "en": {
+      "partial": "A person had to run a routine check.",
+      "fail": "An enforced restriction prevented delivery.",
+      "verify": "List required operations, then check a trace for each with the active profile. Check local caches before asking for network access."
+    },
+    "fr": {
+      "partial": "Une personne a dû lancer un contrôle courant.",
+      "fail": "Une restriction a empêché la livraison.",
+      "verify": "Lister les opérations prévues et vérifier leur exécution avec le profil actif. Examiner le cache avant de demander un accès réseau.",
+      "pass": "L’agent a réalisé chaque opération prévue sans aide technique humaine."
+    }
+  },
   "loop-task-runner": {
     "fr": {
       "pass": "Une commande native ou une tâche du projet permet de construire, d’importer ou d’exécuter le livrable. Ce critère n’exige ni script intermédiaire sur mesure, ni lint, ni formatage, ni vérification des types. Résultat partiel si le point d’entrée nécessite une étape non documentée.",
@@ -188,16 +201,29 @@
     }
   },
   "x-loop-agent-hooks": {
-    "fr": {
-      "pass": "Une configuration versionnée de l’agent déclenche des contrôles déterministes à chaque modification ou à l’arrêt, sans que l’agent puisse les omettre.",
-      "partial": "Le hook versionné propose le contrôle de lint, mais l’agent peut le décliner.",
-      "fail": "Seul un rappel dans le README invite à lancer le lint.",
-      "verify": "Repérer le déclencheur versionné, puis introduire une faute de lint dans une copie locale et vérifier que le hook la signale automatiquement à la modification ou à l’arrêt, sans confirmation."
-    },
     "en": {
-      "partial": "The versioned hook offers to run lint, but the agent can decline.",
-      "fail": "A README reminder is the only prompt to run lint.",
-      "verify": "Locate the versioned trigger, then introduce a lint error in a local copy and check that the hook reports it on edit or stop without asking for confirmation."
+      "partial": "Only some edits trigger checks.",
+      "fail": "Checks are manual.",
+      "verify": "Verify the effect of a known failure in an authorized fixture."
+    },
+    "fr": {
+      "partial": "Seules certaines modifications déclenchent les contrôles.",
+      "fail": "Les contrôles sont manuels.",
+      "verify": "Vérifier l’effet d’un échec connu sur un exemple isolé autorisé.",
+      "pass": "Le harnais lance les contrôles et signale les échecs avant la fin de la tâche."
+    }
+  },
+  "loop-independent-task": {
+    "en": {
+      "partial": "Delivery required a human to fix the code.",
+      "fail": "A reproducible project defect blocked the task.",
+      "verify": "Compare the same test before and after the fix. Identify who reached the agreed stopping point and who made each decision."
+    },
+    "fr": {
+      "partial": "Une personne a dû corriger le code.",
+      "fail": "Un défaut reproductible du projet empêche de finir.",
+      "verify": "Rejouer le même test avant et après la correction. Identifier qui a livré le résultat convenu et qui a pris chaque décision.",
+      "pass": "Toutes les tentatives sont connues. L’agent a livré une correction représentative et satisfait les critères convenus. Le test en échec passe sans affaiblir les contrôles ni demander de reprise technique."
     }
   },
   "tests-unit": {
@@ -374,16 +400,16 @@
     }
   },
   "sec-agent-permissions": {
-    "fr": {
-      "pass": "Un refus observé confirme que la règle limite bien le processus qui pilote la tâche. Une restriction du seul processus enfant ne suffit pas.",
-      "partial": "Les écritures sont limitées au dépôt mais un accès réseau inutile reste autorisé.",
-      "fail": "L’agent dispose de droits sans restriction malgré les limites écrites dans le guide.",
-      "verify": "Vérifier les restrictions effectives du profil actif dans le dépôt ou dans l’environnement administré."
-    },
     "en": {
-      "partial": "Writes are restricted to the repository but unnecessary network access remains enabled.",
-      "fail": "The agent has unrestricted access despite limits in the guide.",
-      "verify": "Verify an enforced limit with an observed denial for the controlling agent. A restricted child alone does not establish this."
+      "partial": "One sensitive path remains writable.",
+      "fail": "The agent has unrestricted access.",
+      "verify": "Compare two safe, authorized controls with the same tool and profile. Check the reason for denial."
+    },
+    "fr": {
+      "partial": "Un chemin sensible reste accessible en écriture.",
+      "fail": "Le profil dispose de tous les droits.",
+      "verify": "Comparer deux essais autorisés et sans risque avec le même outil et le même profil. Vérifier le motif du refus.",
+      "pass": "Le profil exécutant a réussi une opération autorisée. Une règle technique a bloqué la même opération hors périmètre."
     }
   },
   "sec-sbom-provenance": {
@@ -835,55 +861,55 @@
     }
   },
   "gov-maintenance-agents": {
-    "fr": {
-      "pass": "Des agents ou robots planifiés ouvrent de petites PR de maintenance qui vont au-delà des simples mises à jour de dépendances (documentation, code mort, écarts à corriger).",
-      "partial": "Un agent a corrigé un lien obsolète dans une petite PR, mais uniquement sur demande manuelle.",
-      "fail": "Le seul robot du dépôt se limite à mettre à jour les versions des dépendances.",
-      "verify": "Rapprocher les exécutions planifiées des PR ouvertes par le robot et examiner les lignes modifiées pour repérer des corrections ciblées hors mises à jour de dépendances."
-    },
     "en": {
-      "partial": "An agent opened a small PR to fix a stale link, but only after a manual request.",
-      "fail": "The repository’s only bot does nothing beyond bumping dependency versions.",
-      "verify": "Match scheduled runs to PRs opened by the bot and inspect the diffs for focused fixes beyond dependency bumps."
+      "partial": "Only dependency bumps are verified.",
+      "fail": "The trigger produced no useful change.",
+      "verify": "Link each maintenance change to its cause, check and outcome."
+    },
+    "fr": {
+      "partial": "Seules les mises à jour de dépendances sont vérifiées.",
+      "fail": "Le déclenchement n’a produit aucun changement utile.",
+      "verify": "Relier chaque intervention à sa cause, au contrôle et au résultat.",
+      "pass": "Trois changements vérifiés traitent au moins deux causes, dont une hors dépendances. Une demande, un événement ou un calendrier conviennent."
     }
   },
   "gov-readiness-tracked": {
-    "fr": {
-      "pass": "Une évaluation de la préparation aux agents (sur cette échelle ou une échelle équivalente) s’exécute à intervalles planifiés ou en intégration continue. Les résultats sont conservés et toute régression déclenche une alerte ou fait échouer un contrôle. Un tableau de notation de la sécurité ne suffit pas à mesurer la préparation aux agents.",
-      "partial": "La CI archive les évaluations, mais une baisse du score passe sans alerte ni échec.",
-      "fail": "Le seul rapport planifié note la sécurité des dépendances.",
-      "verify": "Retrouver deux évaluations archivées par la tâche planifiée ou la CI, puis rejouer localement la comparaison avec un résultat dégradé et constater l’échec ou l’alerte simulée."
-    },
     "en": {
-      "partial": "CI archives assessments, but a score drop triggers neither an alert nor a failed check.",
-      "fail": "The only scheduled report scores dependency security.",
-      "verify": "Locate two assessments saved by the scheduled job or CI, then rerun the comparison locally with a lower result and check for a failure or simulated alert."
+      "partial": "Reports are kept without follow-up.",
+      "fail": "No review takes place.",
+      "verify": "Find two comparable reports and the response to a regression."
+    },
+    "fr": {
+      "partial": "Les bilans restent sans suite.",
+      "fail": "Aucune revue n’a lieu.",
+      "verify": "Retrouver deux rapports comparables et la réponse à une régression.",
+      "pass": "Des bilans comparables en revue ou à des jalons définis permettent de traiter les régressions."
     }
   },
   "gov-risk-based-review": {
-    "fr": {
-      "pass": "Une politique écrite définit la revue requise selon le type de changement ou les chemins concernés, et les règles de la forge l’appliquent.",
-      "partial": "La politique exige une revue des changements de paiement, mais la forge autorise leur fusion sans approbation.",
-      "fail": "Chacun décide au cas par cas si un changement de paiement mérite une revue, sans règle écrite ni contrôle de la forge.",
-      "verify": "Comparer les exigences écrites pour une correction de documentation et une modification des paiements aux approbations imposées par la forge sur les chemins correspondants."
-    },
     "en": {
-      "partial": "The policy requires review for payment changes, but the forge allows them to merge without approval.",
-      "fail": "Authors decide case by case whether payment changes need review, with no written policy or forge rule.",
-      "verify": "Compare the written requirements for a documentation fix and a payment change with the approvals the forge enforces on the corresponding paths."
+      "partial": "Review rules are advisory.",
+      "fail": "All changes bypass review.",
+      "verify": "Compare routine and sensitive changes, including bypass rights."
+    },
+    "fr": {
+      "partial": "La revue est conseillée.",
+      "fail": "Tout changement peut échapper à la revue.",
+      "verify": "Comparer un changement courant et un changement sensible, dérogations comprises.",
+      "pass": "Les règles appliquées distinguent validation automatique, revue obligatoire et interdiction."
     }
   },
   "x-gov-agent-usage-measured": {
-    "fr": {
-      "pass": "L’équipe examine des résultats attribuables aux interventions des agents, par exemple les changements acceptés ou repris. Des relevés agrégés suffisent.",
-      "partial": "L’équipe mesure le nombre de sessions mais pas leurs résultats.",
-      "fail": "Aucune revue des résultats des interventions n’a lieu.",
-      "verify": "Chercher un bilan des interventions et une décision prise à partir de ces résultats. Aucun contenu de session n’est nécessaire."
-    },
     "en": {
-      "partial": "The team counts sessions without reviewing their outcomes.",
-      "fail": "No one reviews the outcomes of agent interventions.",
-      "verify": "Look for a review of outcomes and a decision based on them. Session contents are not required."
+      "partial": "Only successes are tracked.",
+      "fail": "No outcomes are reviewed.",
+      "verify": "Trace a team decision to aggregate outcomes."
+    },
+    "fr": {
+      "partial": "Seuls les succès sont suivis.",
+      "fail": "Aucun bilan des missions.",
+      "verify": "Relier une décision de l’équipe à des résultats agrégés.",
+      "pass": "L’équipe distingue les livraisons acceptées, les abandons et les reprises techniques des décisions prévues et agit en conséquence."
     }
   },
   "tasks-issue-templates": {
@@ -913,16 +939,16 @@
     }
   },
   "x-tasks-agent-dispatch": {
-    "fr": {
-      "pass": "Une étiquette, une assignation ou une mention lance un agent sur un ticket, et ce déclencheur est documenté.",
-      "partial": "Une mention lance bien l’agent, mais le guide ne précise pas laquelle utiliser.",
-      "fail": "L’étiquette sert uniquement à trier les tickets et personne ne peut lancer l’agent depuis le suivi des tickets.",
-      "verify": "Sur un ticket déjà traité, rapprocher le déclencheur documenté de l’événement enregistré et retrouver le démarrage de l’agent associé au même numéro de ticket."
-    },
     "en": {
-      "partial": "A mention starts the agent, but the guide never says which mention to use.",
-      "fail": "The label only sorts tickets and nobody can start the agent from the tracker.",
-      "verify": "On a previously handled ticket, match the documented trigger to the recorded event and locate the agent run that started for that ticket number."
+      "partial": "The stopping point is missing.",
+      "fail": "No request reaches an agent.",
+      "verify": "Follow a request from assignment to the first action."
+    },
+    "fr": {
+      "partial": "Le point d’arrêt manque.",
+      "fail": "Aucune demande ne parvient à un agent.",
+      "verify": "Suivre une demande jusqu’à la première action.",
+      "pass": "Une demande traçable indique le périmètre, les contrôles et le point d’arrêt. L’agent a commencé le travail."
     }
   },
   "product-error-to-ticket": {

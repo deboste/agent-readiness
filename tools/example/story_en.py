@@ -377,11 +377,13 @@ STORY = {
         "`gh pr list --state merged --limit 30 --json commits`",
         "State in CONTRIBUTING.md that all agent work keeps its `Co-Authored-By` line, and add the `agent` label.",
     ),
-    "gov-maintenance-agents": (
-        F,
-        "No scheduled workflow runs an agent.",
-        "`.github/workflows/` contains only `ci.yml`",
+    "env-task-access": (P, "The agent could edit the calculation and run its test.", "Isolated order total test."),
+    "loop-independent-task": (
+        P,
+        "The agent delivered a verified fix. The team will decide whether to merge.",
+        "The order total test failed before the change and passed afterwards.",
     ),
+    "gov-maintenance-agents": (U, "No record of maintenance requests or event-driven changes was available.", ""),
     "gov-readiness-tracked": (
         P,
         "The history of this assessment is committed: 5 assessments since September.",

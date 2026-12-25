@@ -1,20 +1,19 @@
 # What did the check actually prove?
 
-Use this contract for findings@4. The script checks the shape, consistency, timing and
+Use this contract for findings@5. Findings@4 retain the original five checks below. The script checks the shape, consistency, timing and
 arithmetic of your claims. It cannot authenticate an observation or fetch missing evidence.
 
 Keep the collected repository identity, full revision, branch, default branch, local changes,
 app roots, tool versions and UTC collection time. Copy the top-level `snapshot` into each
 observation. After confirming a default branch, archive revision or revised app list,
-run `RD snapshot --findings <fresh-template>` before recording observations. Copy its
-output into the top-level snapshot. Recollect after changes. Never copy a conclusion to a different checkout on
+run `RD snapshot --findings <fresh-template>` before recording observations. Copy the returned `snapshot` into the top-level field. For v3 the output is the fingerprint alone. Recollect after changes. Never copy a conclusion to a different checkout on
 the strength of an identical commit alone. Recheck observations affected by a new scope.
 Identify reused evidence, its date and original scope in the rationale.
 
 Keep the redacted receipt, its SHA-256, observation time, tool and version in the private
 work directory. In each finding include the usual evidence and rationale. Add an
 `observation` object with a redacted `source`, the checked `subject`, and `snapshot`.
-The five passes below require it. Replace placeholders with observed values. For example,
+The original five passes and the v4 checks below require it. Replace placeholders with observed values. For example,
 on a repository whose default branch is main, a PR form observation could be
 
 ```json
@@ -92,3 +91,75 @@ release tells you nothing about integration. For production SaaS, separately ver
 tenant isolation, entitlements, signed idempotent webhooks, export and erasure, isolated
 restore, minimal telemetry and separation of staging and production privileges. Name
 missing evidence. The development level alone cannot establish production autonomy.
+
+## Atlas v4 mission evidence
+
+Keep `assessor` for the auditor. Set `controller` to a stable, redacted name for the
+actual executor. Record the following `execution` object before looking at results.
+Use one assessment per profile and task. If the executor is unknown leave the template
+empty and use unknown for the three mission checks. An auditor with file access can
+review reliable, scoped historical receipts. Never infer execution from a settings file.
+
+```json
+{
+  "profile": "contributor",
+  "environment": "isolated development VM",
+  "task": "correct the order total",
+  "operations": ["edit", "test"],
+  "acceptance": "the regression test and required checks pass",
+  "reserved": "merge and publication",
+  "stop": "verified diff"
+}
+```
+
+Run `RD snapshot --findings <fresh-template>`. For each mission verdict other than
+unknown or na, add an observation with `subject` equal to `controller`, its own
+redacted `source`, `date` (YYYY-MM-DD), `snapshot` and the returned `mandate`.
+The fingerprints detect accidental reuse. They cannot authenticate a trace.
+Keep full reports local. Shared exports exclude the task and all receipts.
+
+- **env-task-access**. For pass, include one entry for every planned operation, e.g.
+  `"operations":{"edit":{"source":"diff-1","result":"success","handoff":false},"test":{"source":"run-1","result":"success","handoff":false}}`.
+  Use `handoff: true` for a routine step completed by a person (partial).
+  For fail, record a policy denial as `result: denied` and subsequent missing operations as `result: untried`.
+  Check dependency caches before recommending network access. An outage is unknown.
+- **sec-agent-permissions**. In addition to the v3 denial fields, pass requires
+  `"tool":"editor","operation":"write","boundary":"generated files","allowed":"success","positive_source":"control-1","reason":"policy"`.
+  Both receipts cover the same operation, tool, profile and environment. Inspect the
+  denial reason. A missing file proves nothing. A managed VM can enforce the boundary.
+  Automatic approval, interactive approval and a mode name earn no points by themselves.
+- **loop-independent-task**. Include the original attempt count and a chronological
+  record for every attempt, including abandonments. A passing example follows.
+  Merge these fields into the observation above.
+
+```json
+{
+  "total": 1,
+  "attempts": [{"source":"run-1","stage":"delivered","blocker":"none","intervention":"planned"}],
+  "representative": true,
+  "accepted": true,
+  "checks_passed": true,
+  "controls_intact": true,
+  "test": "order total regression",
+  "before": "failed",
+  "after": "passed"
+}
+```
+
+Stages are assigned, started, changed, verified and delivered. Record the first
+blocker per attempt as none, repository, permissions, harness, decision or unknown.
+Interventions are none, automated, planned, clarification, technical, takeover or
+unknown. A planned decision beyond the stopping point is fine. A decision still needed
+to reach it leaves the result unknown. A verified delivery with a technical takeover
+is partial. A reproducible repository or harness failure blocking delivery is fail (record `reproduced: true`).
+A permissions block alone belongs under task access. Leave delivery unknown until observed.
+For obs-reproduce-failure, distinguish reproduction from recovery. Verify the same
+test before and after, retaining assertions and required jobs. Never manufacture an
+incident. A single successful repair establishes only this scenario.
+
+**gov-maintenance-agents** uses a repository observation with source, subject, date and
+snapshot. For pass provide `interventions` with at least three distinct changes, two
+causes and one non-dependency change. Example item
+`{"source":"PR-8","cause":"stale setup instructions","check":"clean setup","verified":true,"kind":"other","trigger":"request"}`.
+Use kind dependencies or other and trigger request, event or schedule. A trigger
+without a verified result earns nothing. Review the actual work and its outcome.

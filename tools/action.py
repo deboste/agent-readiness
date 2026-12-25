@@ -15,7 +15,7 @@ def invoke(*args, compare=False):
     result = subprocess.run(
         [sys.executable, "-I", "-S", str(CLI), *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120
     )
-    if result.returncode != 0 and not (compare and result.returncode == 3):
+    if result.returncode != 0 and not (compare and result.returncode in (3, 4)):
         raise ValueError
     return result.returncode
 
@@ -30,7 +30,9 @@ def stage(root, temp, key):
     dest = temp / key
     payload = path.read_bytes()
     data = json.loads(payload)
-    if data.get("schema") != "agent-readiness/findings@4" or not data.get("findings"):
+    if data.get("schema") not in ("agent-readiness/findings@4", "agent-readiness/findings@5") or not data.get(
+        "findings"
+    ):
         raise ValueError
     dest.write_bytes(payload)
     return dest
@@ -58,6 +60,8 @@ def main():
         level = data["level"]
         value = "unknown" if level["state"] == "unknown" else str(int(level["achieved"]))
         regression = ("true" if rc else "false") if extra else "unchecked"
+        if rc == 4:
+            regression = "incomparable"
         output = Path(tempfile.mkdtemp(prefix="atlas-badge-", dir=os.environ["RUNNER_TEMP"])) / "share"
         invoke(
             "render",

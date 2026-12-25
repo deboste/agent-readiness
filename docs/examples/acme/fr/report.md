@@ -2,9 +2,15 @@
 
 **Niveau 2 sur 5, Vérifiable en local.** L’agent isole un test et vérifie sa correction avant de partager le code.
 
-Score global : 46 % des points sur 70 critères pris en compte. Niveau 3 (Encadré) : 38 % des points, pour un seuil de 80 %. Il manque 17 points. Il faut progresser sur au moins 12 critères. Prérequis : Permissions de l’agent fixées dans la configuration, Contrôles à l’intégration. La marge est inférieure à un point au niveau 2. Un résultat partiel de plus suffirait à repasser sous le seuil. Niveau 3 : 15/40.
+Score global : 47 % des points sur 72 critères pris en compte. Niveau 3 (Encadré) : 40 % des points, pour un seuil de 80 %. Il manque 16,6 points. Il faut progresser sur au moins 12 critères. Prérequis : Limites effectives de la mission, Contrôles à l’intégration. La marge est inférieure à un point au niveau 2. Un résultat partiel de plus suffirait à repasser sous le seuil. Niveau 3 : 17/42.
 
-Évaluation réalisée par Claude Code (claude-opus-5-5) le 14 décembre 2026 au commit 7c3e9a14b2. Profil : Atlas. Accès : fichiers du dépôt, forge et exécution de commandes.
+Évaluation réalisée par Claude Code (claude-opus-5-5) le 14 décembre 2026 au commit 7c3e9a14b2. Profil : Atlas v4. Accès : fichiers du dépôt, forge et exécution de commandes.
+
+Acme (contributeur, copie isolée) / Mission : corriger le total de commande / Point d’arrêt : correctif vérifié
+
+Accès nécessaires : réussi / Limites techniques : échoué / Livraison : réussi
+
+Mission livrée en 1 tentative, sans reprise technique.
 
 **État des vérifications**
 
@@ -21,7 +27,7 @@ Voici une façon d’atteindre le niveau 3 en 12 étapes. Tous les prérequis do
 
 | Action | Marche à suivre | Qui |
 |---|---|---|
-| Prérequis : Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | Proposer une règle qui protège les fichiers `.env` et empêche de modifier `packages/ui/generated`. Vérifier que le profil actif interdit l’écriture dans `packages/ui/generated`. | agent avec votre aide |
+| Prérequis : Limites effectives de la mission `sec-agent-permissions` | Proposer une règle qui protège les fichiers `.env` et empêche de modifier `packages/ui/generated`. Vérifier que le profil actif interdit l’écriture dans `packages/ui/generated`. | agent avec votre aide |
 | Prérequis : Contrôles à l’intégration `ci-on-push` | En lecture seule, examiner les 20 derniers changements. Pour au moins 16, les contrôles doivent avoir réussi sur la bonne révision avant son intégration. Distinguer les résultats inaccessibles des échecs. Pour chaque changement, retrouver dans `ci.yml` les tâches de compilation et de test du site et de l’API, puis comparer leurs heures de fin à celle de l’intégration. | vérifier les preuves d’abord |
 | Option pour atteindre le seuil : Tests de contrat `tests-contract` | Ajouter des tests de contrat, côté consommateur ou sur le schéma, pour chaque interface entre services. | agent avec votre aide |
 | Option pour atteindre le seuil : Décisions d’architecture consignées (ADR) `ctx-adr` | Créer docs/adr/ avec un modèle. Écrire les premières fiches à partir des décisions que l’équipe énonce, sans inventer de justification. | agent avec votre aide |
@@ -34,7 +40,7 @@ Voici une façon d’atteindre le niveau 3 en 12 étapes. Tous les prérequis do
 | Option pour atteindre le seuil : Petites PR `ci-small-prs` | Écrire dans AGENTS.md et CONTRIBUTING.md une limite de 400 lignes par PR, et ajouter une étiquette de taille. | équipe ou administrateur |
 | Option pour atteindre le seuil : Tests d’intégration ou de bout en bout `tests-integration-e2e` | Compléter `apps/api/tests/integration/test_orders.py` avec un remboursement et un export. Lancer les tests d’intégration de l’API et vérifier le solde après remboursement et les identifiants exportés. | agent avec votre aide |
 
-Vérifications à faire pour le niveau 3 : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Traitement des données personnelles documenté (`x-sec-personal-data`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Revue adaptée au risque (`gov-risk-based-review`, entretien). Si l’un de ces contrôles échoue, le plan risque de ne plus suffire.
+Vérifications à faire pour le niveau 3 : Environnement de l’agent isolé de la production (`env-isolated-from-prod`, entretien), Traitement des données personnelles documenté (`x-sec-personal-data`, entretien), Tickets avec critères d’acceptation (`ctx-ticket-acceptance`, outils externes), Revue selon le risque (`gov-risk-based-review`, entretien). Si l’un de ces contrôles échoue, le plan risque de ne plus suffire.
 
 ## Comparer les scénarios
 
@@ -42,9 +48,9 @@ Chaque scénario part du résultat actuel et suppose que les corrections indiqu�
 
 ### Passer au niveau suivant
 
-Du niveau 2 au niveau 3. N3 : de 38 % à 80 %.
+Du niveau 2 au niveau 3. N3 : de 40 % à 81 %.
 
-- Permissions de l’agent fixées dans la configuration
+- Limites effectives de la mission
 - Contrôles à l’intégration
 - Tests de contrat
 - Décisions d’architecture consignées (ADR)
@@ -73,14 +79,14 @@ Niveau inchangé (2). N2 : de 82 % à 85 %.
 
 Pour décider quoi déléguer, examinez d’abord ces risques et ces obstacles, quel que soit leur niveau.
 
-- **Réduire le risque** : Permissions de l’agent fixées dans la configuration `sec-agent-permissions`. L’agent peut modifier le code généré malgré l’interdiction dans AGENTS.md. Proposer une règle qui protège les fichiers `.env` et empêche de modifier `packages/ui/generated`. Vérifier que le profil actif interdit l’écriture dans `packages/ui/generated`.
+- **Réduire le risque** : Limites effectives de la mission `sec-agent-permissions`. L’agent peut modifier le code généré malgré l’interdiction dans AGENTS.md. Proposer une règle qui protège les fichiers `.env` et empêche de modifier `packages/ui/generated`. Vérifier que le profil actif interdit l’écriture dans `packages/ui/generated`.
 - **Gagner en autonomie** : Installation en une commande `env-one-command-setup`. Installer uniquement l’application web ne suffit pas pour tester une commande de bout en bout : il faut aussi installer l’API. Ajouter un script `setup` qui lance `pnpm install` puis `uv sync`, et un `.env.example` à la racine.
 
 Demandez à votre agent d’expliquer un point, de vérifier les preuves, de proposer une correction sur une branche ou de préparer des tickets. Choisissez le périmètre avant toute modification ou publication.
 
 ## Depuis l’évaluation du 30 novembre 2026
 
-Le niveau reste à 2. Le score passe de 45 % à 46 %.
+Le niveau reste à 2. Le score reste à 47 %.
 
 - En progrès : Modèles de tickets (`tasks-issue-templates`)
 - En recul : Petites PR (`ci-small-prs`)
@@ -90,11 +96,11 @@ Le niveau reste à 2. Le score passe de 45 % à 46 %.
 
 | Date | Commit | Niveau | Points | Règles |
 |---|---|---|---|---|
-| 2026-09-14 | `4f1c2ab000` | 0 | 31 % | 0.20.0 |
-| 2026-10-12 | `9be07d3000` | 1 | 36 % | 0.20.0 |
-| 2026-11-09 | `c27a91e000` | 1 | 41 % | 0.20.0 |
-| 2026-11-30 | `71d4e58000` | 2 | 45 % | 0.20.0 |
-| 2026-12-14 | `7c3e9a14b2` | 2 | 46 % | 0.20.0 |
+| 2026-09-14 | `4f1c2ab000` | 0 | 33 % | 0.21.0 |
+| 2026-10-12 | `9be07d3000` | 1 | 38 % | 0.21.0 |
+| 2026-11-09 | `c27a91e000` | 1 | 42 % | 0.21.0 |
+| 2026-11-30 | `71d4e58000` | 2 | 47 % | 0.21.0 |
+| 2026-12-14 | `7c3e9a14b2` | 2 | 47 % | 0.21.0 |
 
 ## Niveaux
 
@@ -102,23 +108,23 @@ Le niveau reste à 2. Le score passe de 45 % à 46 %.
 |---|---|---|---|---|---|
 | 1 | Exécutable (8 dans les fichiers, 2 en local) | 10/10 (100 %) | 80 % | oui | 5 |
 | 2 | Vérifiable en local (18 dans les fichiers, 2 en local) | 24.5/30 (82 %) | 80 % | oui | 15 |
-| 3 | Encadré (19 dans les fichiers, 5 sans confirmation) | 15/40 (38 %) | 80 % | non | 20 |
-| 4 | Rapide et observable (25 dans les fichiers, 4 sans confirmation) | 11.5/40 (29 %) | 80 % | non, provisoire | 20 |
-| 5 | Auto-entretenu (8 dans les fichiers, 2 sans confirmation) | 3/20 (15 %) | 80 % | non | 10 |
+| 3 | Encadré (20 dans les fichiers, 5 sans confirmation) | 17/42 (40 %) | 80 % | non | 21 |
+| 4 | Autonome sur une tâche courante (26 dans les fichiers, 4 sans confirmation) | 13.5/42 (32 %) | 80 % | non, provisoire | 21 |
+| 5 | Autonomie confirmée dans la durée (7 dans les fichiers, 3 sans confirmation) | 3/20 (15 %) | 80 % | non, provisoire | 10 |
 
 ## Piliers
 
 | Pilier | Points | Réussi | Partiel | Échoué | Non vérifié |
 |---|---|---|---|---|---|
-| Environnement reproductible | 56 % | 3 | 3 | 1 | 1 |
-| Boucle de rétroaction locale | 79 % | 5 | 1 | 1 | 0 |
+| Environnement reproductible | 61 % | 4 | 3 | 1 | 1 |
+| Boucle de rétroaction locale | 81 % | 6 | 1 | 1 | 0 |
 | Tests | 50 % | 1 | 2 | 2 | 0 |
 | Qualité du code et architecture | 50 % | 1 | 2 | 2 | 0 |
 | Sécurité en amont | 42 % | 3 | 3 | 3 | 1 |
 | Intégration et livraison continues | 50 % | 2 | 3 | 1 | 1 |
 | Documentation et contexte | 36 % | 4 | 0 | 6 | 1 |
 | Observabilité | 22 % | 0 | 3 | 3 | 2 |
-| Gouvernance et revue | 30 % | 1 | 1 | 1 | 2 |
+| Gouvernance et revue | 30 % | 1 | 1 | 0 | 3 |
 | Tickets et découverte des tâches | 67 % | 2 | 0 | 1 | 0 |
 | Retours de production | 0 % | 0 | 0 | 0 | 1 |
 
@@ -126,8 +132,8 @@ Le niveau reste à 2. Le score passe de 45 % à 46 %.
 
 | Application | Type | Stack | Niveau | Points |
 |---|---|---|---|---|
-| `apps/api` | app | FastAPI, Python, SQL | 1, Exécutable | 45 % |
-| `apps/web` | app | Next.js, React, TypeScript, JavaScript | 2, Vérifiable en local | 47 % |
+| `apps/api` | app | FastAPI, Python, SQL | 1, Exécutable | 47 % |
+| `apps/web` | app | Next.js, React, TypeScript, JavaScript | 2, Vérifiable en local | 49 % |
 | `packages/ui` | lib | TypeScript | non notée |  |
 
 ## Autres actions
@@ -164,21 +170,20 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Journaux structurés lisibles en local `obs-structured-logs` | Adopter un logger structuré, remplacer les print, et documenter comment lire les journaux en local. | agent avec votre aide |
 | Application démarrable et pilotable en local `obs-run-locally` | Ajouter une commande dev qui démarre l’application et ses services, et documenter comment un agent la pilote (navigateur, compte de test). | agent avec votre aide |
 
-### Niveau 5 (7 actions)
+### Niveau 5 (6 actions)
 
 | Action | Marche à suivre | Qui |
 |---|---|---|
 | Fichier d’instructions validé automatiquement `x-ctx-instructions-validated` | Ajouter un contrôle qui vérifie chaque chemin et chaque tâche cités dans AGENTS.md. | agent après accord |
-| Agents de maintenance `gov-maintenance-agents` | Planifier un workflow d’agent qui ouvre de petites PR pour corriger la documentation obsolète et faire du nettoyage. | agent avec votre aide |
-| Hooks de l’agent pour les contrôles rapides `x-loop-agent-hooks` | Ajouter à la configuration de l’agent un hook, après chaque modification ou en fin de tâche, qui lance la cible de vérification rapide. | agent après accord |
+| Retour automatique `x-loop-agent-hooks` | Vérifier l’effet d’un échec connu sur un exemple isolé autorisé. | agent après accord |
 | Documentation périmée détectée automatiquement `ctx-doc-freshness-check` | Ajouter un vérificateur de liens et de chemins (lychee ou équivalent) à la CI et à une tâche planifiée. | agent après accord |
 | Skills de l’équipe versionnées avec un responsable `ctx-team-skills` | Déplacer les skills partagées dans le dépôt et ajouter une ligne CODEOWNERS pour chacune. | agent avec votre aide |
-| Tickets assignables à un agent `x-tasks-agent-dispatch` | Ajouter un workflow qui lance l’agent quand un ticket reçoit une étiquette ou une assignation. | agent avec votre aide |
+| Délégation traçable `x-tasks-agent-dispatch` | Suivre une demande jusqu’à la première action. | agent avec votre aide |
 | PR d’agents identifiables, même politique de revue `gov-agent-prs-identified` | Écrire dans CONTRIBUTING.md que tout travail d’agent garde sa ligne `Co-Authored-By`, et ajouter l’étiquette `agent`. | agent avec votre aide |
 
 ## Tous les critères
 
-### Environnement reproductible (56 %)
+### Environnement reproductible (61 %)
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
@@ -200,8 +205,9 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Schéma, migrations et données initiales versionnés `x-env-db-schema` | 2 | Partiel |  |
 | `apps/api` |  | Partiel | Les migrations SQL sont versionnées. Aucune commande ne charge des données de test. (dans les fichiers) Preuve : `apps/api/migrations/001_init.sql` |
 | `apps/web` |  | Sans objet | L’application web n’utilise pas de base de données. |
+| Droits utiles à la mission `env-task-access` | 3 | Réussi | Le profil a permis de modifier le calcul et de lancer le test ciblé. (dans les fichiers) Preuve : Essai isolé sur le total de commande. |
 
-### Boucle de rétroaction locale (79 %)
+### Boucle de rétroaction locale (81 %)
 
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
@@ -215,7 +221,8 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Contrôles rapides en local `loop-pre-commit-hooks` | 2 | Réussi | lefthook lance le lint et gitleaks avant chaque commit. (dans les fichiers) Preuve : `lefthook.yml:1` |
 | Vérification locale complète en moins de 10 minutes `loop-full-check-under-10min` | 4 | Réussi | `pnpm check` passe en 4 min 12 sur un portable, cache Turborepo vide. (dans les fichiers) Preuve : `time pnpm check` : 4 min 12 s |
 | Orchestration du monorepo et cache de build `x-loop-monorepo-orchestration` | 4 | Partiel | Turborepo lance les tâches, mais `turbo.json` est vide : ni cache ni exécution limitée au code touché. (dans les fichiers) Preuve : `turbo.json` |
-| Hooks de l’agent pour les contrôles rapides `x-loop-agent-hooks` | 5 | Échoué | Aucun hook d’agent. (dans les fichiers) Preuve : pas de `.claude/settings.json` |
+| Retour automatique `x-loop-agent-hooks` | 5 | Échoué | Aucun hook d’agent. (dans les fichiers) Preuve : pas de `.claude/settings.json` |
+| Mission vérifiée sans reprise technique `loop-independent-task` | 4 | Réussi | L’agent a livré le correctif vérifié. La fusion reste à la charge de l’équipe. (dans les fichiers) Preuve : Le test du total échoue avant la correction et passe après. |
 
 ### Tests (50 %)
 
@@ -262,7 +269,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Détection des secrets avant le commit `sec-secret-scanning` | 3 | Réussi | Dans un clone de test, le témoin sain passe. Gitleaks bloque le marqueur dans l’index puis dans un commit sortant malgré sa suppression. La référence distante reste inchangée. La CI bloque aussi le changement. (dans les fichiers) Preuve : `lefthook.yml:6`, `.github/workflows/ci.yml:10` |
 | SAST à chaque PR `sec-sast` | 4 | Échoué | La CI n’effectue aucune analyse statique de sécurité sur les pull requests. (dans les fichiers) Preuve : `.github/workflows/` ne contient que `ci.yml` |
 | Dépendances analysées, épinglées et mises à jour `sec-deps-scanned-pinned-updated` | 3 | Partiel | Renovate propose les mises à jour. Les actions GitHub sont référencées par leur SHA, mais aucun outil ne recherche les vulnérabilités des dépendances. (dans les fichiers) Preuve : `renovate.json`, `.github/workflows/ci.yml:7` |
-| Permissions de l’agent fixées dans la configuration `sec-agent-permissions` | 3 | Échoué | Malgré les consignes d’AGENTS.md, le profil actif donne un accès sans restriction. (dans les fichiers) Preuve : Profil actif : aucune restriction sur les fichiers, les commandes ou le réseau. |
+| Limites effectives de la mission `sec-agent-permissions` | 3 | Échoué | Malgré les consignes d’AGENTS.md, le profil actif donne un accès sans restriction. (dans les fichiers) Preuve : Profil actif : aucune restriction sur les fichiers, les commandes ou le réseau. |
 | SBOM et provenance `sec-sbom-provenance` | 4 | Échoué | Les images sont publiées sans SBOM ni attestation. (dans les fichiers) Preuve : `.github/workflows/` |
 | Fichiers locaux exclus de Git `sec-gitignore` | 2 | Réussi | `.gitignore` couvre `node_modules`, `.env` et `dist`. Aucun fichier de ce type n’est suivi. (dans les fichiers) Preuve : `.gitignore`, `git ls-files \| grep -c '\.env$'` : 0 |
 | Journaux sans secrets ni données personnelles `sec-log-scrubbing` | 3 | Partiel (0 sur 2 applications) |  |
@@ -338,10 +345,10 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 | Critère | Niveau | Statut | Constat |
 |---|---|---|---|
 | PR d’agents identifiables, même politique de revue `gov-agent-prs-identified` | 5 | Partiel | 11 des 30 dernières PR portent une ligne `Co-Authored-By` d’un agent. Aucune règle ne le demande. (dans les fichiers) Preuve : `gh pr list --state merged --limit 30 --json commits` |
-| Agents de maintenance `gov-maintenance-agents` | 5 | Échoué | Aucun workflow planifié ne lance un agent. (dans les fichiers) Preuve : `.github/workflows/` ne contient que `ci.yml` |
-| Préparation aux agents mesurée dans le temps `gov-readiness-tracked` | 5 | Réussi | L’historique de cette évaluation est versionné : 5 évaluations depuis septembre. (dans les fichiers) Preuve : `docs/readiness/history.jsonl` |
-| Revue adaptée au risque `gov-risk-based-review` | 3 | Non vérifié | Pratique d’équipe, non vérifiable dans les fichiers. |
-| Résultats du travail des agents `x-gov-agent-usage-measured` | 5 | Non vérifié | Question à poser à l’équipe. |
+| Interventions de maintenance répétées `gov-maintenance-agents` | 5 | Non vérifié | Aucun historique des interventions à la demande ou sur événement. |
+| Évaluations comparables `gov-readiness-tracked` | 5 | Réussi | L’historique de cette évaluation est versionné : 5 évaluations depuis septembre. (dans les fichiers) Preuve : `docs/readiness/history.jsonl` |
+| Revue selon le risque `gov-risk-based-review` | 3 | Non vérifié | Pratique d’équipe, non vérifiable dans les fichiers. |
+| Résultats des missions confiées `x-gov-agent-usage-measured` | 5 | Non vérifié | Question à poser à l’équipe. |
 
 ### Tickets et découverte des tâches (67 %)
 
@@ -349,7 +356,7 @@ Les autres critères non satisfaits ou partiellement satisfaits, par niveau.
 |---|---|---|---|
 | Modèles de tickets `tasks-issue-templates` | 3 | Réussi | Sur la branche par défaut, les formulaires de bug et d’évolution demandent le contexte, le résultat attendu et les étapes de reproduction. (dans les fichiers) Preuve : `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/feature.yml` |
 | Modèle de PR `tasks-pr-template` | 3 | Réussi | Le formulaire de PR affiche automatiquement les sections Ticket, Summary et Verification. (dans les fichiers) Preuve : `.github/pull_request_template.md` |
-| Tickets assignables à un agent `x-tasks-agent-dispatch` | 5 | Échoué | Aucun workflow ne lance un agent depuis un ticket. (dans les fichiers) Preuve : `.github/workflows/` |
+| Délégation traçable `x-tasks-agent-dispatch` | 5 | Échoué | Aucun workflow ne lance un agent depuis un ticket. (dans les fichiers) Preuve : `.github/workflows/` |
 
 ### Retours de production (0 %)
 
@@ -375,4 +382,4 @@ Chaque application doit satisfaire ses propres prérequis. Les prérequis commun
 
 Un agent de code a évalué le dépôt. Vérifiez les preuves citées avant d’agir. L’échelle proposée par Atlas AI SDLC (sdlc.atlases.dev, CC BY 4.0) n’est pas une norme.
 
-[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.20.0. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)
+[Atlas Agent Readiness](https://github.com/deboste/agent-readiness) 0.21.0. [Atlas AI SDLC](https://sdlc.atlases.dev/fr/fondations/) (CC BY 4.0)

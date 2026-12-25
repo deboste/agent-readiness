@@ -8,6 +8,8 @@ the runner workspace as `audit/current.json` and `audit/previous.json`. The step
 below runs offline on Linux with Python 3.9+. It does not run an agent or inspect
 the repository. It scores the evidence you supply with the default Atlas catalogue.
 
+The example pins 0.20.0 for v3 audits. For v4, pin the reviewed commit of 0.21.0 or later. Exit 4 means the two audits are incomparable.
+
 ```yaml
 # Under jobs.<job>.steps, after retrieving both protected files
 - uses: deboste/agent-readiness@v0.20.0
@@ -22,14 +24,14 @@ the repository. It scores the evidence you supply with the default Atlas catalog
   run: test -s "$BADGE"
 ```
 
-Omit `baseline` to score just one audit. Use findings@4 with the same repository,
+Omit `baseline` to score just one audit. Use findings@5 (Atlas v4) or findings@4 (Atlas v3) with the same repository,
 app scope, evidence coverage, profile and access. Paths are relative to the
 workspace, without symlinks. Each input is limited to 32 MiB. Custom criteria
 and project configuration files are outside this action's scope.
 
 The step fails on invalid evidence, incompatible baselines or a regression on any
 counted criterion, even if the level stays the same. It writes the level to the
-job summary. Outputs are `level` (0–5 or unknown), `regressed` (true, false or
+job summary. Outputs are `level` (0–5 or unknown), `regressed` (true, false, incomparable or
 unchecked), and `badge` (runner path to a level-only SVG). Review the badge before
 publishing it. The action uploads nothing. Use a trusted workflow with read-only
 permissions. Never expose private inputs to fork jobs or rely on a PR author's
