@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../report.css">
 <link rel="stylesheet" href="../style.css">
 <script defer src="../art.js"></script>
-<script defer src="../study.js"></script>
+<script defer src="../study.js?v=0.26.0"></script>
 </head>
 <body>
 <main id="app">
@@ -20,7 +20,7 @@
 <a class="brand" href="https://github.com/deboste/agent-readiness">Atlas Agent Readiness</a>
 <span class="sep">/</span><h1>50 open source projects</h1>
 <div class="utilities">
-<span class="date">24 December 2026</span>
+<span class="date">26 December 2026</span>
 <a class="tool" lang="fr" hreflang="fr" href="../fr/">FR</a>
 <button class="tool" id="theme" aria-label="Switch theme"></button>
 <button class="tool" id="print" data-icon="print" aria-label="Print"></button>
@@ -34,7 +34,7 @@
 <div class="hero"><div class="verdict">
 <div class="eyebrow level">Next.js · Level 1 of 5</div>
 <h2>How ready is Next.js for coding agents?</h2>
-<p class="summary">I ran the Atlas Agent Readiness skill on 50 public repos. For Next.js, 22 of the 70 checks need evidence beyond the files I reviewed. It earned 75% of the points for level 2. It needed 80%.</p>
+<p class="summary">Public files leave 28 of 80 checks unverified for Next.js. It earned 18.5 of 24 points at level 2, or 77%. The threshold is 80%.</p>
 <div class="hero-links">
 <a class="text-link open" href="../reports/vercel/next.js/">Read the Next.js report <span data-icon="chev"></span></a>
 <a class="text-link" href="#reports">All 50 reports <span data-icon="arrow"></span></a>
@@ -47,32 +47,37 @@
 <a class="reading jump" href="../reports/ollama/ollama/"><span class="signal" data-icon="repo"></span><span class="text"><strong>Ollama</strong><span>A test checks how Ollama handles message roles without loading a model.</span></span><span data-icon="chev"></span></a>
 </div><div class="goal">
 <h2>Check your own repo</h2>
-<p class="lead">Atlas Agent Readiness is an open-source skill. It checks whether a coding agent can set up your project, change the code and test its work. The report tells you what to fix first.</p>
+<p class="lead">Atlas Agent Readiness is an open-source skill that assesses how independently a coding agent can work in your repo. It gives you a level from 0 to 5, shows the evidence and suggests what to fix first.</p>
 <div id="install"><code>npx skills add deboste/agent-readiness --skill atlas-agent-readiness</code></div>
 <div class="hero-links"><button class="primary" id="copy">Copy command</button><a class="text-link" href="https://github.com/deboste/agent-readiness">View on GitHub ↗</a></div>
 </div></div>
-<section><h2>What the repositories tell coding agents</h2>
+<section><h2>What the public files show</h2>
 <a class="reading jump" href="#guidance"><span class="signal" data-icon="repo"></span><span class="text"><strong>28 guides pair a check with a project-specific pitfall</strong><span>Kubernetes tells agents which files to leave alone and how to test the kubelet.</span></span><span data-icon="chev"></span></a>
 <a class="reading jump" href="#single"><span class="signal" data-icon="autonomy"></span><span class="text"><strong>33 projects explain how to isolate a test</strong><span>We followed links to specialist guides and traced the command to the test it selects.</span></span><span data-icon="chev"></span></a>
-<a class="reading jump" href="#strict"><span class="signal" data-icon="scale"></span><span class="text"><strong>32 projects enforce strict types or treat warnings as errors</strong><span>Next.js enables strict mode in its main package and disables it for some tests and scripts.</span></span><span data-icon="chev"></span></a>
+<a class="reading jump" href="#strict"><span class="signal" data-icon="scale"></span><span class="text"><strong>17 projects enforce strict type checking across the sampled code</strong><span>Next.js enables strict mode in its main package and disables it for some tests and scripts.</span></span><span data-icon="chev"></span></a>
+<a class="reading jump" href="#outage"><span class="signal" data-icon="scale"></span><span class="text"><strong>17 projects test how a caller handles a remote outage</strong><span>Next.js simulates a slow image server and checks that the optimizer returns HTTP 504 after the timeout.</span></span><span data-icon="chev"></span></a>
 </section></article>
 <article class="page" id="reports"><h2>All 50 reports</h2>
-<p class="lead">These historical reports use the 70 criteria of Atlas v3. Public files cannot establish a private agent’s permissions or whether a person took over a task. Unknowns earn no points. A team with access to its own systems may be able to verify a higher level.</p>
+<p class="lead">We reassessed all 50 repositories against the 80 criteria in Atlas Agent Readiness 0.26.0. Some checks, including an agent’s actual permissions, require evidence from the team.</p>
 <div class="filters"><div class="row">
 <input class="ctl srch" type="search" placeholder="Find a repository" aria-label="Find a repository">
 <span class="sel"><select class="ctl" aria-label="Filter">
 <option value="all">All projects</option>
 <option value="guidance">Commands and pitfalls documented</option>
 <option value="single">Focused test example</option>
-<option value="strict">Strict type or compiler checks</option>
+<option value="strict">Strict type checking</option>
+<option value="checked">Automated type checks</option>
+<option value="outage">Remote failure and timeout tested</option>
+<option value="journeys">Critical workflows covered</option>
+<option value="health">Service readiness check</option>
 <option value="gap">Initial study · 19 guides with no example</option>
 </select></span></div></div>
 <p class="count"><output aria-live="polite"></output><button class="linkbtn" id="reset">Clear filters</button></p>
 <div id="list"></div><noscript><a href="../scores.json">JSON</a></noscript></article>
 <article class="page" id="method"><h2>Method and limits</h2>
 <p class="lead">We selected 50 popular GitHub repositories, ten each in web, tools, backend, AI and infrastructure. One public revision per project. This sample does not represent all of GitHub. We ran no project code.</p>
-<p class="lead">We used all 70 criteria in Atlas Agent Readiness 0.20.0 for one contributor workflow per repository, starting at the root of each monorepo. An agent reviewed the files at the linked commit. The skill validated the findings and calculated the level.</p>
-<p class="lead">A pass earns two points and a partial result earns one. Failed and unknown checks earn zero. Inapplicable checks are excluded. Each level requires at least 80% of its points, every prerequisite and all previous levels.</p>
+<p class="lead">We kept the original commits and sampled one contributor workflow per repository, starting at the root. Agents reviewed the public files. Atlas Agent Readiness 0.26.0 validated 80 findings per project and calculated each level. In a monorepo, the result covers only the sampled workflow.</p>
+<p class="lead">Each criterion is worth two points except the six marked as one point. Partial credit earns half. Failed and unverified checks earn zero. Inapplicable checks are excluded. Each level requires at least 80% of its points, every prerequisite and all previous levels.</p>
 <p class="note">Files cannot establish test outcomes, merge settings or team practices. These levels depend on the available evidence. They do not measure project quality.</p>
 <p><a href="../scores.json" download>Download results (JSON)</a> · <a href="https://github.com/deboste/agent-readiness/issues/new">Report an error</a></p>
 <section id="original"><h2>Original study of test guides</h2>
