@@ -27,11 +27,12 @@ get("#theme").onclick = () => {
 scheme.addEventListener("change",theme);
 theme();
 get("#print").onclick = () => window.print();
-const checks = {single:"loop-single-test", guidance:"ctx-agent-instructions", strict:"quality-strict-types"};
+const checks = {single:"loop-single-test", guidance:"ctx-agent-instructions", strict:"types-strict",
+  checked:"types-checked", outage:"remote-failure", journeys:"critical-journeys", health:"service-health"};
 let scores = [];
 function show() {
   const id = location.hash.slice(1);
-  const preset = ["single","guidance","strict","gap"].includes(id);
+  const preset = id === "gap" || Object.hasOwn(checks, id);
   const pane = id === "method" ? "method" :
     (preset || id === "reports" || id === "results") ? "reports" : "overview";
   document.querySelectorAll(".rail a").forEach(a => {
@@ -123,7 +124,7 @@ get("#copy").onclick = async event => {
   }
 };
 Promise.all(["scores","data"].map(async name => {
-  const res = await fetch("../" + name + ".json");
+  const res = await fetch("../" + name + ".json?v=0.26.0");
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 })).then(([rows,original]) => {
