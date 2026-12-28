@@ -8,11 +8,12 @@ a workflow name or a merge setting. Use a read-only check from the repository:
 
 ```bash
 gh api repos/deboste/agent-readiness/rules/branches/main
-gh api repos/deboste/agent-readiness --jq .squash_merge_commit_title
+gh api repos/deboste/agent-readiness --jq '{allow_rebase_merge,allow_squash_merge,allow_merge_commit}'
 ```
 
-Expect a PR with resolved threads, a current base, linear history, squash only,
-no force pushes or deletion, and the default squash title `PR_TITLE`.
+Expect a PR with resolved threads, a current base, linear history and no force
+pushes or deletion. Only `allow_rebase_merge` should be true. The pull request
+rule on `main` must also set `allowed_merge_methods` to `["rebase"]`.
 See the [six required checks](../CONTRIBUTING.md#what-the-six-pull-request-checks-do)
 for the exact GitHub Actions names and the purpose of each job.
 No actor bypasses the rules. Routine changes
@@ -20,8 +21,8 @@ can be self-reviewed. If renaming a check, publish the replacement alongside the
 old name, require the new check once it passes, then retire the old one.
 
 The conventions job checks PR metadata and commits, including edits and forks.
-A contributor can push a topic branch from a clone without hooks. Keep the
-validated PR title when squashing, since GitHub lets a maintainer override it.
+A contributor can push a topic branch from a clone without hooks. Use **Rebase
+and merge** only. Each commit message becomes part of the history on `main`.
 For a rejected branch or commit, fix the name or reword the commits locally.
 Coordinate a history rewrite with anyone sharing the branch. Never rewrite main.
 
