@@ -25,9 +25,9 @@ for bugs, wrong results, feature requests and maintenance. Report vulnerabilitie
    body file from that template. State the agent's role or write “None”.
 4. Submit a PR even as a maintainer. GitHub rechecks metadata after edits.
    Wait for the [six required checks](#what-the-six-pull-request-checks-do)
-   and squash with the PR title. Keep the prefix
-   in the final commit. Close and reopen the PR if you need to rerun metadata
-   validation after a branch rename.
+   and use **Rebase and merge** only. Each commit keeps its own message on
+   `main`. Close and reopen the PR if you need to rerun metadata validation
+   after a branch rename.
 
 ### Dependency updates
 
@@ -40,7 +40,7 @@ the installed skill.
 Keep the bot's release notes. If its description lacks the four required headings,
 append the [PR template](.github/pull_request_template.md) and fill it in with the
 actual checks, risk and author. Editing the description reruns the conventions job.
-The usual PR checks and squash rules still apply.
+The same checks and **Rebase and merge** rule apply to dependency updates.
 
 When reviewing updates, also check the versions of [uv](.github/workflows/ci.yml)
 and [Cisco Skill Scanner](.github/workflows/skill-scan.yml). Both are installed with

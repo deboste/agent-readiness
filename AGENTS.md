@@ -13,7 +13,7 @@ An Agent Skill plus a Claude Code plugin. The skill is in `skills/atlas-agent-re
 - Open a PR using [.github/pull_request_template.md](.github/pull_request_template.md).
   Fill Change, Evidence, Risk and Agent. CLI body flags replace the template.
   Include actual results and disclose your role. Never bypass checks or claim a review you did not get.
-- Wait for all required checks on the latest revision. Squash using the approved PR title.
+- Wait for all required checks on the latest revision. Use **Rebase and merge** only.
 
 ## Commands
 
